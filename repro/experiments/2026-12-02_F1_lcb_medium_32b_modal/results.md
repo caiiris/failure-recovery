@@ -141,3 +141,4 @@ best_of_3_repo −20.0 [−28.9, −11.1], gate_test −12.8 [−20.3, −4.7].
 
 | Audited by | Date | What was checked | Outcome |
 |---|---|---|---|
+| Megha Prasad | 2026-12-03 | Recounted counts, calibration (prior, p0, p1, γ_test), fast-oracle held-out deltas and regrade differences from `qwen25_32b/critic_results.jsonl`; checked post-release and strict numbers against the saved JSONs. Not checked: paper Table 5, 6 and 7 values, release dates of the 45 post-release problems, that the recorded commit reproduces the files. | Numbers match `results.md` |
