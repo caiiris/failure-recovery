@@ -9,8 +9,6 @@ This project compares rules for deciding when a coding agent should test, repair
 roll back, ask for help, or submit. It includes a synthetic POMDP simulator and a
 Qwen debugging pipeline that runs code in Docker.
 
-**The results included here are simulation-only. No real Qwen experiments have
-been run yet.**
 
 ## Setup
 
