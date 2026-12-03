@@ -1,0 +1,155 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "checkpoint_branch",
+  "task_id": "3625",
+  "split": "train",
+  "seed": 1000838,
+  "problem": {
+    "task_id": "3625",
+    "prompt": "# Problem: stone-removal-game\n\nAlice and Bob are playing a game where they take turns removing stones from a pile, with Alice going first.\n\nAlice starts by removing exactly 10 stones on her first turn.\nFor each subsequent turn, each player removes exactly 1 fewer stone than the previous opponent.\n\nThe player who cannot make a move loses the game.\nGiven a positive integer n, return true if Alice wins the game and false otherwise.\n \nExample 1:\n\nInput: n = 12\nOutput: true\nExplanation:\n\nAlice removes 10 stones on her first turn, leaving 2 stones for Bob.\nBob cannot remove 9 stones, so Alice wins.\n\n\nExample 2:\n\nInput: n = 1\nOutput: false\nExplanation:\n\nAlice cannot remove 10 stones, so Alice loses.\n\n\n \nConstraints:\n\n1 <= n <= 50\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def canAliceWin(self, n: int) -> bool:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.",
+    "entry_point": "canAliceWin",
+    "visible_tests": [
+      "lcb_test('3625', 'public', 0)",
+      "lcb_test('3625', 'public', 1)"
+    ],
+    "split": "train",
+    "benchmark": "livecodebench_leetcode_all_v1-v6_after_2024-11-12",
+    "source": "livecodebench/code_generation_lite@0fe84c3912ea0c4d4a78037083943e8f0c4dd505"
+  },
+  "max_repairs": 1,
+  "requested_model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+  "decoding": {
+    "temperature": 0.7,
+    "max_tokens": 4000
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "class Solution:\n    def canAliceWin(self, n: int) -> bool:\n        if n < 10:\n            return False\n        \n        stones_left = n - 10\n        last_stones_removed = 9\n        is_alice_turn = False  # Bob's turn after Alice's first move\n        \n        while stones_left > 0:\n            if last_stones_removed == 0:\n                break\n            \n            if is_alice_turn:\n                if stones_left >= last_stones_removed:\n                    stones_left -= last_stones_removed\n                    last_stones_removed -= 1\n                else:\n                    break\n            else:\n                if stones_left >= last_stones_removed:\n                    stones_left -= last_stones_removed\n                    last_stones_removed -= 1\n                else:\n                    break\n            \n            is_alice_turn = not is_alice_turn\n        \n        return not is_alice_turn",
+      "code_sha256": "a4fc1c7171c75c1a89e8a56b6a1c35b3ff40a0cff626bc1b137be89b6574993b",
+      "parent_version": null,
+      "parent_code_sha256": "a4fc1c7171c75c1a89e8a56b6a1c35b3ff40a0cff626bc1b137be89b6574993b",
+      "action": "restore_checkpoint",
+      "seed": null,
+      "call": null,
+      "repair_context": null,
+      "visible_result": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 2/2 tests.",
+        "candidate_error_type": null,
+        "n_passed": 2,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.08581582700000467
+      }
+    },
+    {
+      "version": 1,
+      "code": "class Solution:\n    def canAliceWin(self, n: int) -> bool:\n        if n < 10:\n            return False\n        \n        stones_left = n - 10\n        last_stones_removed = 9\n        is_alice_turn = False  # Bob's turn after Alice's first move\n        \n        while stones_left > 0:\n            if last_stones_removed == 0:\n                break\n            \n            if is_alice_turn:\n                if stones_left >= last_stones_removed:\n                    stones_left -= last_stones_removed\n                    last_stones_removed -= 1\n                else:\n                    break\n            else:\n                if stones_left >= last_stones_removed:\n                    stones_left -= last_stones_removed\n                    last_stones_removed -= 1\n                else:\n                    break\n            \n            is_alice_turn = not is_alice_turn\n        \n        return is_alice_turn",
+      "code_sha256": "ea9f1a89e0acb7711ca5865e60c9d4b5b78cdbe518432abc3451986d4238e7c1",
+      "parent_version": 0,
+      "parent_code_sha256": "a4fc1c7171c75c1a89e8a56b6a1c35b3ff40a0cff626bc1b137be89b6574993b",
+      "action": "debug",
+      "seed": 1000839,
+      "call": {
+        "code": "class Solution:\n    def canAliceWin(self, n: int) -> bool:\n        if n < 10:\n            return False\n        \n        stones_left = n - 10\n        last_stones_removed = 9\n        is_alice_turn = False  # Bob's turn after Alice's first move\n        \n        while stones_left > 0:\n            if last_stones_removed == 0:\n                break\n            \n            if is_alice_turn:\n                if stones_left >= last_stones_removed:\n                    stones_left -= last_stones_removed\n                    last_stones_removed -= 1\n                else:\n                    break\n            else:\n                if stones_left >= last_stones_removed:\n                    stones_left -= last_stones_removed\n                    last_stones_removed -= 1\n                else:\n                    break\n            \n            is_alice_turn = not is_alice_turn\n        \n        return is_alice_turn",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Your previous attempt at this programming problem failed the public example tests.\n\n## Problem\n# Problem: stone-removal-game\n\nAlice and Bob are playing a game where they take turns removing stones from a pile, with Alice going first.\n\nAlice starts by removing exactly 10 stones on her first turn.\nFor each subsequent turn, each player removes exactly 1 fewer stone than the previous opponent.\n\nThe player who cannot make a move loses the game.\nGiven a positive integer n, return true if Alice wins the game and false otherwise.\n \nExample 1:\n\nInput: n = 12\nOutput: true\nExplanation:\n\nAlice removes 10 stones on her first turn, leaving 2 stones for Bob.\nBob cannot remove 9 stones, so Alice wins.\n\n\nExample 2:\n\nInput: n = 1\nOutput: false\nExplanation:\n\nAlice cannot remove 10 stones, so Alice loses.\n\n\n \nConstraints:\n\n1 <= n <= 50\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def canAliceWin(self, n: int) -> bool:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.\n\n## Your previous code\n```python\nclass Solution:\n    def canAliceWin(self, n: int) -> bool:\n        if n < 10:\n            return False\n        \n        stones_left = n - 10\n        last_stones_removed = 9\n        is_alice_turn = False  # Bob's turn after Alice's first move\n        \n        while stones_left > 0:\n            if last_stones_removed == 0:\n                break\n            \n            if is_alice_turn:\n                if stones_left >= last_stones_removed:\n                    stones_left -= last_stones_removed\n                    last_stones_removed -= 1\n                else:\n                    break\n            else:\n                if stones_left >= last_stones_removed:\n                    stones_left -= last_stones_removed\n                    last_stones_removed -= 1\n                else:\n                    break\n            \n            is_alice_turn = not is_alice_turn\n        \n        return not is_alice_turn\n```\n\n## Test feedback\nPassed 2/2 tests.\n\nFix the code. Output ONLY a complete `class Solution:` definition in a single ```python``` code block, with the method exactly as declared in the starter code."
+          }
+        ],
+        "raw_response": "```python\nclass Solution:\n    def canAliceWin(self, n: int) -> bool:\n        if n < 10:\n            return False\n        \n        stones_left = n - 10\n        last_stones_removed = 9\n        is_alice_turn = False  # Bob's turn after Alice's first move\n        \n        while stones_left > 0:\n            if last_stones_removed == 0:\n                break\n            \n            if is_alice_turn:\n                if stones_left >= last_stones_removed:\n                    stones_left -= last_stones_removed\n                    last_stones_removed -= 1\n                else:\n                    break\n            else:\n                if stones_left >= last_stones_removed:\n                    stones_left -= last_stones_removed\n                    last_stones_removed -= 1\n                else:\n                    break\n            \n            is_alice_turn = not is_alice_turn\n        \n        return is_alice_turn\n```",
+        "model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+        "requested_model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+        "usage": {
+          "prompt_tokens": 560,
+          "total_tokens": 749,
+          "completion_tokens": 189,
+          "completion_tokens_details": null
+        },
+        "latency_seconds": 10.546724880999989,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.7,
+          "max_tokens": 4000,
+          "seed": 1000839
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-8b569e8d0da03049-c1171df5db86",
+        "system_fingerprint": "vllm-0.34.0-0d2b3c7d",
+        "provider_response_id": "chatcmpl-8b569e8d0da03049"
+      },
+      "repair_context": "standard",
+      "visible_result": {
+        "passed": false,
+        "status": "completed",
+        "feedback": "Passed 1/2 public tests. First failing test:\ninput:\n12\nexpected: true\ngot: false",
+        "candidate_error_type": "LCBTestFailure",
+        "n_passed": 1,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.13146185799999444
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "restore_checkpoint",
+      "version": 0,
+      "status": "completed",
+      "parent": {
+        "trajectory": "trajectory000/trajectory.json",
+        "task_id": "3625",
+        "version": 0,
+        "code_sha256": "a4fc1c7171c75c1a89e8a56b6a1c35b3ff40a0cff626bc1b137be89b6574993b"
+      }
+    },
+    {
+      "action": "debug",
+      "parent_version": 0,
+      "parent_code_sha256": "a4fc1c7171c75c1a89e8a56b6a1c35b3ff40a0cff626bc1b137be89b6574993b",
+      "seed": 1000839,
+      "repair_context": "standard",
+      "status": "completed",
+      "version": 1
+    },
+    {
+      "action": "test",
+      "version": 1,
+      "status": "completed",
+      "observation": {
+        "passed": false,
+        "status": "completed",
+        "feedback": "Passed 1/2 public tests. First failing test:\ninput:\n12\nexpected: true\ngot: false",
+        "candidate_error_type": "LCBTestFailure",
+        "n_passed": 1,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.13146185799999444
+      }
+    }
+  ],
+  "parent_checkpoint": {
+    "trajectory": "trajectory000/trajectory.json",
+    "task_id": "3625",
+    "version": 0,
+    "code_sha256": "a4fc1c7171c75c1a89e8a56b6a1c35b3ff40a0cff626bc1b137be89b6574993b"
+  },
+  "calibration_probe": true,
+  "final_version": 1,
+  "stop_reason": "repair_limit"
+}

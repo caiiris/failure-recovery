@@ -1,0 +1,107 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING_GRADING_ONLY",
+  "status": "complete",
+  "split": "train",
+  "task_id": "3591",
+  "trajectory_sha256": "bb868d4dd42f744f76f3d4b077978b3618dce501b16e19a69358f2c2b8ff1d7d",
+  "label_protocol": "visible_and_withheld_v1",
+  "correctness_definition": "passes_visible_and_withheld_tests",
+  "primary_outcome": "passes_all_available_assertions",
+  "visible_tests_sha256": "6253479646c527d271c7757fc6435589be80221e8df07ac45bb0a7d5b357c6d5",
+  "hidden_tests_sha256": "ff09adfecb347f0f87d2c17ce748f1ebf1ca1439376c5b986d90bf03f42994ff",
+  "final_tests_sha256": "cc2786ad0eaae1942c87826692d78134bee2d5995b5e0080b5862f911d3b68fe",
+  "versions": [
+    {
+      "version": 0,
+      "code_sha256": "95685a4d81036f070c21a7ddf5154f4e5b4038922177f61873669296b18cb14b",
+      "result": {
+        "passed": false,
+        "passes_all_available_assertions": false,
+        "status": "completed",
+        "visible_result": {
+          "passed": false,
+          "status": "completed",
+          "feedback": "Passed 1/2 public tests. First failing test:\ninput:\n\"abab\"\n\"baba\"\n[100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\n[1, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\nexpected: 2\ngot: 200",
+          "candidate_error_type": "LCBTestFailure",
+          "n_passed": 1,
+          "n_total": 2,
+          "test_statuses": [
+            "completed",
+            "completed"
+          ],
+          "seconds": 0.2001009939999676
+        },
+        "withheld_result": {
+          "passed": false,
+          "status": "completed",
+          "feedback": "Passed 2/12 tests.",
+          "candidate_error_type": "LCBTestFailure",
+          "n_passed": 2,
+          "n_total": 12,
+          "test_statuses": [
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ],
+          "seconds": 1.1746594710000409
+        },
+        "seconds": 1.3747604650000085
+      }
+    },
+    {
+      "version": 1,
+      "code_sha256": "897f2aa7d358d741c673daef0fc0b85cd515f3165aae4677fa4b6d85b4cd7529",
+      "result": {
+        "passed": false,
+        "passes_all_available_assertions": false,
+        "status": "completed",
+        "visible_result": {
+          "passed": false,
+          "status": "completed",
+          "feedback": "Passed 0/2 public tests. First failing test:\ninput:\n\"abab\"\n\"baba\"\n[100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\n[1, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]\nexpected: 2\ngot: 0",
+          "candidate_error_type": "LCBTestFailure",
+          "n_passed": 0,
+          "n_total": 2,
+          "test_statuses": [
+            "completed",
+            "completed"
+          ],
+          "seconds": 0.17290575399999852
+        },
+        "withheld_result": {
+          "passed": false,
+          "status": "completed",
+          "feedback": "Passed 2/12 tests.",
+          "candidate_error_type": "LCBTestFailure",
+          "n_passed": 2,
+          "n_total": 12,
+          "test_statuses": [
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ],
+          "seconds": 1.1009417370000847
+        },
+        "seconds": 1.2738474910000832
+      }
+    }
+  ]
+}

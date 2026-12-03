@@ -1,0 +1,250 @@
+diff --git a/repro/BEST_PRACTICES.md b/repro/BEST_PRACTICES.md
+index ffc7235..a075e0d 100644
+--- a/repro/BEST_PRACTICES.md
++++ b/repro/BEST_PRACTICES.md
+@@ -153,6 +153,7 @@ thread in `EXPERIMENT_LOG.md`, and run ID letters.
+ | `recovery`: Tara's controllers on our benchmark via the adapter | Iris (adapter), Tara (controllers) | `repro/adapters/`, `repro/modal/recovery.py`; calls `src/` | 4 | `R` |
+ | `pomdp`: Tara's simulator, controllers and fitter | Tara | `src/`, `tests/`, `scripts/`, `sandbox/` | 5 | `T` |
+ | `analysis`: cross-component tables and figures | anyone | `repro/analysis/` | 6 | `A` |
++| `ask`: human help (ASK, E6): hint sources, simulated user, hint dynamics | Iris | `repro/ask/` | 7 | `Q` |
+ 
+ Rules between components:
+ 
+diff --git a/repro/EXPERIMENT_LOG.md b/repro/EXPERIMENT_LOG.md
+index ef6dd5e..5849afb 100644
+--- a/repro/EXPERIMENT_LOG.md
++++ b/repro/EXPERIMENT_LOG.md
+@@ -56,6 +56,7 @@ Run everything from the project root, e.g. `.venv/bin/python -m pytest repro/tes
+ | Candidates per problem | 3 | paper §5.4 |
+ | Audits | sign-off by someone other than the owner that the reported numbers match the saved outputs; no reruns of generation or collection | 12-02, Iris; `BEST_PRACTICES.md` section 5 |
+ | Significance | every comparison (policies, runs, ours vs paper) reported with a 95% bootstrap CI over problems; "matches"/"beats" only if the CI says so; a CI including 0 is "not resolved" | 12-02, Iris; `BEST_PRACTICES.md` section 7 |
++| Cost currency (joint tables) | paper units, R = 100; every method run and scored under three columns: paper fast (C_ver 5), paper slow (C_ver 90), Tara's vector ×5 (C_ver 50); any model call after the first costs the column's C_gen; give-up allowed in the paper columns; rollback 0 in the paper columns | 12-02 21:40, Iris; Tara to review. `INTEGRATION.md` I12–I15 and section 3 "Decision" |
+ 
+ ## Deviations from the paper
+ 
+@@ -299,6 +300,10 @@ Scope: `always_verify`, `best_of_3`, `gate(syntax)`, `gate(public tests)`, `fixe
+ - Post-release (45 problems after 2024-11-12): prior 0.117 [0.051, 0.204] (15/135; 0.080 under argv grading); the 162 earlier problems 0.592 (288/486). The contamination gap is larger than it looked before D5.
+ - E0 status: prior, γ_syn, γ_test and all three comparable Table 7 deltas match within our CIs; p1 differs (logged above, cause unknown). F1 stays pilot until someone signs off the numbers (`BEST_PRACTICES.md` section 5).
+ 
++**2026-12-02 21:30: F1, wandb summary replaced with the shared-grader numbers**
++- New CPU-only Modal function `repro/modal/lcb_baseline.py::summary` re-attaches local results (the `repro/` mount) to an existing wandb run. `repro/run/wandb_summary.py` now also logs the grader, calibration CIs, p1/p0, the strict and post-release files, and the paper's calibration targets (`paper_calibration/*`).
++- Ran it on run `qwen25_32b-n207-20261203-035846` (Modal app `ap-IPAYYHq4per5W4pXBIUQ9t`, ~25 s): summary keys overwritten with the values in F1's `heuristics*.json`, new plots logged, `note` field explains the change. The live generation charts (`frac_Y` 0.242 etc.) are from generation-time argv grading and cannot be rewritten; use the summary.
++
+ ---
+ 
+ ## Thread 4: Recovery pipeline on LCB (adapter to Tara's `src/`)
+@@ -358,6 +363,13 @@ Scope: `always_verify`, `best_of_3`, `gate(syntax)`, `gate(public tests)`, `fixe
+ - `LCBHarnessSandbox` (`repro/adapters/sandboxes.py`) grades with the paper's `run_solution_functional`, which passes test arguments via argv. Tests over 128 KB (Linux, e.g. Modal) or ~1 MB (macOS) fail regardless of the code. Found on F1 (thread 3, 20:40): it halves the prior on Linux.
+ - So R runs graded on a Mac and on Modal are not comparable, and correct repairs can be scored as failed on big-input problems. R0–R2 not rechecked. Fix proposed as D5 (Deviations); the adapter should switch together with the baseline so both use one grader.
+ 
++**2026-12-02 21:40: Cost decision for E1/E2; Modal recovery job fix (no runs)**
++- Decided (Iris; Tara to review): one currency, the paper's units (R = 100), three cost columns for every method: paper fast (C_ver 5), paper slow (C_ver 90), and Tara's own vector ×5 (R 100, C_ver 50, test 2, model call 4.5, rollback 2.75, no give-up). Full table and rules in `INTEGRATION.md` section 3, "Decision"; rows I12–I15 updated.
++- Why scaling works: her planner maximizes −(costs) + (20·P − 10); multiplying all costs and the reward by 5 changes no decision, so her setting is exactly the C_ver = 50 point on the paper's axis and her utilities convert ×5.
++- Rules: any model call after the first costs the column's C_gen (the paper's regenerate and her repair are both one call); each controller plans with the column it is scored in; give-up allowed in the paper columns (needed at C_ver 90 with post-release prior 0.12), off in hers; rollback 0 in the paper columns.
++- Not implemented. Needs a small change in `src/real_policies.py` (`reward`, `verify_cost`, `allow_give_up` in `Priors`, defaults keep her behaviour) as a pull request for Tara, and `--costs fast|slow|tara` in the adapter. E1 collection and fit do not depend on costs and can run first.
++- `repro/modal/recovery.py`: `ROOT = Path(__file__).resolve().parents[2]` would raise IndexError inside the Modal container (file at `/root/recovery.py`), the same bug that killed the first baseline runs. Changed to `.parent.parent.parent`, as in `lcb_baseline.py`. The job has still never run on Modal.
++
+ ---
+ 
+ ## Thread 5: POMDP controllers, simulator and fitter (Tara, `src/`)
+diff --git a/repro/INTEGRATION.md b/repro/INTEGRATION.md
+index 4820020..ad380ff 100644
+--- a/repro/INTEGRATION.md
++++ b/repro/INTEGRATION.md
+@@ -53,10 +53,10 @@ Actions:
+ | I9 | Response ids | The adapter appends a unique suffix to each provider response id and keeps the original as `provider_response_id` | Ollama reuses short ids; Tara's fitter rejects reused ids as duplicated calls | `repro/adapters/agent.py` | adopted 12-02 |
+ | I10 | Collection layout | One collection directory per training task, run in parallel; reruns redo only ungraded tasks | Her fitter refuses a whole collection if any task failed | `repro/adapters/run.py collect` | adopted 12-02 |
+ | I11 | Evaluation mode | Live: each policy makes its own repair calls, paired by a shared first generation and seeds. The paper replays a fixed pool | Tara's controllers need fresh repairs and rollbacks | `repro/adapters/run.py evaluate` | adopted 12-02 |
+-| I12 | Cost currency for the joint comparison | The paper's vectors for every method: test = C_test, repair = C_gen, submit = verify with value R·P − C_ver; fast (C_ver 5) and slow (C_ver 90) oracle plus a C_ver sweep | One currency for one table; the paper's vectors are the cited ones | needs `Priors` and `value()` in `src/real_policies.py` to take R and C_ver (her defaults unchanged) | proposed 12-02, needs Tara |
+-| I13 | Give-up action | Add "give up" (utility 0) to Tara's controller in the paper-cost runs | The paper always allows it; without it her controller must submit at low belief, and post-release priors are low (F1, shared grader: 0.117 on the 45 post-release medium problems vs 0.592 on earlier ones) | `src/real_policies.py` | proposed 12-02, needs Tara |
+-| I14 | Rollback cost | Near zero (it restores a stored version), swept as a sensitivity | No counterpart in the paper; her 0.55 has no paper equivalent | `Priors.rollback_cost` | proposed 12-02, needs Tara |
+-| I15 | Tara's own cost vector | Kept, reported as one more point on the C_ver sweep (section 3) | Her model is the paper's at C_ver = 50 (scaled), not a different world | — | proposed 12-02 |
++| I12 | Cost currency for the joint comparison | Paper units (R = 100). Every method in every table is run and scored under three cost columns: paper fast oracle (C_ver 5), paper slow oracle (C_ver 90), and Tara's own vector scaled ×5 (C_ver 50). Every model call (first sample excluded, repair, regenerate) costs the column's C_gen; test = C_test; submit = verify, value R·P − C_ver. Plus a C_ver sweep in E5. Details and the scaling argument: section 3, "Decision" | One table, the paper's cited vectors, and Tara's setting kept exactly (scaling all costs by 5 changes no decision) | needs `Priors` and `value()` in `src/real_policies.py` to take R and C_ver (defaults 20 and 10 keep her behaviour); adapter `--costs fast\|slow\|tara` | adopted 12-02 21:40 (Iris); Tara to review; not implemented |
++| I13 | Give-up action | Allowed for every method in the two paper columns (stop, utility 0 minus costs already paid); off in Tara's column, which reproduces her setup as is | The paper always allows it; without it her controller must submit at low belief, and post-release priors are low (F1, shared grader: 0.117 on the 45 post-release medium problems vs 0.592 on earlier ones). At C_ver 90 forcing a submit costs up to 90 per problem | `src/real_policies.py` (`allow_give_up`, default off) | adopted 12-02 21:40 (Iris); Tara to review; not implemented |
++| I14 | Rollback cost | 0 in the paper columns (restoring a stored version makes no model call and runs nothing); 2.75 (her 0.55 ×5) in her column; sensitivity at 2.75 and 10 in the slow column (E5) | No counterpart in the paper; the paper prices model calls and checks, and rollback is neither | `Priors.rollback_cost` (exists) | adopted 12-02 21:40 (Iris); Tara to review |
++| I15 | Tara's own cost vector | Kept as the third column, scaled ×5: R 100, C_ver 50, test 2, model call 4.5, rollback 2.75; no give-up. Her native results convert exactly (utility ×5) | Her model is the paper's at C_ver = 50, not a different world | adapter `--costs tara` | adopted 12-02 21:40 (Iris) |
+ | I16 | ASK (human help) | Off in E0–E5: the paper has no ask and LCB has no hints. Built later as our extension (E6), with its own cost C_human swept against C_ver, on problems that have real hints | Team decision 12-02: we are doing ASK, later | Now: `allow_human=False` in the adapter's `Priors` (`repro/adapters/run.py` evaluate), and LCB tasks have no `human_hint`. Later: E6 in `PROJECT_PLAN.md` | planned |
+ 
+ ## 3. Costs: why "testing is cheap, human help is expensive" fits the paper
+@@ -83,6 +83,56 @@ So her setting is an intermediate-oracle regime between the paper's two, and "te
+ is cheap" holds in all three. Two real differences: her repairs are relatively cheaper
+ (4.5 vs 10), which pushes her controller toward debugging, and she has no give-up.
+ 
++### Decision (12-02 21:40, Iris; Tara to review)
++
++**Scaling is exact.** Her planner picks the action with the highest expected value of
++−(costs paid) + (20·P − 10). Multiplying every cost and the reward by the same positive
++number changes no comparison, so her controller with her defaults makes exactly the
++same decisions as with R = 100, C_ver = 50, test 2, repair 4.5, rollback 2.75. Her
++results therefore go into our table by multiplying utilities by 5. Her setting is not
++a different world; it is the point C_ver = 50 on the paper's own axis, which E5 sweeps
++anyway.
++
++**One utility for every method**, in paper units, per problem:
++100 · [submitted and correct] − C_ver · [submitted] − (sum of action costs). The
++first sample is free for every method (paper's convention; Tara's runs also do not
++charge it). Giving up ends the episode with only the costs already paid.
++
++**Three cost columns, every method in each:**
++
++| | Paper fast | Paper slow | Tara ×5 |
++|---|---|---|---|
++| R | 100 | 100 | 100 |
++| C_ver (submit) | 5 | 90 | 50 |
++| C_test (public tests) | 1 | 2 | 2 |
++| C_gen (any model call after the first: repair, regenerate) | 10 | 10 | 4.5 |
++| Rollback | 0 | 0 (sensitivity 2.75, 10) | 2.75 |
++| Give-up allowed | yes | yes | no |
++| Ask | off (E6) | off (E6) | off (E6) |
++
++Rules that follow:
++- A model call costs the same whatever it is for. The paper's regenerate and Tara's
++  repair are both one call to the same model, so both pay the column's C_gen. Her
++  cheaper repair (4.5) applies only in her column.
++- Each controller plans with the column it is scored in. Her POMDP and one-step VoI
++  replan with the column's costs; the heuristics' actions do not depend on costs and
++  are just re-priced. Running her controller with her own costs and scoring it with
++  the paper's would be unfair to her.
++- E1 reports all three columns. Expect little room for any controller in the fast
++  column (the paper's own Bayesian controllers tie always-verify there, Table 7); the
++  slow and C_ver = 50 columns are where recovery can pay.
++
++**What has to change to run this (not done; check with Tara first):**
++1. `src/real_policies.py` (Tara's code): `Priors` gets `reward = 20.0`,
++   `verify_cost = 10.0` and `allow_give_up = False`; `value()` uses
++   `reward·P − verify_cost`; give-up is one more terminal choice with value 0. The
++   defaults keep her current behaviour and results exactly. Small pull request for her
++   to review; we do not edit `src/`.
++2. Adapter (`repro/adapters/run.py evaluate`): `--costs fast|slow|tara` fills those
++   fields, and the summary computes the utility above from the logged events.
++3. Collection and fitting do not depend on costs, so E1's collection and fit can run
++   before 1 and 2; only evaluation waits.
++
+ Where human help fits: her `ask` does not reveal correctness; it raises the next
+ repair's success rate (default 0.40 → 0.75·0.65 + 0.25·0.20 ≈ 0.54). It is a better,
+ more expensive repair, not a substitute for verification. Whether it is "expensive"
+diff --git a/repro/PROJECT_PLAN.md b/repro/PROJECT_PLAN.md
+index 2d10212..f7127fe 100644
+--- a/repro/PROJECT_PLAN.md
++++ b/repro/PROJECT_PLAN.md
+@@ -214,7 +214,7 @@ figures and the report. E6 (ask) and E8 come after, as time allows.
+ ## Open decisions
+ 
+ - [x] D5: shared grader passes test inputs through a file instead of argv, for the baseline and the adapter (12-02; Tara to confirm for her own runs).
+-- [ ] Cost vector for Tara's controller, give-up action, rollback cost (`INTEGRATION.md` I12–I15).
++- [x] Cost vector for Tara's controller, give-up action, rollback cost (`INTEGRATION.md` I12–I15). Decided 12-02 21:40: paper units, three columns (fast, slow, Tara ×5), give-up in paper columns, rollback 0 (`INTEGRATION.md` section 3). Tara to review; implementation pending.
+ - [ ] Owner for the restart lineage (E4) and for the paper's Bayesian controllers.
+ - [ ] Owner for E7 (PPO); whether it trains in Tara's simulator or a new wrapper around the fitted model.
+ - [x] ASK stays in scope, done later as E6 (12-02).
+diff --git a/repro/modal/lcb_baseline.py b/repro/modal/lcb_baseline.py
+index 168c919..6d2a31a 100644
+--- a/repro/modal/lcb_baseline.py
++++ b/repro/modal/lcb_baseline.py
+@@ -73,3 +73,13 @@ def run(n: int = 207, key: str = "qwen25_32b", out: str = "/results/lcb_medium_3
+         subprocess.run(["bash", "repro/run/lcb_pipeline.sh"], cwd="/proj", env=env, check=True)
+     finally:
+         res_vol.commit()
++
++
++@app.function(cpu=1, memory=2048, timeout=600, retries=0, secrets=wandb_secrets())
++def summary(gen_dir: str, run_id: str, note: str = ""):
++    """Re-attach local results (mounted from repro/) to an existing wandb run, e.g. after a regrade:
++    modal run repro/modal/lcb_baseline.py::summary --gen-dir repro/experiments/<run>/qwen25_32b --run-id <id>"""
++    if not os.environ.get("WANDB_API_KEY"):
++        raise SystemExit("no wandb secret")
++    env = {**os.environ, "WANDB_PROJECT": "failure-recovery", "WANDB_RUN_ID": run_id, "SUMMARY_NOTE": note}
++    subprocess.run(["python", "-m", "repro.run.wandb_summary", f"/proj/{gen_dir}"], cwd="/proj", env=env, check=True)
+diff --git a/repro/modal/recovery.py b/repro/modal/recovery.py
+index 6068a92..e9e87ea 100644
+--- a/repro/modal/recovery.py
++++ b/repro/modal/recovery.py
+@@ -28,7 +28,7 @@ from pathlib import Path
+ 
+ import modal
+ 
+-ROOT = Path(__file__).resolve().parents[2]
++ROOT = Path(__file__).resolve().parent.parent.parent  # inside the container this resolves to /, unused there
+ MODEL = "Qwen/Qwen2.5-Coder-32B-Instruct"
+ PORT = 8000
+ 
+@@ -86,7 +86,7 @@ def run(dataset: str = "lcb_post", stage: str = "all", n_train: int = 0, n_eval:
+     adapter = [sys.executable, "-m", "repro.adapters.run"]
+     model = ["--model", MODEL, "--base-url", f"http://127.0.0.1:{PORT}/v1",
+              "--workers", workers, "--max-repairs", max_repairs]
+-    stages = ["collect", "fit", "evaluate"] if stage == "all" else [stage]
++    stages = ["collect", "fit", "evaluate"] if stage == "all" else stage.split(",")
+     vllm = start_vllm(out_dir / "logs" / "vllm.log") if {"collect", "evaluate"} & set(stages) else None
+     try:
+         if "collect" in stages:
+diff --git a/repro/new_experiment.py b/repro/new_experiment.py
+index 4193b67..4c3cf93 100644
+--- a/repro/new_experiment.py
++++ b/repro/new_experiment.py
+@@ -22,7 +22,7 @@ from pathlib import Path
+ ROOT = Path(__file__).resolve().parents[1]
+ EXPERIMENTS = ROOT / "repro/experiments"
+ NAME = re.compile(r"^(\d{4}-\d{2}-\d{2})_([A-Z]+\d+)_([a-z0-9_]+)$")
+-COMPONENTS = ("environment", "baseline", "recovery", "pomdp", "analysis")
++COMPONENTS = ("environment", "baseline", "recovery", "pomdp", "analysis", "ask")
+ STATUSES = ("running", "smoke", "pilot", "final", "invalid", "superseded")
+ REQUIRED = ("id", "title", "date", "owner", "component", "status", "question", "checks",
+             "git", "command", "model", "hyperparameters", "data", "outputs", "log_entry")
+diff --git a/repro/run/wandb_summary.py b/repro/run/wandb_summary.py
+index 2feca8d..2ac50ce 100644
+--- a/repro/run/wandb_summary.py
++++ b/repro/run/wandb_summary.py
+@@ -8,17 +8,27 @@ import sys
+ from pathlib import Path
+ 
+ PAPER_TABLE7 = {"best_of_3_repo": -21.9, "gate_syn": -1.0, "gate_test_repo": -4.3}
++PAPER_CALIBRATION = {"prior": 0.4839, "p1_L2_public_tests": 0.9559, "p0_L2_public_tests": 0.1901,
++                     "gamma_L2_public_tests": 0.766}
++FILES = (("heuristics.json", "prelude_harness"), ("heuristics_repo_harness.json", "paper_harness"),
++         ("heuristics_strict.json", "prelude_harness_strict"),
++         ("heuristics_post_release_hidden.json", "post_release"))
+ 
+ 
+ def flatten(h: dict, tag: str) -> dict:
+-    out = {}
++    out = {f"{tag}/grader": ",".join(h.get("grader", ["argv_pre_D5"]))}
+     for cohort, c in h["cohorts"].items():
+-        cal = c["calibration"]
++        cal, ci = c["calibration"], c.get("calibration_ci95", {})
+         pre = f"{tag}/{cohort}"
+         out[f"{pre}/n_problems"] = c["n_problems"]
+         out[f"{pre}/prior"] = cal["prior"]
++        if "prior" in ci:
++            out[f"{pre}/prior_ci95_lo"], out[f"{pre}/prior_ci95_hi"] = ci["prior"]
+         for crit in ("L0_syntax", "L2_public_tests"):
+-            out[f"{pre}/gamma_{crit}"] = cal[crit]["gamma"]
++            for key, name in (("gamma", "gamma"), ("P_pass_Y1", "p1"), ("P_pass_Y0", "p0")):
++                out[f"{pre}/{name}_{crit}"] = cal[crit][key]
++                if crit in ci:
++                    out[f"{pre}/{name}_{crit}_ci95_lo"], out[f"{pre}/{name}_{crit}_ci95_hi"] = ci[crit][key]
+         for regime, r in c["regimes"].items():
+             for pol, v in r["policies"].items():
+                 for k in ("delta_vs_ref", "ci95_lo", "ci95_hi", "mean_utility", "solve_rate"):
+@@ -33,9 +43,12 @@ def main() -> None:
+     d = Path(sys.argv[1])
+     run = wandb.init(resume="allow", job_type="summary")
+     summary = {f"paper_table7/{k}": v for k, v in PAPER_TABLE7.items()}
+-    for name, tag in (("heuristics.json", "prelude_harness"), ("heuristics_repo_harness.json", "paper_harness")):
++    summary.update({f"paper_calibration/{k}": v for k, v in PAPER_CALIBRATION.items()})
++    for name, tag in FILES:
+         if (d / name).exists():
+             summary.update(flatten(json.loads((d / name).read_text()), tag))
++    if os.environ.get("SUMMARY_NOTE"):
++        summary["note"] = os.environ["SUMMARY_NOTE"]
+     run.summary.update(summary)
+     run.log({p.stem: wandb.Image(str(p)) for p in (d / "delta.png", d / "cver_sweep.png") if p.exists()})
+     run.finish()
+
+# untracked files:
+repro/ask/__init__.py
+repro/ask/hint_pilot.py
+repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/code.diff
+repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/config.json
+repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/eval/pool.jsonl
+repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/eval/trajectories.jsonl
+repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/logs/run.log
+repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/results.md

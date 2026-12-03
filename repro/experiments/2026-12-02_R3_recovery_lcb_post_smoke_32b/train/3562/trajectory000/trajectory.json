@@ -1,0 +1,192 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "independent",
+  "task_id": "3562",
+  "split": "train",
+  "seed": 238,
+  "problem": {
+    "task_id": "3562",
+    "prompt": "# Problem: maximum-score-of-non-overlapping-intervals\n\nYou are given a 2D integer array intervals, where intervals[i] = [l_i, r_i, weight_i]. Interval i starts at position l_i and ends at r_i, and has a weight of weight_i. You can choose up to 4 non-overlapping intervals. The score of the chosen intervals is defined as the total sum of their weights.\nReturn the lexicographically smallest array of at most 4 indices from intervals with maximum score, representing your choice of non-overlapping intervals.\nTwo intervals are said to be non-overlapping if they do not share any points. In particular, intervals sharing a left or right boundary are considered overlapping.\nAn array a is lexicographically smaller than an array b if in the first position where a and b differ, array a has an element that is less than the corresponding element in b.\nIf the first min(a.length, b.length) elements do not differ, then the shorter array is the lexicographically smaller one.\n \nExample 1:\n\nInput: intervals = [[1,3,2],[4,5,2],[1,5,5],[6,9,3],[6,7,1],[8,9,1]]\nOutput: [2,3]\nExplanation:\nYou can choose the intervals with indices 2, and 3 with respective weights of 5, and 3.\n\nExample 2:\n\nInput: intervals = [[5,8,1],[6,7,7],[4,7,3],[9,10,6],[7,8,2],[11,14,3],[3,5,5]]\nOutput: [1,3,5,6]\nExplanation:\nYou can choose the intervals with indices 1, 3, 5, and 6 with respective weights of 7, 6, 3, and 5.\n\n \nConstraints:\n\n1 <= intevals.length <= 5 * 10^4\nintervals[i].length == 3\nintervals[i] = [l_i, r_i, weight_i]\n1 <= l_i <= r_i <= 10^9\n1 <= weight_i <= 10^9\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def maximumWeight(self, intervals: List[List[int]]) -> List[int]:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.",
+    "entry_point": "maximumWeight",
+    "visible_tests": [
+      "lcb_test('3562', 'public', 0)",
+      "lcb_test('3562', 'public', 1)"
+    ],
+    "split": "train",
+    "benchmark": "livecodebench_leetcode_all_v1-v6_after_2024-11-12",
+    "source": "livecodebench/code_generation_lite@0fe84c3912ea0c4d4a78037083943e8f0c4dd505"
+  },
+  "max_repairs": 3,
+  "requested_model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+  "decoding": {
+    "temperature": 0.7,
+    "max_tokens": 4000
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "from typing import List\nimport bisect\n\nclass Solution:\n    def maximumWeight(self, intervals: List[List[int]]) -> List[int]:\n        # Sort intervals by end time, and by start time if end times are the same\n        sorted_intervals = sorted(enumerate(intervals), key=lambda x: (x[1][1], x[1][0]))\n        \n        # Create a list of end times for binary search\n        end_times = [interval[1] for _, interval in sorted_intervals]\n        \n        # dp[k][i] will store the maximum weight we can get using at most k intervals up to index i\n        # and the path (indices) to achieve this weight\n        n = len(sorted_intervals)\n        dp = [[(0, []) for _ in range(n + 1)] for _ in range(5)]\n        \n        for k in range(1, 5):  # We want at most 4 intervals\n            for i in range(1, n + 1):\n                # Option 1: Do not take the current interval\n                dp[k][i] = dp[k][i - 1]\n                \n                # Option 2: Take the current interval\n                current_index, (_, current_interval) = sorted_intervals[i - 1]\n                current_weight = current_interval[2]\n                \n                # Find the last non-overlapping interval using binary search\n                j = bisect.bisect_right(end_times, current_interval[0])\n                \n                # Calculate the new weight and path if we take the current interval\n                new_weight = dp[k - 1][j][0] + current_weight\n                new_path = dp[k - 1][j][1] + [current_index]\n                \n                # Update dp[k][i] if taking the current interval gives a better result\n                if new_weight > dp[k][i][0] or (new_weight == dp[k][i][0] and new_path < dp[k][i][1]):\n                    dp[k][i] = (new_weight, new_path)\n        \n        # Find the maximum weight with at most 4 intervals\n        max_weight, best_path = max(dp[4])\n        \n        # Return the lexicographically smallest path with the maximum weight\n        return sorted(best_path)",
+      "code_sha256": "e80919da3ff43c4d9a0804ec79660622993d9cec54c7fb01bdbe90d4054ae18a",
+      "parent_version": null,
+      "parent_code_sha256": null,
+      "action": "generate",
+      "seed": 238,
+      "call": {
+        "code": "from typing import List\nimport bisect\n\nclass Solution:\n    def maximumWeight(self, intervals: List[List[int]]) -> List[int]:\n        # Sort intervals by end time, and by start time if end times are the same\n        sorted_intervals = sorted(enumerate(intervals), key=lambda x: (x[1][1], x[1][0]))\n        \n        # Create a list of end times for binary search\n        end_times = [interval[1] for _, interval in sorted_intervals]\n        \n        # dp[k][i] will store the maximum weight we can get using at most k intervals up to index i\n        # and the path (indices) to achieve this weight\n        n = len(sorted_intervals)\n        dp = [[(0, []) for _ in range(n + 1)] for _ in range(5)]\n        \n        for k in range(1, 5):  # We want at most 4 intervals\n            for i in range(1, n + 1):\n                # Option 1: Do not take the current interval\n                dp[k][i] = dp[k][i - 1]\n                \n                # Option 2: Take the current interval\n                current_index, (_, current_interval) = sorted_intervals[i - 1]\n                current_weight = current_interval[2]\n                \n                # Find the last non-overlapping interval using binary search\n                j = bisect.bisect_right(end_times, current_interval[0])\n                \n                # Calculate the new weight and path if we take the current interval\n                new_weight = dp[k - 1][j][0] + current_weight\n                new_path = dp[k - 1][j][1] + [current_index]\n                \n                # Update dp[k][i] if taking the current interval gives a better result\n                if new_weight > dp[k][i][0] or (new_weight == dp[k][i][0] and new_path < dp[k][i][1]):\n                    dp[k][i] = (new_weight, new_path)\n        \n        # Find the maximum weight with at most 4 intervals\n        max_weight, best_path = max(dp[4])\n        \n        # Return the lexicographically smallest path with the maximum weight\n        return sorted(best_path)",
+        "messages": [
+          {
+            "role": "user",
+            "content": "# Problem: maximum-score-of-non-overlapping-intervals\n\nYou are given a 2D integer array intervals, where intervals[i] = [l_i, r_i, weight_i]. Interval i starts at position l_i and ends at r_i, and has a weight of weight_i. You can choose up to 4 non-overlapping intervals. The score of the chosen intervals is defined as the total sum of their weights.\nReturn the lexicographically smallest array of at most 4 indices from intervals with maximum score, representing your choice of non-overlapping intervals.\nTwo intervals are said to be non-overlapping if they do not share any points. In particular, intervals sharing a left or right boundary are considered overlapping.\nAn array a is lexicographically smaller than an array b if in the first position where a and b differ, array a has an element that is less than the corresponding element in b.\nIf the first min(a.length, b.length) elements do not differ, then the shorter array is the lexicographically smaller one.\n \nExample 1:\n\nInput: intervals = [[1,3,2],[4,5,2],[1,5,5],[6,9,3],[6,7,1],[8,9,1]]\nOutput: [2,3]\nExplanation:\nYou can choose the intervals with indices 2, and 3 with respective weights of 5, and 3.\n\nExample 2:\n\nInput: intervals = [[5,8,1],[6,7,7],[4,7,3],[9,10,6],[7,8,2],[11,14,3],[3,5,5]]\nOutput: [1,3,5,6]\nExplanation:\nYou can choose the intervals with indices 1, 3, 5, and 6 with respective weights of 7, 6, 3, and 5.\n\n \nConstraints:\n\n1 <= intevals.length <= 5 * 10^4\nintervals[i].length == 3\nintervals[i] = [l_i, r_i, weight_i]\n1 <= l_i <= r_i <= 10^9\n1 <= weight_i <= 10^9\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def maximumWeight(self, intervals: List[List[int]]) -> List[int]:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments."
+          }
+        ],
+        "raw_response": "```python\nfrom typing import List\nimport bisect\n\nclass Solution:\n    def maximumWeight(self, intervals: List[List[int]]) -> List[int]:\n        # Sort intervals by end time, and by start time if end times are the same\n        sorted_intervals = sorted(enumerate(intervals), key=lambda x: (x[1][1], x[1][0]))\n        \n        # Create a list of end times for binary search\n        end_times = [interval[1] for _, interval in sorted_intervals]\n        \n        # dp[k][i] will store the maximum weight we can get using at most k intervals up to index i\n        # and the path (indices) to achieve this weight\n        n = len(sorted_intervals)\n        dp = [[(0, []) for _ in range(n + 1)] for _ in range(5)]\n        \n        for k in range(1, 5):  # We want at most 4 intervals\n            for i in range(1, n + 1):\n                # Option 1: Do not take the current interval\n                dp[k][i] = dp[k][i - 1]\n                \n                # Option 2: Take the current interval\n                current_index, (_, current_interval) = sorted_intervals[i - 1]\n                current_weight = current_interval[2]\n                \n                # Find the last non-overlapping interval using binary search\n                j = bisect.bisect_right(end_times, current_interval[0])\n                \n                # Calculate the new weight and path if we take the current interval\n                new_weight = dp[k - 1][j][0] + current_weight\n                new_path = dp[k - 1][j][1] + [current_index]\n                \n                # Update dp[k][i] if taking the current interval gives a better result\n                if new_weight > dp[k][i][0] or (new_weight == dp[k][i][0] and new_path < dp[k][i][1]):\n                    dp[k][i] = (new_weight, new_path)\n        \n        # Find the maximum weight with at most 4 intervals\n        max_weight, best_path = max(dp[4])\n        \n        # Return the lexicographically smallest path with the maximum weight\n        return sorted(best_path)\n```",
+        "model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+        "requested_model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+        "usage": {
+          "prompt_tokens": 589,
+          "total_tokens": 1066,
+          "completion_tokens": 477,
+          "completion_tokens_details": null
+        },
+        "latency_seconds": 28.237653529,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.7,
+          "max_tokens": 4000,
+          "seed": 238
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-894e985a17e88441-f468d89a9ee6",
+        "system_fingerprint": "vllm-0.34.0-0d2b3c7d",
+        "provider_response_id": "chatcmpl-894e985a17e88441"
+      },
+      "repair_context": null,
+      "visible_result": {
+        "passed": false,
+        "status": "completed",
+        "feedback": "Passed 0/2 public tests. First failing test:\ninput:\n[[1, 3, 2], [4, 5, 2], [1, 5, 5], [6, 9, 3], [6, 7, 1], [8, 9, 1]]\nexpected: [2, 3]\nerror:\nFile \"solution.py\", line 60, in maximumWeight\n    current_index, (_, current_interval) = sorted_intervals[i - 1]\n                   ^^^^^^^^^^^^^^^^^^^^^\nValueError: too many values to unpack (expected 2)",
+        "candidate_error_type": "LCBTestFailure",
+        "n_passed": 0,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.13997239900001546
+      }
+    },
+    {
+      "version": 1,
+      "code": "from typing import List\nimport bisect\n\nclass Solution:\n    def maximumWeight(self, intervals: List[List[int]]) -> List[int]:\n        # Sort intervals by end time, and by start time if end times are the same\n        sorted_intervals = sorted(enumerate(intervals), key=lambda x: (x[1][1], x[1][0]))\n        \n        # Create a list of end times for binary search\n        end_times = [interval[1] for _, interval in sorted_intervals]\n        \n        # dp[k][i] will store the maximum weight we can get using at most k intervals up to index i\n        # and the path (indices) to achieve this weight\n        n = len(sorted_intervals)\n        dp = [[(0, []) for _ in range(n + 1)] for _ in range(5)]\n        \n        for k in range(1, 5):  # We want at most 4 intervals\n            for i in range(1, n + 1):\n                # Option 1: Do not take the current interval\n                dp[k][i] = dp[k][i - 1]\n                \n                # Option 2: Take the current interval\n                current_index, current_interval = sorted_intervals[i - 1]\n                current_weight = current_interval[2]\n                \n                # Find the last non-overlapping interval using binary search\n                j = bisect.bisect_right(end_times, current_interval[0])\n                \n                # Calculate the new weight and path if we take the current interval\n                new_weight = dp[k - 1][j][0] + current_weight\n                new_path = dp[k - 1][j][1] + [current_index]\n                \n                # Update dp[k][i] if taking the current interval gives a better result\n                if new_weight > dp[k][i][0] or (new_weight == dp[k][i][0] and new_path < dp[k][i][1]):\n                    dp[k][i] = (new_weight, new_path)\n        \n        # Find the maximum weight with at most 4 intervals\n        max_weight, best_path = max(dp[4])\n        \n        # Return the lexicographically smallest path with the maximum weight\n        return sorted(best_path)",
+      "code_sha256": "52f17948f50d72d33203d8f4f7f1219fe5e912fc6580284e32c6628950092cf4",
+      "parent_version": 0,
+      "parent_code_sha256": "e80919da3ff43c4d9a0804ec79660622993d9cec54c7fb01bdbe90d4054ae18a",
+      "action": "debug",
+      "seed": 239,
+      "call": {
+        "code": "from typing import List\nimport bisect\n\nclass Solution:\n    def maximumWeight(self, intervals: List[List[int]]) -> List[int]:\n        # Sort intervals by end time, and by start time if end times are the same\n        sorted_intervals = sorted(enumerate(intervals), key=lambda x: (x[1][1], x[1][0]))\n        \n        # Create a list of end times for binary search\n        end_times = [interval[1] for _, interval in sorted_intervals]\n        \n        # dp[k][i] will store the maximum weight we can get using at most k intervals up to index i\n        # and the path (indices) to achieve this weight\n        n = len(sorted_intervals)\n        dp = [[(0, []) for _ in range(n + 1)] for _ in range(5)]\n        \n        for k in range(1, 5):  # We want at most 4 intervals\n            for i in range(1, n + 1):\n                # Option 1: Do not take the current interval\n                dp[k][i] = dp[k][i - 1]\n                \n                # Option 2: Take the current interval\n                current_index, current_interval = sorted_intervals[i - 1]\n                current_weight = current_interval[2]\n                \n                # Find the last non-overlapping interval using binary search\n                j = bisect.bisect_right(end_times, current_interval[0])\n                \n                # Calculate the new weight and path if we take the current interval\n                new_weight = dp[k - 1][j][0] + current_weight\n                new_path = dp[k - 1][j][1] + [current_index]\n                \n                # Update dp[k][i] if taking the current interval gives a better result\n                if new_weight > dp[k][i][0] or (new_weight == dp[k][i][0] and new_path < dp[k][i][1]):\n                    dp[k][i] = (new_weight, new_path)\n        \n        # Find the maximum weight with at most 4 intervals\n        max_weight, best_path = max(dp[4])\n        \n        # Return the lexicographically smallest path with the maximum weight\n        return sorted(best_path)",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Your previous attempt at this programming problem failed the public example tests.\n\n## Problem\n# Problem: maximum-score-of-non-overlapping-intervals\n\nYou are given a 2D integer array intervals, where intervals[i] = [l_i, r_i, weight_i]. Interval i starts at position l_i and ends at r_i, and has a weight of weight_i. You can choose up to 4 non-overlapping intervals. The score of the chosen intervals is defined as the total sum of their weights.\nReturn the lexicographically smallest array of at most 4 indices from intervals with maximum score, representing your choice of non-overlapping intervals.\nTwo intervals are said to be non-overlapping if they do not share any points. In particular, intervals sharing a left or right boundary are considered overlapping.\nAn array a is lexicographically smaller than an array b if in the first position where a and b differ, array a has an element that is less than the corresponding element in b.\nIf the first min(a.length, b.length) elements do not differ, then the shorter array is the lexicographically smaller one.\n \nExample 1:\n\nInput: intervals = [[1,3,2],[4,5,2],[1,5,5],[6,9,3],[6,7,1],[8,9,1]]\nOutput: [2,3]\nExplanation:\nYou can choose the intervals with indices 2, and 3 with respective weights of 5, and 3.\n\nExample 2:\n\nInput: intervals = [[5,8,1],[6,7,7],[4,7,3],[9,10,6],[7,8,2],[11,14,3],[3,5,5]]\nOutput: [1,3,5,6]\nExplanation:\nYou can choose the intervals with indices 1, 3, 5, and 6 with respective weights of 7, 6, 3, and 5.\n\n \nConstraints:\n\n1 <= intevals.length <= 5 * 10^4\nintervals[i].length == 3\nintervals[i] = [l_i, r_i, weight_i]\n1 <= l_i <= r_i <= 10^9\n1 <= weight_i <= 10^9\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def maximumWeight(self, intervals: List[List[int]]) -> List[int]:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.\n\n## Your previous code\n```python\nfrom typing import List\nimport bisect\n\nclass Solution:\n    def maximumWeight(self, intervals: List[List[int]]) -> List[int]:\n        # Sort intervals by end time, and by start time if end times are the same\n        sorted_intervals = sorted(enumerate(intervals), key=lambda x: (x[1][1], x[1][0]))\n        \n        # Create a list of end times for binary search\n        end_times = [interval[1] for _, interval in sorted_intervals]\n        \n        # dp[k][i] will store the maximum weight we can get using at most k intervals up to index i\n        # and the path (indices) to achieve this weight\n        n = len(sorted_intervals)\n        dp = [[(0, []) for _ in range(n + 1)] for _ in range(5)]\n        \n        for k in range(1, 5):  # We want at most 4 intervals\n            for i in range(1, n + 1):\n                # Option 1: Do not take the current interval\n                dp[k][i] = dp[k][i - 1]\n                \n                # Option 2: Take the current interval\n                current_index, (_, current_interval) = sorted_intervals[i - 1]\n                current_weight = current_interval[2]\n                \n                # Find the last non-overlapping interval using binary search\n                j = bisect.bisect_right(end_times, current_interval[0])\n                \n                # Calculate the new weight and path if we take the current interval\n                new_weight = dp[k - 1][j][0] + current_weight\n                new_path = dp[k - 1][j][1] + [current_index]\n                \n                # Update dp[k][i] if taking the current interval gives a better result\n                if new_weight > dp[k][i][0] or (new_weight == dp[k][i][0] and new_path < dp[k][i][1]):\n                    dp[k][i] = (new_weight, new_path)\n        \n        # Find the maximum weight with at most 4 intervals\n        max_weight, best_path = max(dp[4])\n        \n        # Return the lexicographically smallest path with the maximum weight\n        return sorted(best_path)\n```\n\n## Test feedback\nPassed 0/2 public tests. First failing test:\ninput:\n[[1, 3, 2], [4, 5, 2], [1, 5, 5], [6, 9, 3], [6, 7, 1], [8, 9, 1]]\nexpected: [2, 3]\nerror:\nFile \"solution.py\", line 60, in maximumWeight\n    current_index, (_, current_interval) = sorted_intervals[i - 1]\n                   ^^^^^^^^^^^^^^^^^^^^^\nValueError: too many values to unpack (expected 2)\n\nFix the code. Output ONLY a complete `class Solution:` definition in a single ```python``` code block, with the method exactly as declared in the starter code."
+          }
+        ],
+        "raw_response": "```python\nfrom typing import List\nimport bisect\n\nclass Solution:\n    def maximumWeight(self, intervals: List[List[int]]) -> List[int]:\n        # Sort intervals by end time, and by start time if end times are the same\n        sorted_intervals = sorted(enumerate(intervals), key=lambda x: (x[1][1], x[1][0]))\n        \n        # Create a list of end times for binary search\n        end_times = [interval[1] for _, interval in sorted_intervals]\n        \n        # dp[k][i] will store the maximum weight we can get using at most k intervals up to index i\n        # and the path (indices) to achieve this weight\n        n = len(sorted_intervals)\n        dp = [[(0, []) for _ in range(n + 1)] for _ in range(5)]\n        \n        for k in range(1, 5):  # We want at most 4 intervals\n            for i in range(1, n + 1):\n                # Option 1: Do not take the current interval\n                dp[k][i] = dp[k][i - 1]\n                \n                # Option 2: Take the current interval\n                current_index, current_interval = sorted_intervals[i - 1]\n                current_weight = current_interval[2]\n                \n                # Find the last non-overlapping interval using binary search\n                j = bisect.bisect_right(end_times, current_interval[0])\n                \n                # Calculate the new weight and path if we take the current interval\n                new_weight = dp[k - 1][j][0] + current_weight\n                new_path = dp[k - 1][j][1] + [current_index]\n                \n                # Update dp[k][i] if taking the current interval gives a better result\n                if new_weight > dp[k][i][0] or (new_weight == dp[k][i][0] and new_path < dp[k][i][1]):\n                    dp[k][i] = (new_weight, new_path)\n        \n        # Find the maximum weight with at most 4 intervals\n        max_weight, best_path = max(dp[4])\n        \n        # Return the lexicographically smallest path with the maximum weight\n        return sorted(best_path)\n```",
+        "model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+        "requested_model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+        "usage": {
+          "prompt_tokens": 1253,
+          "total_tokens": 1728,
+          "completion_tokens": 475,
+          "completion_tokens_details": null
+        },
+        "latency_seconds": 25.597625453000006,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.7,
+          "max_tokens": 4000,
+          "seed": 239
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-9599fe6f0ab67127-97b73cc7d829",
+        "system_fingerprint": "vllm-0.34.0-0d2b3c7d",
+        "provider_response_id": "chatcmpl-9599fe6f0ab67127"
+      },
+      "repair_context": "standard",
+      "visible_result": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 2/2 tests.",
+        "candidate_error_type": null,
+        "n_passed": 2,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.08681824999999321
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "generate",
+      "seed": 238,
+      "status": "completed",
+      "version": 0
+    },
+    {
+      "action": "test",
+      "version": 0,
+      "status": "completed",
+      "observation": {
+        "passed": false,
+        "status": "completed",
+        "feedback": "Passed 0/2 public tests. First failing test:\ninput:\n[[1, 3, 2], [4, 5, 2], [1, 5, 5], [6, 9, 3], [6, 7, 1], [8, 9, 1]]\nexpected: [2, 3]\nerror:\nFile \"solution.py\", line 60, in maximumWeight\n    current_index, (_, current_interval) = sorted_intervals[i - 1]\n                   ^^^^^^^^^^^^^^^^^^^^^\nValueError: too many values to unpack (expected 2)",
+        "candidate_error_type": "LCBTestFailure",
+        "n_passed": 0,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.13997239900001546
+      }
+    },
+    {
+      "action": "debug",
+      "parent_version": 0,
+      "parent_code_sha256": "e80919da3ff43c4d9a0804ec79660622993d9cec54c7fb01bdbe90d4054ae18a",
+      "seed": 239,
+      "repair_context": "standard",
+      "status": "completed",
+      "version": 1
+    },
+    {
+      "action": "test",
+      "version": 1,
+      "status": "completed",
+      "observation": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 2/2 tests.",
+        "candidate_error_type": null,
+        "n_passed": 2,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.08681824999999321
+      }
+    }
+  ],
+  "parent_checkpoint": null,
+  "calibration_probe": false,
+  "final_version": 1,
+  "stop_reason": "visible_pass"
+}

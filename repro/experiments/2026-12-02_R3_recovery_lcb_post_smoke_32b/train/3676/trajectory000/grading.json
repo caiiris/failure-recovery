@@ -1,0 +1,62 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING_GRADING_ONLY",
+  "status": "complete",
+  "split": "train",
+  "task_id": "3676",
+  "trajectory_sha256": "f90c18c7b5e2d3537bf73b9ca8d9625fde0198912e7e55b9d2e6eacd9fccddaa",
+  "label_protocol": "visible_and_withheld_v1",
+  "correctness_definition": "passes_visible_and_withheld_tests",
+  "primary_outcome": "passes_all_available_assertions",
+  "visible_tests_sha256": "2ba6be0f3fc7b5c346cfdc7aac0ecdd746c8582d6d83309e2da7cdcbf646dab8",
+  "hidden_tests_sha256": "dbea6c6ef8c69b3f5445cebbcb6973fcbba46aba39b470f147e63751c357f86a",
+  "final_tests_sha256": "ee68734df231135aef597d6243e900205d289d040ef989ba91e02e493f41ded0",
+  "versions": [
+    {
+      "version": 0,
+      "code_sha256": "ffd13c4b18af57a21bad86caeae1d6976358edae5f1433d5ef61ae93861d0928",
+      "result": {
+        "passed": true,
+        "passes_all_available_assertions": true,
+        "status": "completed",
+        "visible_result": {
+          "passed": true,
+          "status": "completed",
+          "feedback": "Passed 3/3 tests.",
+          "candidate_error_type": null,
+          "n_passed": 3,
+          "n_total": 3,
+          "test_statuses": [
+            "completed",
+            "completed",
+            "completed"
+          ],
+          "seconds": 0.3192337130000169
+        },
+        "withheld_result": {
+          "passed": true,
+          "status": "completed",
+          "feedback": "Passed 12/12 tests.",
+          "candidate_error_type": null,
+          "n_passed": 12,
+          "n_total": 12,
+          "test_statuses": [
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ],
+          "seconds": 1.334349186000054
+        },
+        "seconds": 1.653582899000071
+      }
+    }
+  ]
+}

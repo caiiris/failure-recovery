@@ -1,0 +1,159 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "checkpoint_branch",
+  "task_id": "3644",
+  "split": "train",
+  "seed": 1001138,
+  "problem": {
+    "task_id": "3644",
+    "prompt": "# Problem: minimum-positive-sum-subarray\n\nYou are given an integer array nums and two integers l and r. Your task is to find the minimum sum of a subarray whose size is between l and r (inclusive) and whose sum is greater than 0.\nReturn the minimum sum of such a subarray. If no such subarray exists, return -1.\nA subarray is a contiguous non-empty sequence of elements within an array.\n \nExample 1:\n\nInput: nums = [3, -2, 1, 4], l = 2, r = 3\nOutput: 1\nExplanation:\nThe subarrays of length between l = 2 and r = 3 where the sum is greater than 0 are:\n\n[3, -2] with a sum of 1\n[1, 4] with a sum of 5\n[3, -2, 1] with a sum of 2\n[-2, 1, 4] with a sum of 3\n\nOut of these, the subarray [3, -2] has a sum of 1, which is the smallest positive sum. Hence, the answer is 1.\n\nExample 2:\n\nInput: nums = [-2, 2, -3, 1], l = 2, r = 3\nOutput: -1\nExplanation:\nThere is no subarray of length between l and r that has a sum greater than 0. So, the answer is -1.\n\nExample 3:\n\nInput: nums = [1, 2, 3, 4], l = 2, r = 4\nOutput: 3\nExplanation:\nThe subarray [1, 2] has a length of 2 and the minimum sum greater than 0. So, the answer is 3.\n\n \nConstraints:\n\n1 <= nums.length <= 100\n1 <= l <= r <= nums.length\n-1000 <= nums[i] <= 1000\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def minimumSumSubarray(self, nums: List[int], l: int, r: int) -> int:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.",
+    "entry_point": "minimumSumSubarray",
+    "visible_tests": [
+      "lcb_test('3644', 'public', 0)",
+      "lcb_test('3644', 'public', 1)",
+      "lcb_test('3644', 'public', 2)"
+    ],
+    "split": "train",
+    "benchmark": "livecodebench_leetcode_all_v1-v6_after_2024-11-12",
+    "source": "livecodebench/code_generation_lite@0fe84c3912ea0c4d4a78037083943e8f0c4dd505"
+  },
+  "max_repairs": 1,
+  "requested_model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+  "decoding": {
+    "temperature": 0.7,
+    "max_tokens": 4000
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "from typing import List\n\nclass Solution:\n    def minimumSumSubarray(self, nums: List[int], l: int, r: int) -> int:\n        min_sum = float('inf')\n        found = False\n        \n        for start in range(len(nums)):\n            current_sum = 0\n            for end in range(start, len(nums)):\n                current_sum += nums[end]\n                subarray_length = end - start + 1\n                if l <= subarray_length <= r and current_sum > 0:\n                    min_sum = min(min_sum, current_sum)\n                    found = True\n        \n        return min_sum if found else -1",
+      "code_sha256": "5751fcd1aaa73dcd15daef55dfb0076b6e17371933417f83042b697d0ec3dd9f",
+      "parent_version": null,
+      "parent_code_sha256": "5751fcd1aaa73dcd15daef55dfb0076b6e17371933417f83042b697d0ec3dd9f",
+      "action": "restore_checkpoint",
+      "seed": null,
+      "call": null,
+      "repair_context": null,
+      "visible_result": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 3/3 tests.",
+        "candidate_error_type": null,
+        "n_passed": 3,
+        "n_total": 3,
+        "test_statuses": [
+          "completed",
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.1399542139999994
+      }
+    },
+    {
+      "version": 1,
+      "code": "from typing import List\n\nclass Solution:\n    def minimumSumSubarray(self, nums: List[int], l: int, r: int) -> int:\n        min_sum = float('inf')\n        found = False\n        \n        for start in range(len(nums)):\n            current_sum = 0\n            for end in range(start, len(nums)):\n                current_sum += nums[end]\n                subarray_length = end - start + 1\n                if l <= subarray_length <= r and current_sum > 0:\n                    min_sum = min(min_sum, current_sum)\n                    found = True\n        \n        return min_sum if found else -1",
+      "code_sha256": "5751fcd1aaa73dcd15daef55dfb0076b6e17371933417f83042b697d0ec3dd9f",
+      "parent_version": 0,
+      "parent_code_sha256": "5751fcd1aaa73dcd15daef55dfb0076b6e17371933417f83042b697d0ec3dd9f",
+      "action": "debug",
+      "seed": 1001139,
+      "call": {
+        "code": "from typing import List\n\nclass Solution:\n    def minimumSumSubarray(self, nums: List[int], l: int, r: int) -> int:\n        min_sum = float('inf')\n        found = False\n        \n        for start in range(len(nums)):\n            current_sum = 0\n            for end in range(start, len(nums)):\n                current_sum += nums[end]\n                subarray_length = end - start + 1\n                if l <= subarray_length <= r and current_sum > 0:\n                    min_sum = min(min_sum, current_sum)\n                    found = True\n        \n        return min_sum if found else -1",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Your previous attempt at this programming problem failed the public example tests.\n\n## Problem\n# Problem: minimum-positive-sum-subarray\n\nYou are given an integer array nums and two integers l and r. Your task is to find the minimum sum of a subarray whose size is between l and r (inclusive) and whose sum is greater than 0.\nReturn the minimum sum of such a subarray. If no such subarray exists, return -1.\nA subarray is a contiguous non-empty sequence of elements within an array.\n \nExample 1:\n\nInput: nums = [3, -2, 1, 4], l = 2, r = 3\nOutput: 1\nExplanation:\nThe subarrays of length between l = 2 and r = 3 where the sum is greater than 0 are:\n\n[3, -2] with a sum of 1\n[1, 4] with a sum of 5\n[3, -2, 1] with a sum of 2\n[-2, 1, 4] with a sum of 3\n\nOut of these, the subarray [3, -2] has a sum of 1, which is the smallest positive sum. Hence, the answer is 1.\n\nExample 2:\n\nInput: nums = [-2, 2, -3, 1], l = 2, r = 3\nOutput: -1\nExplanation:\nThere is no subarray of length between l and r that has a sum greater than 0. So, the answer is -1.\n\nExample 3:\n\nInput: nums = [1, 2, 3, 4], l = 2, r = 4\nOutput: 3\nExplanation:\nThe subarray [1, 2] has a length of 2 and the minimum sum greater than 0. So, the answer is 3.\n\n \nConstraints:\n\n1 <= nums.length <= 100\n1 <= l <= r <= nums.length\n-1000 <= nums[i] <= 1000\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def minimumSumSubarray(self, nums: List[int], l: int, r: int) -> int:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.\n\n## Your previous code\n```python\nfrom typing import List\n\nclass Solution:\n    def minimumSumSubarray(self, nums: List[int], l: int, r: int) -> int:\n        min_sum = float('inf')\n        found = False\n        \n        for start in range(len(nums)):\n            current_sum = 0\n            for end in range(start, len(nums)):\n                current_sum += nums[end]\n                subarray_length = end - start + 1\n                if l <= subarray_length <= r and current_sum > 0:\n                    min_sum = min(min_sum, current_sum)\n                    found = True\n        \n        return min_sum if found else -1\n```\n\n## Test feedback\nPassed 3/3 tests.\n\nFix the code. Output ONLY a complete `class Solution:` definition in a single ```python``` code block, with the method exactly as declared in the starter code."
+          }
+        ],
+        "raw_response": "```python\nfrom typing import List\n\nclass Solution:\n    def minimumSumSubarray(self, nums: List[int], l: int, r: int) -> int:\n        min_sum = float('inf')\n        found = False\n        \n        for start in range(len(nums)):\n            current_sum = 0\n            for end in range(start, len(nums)):\n                current_sum += nums[end]\n                subarray_length = end - start + 1\n                if l <= subarray_length <= r and current_sum > 0:\n                    min_sum = min(min_sum, current_sum)\n                    found = True\n        \n        return min_sum if found else -1\n```\n\nIt appears that your previous code is correct based on the test feedback you provided, which indicates that it passed all 3 tests. If there was a specific issue or additional test case that failed, please provide more details. Otherwise, the code you provided should work correctly for the given problem constraints.",
+        "model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+        "requested_model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+        "usage": {
+          "prompt_tokens": 755,
+          "total_tokens": 951,
+          "completion_tokens": 196,
+          "completion_tokens_details": null
+        },
+        "latency_seconds": 11.80821734700001,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.7,
+          "max_tokens": 4000,
+          "seed": 1001139
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-ac1850d25bac043d-9914049c9b89",
+        "system_fingerprint": "vllm-0.34.0-0d2b3c7d",
+        "provider_response_id": "chatcmpl-ac1850d25bac043d"
+      },
+      "repair_context": "standard",
+      "visible_result": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 3/3 tests.",
+        "candidate_error_type": null,
+        "n_passed": 3,
+        "n_total": 3,
+        "test_statuses": [
+          "completed",
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.12964153800001554
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "restore_checkpoint",
+      "version": 0,
+      "status": "completed",
+      "parent": {
+        "trajectory": "trajectory000/trajectory.json",
+        "task_id": "3644",
+        "version": 0,
+        "code_sha256": "5751fcd1aaa73dcd15daef55dfb0076b6e17371933417f83042b697d0ec3dd9f"
+      }
+    },
+    {
+      "action": "debug",
+      "parent_version": 0,
+      "parent_code_sha256": "5751fcd1aaa73dcd15daef55dfb0076b6e17371933417f83042b697d0ec3dd9f",
+      "seed": 1001139,
+      "repair_context": "standard",
+      "status": "completed",
+      "version": 1
+    },
+    {
+      "action": "test",
+      "version": 1,
+      "status": "completed",
+      "observation": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 3/3 tests.",
+        "candidate_error_type": null,
+        "n_passed": 3,
+        "n_total": 3,
+        "test_statuses": [
+          "completed",
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.12964153800001554
+      }
+    }
+  ],
+  "parent_checkpoint": {
+    "trajectory": "trajectory000/trajectory.json",
+    "task_id": "3644",
+    "version": 0,
+    "code_sha256": "5751fcd1aaa73dcd15daef55dfb0076b6e17371933417f83042b697d0ec3dd9f"
+  },
+  "calibration_probe": true,
+  "final_version": 1,
+  "stop_reason": "visible_pass"
+}

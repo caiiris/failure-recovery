@@ -1,0 +1,112 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "independent",
+  "task_id": "3632",
+  "split": "train",
+  "seed": 838,
+  "problem": {
+    "task_id": "3632",
+    "prompt": "# Problem: button-with-longest-push-time\n\nYou are given a 2D array events which represents a sequence of events where a child pushes a series of buttons on a keyboard.\nEach events[i] = [index_i, time_i] indicates that the button at index index_i was pressed at time time_i.\n\nThe array is sorted in increasing order of time.\nThe time taken to press a button is the difference in time between consecutive button presses. The time for the first button is simply the time at which it was pressed.\n\nReturn the index of the button that took the longest time to push. If multiple buttons have the same longest time, return the button with the smallest index.\n \nExample 1:\n\nInput: events = [[1,2],[2,5],[3,9],[1,15]]\nOutput: 1\nExplanation:\n\nButton with index 1 is pressed at time 2.\nButton with index 2 is pressed at time 5, so it took 5 - 2 = 3 units of time.\nButton with index 3 is pressed at time 9, so it took 9 - 5 = 4 units of time.\nButton with index 1 is pressed again at time 15, so it took 15 - 9 = 6 units of time.\n\n\nExample 2:\n\nInput: events = [[10,5],[1,7]]\nOutput: 10\nExplanation:\n\nButton with index 10 is pressed at time 5.\nButton with index 1 is pressed at time 7, so it took 7 - 5 = 2 units of time.\n\n\n \nConstraints:\n\n1 <= events.length <= 1000\nevents[i] == [index_i, time_i]\n1 <= index_i, time_i <= 10^5\nThe input is generated such that events is sorted in increasing order of time_i.\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def buttonWithLongestTime(self, events: List[List[int]]) -> int:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.",
+    "entry_point": "buttonWithLongestTime",
+    "visible_tests": [
+      "lcb_test('3632', 'public', 0)",
+      "lcb_test('3632', 'public', 1)"
+    ],
+    "split": "train",
+    "benchmark": "livecodebench_leetcode_all_v1-v6_after_2024-11-12",
+    "source": "livecodebench/code_generation_lite@0fe84c3912ea0c4d4a78037083943e8f0c4dd505"
+  },
+  "max_repairs": 3,
+  "requested_model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+  "decoding": {
+    "temperature": 0.7,
+    "max_tokens": 4000
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "from typing import List\n\nclass Solution:\n    def buttonWithLongestTime(self, events: List[List[int]]) -> int:\n        max_time = events[0][1]\n        button_index = events[0][0]\n        \n        for i in range(1, len(events)):\n            current_time = events[i][1] - events[i-1][1]\n            if current_time > max_time or (current_time == max_time and events[i][0] < button_index):\n                max_time = current_time\n                button_index = events[i][0]\n        \n        return button_index",
+      "code_sha256": "19451f018c33b4473efce2b47e08f0381c6729ff3f61a0052d6abac7d4ce2fc4",
+      "parent_version": null,
+      "parent_code_sha256": null,
+      "action": "generate",
+      "seed": 838,
+      "call": {
+        "code": "from typing import List\n\nclass Solution:\n    def buttonWithLongestTime(self, events: List[List[int]]) -> int:\n        max_time = events[0][1]\n        button_index = events[0][0]\n        \n        for i in range(1, len(events)):\n            current_time = events[i][1] - events[i-1][1]\n            if current_time > max_time or (current_time == max_time and events[i][0] < button_index):\n                max_time = current_time\n                button_index = events[i][0]\n        \n        return button_index",
+        "messages": [
+          {
+            "role": "user",
+            "content": "# Problem: button-with-longest-push-time\n\nYou are given a 2D array events which represents a sequence of events where a child pushes a series of buttons on a keyboard.\nEach events[i] = [index_i, time_i] indicates that the button at index index_i was pressed at time time_i.\n\nThe array is sorted in increasing order of time.\nThe time taken to press a button is the difference in time between consecutive button presses. The time for the first button is simply the time at which it was pressed.\n\nReturn the index of the button that took the longest time to push. If multiple buttons have the same longest time, return the button with the smallest index.\n \nExample 1:\n\nInput: events = [[1,2],[2,5],[3,9],[1,15]]\nOutput: 1\nExplanation:\n\nButton with index 1 is pressed at time 2.\nButton with index 2 is pressed at time 5, so it took 5 - 2 = 3 units of time.\nButton with index 3 is pressed at time 9, so it took 9 - 5 = 4 units of time.\nButton with index 1 is pressed again at time 15, so it took 15 - 9 = 6 units of time.\n\n\nExample 2:\n\nInput: events = [[10,5],[1,7]]\nOutput: 10\nExplanation:\n\nButton with index 10 is pressed at time 5.\nButton with index 1 is pressed at time 7, so it took 7 - 5 = 2 units of time.\n\n\n \nConstraints:\n\n1 <= events.length <= 1000\nevents[i] == [index_i, time_i]\n1 <= index_i, time_i <= 10^5\nThe input is generated such that events is sorted in increasing order of time_i.\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def buttonWithLongestTime(self, events: List[List[int]]) -> int:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments."
+          }
+        ],
+        "raw_response": "```python\nfrom typing import List\n\nclass Solution:\n    def buttonWithLongestTime(self, events: List[List[int]]) -> int:\n        max_time = events[0][1]\n        button_index = events[0][0]\n        \n        for i in range(1, len(events)):\n            current_time = events[i][1] - events[i-1][1]\n            if current_time > max_time or (current_time == max_time and events[i][0] < button_index):\n                max_time = current_time\n                button_index = events[i][0]\n        \n        return button_index\n```",
+        "model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+        "requested_model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+        "usage": {
+          "prompt_tokens": 519,
+          "total_tokens": 645,
+          "completion_tokens": 126,
+          "completion_tokens_details": null
+        },
+        "latency_seconds": 8.701593707,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.7,
+          "max_tokens": 4000,
+          "seed": 838
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-92f55b546421eb7e-7654cf972005",
+        "system_fingerprint": "vllm-0.34.0-0d2b3c7d",
+        "provider_response_id": "chatcmpl-92f55b546421eb7e"
+      },
+      "repair_context": null,
+      "visible_result": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 2/2 tests.",
+        "candidate_error_type": null,
+        "n_passed": 2,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.08694512400001031
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "generate",
+      "seed": 838,
+      "status": "completed",
+      "version": 0
+    },
+    {
+      "action": "test",
+      "version": 0,
+      "status": "completed",
+      "observation": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 2/2 tests.",
+        "candidate_error_type": null,
+        "n_passed": 2,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.08694512400001031
+      }
+    }
+  ],
+  "parent_checkpoint": null,
+  "calibration_probe": false,
+  "final_version": 0,
+  "stop_reason": "visible_pass"
+}

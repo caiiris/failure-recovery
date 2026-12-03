@@ -1,0 +1,112 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "independent",
+  "task_id": "3625",
+  "split": "train",
+  "seed": 738,
+  "problem": {
+    "task_id": "3625",
+    "prompt": "# Problem: stone-removal-game\n\nAlice and Bob are playing a game where they take turns removing stones from a pile, with Alice going first.\n\nAlice starts by removing exactly 10 stones on her first turn.\nFor each subsequent turn, each player removes exactly 1 fewer stone than the previous opponent.\n\nThe player who cannot make a move loses the game.\nGiven a positive integer n, return true if Alice wins the game and false otherwise.\n \nExample 1:\n\nInput: n = 12\nOutput: true\nExplanation:\n\nAlice removes 10 stones on her first turn, leaving 2 stones for Bob.\nBob cannot remove 9 stones, so Alice wins.\n\n\nExample 2:\n\nInput: n = 1\nOutput: false\nExplanation:\n\nAlice cannot remove 10 stones, so Alice loses.\n\n\n \nConstraints:\n\n1 <= n <= 50\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def canAliceWin(self, n: int) -> bool:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.",
+    "entry_point": "canAliceWin",
+    "visible_tests": [
+      "lcb_test('3625', 'public', 0)",
+      "lcb_test('3625', 'public', 1)"
+    ],
+    "split": "train",
+    "benchmark": "livecodebench_leetcode_all_v1-v6_after_2024-11-12",
+    "source": "livecodebench/code_generation_lite@0fe84c3912ea0c4d4a78037083943e8f0c4dd505"
+  },
+  "max_repairs": 3,
+  "requested_model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+  "decoding": {
+    "temperature": 0.7,
+    "max_tokens": 4000
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "class Solution:\n    def canAliceWin(self, n: int) -> bool:\n        if n < 10:\n            return False\n        \n        stones_left = n - 10\n        last_stones_removed = 9\n        is_alice_turn = False  # Bob's turn after Alice's first move\n        \n        while stones_left > 0:\n            if last_stones_removed == 0:\n                break\n            \n            if is_alice_turn:\n                if stones_left >= last_stones_removed:\n                    stones_left -= last_stones_removed\n                    last_stones_removed -= 1\n                else:\n                    break\n            else:\n                if stones_left >= last_stones_removed:\n                    stones_left -= last_stones_removed\n                    last_stones_removed -= 1\n                else:\n                    break\n            \n            is_alice_turn = not is_alice_turn\n        \n        return not is_alice_turn",
+      "code_sha256": "a4fc1c7171c75c1a89e8a56b6a1c35b3ff40a0cff626bc1b137be89b6574993b",
+      "parent_version": null,
+      "parent_code_sha256": null,
+      "action": "generate",
+      "seed": 738,
+      "call": {
+        "code": "class Solution:\n    def canAliceWin(self, n: int) -> bool:\n        if n < 10:\n            return False\n        \n        stones_left = n - 10\n        last_stones_removed = 9\n        is_alice_turn = False  # Bob's turn after Alice's first move\n        \n        while stones_left > 0:\n            if last_stones_removed == 0:\n                break\n            \n            if is_alice_turn:\n                if stones_left >= last_stones_removed:\n                    stones_left -= last_stones_removed\n                    last_stones_removed -= 1\n                else:\n                    break\n            else:\n                if stones_left >= last_stones_removed:\n                    stones_left -= last_stones_removed\n                    last_stones_removed -= 1\n                else:\n                    break\n            \n            is_alice_turn = not is_alice_turn\n        \n        return not is_alice_turn",
+        "messages": [
+          {
+            "role": "user",
+            "content": "# Problem: stone-removal-game\n\nAlice and Bob are playing a game where they take turns removing stones from a pile, with Alice going first.\n\nAlice starts by removing exactly 10 stones on her first turn.\nFor each subsequent turn, each player removes exactly 1 fewer stone than the previous opponent.\n\nThe player who cannot make a move loses the game.\nGiven a positive integer n, return true if Alice wins the game and false otherwise.\n \nExample 1:\n\nInput: n = 12\nOutput: true\nExplanation:\n\nAlice removes 10 stones on her first turn, leaving 2 stones for Bob.\nBob cannot remove 9 stones, so Alice wins.\n\n\nExample 2:\n\nInput: n = 1\nOutput: false\nExplanation:\n\nAlice cannot remove 10 stones, so Alice loses.\n\n\n \nConstraints:\n\n1 <= n <= 50\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def canAliceWin(self, n: int) -> bool:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments."
+          }
+        ],
+        "raw_response": "```python\nclass Solution:\n    def canAliceWin(self, n: int) -> bool:\n        if n < 10:\n            return False\n        \n        stones_left = n - 10\n        last_stones_removed = 9\n        is_alice_turn = False  # Bob's turn after Alice's first move\n        \n        while stones_left > 0:\n            if last_stones_removed == 0:\n                break\n            \n            if is_alice_turn:\n                if stones_left >= last_stones_removed:\n                    stones_left -= last_stones_removed\n                    last_stones_removed -= 1\n                else:\n                    break\n            else:\n                if stones_left >= last_stones_removed:\n                    stones_left -= last_stones_removed\n                    last_stones_removed -= 1\n                else:\n                    break\n            \n            is_alice_turn = not is_alice_turn\n        \n        return not is_alice_turn\n```",
+        "model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+        "requested_model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+        "usage": {
+          "prompt_tokens": 305,
+          "total_tokens": 495,
+          "completion_tokens": 190,
+          "completion_tokens_details": null
+        },
+        "latency_seconds": 13.411105083000024,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.7,
+          "max_tokens": 4000,
+          "seed": 738
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-8630b1a7561a0d27-f6c1bc3be9ee",
+        "system_fingerprint": "vllm-0.34.0-0d2b3c7d",
+        "provider_response_id": "chatcmpl-8630b1a7561a0d27"
+      },
+      "repair_context": null,
+      "visible_result": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 2/2 tests.",
+        "candidate_error_type": null,
+        "n_passed": 2,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.08581582700000467
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "generate",
+      "seed": 738,
+      "status": "completed",
+      "version": 0
+    },
+    {
+      "action": "test",
+      "version": 0,
+      "status": "completed",
+      "observation": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 2/2 tests.",
+        "candidate_error_type": null,
+        "n_passed": 2,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.08581582700000467
+      }
+    }
+  ],
+  "parent_checkpoint": null,
+  "calibration_probe": false,
+  "final_version": 0,
+  "stop_reason": "visible_pass"
+}

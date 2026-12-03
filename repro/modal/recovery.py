@@ -28,7 +28,7 @@ from pathlib import Path
 
 import modal
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parent.parent.parent  # inside the container this resolves to /, unused there
 MODEL = "Qwen/Qwen2.5-Coder-32B-Instruct"
 PORT = 8000
 
@@ -41,7 +41,7 @@ image = (
     .uv_pip_install("vllm==0.34.0", "numpy", "scipy", "pandas", "datasets", "huggingface-hub",
                     "openai", "requests", "tqdm", "pyyaml", "matplotlib", "pytest")
     .env({"HF_HOME": "/hf", "HF_HUB_OFFLINE": "1"})
-    .add_local_dir(ROOT / "repro", "/proj/repro", ignore=["data", "**/__pycache__"])
+    .add_local_dir(ROOT / "repro", "/proj/repro", ignore=["data", "experiments", "**/__pycache__"])
     .add_local_dir(ROOT / "src", "/proj/src", ignore=["**/__pycache__"])
     .add_local_dir(ROOT / "scripts", "/proj/scripts", ignore=["**/__pycache__"])
     .add_local_dir(ROOT / "data/fixtures", "/proj/data/fixtures")
@@ -86,7 +86,7 @@ def run(dataset: str = "lcb_post", stage: str = "all", n_train: int = 0, n_eval:
     adapter = [sys.executable, "-m", "repro.adapters.run"]
     model = ["--model", MODEL, "--base-url", f"http://127.0.0.1:{PORT}/v1",
              "--workers", workers, "--max-repairs", max_repairs]
-    stages = ["collect", "fit", "evaluate"] if stage == "all" else [stage]
+    stages = ["collect", "fit", "evaluate"] if stage == "all" else stage.split(",")
     vllm = start_vllm(out_dir / "logs" / "vllm.log") if {"collect", "evaluate"} & set(stages) else None
     try:
         if "collect" in stages:

@@ -1,0 +1,107 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING_GRADING_ONLY",
+  "status": "complete",
+  "split": "train",
+  "task_id": "3632",
+  "trajectory_sha256": "f312a6284fc52dddfcff8f31ad634566073042471d62b4d5f99fa8f985f03bda",
+  "label_protocol": "visible_and_withheld_v1",
+  "correctness_definition": "passes_visible_and_withheld_tests",
+  "primary_outcome": "passes_all_available_assertions",
+  "visible_tests_sha256": "3a3f5cf3c83756fa1c6fef04f97a92bfe70bceb2295eea791fa10bcb8c3e83c9",
+  "hidden_tests_sha256": "b31efcf34deda67566a918f7a56c1f982826a0f5c9be8aeb463d7f6a002136dc",
+  "final_tests_sha256": "6e7bdc03591797243d8dc7d90493e92b0c098a3908908cb631c6dffe58643834",
+  "versions": [
+    {
+      "version": 0,
+      "code_sha256": "19451f018c33b4473efce2b47e08f0381c6729ff3f61a0052d6abac7d4ce2fc4",
+      "result": {
+        "passed": true,
+        "passes_all_available_assertions": true,
+        "status": "completed",
+        "visible_result": {
+          "passed": true,
+          "status": "completed",
+          "feedback": "Passed 2/2 tests.",
+          "candidate_error_type": null,
+          "n_passed": 2,
+          "n_total": 2,
+          "test_statuses": [
+            "completed",
+            "completed"
+          ],
+          "seconds": 0.15121190699994713
+        },
+        "withheld_result": {
+          "passed": true,
+          "status": "completed",
+          "feedback": "Passed 12/12 tests.",
+          "candidate_error_type": null,
+          "n_passed": 12,
+          "n_total": 12,
+          "test_statuses": [
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ],
+          "seconds": 1.0281217470000001
+        },
+        "seconds": 1.1793336539999473
+      }
+    },
+    {
+      "version": 1,
+      "code_sha256": "19451f018c33b4473efce2b47e08f0381c6729ff3f61a0052d6abac7d4ce2fc4",
+      "result": {
+        "passed": true,
+        "passes_all_available_assertions": true,
+        "status": "completed",
+        "visible_result": {
+          "passed": true,
+          "status": "completed",
+          "feedback": "Passed 2/2 tests.",
+          "candidate_error_type": null,
+          "n_passed": 2,
+          "n_total": 2,
+          "test_statuses": [
+            "completed",
+            "completed"
+          ],
+          "seconds": 0.1865188860000444
+        },
+        "withheld_result": {
+          "passed": true,
+          "status": "completed",
+          "feedback": "Passed 12/12 tests.",
+          "candidate_error_type": null,
+          "n_passed": 12,
+          "n_total": 12,
+          "test_statuses": [
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ],
+          "seconds": 0.9761917829999902
+        },
+        "seconds": 1.1627106690000346
+      }
+    }
+  ]
+}

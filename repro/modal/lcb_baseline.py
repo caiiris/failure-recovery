@@ -73,3 +73,13 @@ def run(n: int = 207, key: str = "qwen25_32b", out: str = "/results/lcb_medium_3
         subprocess.run(["bash", "repro/run/lcb_pipeline.sh"], cwd="/proj", env=env, check=True)
     finally:
         res_vol.commit()
+
+
+@app.function(cpu=1, memory=2048, timeout=600, retries=0, secrets=wandb_secrets())
+def summary(gen_dir: str, run_id: str, note: str = ""):
+    """Re-attach local results (mounted from repro/) to an existing wandb run, e.g. after a regrade:
+    modal run repro/modal/lcb_baseline.py::summary --gen-dir repro/experiments/<run>/qwen25_32b --run-id <id>"""
+    if not os.environ.get("WANDB_API_KEY"):
+        raise SystemExit("no wandb secret")
+    env = {**os.environ, "WANDB_PROJECT": "failure-recovery", "WANDB_RUN_ID": run_id, "SUMMARY_NOTE": note}
+    subprocess.run(["python", "-m", "repro.run.wandb_summary", f"/proj/{gen_dir}"], cwd="/proj", env=env, check=True)

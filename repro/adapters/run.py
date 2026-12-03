@@ -65,6 +65,42 @@ from run_real import grade_submission, rotated_policy_order, run_trajectory, sav
 
 ADAPTER_DIR = Path(__file__).resolve().parent
 
+# Cost columns in paper units, R = 100 (INTEGRATION.md section 3, "Decision"). "tara" is her
+# own vector x5; her planner is scale-invariant, so it runs with her unscaled defaults.
+COST_COLUMNS = {
+    "fast": {"reward": 100.0, "verify": 5.0, "test": 1.0, "model_call": 10.0, "rollback": 0.0, "give_up": True},
+    "slow": {"reward": 100.0, "verify": 90.0, "test": 2.0, "model_call": 10.0, "rollback": 0.0, "give_up": True},
+    "tara": {"reward": 100.0, "verify": 50.0, "test": 2.0, "model_call": 4.5, "rollback": 2.75, "give_up": False},
+}
+
+
+def cost_priors(column: str) -> dict:
+    """Priors cost fields for a column. fast/slow need Tara's reward/verify_cost/allow_give_up
+    fields (repro/patches/0001-cost-vector-and-give-up.patch)."""
+    if column == "tara":
+        return {}
+    if "reward" not in Priors.__dataclass_fields__:
+        sys.exit(f"--costs {column} needs src/real_policies.py with reward, verify_cost and allow_give_up "
+                 "(repro/patches/0001-cost-vector-and-give-up.patch, for Tara to review)")
+    c = COST_COLUMNS[column]
+    return {"reward": c["reward"], "verify_cost": c["verify"], "test_cost": c["test"], "debug_cost": c["model_call"],
+            "rollback_cost": c["rollback"], "allow_give_up": c["give_up"]}
+
+
+def paper_utility(trace: dict, correct: bool, column: str) -> dict:
+    """Per-problem utility in paper units: R if submitted and correct, minus C_ver if submitted,
+    minus the column's price of every action taken. The first generation is free."""
+    c = COST_COLUMNS[column]
+    price = {"test": c["test"], "debug": c["model_call"], "rollback": c["rollback"]}
+    actions = [e["action"] for e in trace["events"] if e.get("status") == "completed"]
+    unknown = sorted(set(actions) - set(price))
+    if unknown:
+        raise ValueError(f"no price for actions {unknown} in column {column}")
+    submitted = not trace.get("gave_up", False)
+    spent = sum(price[a] for a in actions)
+    return {"cost_column": column, "submitted": submitted, "correct": correct, "action_cost": spent,
+            "utility": c["reward"] * (submitted and correct) - c["verify"] * submitted - spent}
+
 
 def now_id() -> str:
     return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
@@ -233,10 +269,10 @@ def cmd_evaluate(args):
         if priors_metadata.get("sandbox") != sandbox_meta:
             sys.exit("Fitted model and evaluation must use the same runner settings")
         priors = Priors(**parameters, human_cost=args.human_cost, human_reliability=args.human_reliability,
-                        allow_human=False, max_repairs=args.max_repairs)
+                        allow_human=False, max_repairs=args.max_repairs, **cost_priors(args.costs))
     elif args.allow_assumed_priors:
         priors = Priors(human_cost=args.human_cost, human_reliability=args.human_reliability,
-                        max_repairs=args.max_repairs)
+                        max_repairs=args.max_repairs, **cost_priors(args.costs))
     else:
         sys.exit("evaluate needs --fitted-model (or --allow-assumed-priors for an uncalibrated pilot)")
 
@@ -257,7 +293,8 @@ def cmd_evaluate(args):
                 "resource_limits": {"max_actions_per_policy": args.max_actions,
                                     "max_repair_calls_per_policy": args.max_repairs,
                                     "max_output_tokens_per_call": agent.max_tokens},
-                "adapter": "repro.adapters.run evaluate", "stopped_after_error": False}
+                "adapter": "repro.adapters.run evaluate", "stopped_after_error": False,
+                "cost_column": {"name": args.costs, **COST_COLUMNS[args.costs]}}
     save_json(run_dir / "manifest.json", manifest)
 
     def evaluate_one(item):
@@ -280,7 +317,9 @@ def cmd_evaluate(args):
                                        directory, initial, initial_path.name, priors_metadata)
                 withheld = load_hidden_tests(hidden, {qid})[qid]
                 score = grade_submission(trace, withheld, sandbox, directory)
-                print(qid, policy, "correct=", score["final"]["passed"], flush=True)
+                utility = paper_utility(trace, score["final"]["passed"], args.costs)
+                save_json(directory / "utility.json", {"task_id": qid, "policy": policy, "repeat": repeat, **utility})
+                print(qid, policy, "correct=", score["final"]["passed"], "utility=", utility["utility"], flush=True)
 
     errors = parallel(evaluate_one, [(t["task_id"], i, t) for i, t in enumerate(tasks)], args.workers)
     manifest.update(status="error" if errors else "complete", stopped_after_error=bool(errors), task_errors=errors)
@@ -369,6 +408,8 @@ def main():
     s.add_argument("--seed", type=int, default=1238)
     s.add_argument("--policies", nargs="+", choices=POLICIES, default=["fixed_retry", "one_step_voi", "pomdp"])
     s.add_argument("--repeats", type=int, default=1)
+    s.add_argument("--costs", choices=sorted(COST_COLUMNS), default="tara",
+                   help="cost column, paper units (INTEGRATION.md section 3); fast/slow need Tara's patch")
     s.add_argument("--max-actions", type=int, default=7)
     s.add_argument("--fitted-model", type=Path)
     s.add_argument("--allow-assumed-priors", action="store_true")

@@ -1,0 +1,155 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "checkpoint_branch",
+  "task_id": "3634",
+  "split": "train",
+  "seed": 1000938,
+  "problem": {
+    "task_id": "3634",
+    "prompt": "# Problem: find-mirror-score-of-a-string\n\nYou are given a string s.\nWe define the mirror of a letter in the English alphabet as its corresponding letter when the alphabet is reversed. For example, the mirror of 'a' is 'z', and the mirror of 'y' is 'b'.\nInitially, all characters in the string s are unmarked.\nYou start with a score of 0, and you perform the following process on the string s:\n\nIterate through the string from left to right.\nAt each index i, find the closest unmarked index j such that j < i and s[j] is the mirror of s[i]. Then, mark both indices i and j, and add the value i - j to the total score.\nIf no such index j exists for the index i, move on to the next index without making any changes.\n\nReturn the total score at the end of the process.\n \nExample 1:\n\nInput: s = \"aczzx\"\nOutput: 5\nExplanation:\n\ni = 0. There is no index j that satisfies the conditions, so we skip.\ni = 1. There is no index j that satisfies the conditions, so we skip.\ni = 2. The closest index j that satisfies the conditions is j = 0, so we mark both indices 0 and 2, and then add 2 - 0 = 2 to the score.\ni = 3. There is no index j that satisfies the conditions, so we skip.\ni = 4. The closest index j that satisfies the conditions is j = 1, so we mark both indices 1 and 4, and then add 4 - 1 = 3 to the score.\n\n\nExample 2:\n\nInput: s = \"abcdef\"\nOutput: 0\nExplanation:\nFor each index i, there is no index j that satisfies the conditions.\n\n \nConstraints:\n\n1 <= s.length <= 10^5\ns consists only of lowercase English letters.\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def calculateScore(self, s: str) -> int:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.",
+    "entry_point": "calculateScore",
+    "visible_tests": [
+      "lcb_test('3634', 'public', 0)",
+      "lcb_test('3634', 'public', 1)"
+    ],
+    "split": "train",
+    "benchmark": "livecodebench_leetcode_all_v1-v6_after_2024-11-12",
+    "source": "livecodebench/code_generation_lite@0fe84c3912ea0c4d4a78037083943e8f0c4dd505"
+  },
+  "max_repairs": 1,
+  "requested_model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+  "decoding": {
+    "temperature": 0.7,
+    "max_tokens": 4000
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "class Solution:\n    def calculateScore(self, s: str) -> int:\n        mirror_map = {chr(i): chr(122 - (i - 97)) for i in range(97, 123)}\n        marked = [False] * len(s)\n        score = 0\n        \n        for i in range(len(s)):\n            if marked[i]:\n                continue\n            mirror_char = mirror_map[s[i]]\n            for j in range(i - 1, -1, -1):\n                if not marked[j] and s[j] == mirror_char:\n                    marked[i] = True\n                    marked[j] = True\n                    score += i - j\n                    break\n        \n        return score",
+      "code_sha256": "08b225f322fd975d6e53ecdcf55a90008f33530b73b742e258d02dc6eeef789e",
+      "parent_version": null,
+      "parent_code_sha256": "08b225f322fd975d6e53ecdcf55a90008f33530b73b742e258d02dc6eeef789e",
+      "action": "restore_checkpoint",
+      "seed": null,
+      "call": null,
+      "repair_context": null,
+      "visible_result": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 2/2 tests.",
+        "candidate_error_type": null,
+        "n_passed": 2,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.08301724499997931
+      }
+    },
+    {
+      "version": 1,
+      "code": "class Solution:\n    def calculateScore(self, s: str) -> int:\n        mirror_map = {chr(i): chr(122 - (i - 97)) for i in range(97, 123)}\n        last_occurrence = [-1] * 26  # To store the last occurrence of each character\n        score = 0\n        \n        for i, char in enumerate(s):\n            mirror_char = mirror_map[char]\n            mirror_index = ord(mirror_char) - ord('a')\n            \n            if last_occurrence[mirror_index] != -1:\n                j = last_occurrence[mirror_index]\n                score += i - j\n                last_occurrence[mirror_index] = -1  # Mark this occurrence as used\n            else:\n                current_index = ord(char) - ord('a')\n                last_occurrence[current_index] = i\n        \n        return score",
+      "code_sha256": "50eecd62e750d2dd38f1582d1cae9a8da6940c75d35ef1e6571cbf17c41d7b8c",
+      "parent_version": 0,
+      "parent_code_sha256": "08b225f322fd975d6e53ecdcf55a90008f33530b73b742e258d02dc6eeef789e",
+      "action": "debug",
+      "seed": 1000939,
+      "call": {
+        "code": "class Solution:\n    def calculateScore(self, s: str) -> int:\n        mirror_map = {chr(i): chr(122 - (i - 97)) for i in range(97, 123)}\n        last_occurrence = [-1] * 26  # To store the last occurrence of each character\n        score = 0\n        \n        for i, char in enumerate(s):\n            mirror_char = mirror_map[char]\n            mirror_index = ord(mirror_char) - ord('a')\n            \n            if last_occurrence[mirror_index] != -1:\n                j = last_occurrence[mirror_index]\n                score += i - j\n                last_occurrence[mirror_index] = -1  # Mark this occurrence as used\n            else:\n                current_index = ord(char) - ord('a')\n                last_occurrence[current_index] = i\n        \n        return score",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Your previous attempt at this programming problem failed the public example tests.\n\n## Problem\n# Problem: find-mirror-score-of-a-string\n\nYou are given a string s.\nWe define the mirror of a letter in the English alphabet as its corresponding letter when the alphabet is reversed. For example, the mirror of 'a' is 'z', and the mirror of 'y' is 'b'.\nInitially, all characters in the string s are unmarked.\nYou start with a score of 0, and you perform the following process on the string s:\n\nIterate through the string from left to right.\nAt each index i, find the closest unmarked index j such that j < i and s[j] is the mirror of s[i]. Then, mark both indices i and j, and add the value i - j to the total score.\nIf no such index j exists for the index i, move on to the next index without making any changes.\n\nReturn the total score at the end of the process.\n \nExample 1:\n\nInput: s = \"aczzx\"\nOutput: 5\nExplanation:\n\ni = 0. There is no index j that satisfies the conditions, so we skip.\ni = 1. There is no index j that satisfies the conditions, so we skip.\ni = 2. The closest index j that satisfies the conditions is j = 0, so we mark both indices 0 and 2, and then add 2 - 0 = 2 to the score.\ni = 3. There is no index j that satisfies the conditions, so we skip.\ni = 4. The closest index j that satisfies the conditions is j = 1, so we mark both indices 1 and 4, and then add 4 - 1 = 3 to the score.\n\n\nExample 2:\n\nInput: s = \"abcdef\"\nOutput: 0\nExplanation:\nFor each index i, there is no index j that satisfies the conditions.\n\n \nConstraints:\n\n1 <= s.length <= 10^5\ns consists only of lowercase English letters.\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def calculateScore(self, s: str) -> int:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.\n\n## Your previous code\n```python\nclass Solution:\n    def calculateScore(self, s: str) -> int:\n        mirror_map = {chr(i): chr(122 - (i - 97)) for i in range(97, 123)}\n        marked = [False] * len(s)\n        score = 0\n        \n        for i in range(len(s)):\n            if marked[i]:\n                continue\n            mirror_char = mirror_map[s[i]]\n            for j in range(i - 1, -1, -1):\n                if not marked[j] and s[j] == mirror_char:\n                    marked[i] = True\n                    marked[j] = True\n                    score += i - j\n                    break\n        \n        return score\n```\n\n## Test feedback\nPassed 2/2 tests.\n\nFix the code. Output ONLY a complete `class Solution:` definition in a single ```python``` code block, with the method exactly as declared in the starter code."
+          }
+        ],
+        "raw_response": "```python\nclass Solution:\n    def calculateScore(self, s: str) -> int:\n        mirror_map = {chr(i): chr(122 - (i - 97)) for i in range(97, 123)}\n        last_occurrence = [-1] * 26  # To store the last occurrence of each character\n        score = 0\n        \n        for i, char in enumerate(s):\n            mirror_char = mirror_map[char]\n            mirror_index = ord(mirror_char) - ord('a')\n            \n            if last_occurrence[mirror_index] != -1:\n                j = last_occurrence[mirror_index]\n                score += i - j\n                last_occurrence[mirror_index] = -1  # Mark this occurrence as used\n            else:\n                current_index = ord(char) - ord('a')\n                last_occurrence[current_index] = i\n        \n        return score\n```",
+        "model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+        "requested_model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+        "usage": {
+          "prompt_tokens": 754,
+          "total_tokens": 948,
+          "completion_tokens": 194,
+          "completion_tokens_details": null
+        },
+        "latency_seconds": 11.22781580200001,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.7,
+          "max_tokens": 4000,
+          "seed": 1000939
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-8ccad3e5a7e120c1-7083120ea4bf",
+        "system_fingerprint": "vllm-0.34.0-0d2b3c7d",
+        "provider_response_id": "chatcmpl-8ccad3e5a7e120c1"
+      },
+      "repair_context": "standard",
+      "visible_result": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 2/2 tests.",
+        "candidate_error_type": null,
+        "n_passed": 2,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.08186686199999826
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "restore_checkpoint",
+      "version": 0,
+      "status": "completed",
+      "parent": {
+        "trajectory": "trajectory000/trajectory.json",
+        "task_id": "3634",
+        "version": 0,
+        "code_sha256": "08b225f322fd975d6e53ecdcf55a90008f33530b73b742e258d02dc6eeef789e"
+      }
+    },
+    {
+      "action": "debug",
+      "parent_version": 0,
+      "parent_code_sha256": "08b225f322fd975d6e53ecdcf55a90008f33530b73b742e258d02dc6eeef789e",
+      "seed": 1000939,
+      "repair_context": "standard",
+      "status": "completed",
+      "version": 1
+    },
+    {
+      "action": "test",
+      "version": 1,
+      "status": "completed",
+      "observation": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 2/2 tests.",
+        "candidate_error_type": null,
+        "n_passed": 2,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.08186686199999826
+      }
+    }
+  ],
+  "parent_checkpoint": {
+    "trajectory": "trajectory000/trajectory.json",
+    "task_id": "3634",
+    "version": 0,
+    "code_sha256": "08b225f322fd975d6e53ecdcf55a90008f33530b73b742e258d02dc6eeef789e"
+  },
+  "calibration_probe": true,
+  "final_version": 1,
+  "stop_reason": "visible_pass"
+}

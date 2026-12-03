@@ -1,0 +1,62 @@
+{
+  "created": "20261203T054937.428814Z",
+  "tasks_dir": "/results/recovery_lcb_post_smoke_32b/tasks",
+  "requested_model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+  "decoding": {
+    "temperature": 0.7,
+    "max_tokens": 4000
+  },
+  "sandbox": {
+    "backend": "lcb_harness",
+    "harness": "lcb_prelude",
+    "per_test_timeout_s": 5,
+    "lcb_tests_sha256": "d86cd51029212c39e00b908b4add355384abed1fd57a5571020143db4fb91fc6",
+    "grader": "lcb_args_file_v1",
+    "python": "3.12.10"
+  },
+  "settings": {
+    "cmd": "collect",
+    "tasks_dir": "/results/recovery_lcb_post_smoke_32b/tasks",
+    "out": "/results/recovery_lcb_post_smoke_32b/train",
+    "base_url": "http://127.0.0.1:8000/v1",
+    "model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+    "temperature": null,
+    "max_tokens": null,
+    "timeout": 300,
+    "limit": 20,
+    "max_repairs": 3,
+    "backend": "harness",
+    "harness": "lcb_prelude",
+    "image": "cs238-python-sandbox:1",
+    "workers": 16,
+    "seed": 238,
+    "branch_checkpoints": 1,
+    "branch_selection": "all",
+    "branch_continuations": 2,
+    "branch_repairs": 1
+  },
+  "task_status": {
+    "3562": "graded",
+    "3591": "graded",
+    "3594": "graded",
+    "3620": "graded",
+    "3621": "graded",
+    "3625": "graded",
+    "3632": "graded",
+    "3634": "graded",
+    "3638": "graded",
+    "3644": "graded",
+    "3649": "graded",
+    "3651": "graded",
+    "3654": "graded",
+    "3655": "graded",
+    "3656": "graded",
+    "3657": "graded",
+    "3658": "graded",
+    "3659": "graded",
+    "3674": "graded",
+    "3676": "graded"
+  },
+  "collect_errors": {},
+  "grade_errors": {}
+}

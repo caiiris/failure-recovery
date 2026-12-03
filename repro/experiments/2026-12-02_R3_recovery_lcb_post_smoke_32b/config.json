@@ -1,0 +1,79 @@
+{
+  "id": "R3",
+  "title": "E1 smoke on Modal: collect + fit, 20 post-release train problems, Qwen-32B",
+  "date": "2026-12-02",
+  "owner": "iris",
+  "component": "recovery",
+  "status": "smoke",
+  "question": "Does the recovery job run end to end on Modal with the 32B model, and does Tara's fitter get enough support from 20 post-release training problems?",
+  "checks": "20/20 tasks collected and graded, 0 collection or grading errors; fit status minimum_support_met; repairs inspected (non-empty, 1/30 truncated, 10/30 identical to parent code)",
+  "git": {
+    "commit": "a1d629d",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    "modal run --detach repro/modal/recovery.py::run --stage collect,fit --n-train 20 --out /results/recovery_lcb_post_smoke_32b",
+    "# inside the container (repro/modal/recovery.py): adapter prepare --dataset lcb_post; collect --limit 20 --workers 16 --max-repairs 3 (twice; second pass redoes only ungraded tasks); fit train --output fit/fitted_model.json",
+    "cd /tmp && modal volume get fr-results recovery_lcb_post_smoke_32b && cp -R /tmp/recovery_lcb_post_smoke_32b/* repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/"
+  ],
+  "model": {
+    "name": "Qwen/Qwen2.5-Coder-32B-Instruct",
+    "snapshot": "381fc969f78efac66bc87ff7ddeadb7e73c218a7 (fr-hf-cache volume, same as F1)",
+    "serving": "vLLM 0.34.0, bf16, TP 1, max-model-len 16384, gpu-memory-utilization 0.95"
+  },
+  "hyperparameters": {
+    "temperature": 0.7,
+    "max_tokens": 4000,
+    "max_repairs": 3,
+    "workers": 16,
+    "seed": 238,
+    "branch_checkpoints": 1,
+    "branch_continuations": 2,
+    "branch_repairs": 1,
+    "branch_selection": "all",
+    "backend": "harness",
+    "harness": "lcb_prelude",
+    "grader": "repro/lcb/grader.py (lcb_args_file_v1, D5)",
+    "test_timeout_s": 5,
+    "max_private_tests": 12,
+    "label": "strict (public AND hidden), Tara's",
+    "fit": {
+      "alpha": 1.0,
+      "min_support": 5,
+      "min_training_tasks": 5,
+      "min_row_tasks": 3
+    }
+  },
+  "data": {
+    "dataset": "LiveCodeBench code_generation_lite @ 0fe84c39",
+    "selection": "LeetCode, all difficulties, contest_date > 2024-11-12 (103)",
+    "n_problems": 20,
+    "split": "paper_split seed 42: 77 train / 26 eval; first 20 train tasks used",
+    "split_manifest_sha256": "32ad4f4364639e9b68625f7c32d5f53aa872f3a626753aa81dcf53677b3dec56"
+  },
+  "outputs": {
+    "tasks/": "task files for the 103 problems (split manifest, public tasks, hidden-test references)",
+    "train/<qid>/": "per-task collection: trajectory000 (generate, test, up to 3 repairs), branches/ (checkpoint probes), grading",
+    "fit/fitted_model.json": "Tara's fitter output: parameters, raw counts, support",
+    "logs/": "vllm.log"
+  },
+  "compute": {
+    "where": "Modal, app ap-aFDFX46E0vuOZ6AwRVFh4D",
+    "hardware": "1x A100-80GB, 16 CPU, 64 GB",
+    "host": "mac.lan (launch)"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "repro/EXPERIMENT_LOG.md, thread 4, \"2026-12-02 21:55: R3, E1 smoke on Modal (collect + fit)\"",
+  "supersedes": null,
+  "superseded_by": null
+}

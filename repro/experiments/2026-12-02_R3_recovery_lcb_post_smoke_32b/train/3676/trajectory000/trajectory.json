@@ -1,0 +1,115 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "independent",
+  "task_id": "3676",
+  "split": "train",
+  "seed": 2138,
+  "problem": {
+    "task_id": "3676",
+    "prompt": "# Problem: smallest-number-with-all-set-bits\n\nYou are given a positive number n.\nReturn the smallest number x greater than or equal to n, such that the binary representation of x contains only set bits\n \nExample 1:\n\nInput: n = 5\nOutput: 7\nExplanation:\nThe binary representation of 7 is \"111\".\n\nExample 2:\n\nInput: n = 10\nOutput: 15\nExplanation:\nThe binary representation of 15 is \"1111\".\n\nExample 3:\n\nInput: n = 3\nOutput: 3\nExplanation:\nThe binary representation of 3 is \"11\".\n\n \nConstraints:\n\n1 <= n <= 1000\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def smallestNumber(self, n: int) -> int:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.",
+    "entry_point": "smallestNumber",
+    "visible_tests": [
+      "lcb_test('3676', 'public', 0)",
+      "lcb_test('3676', 'public', 1)",
+      "lcb_test('3676', 'public', 2)"
+    ],
+    "split": "train",
+    "benchmark": "livecodebench_leetcode_all_v1-v6_after_2024-11-12",
+    "source": "livecodebench/code_generation_lite@0fe84c3912ea0c4d4a78037083943e8f0c4dd505"
+  },
+  "max_repairs": 3,
+  "requested_model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+  "decoding": {
+    "temperature": 0.7,
+    "max_tokens": 4000
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "class Solution:\n    def smallestNumber(self, n: int) -> int:\n        # Find the number of bits needed to represent n in binary\n        num_bits = n.bit_length()\n        \n        # Create a number with all bits set to 1 with the same number of bits as n\n        all_set_bits = (1 << num_bits) - 1\n        \n        # If n is already all set bits, return n\n        if n == all_set_bits:\n            return n\n        \n        # Otherwise, return the next number with all bits set\n        return all_set_bits",
+      "code_sha256": "ffd13c4b18af57a21bad86caeae1d6976358edae5f1433d5ef61ae93861d0928",
+      "parent_version": null,
+      "parent_code_sha256": null,
+      "action": "generate",
+      "seed": 2138,
+      "call": {
+        "code": "class Solution:\n    def smallestNumber(self, n: int) -> int:\n        # Find the number of bits needed to represent n in binary\n        num_bits = n.bit_length()\n        \n        # Create a number with all bits set to 1 with the same number of bits as n\n        all_set_bits = (1 << num_bits) - 1\n        \n        # If n is already all set bits, return n\n        if n == all_set_bits:\n            return n\n        \n        # Otherwise, return the next number with all bits set\n        return all_set_bits",
+        "messages": [
+          {
+            "role": "user",
+            "content": "# Problem: smallest-number-with-all-set-bits\n\nYou are given a positive number n.\nReturn the smallest number x greater than or equal to n, such that the binary representation of x contains only set bits\n \nExample 1:\n\nInput: n = 5\nOutput: 7\nExplanation:\nThe binary representation of 7 is \"111\".\n\nExample 2:\n\nInput: n = 10\nOutput: 15\nExplanation:\nThe binary representation of 15 is \"1111\".\n\nExample 3:\n\nInput: n = 3\nOutput: 3\nExplanation:\nThe binary representation of 3 is \"11\".\n\n \nConstraints:\n\n1 <= n <= 1000\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def smallestNumber(self, n: int) -> int:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments."
+          }
+        ],
+        "raw_response": "```python\nclass Solution:\n    def smallestNumber(self, n: int) -> int:\n        # Find the number of bits needed to represent n in binary\n        num_bits = n.bit_length()\n        \n        # Create a number with all bits set to 1 with the same number of bits as n\n        all_set_bits = (1 << num_bits) - 1\n        \n        # If n is already all set bits, return n\n        if n == all_set_bits:\n            return n\n        \n        # Otherwise, return the next number with all bits set\n        return all_set_bits\n```",
+        "model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+        "requested_model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+        "usage": {
+          "prompt_tokens": 274,
+          "total_tokens": 398,
+          "completion_tokens": 124,
+          "completion_tokens_details": null
+        },
+        "latency_seconds": 6.301364236000012,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.7,
+          "max_tokens": 4000,
+          "seed": 2138
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-b913faf2179398fc-3deb1f84ddd3",
+        "system_fingerprint": "vllm-0.34.0-0d2b3c7d",
+        "provider_response_id": "chatcmpl-b913faf2179398fc"
+      },
+      "repair_context": null,
+      "visible_result": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 3/3 tests.",
+        "candidate_error_type": null,
+        "n_passed": 3,
+        "n_total": 3,
+        "test_statuses": [
+          "completed",
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.12339596599997549
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "generate",
+      "seed": 2138,
+      "status": "completed",
+      "version": 0
+    },
+    {
+      "action": "test",
+      "version": 0,
+      "status": "completed",
+      "observation": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 3/3 tests.",
+        "candidate_error_type": null,
+        "n_passed": 3,
+        "n_total": 3,
+        "test_statuses": [
+          "completed",
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.12339596599997549
+      }
+    }
+  ],
+  "parent_checkpoint": null,
+  "calibration_probe": false,
+  "final_version": 0,
+  "stop_reason": "visible_pass"
+}

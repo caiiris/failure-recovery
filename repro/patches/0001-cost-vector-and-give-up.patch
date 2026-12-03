@@ -1,0 +1,156 @@
+Proposed change to Tara's src/ for the joint cost columns (INTEGRATION.md I12-I15,
+section 3 "Decision"). Not applied; for Tara to review. Apply from the repo root with
+  patch -p1 < repro/patches/0001-cost-vector-and-give-up.patch
+
+What it does
+- Priors gets reward (20.0), verify_cost (10.0) and allow_give_up (False). value()
+  becomes reward*P - verify_cost; with the defaults that is the current 20*P - 10.
+- With allow_give_up, "give_up" (value 0, ends the episode, no submission) is one more
+  terminal choice for the planner and one-step VoI, and fixed policies give up instead
+  of submitting when repairs are exhausted and tests still fail (the paper's gates do
+  the same).
+- run_real.py ends the episode on give_up and records gave_up in the trace; status stays
+  "submitted" (= episode ended) so grading and summaries work unchanged.
+
+With the defaults every decision is identical to the current code; repro/tests/test_cost_patch.py
+checks this on a grid of beliefs and states, plus scale invariance (all costs and the
+reward x5 give the same decisions) and the give-up behaviour.
+
+--- a/src/real_policies.py	2026-12-02 21:42:48
++++ b/src/real_policies.py	2026-12-02 21:42:48
+@@ -25,19 +25,25 @@
+     human_cost: float = 1.3
+     allow_human: bool = True
+     max_repairs: int = 3
++    # Submit pays reward if correct, minus verify_cost either way. Defaults give 20*P - 10.
++    reward: float = 20.0
++    verify_cost: float = 10.0
++    allow_give_up: bool = False
+ 
+     def __post_init__(self):
+         for name in ("initial_correct", "repair_success", "preserve_correct", "false_pass",
+                      "helpful_repair", "misleading_repair", "human_reliability"):
+             if not math.isfinite(getattr(self, name)) or not 0 < getattr(self, name) < 1:
+                 raise ValueError(name + " must lie strictly between zero and one")
+-        for name in ("test_cost", "debug_cost", "rollback_cost", "human_cost"):
++        for name in ("test_cost", "debug_cost", "rollback_cost", "human_cost", "verify_cost"):
+             if not math.isfinite(getattr(self, name)) or getattr(self, name) < 0:
+                 raise ValueError(name + " must be nonnegative")
+         if not math.isfinite(self.true_pass) or not 0 < self.true_pass <= 1:
+             raise ValueError("true_pass must be in (0, 1]")
+         if type(self.max_repairs) is not int or self.max_repairs < 0:
+             raise ValueError("max_repairs must be a nonnegative integer")
++        if not math.isfinite(self.reward) or self.reward <= 0:
++            raise ValueError("reward must be positive")
+ 
+ 
+ def initial_belief(priors):
+@@ -46,8 +52,9 @@
+     return (1 - p, 0.0, 0.0, p)
+ 
+ 
+-def value(belief):
+-    return 20 * (belief[1] + belief[3]) - 10
++def value(belief, priors=None):
++    reward, verify_cost = (20.0, 10.0) if priors is None else (priors.reward, priors.verify_cost)
++    return reward * (belief[1] + belief[3]) - verify_cost
+ 
+ 
+ def repair_belief(belief, priors, asked):
+@@ -87,6 +94,8 @@
+         if repairs_left is None:
+             repairs_left = self.priors.max_repairs
+         result = ["submit"]
++        if self.priors.allow_give_up:
++            result.append("give_up")
+         if remaining:
+             # The fitted repair model was collected with current test feedback.
+             if tested and repairs_left > 0:
+@@ -99,11 +108,17 @@
+                 result.append("ask")
+         return result
+ 
++    def stop_value(self, belief):
++        submit = value(belief, self.priors)
++        return max(submit, 0.0) if self.priors.allow_give_up else submit
++
+     def action_value(self, action, belief, h, tested, changed, rolled_back, asked,
+                      original_tested, repairs_left):
+         p = self.priors
+         if action == "submit":
+-            return value(belief)
++            return value(belief, p)
++        if action == "give_up":
++            return 0.0
+         if action == "debug":
+             if not tested or repairs_left <= 0:
+                 raise ValueError("Repair requires current visible feedback and a remaining repair call")
+@@ -129,19 +144,21 @@
+ 
+     def _search(self, belief, h, tested, changed, rolled_back, asked, original_tested, repairs_left):
+         if h == 0:
+-            return value(belief)
++            return self.stop_value(belief)
+         return max(self.action_value(a, belief, h, tested, changed, rolled_back, asked,
+                                      original_tested, repairs_left)
+                    for a in self.actions(h, tested, changed, rolled_back, asked, repairs_left))
+ 
+     def terminal_choices(self, belief, remaining, changed, rolled_back, asked, tested, repairs_left):
+-        choices = [(value(belief), "submit")]
++        choices = [(value(belief, self.priors), "submit")]
++        if self.priors.allow_give_up:
++            choices.append((0.0, "give_up"))
+         if remaining > 0:
+             if tested and repairs_left > 0:
+-                choices.append((value(repair_belief(belief, self.priors, asked))
++                choices.append((self.stop_value(repair_belief(belief, self.priors, asked))
+                                 - self.priors.debug_cost, "debug"))
+             if changed and not rolled_back:
+-                choices.append((value(rollback_belief(belief))
++                choices.append((self.stop_value(rollback_belief(belief))
+                                 - self.priors.rollback_cost, "rollback"))
+         return choices
+ 
+@@ -166,7 +183,7 @@
+     def choose(self, belief, remaining, tested, changed, rolled_back, asked,
+                original_tested, feedback, history):
+         if remaining == 0:
+-            return "submit"
++            return "give_up" if self.stop_value(belief) > value(belief, self.priors) else "submit"
+         repairs = sum(e["action"] == "debug" for e in history)
+         repairs_left = max(0, self.priors.max_repairs - repairs)
+         if self.kind.startswith("fixed"):
+@@ -178,7 +195,10 @@
+                 return "ask"
+             if self.kind == "fixed_rollback" and repairs and changed and not rolled_back:
+                 return "rollback"
+-            return "debug" if repairs_left else "submit"
++            if repairs_left:
++                return "debug"
++            # Like the paper's gates: out of attempts with failing tests, give up if allowed.
++            return "give_up" if self.priors.allow_give_up else "submit"
+         if self.kind == "one_step_voi":
+             return self.one_step(belief, remaining, tested, changed, rolled_back, asked, repairs_left)
+         horizon = min(remaining, 5)
+--- a/src/run_real.py	2026-12-02 21:42:48
++++ b/src/run_real.py	2026-12-02 21:42:48
+@@ -87,7 +87,7 @@
+                                        rolled_back, asked, original_tested, feedback, history)
+             event = {"step": step, "action": action, "version_before": version,
+                      "belief_correct_before": belief[1] + belief[3]}
+-            if action == "submit":
++            if action in ("submit", "give_up"):
+                 trace["events"].append(event)
+                 break
+             # Persist an attempted action before any paid call or code execution.
+@@ -159,8 +159,9 @@
+             event["belief_correct_after"] = belief[1] + belief[3]
+             history.append(event)
+             save_json(trace_path, trace)
++        # status "submitted" means the episode ended; gave_up marks no submission (no reward, no verify cost).
+         trace.update(status="submitted", final_version=version, final_code_sha256=digest(code),
+-                     action_cost_units=spent, actions=len(history))
++                     action_cost_units=spent, actions=len(history), gave_up=action == "give_up")
+         save_json(trace_path, trace)
+         return trace
+     except Exception as error:
