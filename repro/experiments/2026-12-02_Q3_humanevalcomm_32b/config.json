@@ -1,0 +1,83 @@
+{
+  "id": "Q3",
+  "title": "HumanEvalComm protocol, Qwen2.5-Coder-32B: replication and LiveCodeBench",
+  "date": "2026-12-02",
+  "owner": "iris",
+  "component": "ask",
+  "status": "pilot",
+  "question": "Following HumanEvalComm's code, how often does the 32B ask clarifying questions, and how do answers change Pass@1, on HumanEvalComm and on post-release LCB problems with words removed?",
+  "checks": "Ported test runner returns the same (passed, case_status) as theirs on 492 runs (164 problems x canonical/broken/renamed); canonical solutions pass 163/164 (HumanEval/32's tests are never run by their runner). Prompts and regex functions equal their config.yaml / generate_response.py (repro/tests/test_humanevalcomm.py).",
+  "git": {
+    "commit": "a1d629d",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    "modal deploy repro/modal/ask_pilot.py",
+    "modal.Function.from_name('fr-ask-pilot','comm').spawn('/results/ask_hec_32b', 32, 0, 'humaneval,humanevalcomm,lcb,lcb_remove30,lcb_remove50,lcb_remove90')",
+    "modal volume get fr-results ask_hec_32b/eval/trajectories.jsonl <run>/eval/ (and summary.json, logs/vllm.log)"
+  ],
+  "model": {
+    "name": "Qwen/Qwen2.5-Coder-32B-Instruct",
+    "snapshot": "381fc969f78efac66bc87ff7ddeadb7e73c218a7",
+    "serving": "vLLM 0.34.0 OpenAI server, bf16, max-model-len 16384; same server is coder and evaluator"
+  },
+  "hyperparameters": {
+    "protocol": "humanevalcomm_port_v1",
+    "hec_commit": "794a91f3c520e3939b8361e9f4ae927c25756a6e",
+    "phase1_prompt": "config.yaml phase1_prompts.prompt1",
+    "original_prompt": "ORIGINAL_PROMPT_START_0 + description",
+    "phase2_prompt": "config.yaml phase2_prompts.prompt1",
+    "coder_temperature": 0.0,
+    "coder_max_tokens": 512,
+    "evaluator_model": "Qwen/Qwen2.5-Coder-32B-Instruct (theirs: gpt-3.5-turbo-0125)",
+    "evaluator_temperature": 1.0,
+    "evaluator_max_tokens": 2000,
+    "seed": 42,
+    "topn": 1,
+    "humaneval_time_limit_s": 3,
+    "lcb_tests": "public + first 12 private, repro/lcb/grader.py lcb_args_file_v1",
+    "lcb_remove_rng": "random.Random(f'{question_id}:{pct}')",
+    "workers": 32
+  },
+  "data": {
+    "dataset": "HumanEvalComm v1 (Benchmark/HumanEvalComm.jsonl) + HumanEval_new.jsonl tests; LiveCodeBench code_generation_lite@0fe84c39 LeetCode",
+    "selection": "HumanEval 164 originals; HumanEvalComm 775 modified (762 paper + 13 prompt3acp); LCB problems released after 2024-11-12, all difficulties (103), original and 30/50/90% word removal",
+    "n_problems": 267,
+    "split": "none (evaluation only)",
+    "split_manifest_sha256": "",
+    "file_sha256": {
+      "HumanEvalComm.jsonl": "cc9960ed246d3ed475fca573c9416f52803103118227801b492c3f841b5856c8",
+      "HumanEval_new.jsonl": "18a3f3d436c716c8b9f6565208687fb13ae8bba3967fd606d3ef4aee5e6270cc"
+    }
+  },
+  "outputs": {
+    "eval/trajectories.jsonl": {
+      "rows": 1351,
+      "sha256": "0e64b3cefe1c5c7331cb9717409188114689788bec00d772b3da7b590c46ae61"
+    },
+    "eval/summary.json": {
+      "sha256": "63cfd07a0d5b8daa22b23ed855ece0d5c9c7ee126dca853689bd5e7701834ab7"
+    },
+    "logs/vllm.log": {}
+  },
+  "compute": {
+    "where": "Modal, app fr-ask-pilot (deployed), function comm",
+    "hardware": "1x A100-80GB, 16 CPU, 64 GB",
+    "host": "mac.lan (launcher)",
+    "wall_clock": "about 13 min after vLLM start (first launch at 22:20 was cancelled after vLLM start, before any rows; relaunched 23:28)"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "repro/EXPERIMENT_LOG.md, thread 7, entry \"2026-12-02 23:55: Q3, HumanEvalComm protocol on the 32B\"",
+  "supersedes": null,
+  "superseded_by": null
+}

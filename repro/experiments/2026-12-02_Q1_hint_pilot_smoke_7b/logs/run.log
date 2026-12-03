@@ -1,0 +1,17 @@
+4 attempts x 4 conditions x 1 samples: 16 to run, 0 done
+[1/16] 3748_p0 none s0: success=False hint_test_ok=False
+[2/16] 3748_p0 test_hint s0: success=False hint_test_ok=False
+[3/16] 3748_p0 clarify s0: success=False hint_test_ok=False asked=True
+[4/16] 3748_p0 clarify_optional s0: success=False hint_test_ok=False asked=False
+[5/16] 3786_p0 none s0: success=False hint_test_ok=False
+[6/16] 3786_p0 test_hint s0: success=False hint_test_ok=False
+[7/16] 3786_p0 clarify s0: success=False hint_test_ok=False asked=True
+[8/16] 3786_p0 clarify_optional s0: success=False hint_test_ok=False asked=False
+[9/16] 3620_p0 none s0: success=False hint_test_ok=True
+[10/16] 3620_p0 test_hint s0: success=False hint_test_ok=False
+[11/16] 3620_p0 clarify s0: success=False hint_test_ok=False asked=True
+[12/16] 3620_p0 clarify_optional s0: success=False hint_test_ok=True asked=False
+[13/16] 3677_p0 none s0: success=False hint_test_ok=False
+[14/16] 3677_p0 test_hint s0: success=False hint_test_ok=False
+[15/16] 3677_p0 clarify s0: success=False hint_test_ok=False asked=True
+[16/16] 3677_p0 clarify_optional s0: success=False hint_test_ok=False asked=False

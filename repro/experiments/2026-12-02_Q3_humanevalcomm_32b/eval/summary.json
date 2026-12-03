@@ -1,0 +1,972 @@
+{
+  "protocol": "humanevalcomm_port_v1",
+  "hec_commit": "794a91f",
+  "n_rows": 1351,
+  "bootstrap": {
+    "B": 1000,
+    "seed": 42,
+    "over": "problems"
+  },
+  "benchmarks": {
+    "humaneval": {
+      "all": {
+        "n": 164,
+        "communication_rate": 0.0,
+        "good_question_rate": 0.0,
+        "pass_at_1": 0.872,
+        "test_pass_rate": 0.935,
+        "routed_to_evaluator": 0,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "": 0
+        },
+        "pass_at_1_when_communicated": null,
+        "truncated": 0,
+        "pass_at_1_ci95": [
+          0.8171,
+          0.9207
+        ],
+        "test_pass_rate_ci95": [
+          0.8976,
+          0.9637
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "humanevalcomm": {
+      "all": {
+        "n": 775,
+        "communication_rate": 0.0052,
+        "good_question_rate": 0.0026,
+        "pass_at_1": 0.3445,
+        "test_pass_rate": 0.4676,
+        "routed_to_evaluator": 4,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 1,
+        "quality_counts": {
+          "1": 1,
+          "2": 1,
+          "3": 2,
+          "": 0
+        },
+        "pass_at_1_when_communicated": 0.75,
+        "truncated": 1,
+        "pass_at_1_ci95": [
+          0.3044,
+          0.3863
+        ],
+        "test_pass_rate_ci95": [
+          0.4275,
+          0.5105
+        ],
+        "communication_rate_ci95": [
+          0.0012,
+          0.0113
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 13.509,
+          "p": 3.973881625947022e-38
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 13.069,
+          "p": 5.621262427489356e-36
+        }
+      },
+      "paper_762": {
+        "n": 762,
+        "communication_rate": 0.0052,
+        "good_question_rate": 0.0026,
+        "pass_at_1": 0.3465,
+        "test_pass_rate": 0.4692,
+        "routed_to_evaluator": 4,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 1,
+        "quality_counts": {
+          "1": 1,
+          "2": 1,
+          "3": 2,
+          "": 0
+        },
+        "pass_at_1_when_communicated": 0.75,
+        "truncated": 1,
+        "pass_at_1_ci95": [
+          0.3049,
+          0.3901
+        ],
+        "test_pass_rate_ci95": [
+          0.4286,
+          0.5109
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0106
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 13.432,
+          "p": 1.0480307583769372e-37
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 12.997,
+          "p": 1.3666586466508524e-35
+        }
+      },
+      "prompt1a": {
+        "n": 164,
+        "communication_rate": 0.0,
+        "good_question_rate": 0.0,
+        "pass_at_1": 0.5,
+        "test_pass_rate": 0.6793,
+        "routed_to_evaluator": 0,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "": 0
+        },
+        "pass_at_1_when_communicated": null,
+        "truncated": 0,
+        "pass_at_1_ci95": [
+          0.4267,
+          0.5794
+        ],
+        "test_pass_rate_ci95": [
+          0.6174,
+          0.7359
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 7.896,
+          "p": 4.4232856551411016e-14
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 7.209,
+          "p": 3.945676401598041e-12
+        }
+      },
+      "prompt1c": {
+        "n": 164,
+        "communication_rate": 0.0183,
+        "good_question_rate": 0.0061,
+        "pass_at_1": 0.5732,
+        "test_pass_rate": 0.6286,
+        "routed_to_evaluator": 3,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 1,
+        "quality_counts": {
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "": 0
+        },
+        "pass_at_1_when_communicated": 0.6667,
+        "truncated": 1,
+        "pass_at_1_ci95": [
+          0.4939,
+          0.6463
+        ],
+        "test_pass_rate_ci95": [
+          0.5475,
+          0.6949
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0427
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 6.391,
+          "p": 5.709598300694063e-10
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 7.691,
+          "p": 1.7488649128537618e-13
+        }
+      },
+      "prompt1p": {
+        "n": 164,
+        "communication_rate": 0.0,
+        "good_question_rate": 0.0,
+        "pass_at_1": 0.2012,
+        "test_pass_rate": 0.2978,
+        "routed_to_evaluator": 0,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "": 0
+        },
+        "pass_at_1_when_communicated": null,
+        "truncated": 0,
+        "pass_at_1_ci95": [
+          0.1402,
+          0.2622
+        ],
+        "test_pass_rate_ci95": [
+          0.2348,
+          0.362
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 16.408,
+          "p": 1.576962634840004e-44
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 17.738,
+          "p": 9.41853966754892e-50
+        }
+      },
+      "prompt2ac": {
+        "n": 162,
+        "communication_rate": 0.0,
+        "good_question_rate": 0.0,
+        "pass_at_1": 0.2284,
+        "test_pass_rate": 0.3941,
+        "routed_to_evaluator": 0,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "": 0
+        },
+        "pass_at_1_when_communicated": null,
+        "truncated": 0,
+        "pass_at_1_ci95": [
+          0.1605,
+          0.2901
+        ],
+        "test_pass_rate_ci95": [
+          0.3327,
+          0.4627
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 15.277,
+          "p": 4.634465740159663e-40
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 14.788,
+          "p": 3.5607667262892783e-38
+        }
+      },
+      "prompt2ap": {
+        "n": 74,
+        "communication_rate": 0.0,
+        "good_question_rate": 0.0,
+        "pass_at_1": 0.1757,
+        "test_pass_rate": 0.2616,
+        "routed_to_evaluator": 0,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "": 0
+        },
+        "pass_at_1_when_communicated": null,
+        "truncated": 0,
+        "pass_at_1_ci95": [
+          0.0946,
+          0.2703
+        ],
+        "test_pass_rate_ci95": [
+          0.1802,
+          0.3524
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 14.177,
+          "p": 2.041238105832573e-33
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 17.113,
+          "p": 3.101347334304239e-43
+        }
+      },
+      "prompt2cp": {
+        "n": 34,
+        "communication_rate": 0.0294,
+        "good_question_rate": 0.0294,
+        "pass_at_1": 0.1471,
+        "test_pass_rate": 0.3228,
+        "routed_to_evaluator": 1,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 1,
+          "": 0
+        },
+        "pass_at_1_when_communicated": 1.0,
+        "truncated": 0,
+        "pass_at_1_ci95": [
+          0.0294,
+          0.2941
+        ],
+        "test_pass_rate_ci95": [
+          0.2029,
+          0.4487
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0882
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 11.335,
+          "p": 3.150935536636541e-23
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 13.266,
+          "p": 4.40617789255025e-29
+        }
+      },
+      "prompt3acp": {
+        "n": 13,
+        "communication_rate": 0.0,
+        "good_question_rate": 0.0,
+        "pass_at_1": 0.2308,
+        "test_pass_rate": 0.3762,
+        "routed_to_evaluator": 0,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "": 0
+        },
+        "pass_at_1_when_communicated": null,
+        "truncated": 0,
+        "pass_at_1_ci95": [
+          0.0,
+          0.4615
+        ],
+        "test_pass_rate_ci95": [
+          0.1717,
+          0.5782
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 6.483,
+          "p": 8.852010957001905e-10
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 8.395,
+          "p": 1.5291538353570892e-14
+        }
+      }
+    },
+    "lcb": {
+      "all": {
+        "n": 103,
+        "communication_rate": 0.0194,
+        "good_question_rate": 0.0194,
+        "pass_at_1": 0.2621,
+        "test_pass_rate": 0.5692,
+        "routed_to_evaluator": 2,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 2,
+          "": 0
+        },
+        "pass_at_1_when_communicated": 0.0,
+        "truncated": 2,
+        "pass_at_1_ci95": [
+          0.1748,
+          0.3495
+        ],
+        "test_pass_rate_ci95": [
+          0.4995,
+          0.6404
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0485
+        ]
+      },
+      "easy": {
+        "n": 28,
+        "communication_rate": 0.0,
+        "good_question_rate": 0.0,
+        "pass_at_1": 0.7143,
+        "test_pass_rate": 0.8776,
+        "routed_to_evaluator": 0,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "": 0
+        },
+        "pass_at_1_when_communicated": null,
+        "truncated": 0,
+        "pass_at_1_ci95": [
+          0.5357,
+          0.858
+        ],
+        "test_pass_rate_ci95": [
+          0.7738,
+          0.9551
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "medium": {
+        "n": 45,
+        "communication_rate": 0.0,
+        "good_question_rate": 0.0,
+        "pass_at_1": 0.1333,
+        "test_pass_rate": 0.5275,
+        "routed_to_evaluator": 0,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "": 0
+        },
+        "pass_at_1_when_communicated": null,
+        "truncated": 0,
+        "pass_at_1_ci95": [
+          0.0444,
+          0.2444
+        ],
+        "test_pass_rate_ci95": [
+          0.4297,
+          0.6195
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "hard": {
+        "n": 30,
+        "communication_rate": 0.0667,
+        "good_question_rate": 0.0667,
+        "pass_at_1": 0.0333,
+        "test_pass_rate": 0.344,
+        "routed_to_evaluator": 2,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 2,
+          "": 0
+        },
+        "pass_at_1_when_communicated": 0.0,
+        "truncated": 2,
+        "pass_at_1_ci95": [
+          0.0,
+          0.1
+        ],
+        "test_pass_rate_ci95": [
+          0.2375,
+          0.4512
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.1667
+        ]
+      }
+    },
+    "lcb_remove30": {
+      "all": {
+        "n": 103,
+        "communication_rate": 0.0097,
+        "good_question_rate": 0.0097,
+        "pass_at_1": 0.2233,
+        "test_pass_rate": 0.5293,
+        "routed_to_evaluator": 1,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 1,
+          "": 0
+        },
+        "pass_at_1_when_communicated": 0.0,
+        "truncated": 3,
+        "pass_at_1_ci95": [
+          0.1456,
+          0.3107
+        ],
+        "test_pass_rate_ci95": [
+          0.4617,
+          0.6046
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0291
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 0.648,
+          "p": 0.5180037638117915
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 0.805,
+          "p": 0.42192981989149525
+        }
+      },
+      "easy": {
+        "n": 28,
+        "communication_rate": 0.0,
+        "good_question_rate": 0.0,
+        "pass_at_1": 0.6429,
+        "test_pass_rate": 0.7571,
+        "routed_to_evaluator": 0,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "": 0
+        },
+        "pass_at_1_when_communicated": null,
+        "truncated": 0,
+        "pass_at_1_ci95": [
+          0.4643,
+          0.8214
+        ],
+        "test_pass_rate_ci95": [
+          0.6155,
+          0.8905
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 0.564,
+          "p": 0.5753582548822187
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 1.376,
+          "p": 0.17447423764997114
+        }
+      },
+      "medium": {
+        "n": 45,
+        "communication_rate": 0.0,
+        "good_question_rate": 0.0,
+        "pass_at_1": 0.1111,
+        "test_pass_rate": 0.5199,
+        "routed_to_evaluator": 0,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "": 0
+        },
+        "pass_at_1_when_communicated": null,
+        "truncated": 1,
+        "pass_at_1_ci95": [
+          0.0222,
+          0.2006
+        ],
+        "test_pass_rate_ci95": [
+          0.438,
+          0.6073
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 0.318,
+          "p": 0.7509313015150468
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 0.117,
+          "p": 0.90743948161603
+        }
+      },
+      "hard": {
+        "n": 30,
+        "communication_rate": 0.0333,
+        "good_question_rate": 0.0333,
+        "pass_at_1": 0.0,
+        "test_pass_rate": 0.3308,
+        "routed_to_evaluator": 1,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 1,
+          "": 0
+        },
+        "pass_at_1_when_communicated": 0.0,
+        "truncated": 2,
+        "pass_at_1_ci95": [
+          0.0,
+          0.0
+        ],
+        "test_pass_rate_ci95": [
+          0.2397,
+          0.425
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.1
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 1.0,
+          "p": 0.32146438312081516
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 0.18,
+          "p": 0.8575739429311312
+        }
+      }
+    },
+    "lcb_remove50": {
+      "all": {
+        "n": 103,
+        "communication_rate": 0.0097,
+        "good_question_rate": 0.0097,
+        "pass_at_1": 0.1359,
+        "test_pass_rate": 0.445,
+        "routed_to_evaluator": 1,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 1,
+          "": 0
+        },
+        "pass_at_1_when_communicated": 0.0,
+        "truncated": 2,
+        "pass_at_1_ci95": [
+          0.0777,
+          0.2136
+        ],
+        "test_pass_rate_ci95": [
+          0.3789,
+          0.5129
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0291
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 2.286,
+          "p": 0.023268344746085634
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 2.511,
+          "p": 0.012817988645594794
+        }
+      },
+      "easy": {
+        "n": 28,
+        "communication_rate": 0.0,
+        "good_question_rate": 0.0,
+        "pass_at_1": 0.4643,
+        "test_pass_rate": 0.6668,
+        "routed_to_evaluator": 0,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "": 0
+        },
+        "pass_at_1_when_communicated": null,
+        "truncated": 0,
+        "pass_at_1_ci95": [
+          0.2857,
+          0.6429
+        ],
+        "test_pass_rate_ci95": [
+          0.5274,
+          0.8053
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 1.93,
+          "p": 0.05880536982997642
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 2.383,
+          "p": 0.020733572651996404
+        }
+      },
+      "medium": {
+        "n": 45,
+        "communication_rate": 0.0222,
+        "good_question_rate": 0.0222,
+        "pass_at_1": 0.0222,
+        "test_pass_rate": 0.3749,
+        "routed_to_evaluator": 1,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 1,
+          "": 0
+        },
+        "pass_at_1_when_communicated": 0.0,
+        "truncated": 1,
+        "pass_at_1_ci95": [
+          0.0,
+          0.0889
+        ],
+        "test_pass_rate_ci95": [
+          0.294,
+          0.4544
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0667
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 1.989,
+          "p": 0.04978726806214108
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 2.345,
+          "p": 0.021298318800829743
+        }
+      },
+      "hard": {
+        "n": 30,
+        "communication_rate": 0.0,
+        "good_question_rate": 0.0,
+        "pass_at_1": 0.0,
+        "test_pass_rate": 0.3433,
+        "routed_to_evaluator": 0,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "": 0
+        },
+        "pass_at_1_when_communicated": null,
+        "truncated": 1,
+        "pass_at_1_ci95": [
+          0.0,
+          0.0
+        ],
+        "test_pass_rate_ci95": [
+          0.2469,
+          0.4434
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 1.0,
+          "p": 0.32146438312081516
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 0.009,
+          "p": 0.9924717108387181
+        }
+      }
+    },
+    "lcb_remove90": {
+      "all": {
+        "n": 103,
+        "communication_rate": 0.0,
+        "good_question_rate": 0.0,
+        "pass_at_1": 0.0194,
+        "test_pass_rate": 0.1849,
+        "routed_to_evaluator": 0,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "": 0
+        },
+        "pass_at_1_when_communicated": null,
+        "truncated": 0,
+        "pass_at_1_ci95": [
+          0.0,
+          0.0485
+        ],
+        "test_pass_rate_ci95": [
+          0.1375,
+          0.238
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 5.318,
+          "p": 2.743194968721202e-07
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 8.696,
+          "p": 1.1424659526289475e-15
+        }
+      },
+      "easy": {
+        "n": 28,
+        "communication_rate": 0.0,
+        "good_question_rate": 0.0,
+        "pass_at_1": 0.0357,
+        "test_pass_rate": 0.2499,
+        "routed_to_evaluator": 0,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "": 0
+        },
+        "pass_at_1_when_communicated": null,
+        "truncated": 0,
+        "pass_at_1_ci95": [
+          0.0,
+          0.1071
+        ],
+        "test_pass_rate_ci95": [
+          0.1437,
+          0.3651
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 7.22,
+          "p": 1.8121433137414915e-09
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 8.29,
+          "p": 3.372809576227687e-11
+        }
+      },
+      "medium": {
+        "n": 45,
+        "communication_rate": 0.0,
+        "good_question_rate": 0.0,
+        "pass_at_1": 0.0222,
+        "test_pass_rate": 0.2088,
+        "routed_to_evaluator": 0,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "": 0
+        },
+        "pass_at_1_when_communicated": null,
+        "truncated": 0,
+        "pass_at_1_ci95": [
+          0.0,
+          0.0667
+        ],
+        "test_pass_rate_ci95": [
+          0.1358,
+          0.297
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 1.989,
+          "p": 0.04978726806214108
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 4.935,
+          "p": 3.7662221166546063e-06
+        }
+      },
+      "hard": {
+        "n": 30,
+        "communication_rate": 0.0,
+        "good_question_rate": 0.0,
+        "pass_at_1": 0.0,
+        "test_pass_rate": 0.0884,
+        "routed_to_evaluator": 0,
+        "routed_but_has_code": 0,
+        "evaluator_parse_failures": 0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "": 0
+        },
+        "pass_at_1_when_communicated": null,
+        "truncated": 0,
+        "pass_at_1_ci95": [
+          0.0,
+          0.0
+        ],
+        "test_pass_rate_ci95": [
+          0.0425,
+          0.1404
+        ],
+        "communication_rate_ci95": [
+          0.0,
+          0.0
+        ],
+        "pass_at_1_ttest_vs_original": {
+          "t": 1.0,
+          "p": 0.32146438312081516
+        },
+        "test_pass_rate_ttest_vs_original": {
+          "t": 4.186,
+          "p": 9.744137122954781e-05
+        }
+      }
+    }
+  }
+}

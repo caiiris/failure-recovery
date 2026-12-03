@@ -17,6 +17,7 @@ folder in `repro/experiments/` with `results.md` and `config.json`; rules in
 | 4 | Recovery pipeline on LCB (adapter to Tara's `src/`) | Iris, Tara | R |
 | 5 | POMDP controllers, simulator and fitter (`src/`) | Tara | T |
 | 6 | Cross-component analysis (joint tables, figures) | anyone | A |
+| 7 | ASK: human help (E6), hint pilot | Iris | Q |
 
 ## Code layout: ours vs the paper's
 
@@ -56,6 +57,7 @@ Run everything from the project root, e.g. `.venv/bin/python -m pytest repro/tes
 | Candidates per problem | 3 | paper §5.4 |
 | Audits | sign-off by someone other than the owner that the reported numbers match the saved outputs; no reruns of generation or collection | 12-02, Iris; `BEST_PRACTICES.md` section 5 |
 | Significance | every comparison (policies, runs, ours vs paper) reported with a 95% bootstrap CI over problems; "matches"/"beats" only if the CI says so; a CI including 0 is "not resolved" | 12-02, Iris; `BEST_PRACTICES.md` section 7 |
+| Cost currency (joint tables) | paper units, R = 100; every method run and scored under three columns: paper fast (C_ver 5), paper slow (C_ver 90), Tara's vector ×5 (C_ver 50); any model call after the first costs the column's C_gen; give-up allowed in the paper columns; rollback 0 in the paper columns | 12-02 21:35, Iris; Tara to review. `INTEGRATION.md` I12–I15 and section 3 "Decision" |
 
 ## Deviations from the paper
 
@@ -299,6 +301,10 @@ Scope: `always_verify`, `best_of_3`, `gate(syntax)`, `gate(public tests)`, `fixe
 - Post-release (45 problems after 2024-11-12): prior 0.117 [0.051, 0.204] (15/135; 0.080 under argv grading); the 162 earlier problems 0.592 (288/486). The contamination gap is larger than it looked before D5.
 - E0 status: prior, γ_syn, γ_test and all three comparable Table 7 deltas match within our CIs; p1 differs (logged above, cause unknown). F1 stays pilot until someone signs off the numbers (`BEST_PRACTICES.md` section 5).
 
+**2026-12-02 21:30: F1, wandb summary replaced with the shared-grader numbers**
+- New CPU-only Modal function `repro/modal/lcb_baseline.py::summary` re-attaches local results (the `repro/` mount) to an existing wandb run. `repro/run/wandb_summary.py` now also logs the grader, calibration CIs, p1/p0, the strict and post-release files, and the paper's calibration targets (`paper_calibration/*`).
+- Ran it on run `qwen25_32b-n207-20261203-035846` (Modal app `ap-IPAYYHq4per5W4pXBIUQ9t`, ~25 s): summary keys overwritten with the values in F1's `heuristics*.json`, new plots logged, `note` field explains the change. The live generation charts (`frac_Y` 0.242 etc.) are from generation-time argv grading and cannot be rewritten; use the summary.
+
 ---
 
 ## Thread 4: Recovery pipeline on LCB (adapter to Tara's `src/`)
@@ -358,6 +364,26 @@ Scope: `always_verify`, `best_of_3`, `gate(syntax)`, `gate(public tests)`, `fixe
 - `LCBHarnessSandbox` (`repro/adapters/sandboxes.py`) grades with the paper's `run_solution_functional`, which passes test arguments via argv. Tests over 128 KB (Linux, e.g. Modal) or ~1 MB (macOS) fail regardless of the code. Found on F1 (thread 3, 20:40): it halves the prior on Linux.
 - So R runs graded on a Mac and on Modal are not comparable, and correct repairs can be scored as failed on big-input problems. R0–R2 not rechecked. Fix proposed as D5 (Deviations); the adapter should switch together with the baseline so both use one grader.
 
+**2026-12-02 21:35: Cost decision for E1/E2; Modal recovery job fix (no runs)**
+- Decided (Iris; Tara to review): one currency, the paper's units (R = 100), three cost columns for every method: paper fast (C_ver 5), paper slow (C_ver 90), and Tara's own vector ×5 (R 100, C_ver 50, test 2, model call 4.5, rollback 2.75, no give-up). Full table and rules in `INTEGRATION.md` section 3, "Decision"; rows I12–I15 updated.
+- Why scaling works: her planner maximizes −(costs) + (20·P − 10); multiplying all costs and the reward by 5 changes no decision, so her setting is exactly the C_ver = 50 point on the paper's axis and her utilities convert ×5.
+- Rules: any model call after the first costs the column's C_gen (the paper's regenerate and her repair are both one call); each controller plans with the column it is scored in; give-up allowed in the paper columns (needed at C_ver 90 with post-release prior 0.12), off in hers; rollback 0 in the paper columns.
+- Not implemented. Needs a small change in `src/real_policies.py` (`reward`, `verify_cost`, `allow_give_up` in `Priors`, defaults keep her behaviour) as a pull request for Tara, and `--costs fast|slow|tara` in the adapter. E1 collection and fit do not depend on costs and can run first.
+- `repro/modal/recovery.py`: `ROOT = Path(__file__).resolve().parents[2]` would raise IndexError inside the Modal container (file at `/root/recovery.py`), the same bug that killed the first baseline runs. Changed to `.parent.parent.parent`, as in `lcb_baseline.py`. The job has still never run on Modal.
+
+**2026-12-02 21:50: Cost columns in the adapter; patch for Tara's controller drafted (no runs)**
+- `repro/adapters/run.py evaluate --costs fast|slow|tara` (default `tara`): fills the cost fields of `Priors` for the column and writes `utility.json` per episode: 100·[submitted and correct] − C_ver·[submitted] − column price of each completed action (first generation free; correct = Tara's final label, public AND hidden). The manifest records the column. `tara` runs her controller with her unscaled defaults (same decisions, see 21:35) and scores ×5.
+- `fast`/`slow` need fields her code does not have yet. Drafted `repro/patches/0001-cost-vector-and-give-up.patch` for `src/real_policies.py` and `src/run_real.py` (reward, verify_cost, allow_give_up; give-up as a terminal choice; `gave_up` in the trace). **Not applied; Tara to review.** Without it the adapter exits with a message for those columns.
+- `repro/tests/test_cost_patch.py` (5 tests, pass): patch applies to a copy of current `src/`; with defaults, all three controllers make the same choice as her current code on a grid of 5 priors × all episode states; all costs and the reward ×5 change no choice; give-up is chosen in the slow column (fixed_retry out of repairs, POMDP at the end with low belief); utility arithmetic for each column; unpatched `src/` refuses the paper columns.
+- `repro/modal/recovery.py`: `--stage` takes a comma list (e.g. `collect,fit`); the image no longer uploads `repro/experiments/` (a file another run was writing there aborted the first launch).
+
+**2026-12-02 21:55: R3, E1 smoke on Modal (collect + fit)**
+- Run folder: `repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/`. Qwen-32B bf16 on 1x A100-80GB (Modal app `ap-aFDFX46E0vuOZ6AwRVFh4D`, 13 min including image build), first 20 of the 77 post-release training problems, collect + fit, no evaluation. Two launch attempts failed before any GPU started (file changed during upload; Modal image build shut down externally).
+- Pipeline works on Modal: vLLM up after 170 s, 20/20 tasks collected and graded with 0 errors, fit `minimum_support_met`.
+- Fitted rates (strict label, Beta(1,1)): initial_correct 0.318 (6/20), **repair_success 0.050 (2/58)**, preserve_correct 0.714 (9/12), false_pass 0.161 (8/54). No CIs (20 problems, correlated observations); a pipeline check, not a result.
+- Checked that the low repair rate is not a pipeline bug: repairs are non-empty model output (29/30 stop, 1 length), the prompt contains the problem and the failing test. 3 of 12 failing problems reach a full public pass after one repair but only 2 repairs in 58 are correct on hidden tests; 10/30 repairs return the code unchanged.
+- If repair success stays this low on the full 77, debugging rarely pays in any cost column and E1 is mostly about when to test, submit or give up. E3 (repair success by attempt) asks the same question.
+
 ---
 
 ## Thread 5: POMDP controllers, simulator and fitter (Tara, `src/`)
@@ -378,3 +404,40 @@ of Papamarkou heuristics, Bayesian controllers and Tara's controllers on the sam
 held-out problems). Run IDs `A<n>`; each `config.json` lists its input run IDs.
 
 (No entries yet.)
+
+---
+
+## Thread 7: ASK (human help, E6)
+
+Scope: everything about the ask action: hint sources, the simulated user, measuring and
+fitting hint dynamics, and later the C_human sweeps. Code in `repro/ask/`, run IDs
+`Q<n>`. Integration choices: `INTEGRATION.md` I16 and section 4.
+
+**2026-12-02 21:45: Q1, hint pilot smoke**
+- Why: Tara's controller assumes an ask raises repair success 0.40 → ~0.54 (`helpful_repair` 0.65, `misleading_repair` 0.20, `human_reliability` 0.75, all assumed; her fitter cannot estimate them). If hints do not help on our problems, E6 gives "never ask". So measure first.
+- Read HumanEvalComm (Wu and Fard, TOSEM 2025) in full; what we copy and why, and the tradeoffs vs a simulated user on LCB: `repro/ask/HINT_PILOT_SPEC.md`. Main things taken: an LLM user answering from privileged information with their evaluator prompt and 1–3 rating; no user call when the model asked nothing (their "false recovery" was 30–40% for several models); one question round; Okanagan's ask-after-code order; Good Question Rate not trusted.
+- Design: F1's failed first attempts (32B) on the post-release problems that fail public and hidden tests, 104 attempts, 39 problems. Repairs with the adapter's prompt under `none`, `test_hint` (one hidden failing test, the shortest), `clarify` (model must ask; simulated user who knows the same test answers), `clarify_optional` (model may say `NO_QUESTIONS`; HumanEvalComm's setting). The hint test is excluded from grading in every condition. Decision rule written before the 32B run (spec section 4).
+- Smoke, 7B Ollama, 4 problems: runs end to end. 0/4 repairs succeed in every condition (7B fixing 32B failures). The 7B ignored most hints (same code as `none` in 3/4 under `test_hint`). It asked 0/4 when asking was optional, which is why `clarify` forces questions (in our setting the controller decides to ask; the model only words the questions). The user kept the format 4/4, put no code in answers, and rated all question sets 3, including generic ones (HumanEvalComm's inflation). `pytest repro/tests`: 55 pass.
+- Next: the 32B pilot on Modal, `modal run --detach repro/modal/ask_pilot.py --pool repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/eval/pool.jsonl` (about 1,700 calls, roughly an hour on one A100). Not launched.
+
+**2026-12-02 23:55: Q3, HumanEvalComm protocol on the 32B**
+- Why: before modeling ASK, check whether the 32B ever chooses to ask under the published protocol, on HumanEvalComm and on our LCB problems. Also aligns our code with HumanEvalComm's actual code, not just the paper.
+- Read their code at commit 794a91f (`external/human-eval-comm`, gitignored; no license, so the data stays out of our repo). Ported to `repro/ask/humanevalcomm.py`: round-1 and evaluator prompts from `config.yaml`, their routing rule (a response that starts with a code block is code, anything else goes to the evaluator), their evaluator regexes (missing field = empty string), the second round as a chat continuation with `PROMPT_2ND_ROUND`, the fallback to round-1 code, their HumanEval runner and their metrics. The ported runner matches theirs on 492 runs; `repro/tests/test_humanevalcomm.py` checks prompts and regex functions against the clone.
+- Found in their code: (1) `ORIGINAL_PROMPT_START_0` has no `{problem}` slot, so the original-HumanEval prompt is sent without the problem; we append it. (2) HumanEval/32's tests are never executed by their runner (always 0); kept. (3) Open models are decoded greedily with `max_length=512` including the prompt; we use 512 new tokens, as the paper states. (4) The original descriptions go through the same multi-round flow, with a code-only prompt.
+- Deviation: the evaluator is the same 32B (no OpenAI key), at their temperature 1.0.
+- Result: the 32B asked real questions on 3/775 HumanEvalComm descriptions and 0/412 LCB items (original, 30/50/90% of the statement removed). Their communication rate reads 0.5% and 0–1.9%; the rest are code answers cut off at 512 tokens, which their routing sends to the evaluator. Pass@1 87.2% on original HumanEval vs 34.6% on the paper's 762 modified descriptions; LCB 26.2% original, 22.3/13.6/1.9% with 30/50/90% removed. Details: Q3 `results.md`.
+- Consequence for E6: the model will not ask on its own, so ASK must be the controller's decision with forced question writing (Q2's `clarify`), and a model-initiated variant (Q2's `clarify_hec`) is close to plain repair.
+- Launch note: the first launch (`modal run --detach`, 22:20) was cancelled for both Q2 and Q3 at 22:25 with no rows for Q3, most likely through the local launcher; relaunched via `modal deploy` and `Function.spawn`, which does not depend on a local process.
+
+**2026-12-03 00:20: Q2, hint pilot on the 32B**
+- Why: measure what an ask buys during recovery before E6 relies on Tara's assumed hint dynamics. Pilot v2: the simulated user is HumanEvalComm's evaluator verbatim (T = 1.0, their parsing and routing), and `clarify_optional` is replaced by `clarify_hec` (their protocol at the repair step).
+- Run: Q1's pool (104 failed attempts, 39 problems) × `none`, `test_hint`, `clarify`, `clarify_hec` × 2 samples = 832 repairs on one A100.
+- Result: repair success 4.8% [1.4, 9.4] for `none`, 3.4% for `test_hint` (difference −1.4 [−4.6, +1.4]), 5.8% for `clarify` (+1.0 [−2.8, +4.9]), 2.9% for `clarify_hec` (−1.9 [−5.6, +1.4]). No hint helps, and the CIs rule out the roughly +14 points Tara's assumed numbers imply. The model changes its code for the hint (173/208 differ from `none`) but fixes even the shown test only 24% of the time: the attempts fail on the algorithm. Under `clarify_hec` it never asked (0/208). The user rarely passed on the expected output (at most 45/208 answers).
+- Decision (rule from the spec): E6 on intact LCB gives "never ask". Also, repair success without a hint on this pool (4.8%) is far below the controller's assumed 0.40.
+- Next, not started: whether a hint helps where information is actually missing (LCB with words removed, Q3's sets, with forced questions and the removed text as the user's knowledge); and fitting repair rates for the controller from the recovery runs instead of 0.40.
+
+**2026-12-03 01:50: why no hint helped (wording and prior work); Q4 launched**
+- Our repair prompt says only that the public tests failed, shows the first failing test and says "Fix the code"; it never says hidden tests exist or that the approach may be wrong, so it invites a local patch (about 12% of repairs return the code unchanged; the shown test is fixed 24% of the time though 198/208 hint tests fail on a wrong answer). The simulated user, with HumanEvalComm's evaluator prompt, talks about requirements, not the bug. HumanEvalComm's round-1 prompt puts code first, and `clarify_hec` never says a knowledgeable user is available.
+- Prior work (sources in Q2 `results.md`, section "Interpretation"): Olausson et al. (ICLR 2024) raised GPT-4 repair success from 33.3% to 52.6% with programmers' written diagnoses of what the code does wrong, and call raw error messages (what our `test_hint` is) low-signal. ClarifyGPT and TiCoder decide when to ask outside the model (disagreement between sampled solutions; generated tests shown to the user), as our controller does.
+- Conclusion: Q2 shows that counterexamples and requirement answers do not fix these attempts under a fix-this-test prompt, not that help cannot.
+- Next step (Iris, running): Q4, `repro/experiments/2026-12-03_Q4_ask_wording_32b/`. Same 104 attempts and seeds as Q2; conditions `deeper` and `test_hint_deeper` (repair prompt plus a paragraph: the failing test may be a symptom, hidden tests exist, rethink the approach), `clarify_hec_user` (`clarify_hec` plus "a user who knows exactly how the solution must behave ... is available"), `okanagan` (HumanEvalComm's Okanagan question prompt, `NO_QUESTIONS` allowed, on the repair context). Compared against Q2's `none` and `test_hint` rows (same seeds). Launched on Modal 01:45 via deploy + spawn. A diagnostic hint (Olausson-style) needs a correct solution to diagnose from; not started.

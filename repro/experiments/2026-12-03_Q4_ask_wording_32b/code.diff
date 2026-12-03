@@ -1,0 +1,2219 @@
+diff --git a/repro/BEST_PRACTICES.md b/repro/BEST_PRACTICES.md
+index ffc7235..a075e0d 100644
+--- a/repro/BEST_PRACTICES.md
++++ b/repro/BEST_PRACTICES.md
+@@ -153,6 +153,7 @@ thread in `EXPERIMENT_LOG.md`, and run ID letters.
+ | `recovery`: Tara's controllers on our benchmark via the adapter | Iris (adapter), Tara (controllers) | `repro/adapters/`, `repro/modal/recovery.py`; calls `src/` | 4 | `R` |
+ | `pomdp`: Tara's simulator, controllers and fitter | Tara | `src/`, `tests/`, `scripts/`, `sandbox/` | 5 | `T` |
+ | `analysis`: cross-component tables and figures | anyone | `repro/analysis/` | 6 | `A` |
++| `ask`: human help (ASK, E6): hint sources, simulated user, hint dynamics | Iris | `repro/ask/` | 7 | `Q` |
+ 
+ Rules between components:
+ 
+diff --git a/repro/EXPERIMENT_LOG.md b/repro/EXPERIMENT_LOG.md
+index ef6dd5e..ac1d493 100644
+--- a/repro/EXPERIMENT_LOG.md
++++ b/repro/EXPERIMENT_LOG.md
+@@ -17,6 +17,7 @@ folder in `repro/experiments/` with `results.md` and `config.json`; rules in
+ | 4 | Recovery pipeline on LCB (adapter to Tara's `src/`) | Iris, Tara | R |
+ | 5 | POMDP controllers, simulator and fitter (`src/`) | Tara | T |
+ | 6 | Cross-component analysis (joint tables, figures) | anyone | A |
++| 7 | ASK: human help (E6), hint pilot | Iris | Q |
+ 
+ ## Code layout: ours vs the paper's
+ 
+@@ -56,6 +57,7 @@ Run everything from the project root, e.g. `.venv/bin/python -m pytest repro/tes
+ | Candidates per problem | 3 | paper §5.4 |
+ | Audits | sign-off by someone other than the owner that the reported numbers match the saved outputs; no reruns of generation or collection | 12-02, Iris; `BEST_PRACTICES.md` section 5 |
+ | Significance | every comparison (policies, runs, ours vs paper) reported with a 95% bootstrap CI over problems; "matches"/"beats" only if the CI says so; a CI including 0 is "not resolved" | 12-02, Iris; `BEST_PRACTICES.md` section 7 |
++| Cost currency (joint tables) | paper units, R = 100; every method run and scored under three columns: paper fast (C_ver 5), paper slow (C_ver 90), Tara's vector ×5 (C_ver 50); any model call after the first costs the column's C_gen; give-up allowed in the paper columns; rollback 0 in the paper columns | 12-02 21:35, Iris; Tara to review. `INTEGRATION.md` I12–I15 and section 3 "Decision" |
+ 
+ ## Deviations from the paper
+ 
+@@ -299,6 +301,10 @@ Scope: `always_verify`, `best_of_3`, `gate(syntax)`, `gate(public tests)`, `fixe
+ - Post-release (45 problems after 2024-11-12): prior 0.117 [0.051, 0.204] (15/135; 0.080 under argv grading); the 162 earlier problems 0.592 (288/486). The contamination gap is larger than it looked before D5.
+ - E0 status: prior, γ_syn, γ_test and all three comparable Table 7 deltas match within our CIs; p1 differs (logged above, cause unknown). F1 stays pilot until someone signs off the numbers (`BEST_PRACTICES.md` section 5).
+ 
++**2026-12-02 21:30: F1, wandb summary replaced with the shared-grader numbers**
++- New CPU-only Modal function `repro/modal/lcb_baseline.py::summary` re-attaches local results (the `repro/` mount) to an existing wandb run. `repro/run/wandb_summary.py` now also logs the grader, calibration CIs, p1/p0, the strict and post-release files, and the paper's calibration targets (`paper_calibration/*`).
++- Ran it on run `qwen25_32b-n207-20261203-035846` (Modal app `ap-IPAYYHq4per5W4pXBIUQ9t`, ~25 s): summary keys overwritten with the values in F1's `heuristics*.json`, new plots logged, `note` field explains the change. The live generation charts (`frac_Y` 0.242 etc.) are from generation-time argv grading and cannot be rewritten; use the summary.
++
+ ---
+ 
+ ## Thread 4: Recovery pipeline on LCB (adapter to Tara's `src/`)
+@@ -358,6 +364,26 @@ Scope: `always_verify`, `best_of_3`, `gate(syntax)`, `gate(public tests)`, `fixe
+ - `LCBHarnessSandbox` (`repro/adapters/sandboxes.py`) grades with the paper's `run_solution_functional`, which passes test arguments via argv. Tests over 128 KB (Linux, e.g. Modal) or ~1 MB (macOS) fail regardless of the code. Found on F1 (thread 3, 20:40): it halves the prior on Linux.
+ - So R runs graded on a Mac and on Modal are not comparable, and correct repairs can be scored as failed on big-input problems. R0–R2 not rechecked. Fix proposed as D5 (Deviations); the adapter should switch together with the baseline so both use one grader.
+ 
++**2026-12-02 21:35: Cost decision for E1/E2; Modal recovery job fix (no runs)**
++- Decided (Iris; Tara to review): one currency, the paper's units (R = 100), three cost columns for every method: paper fast (C_ver 5), paper slow (C_ver 90), and Tara's own vector ×5 (R 100, C_ver 50, test 2, model call 4.5, rollback 2.75, no give-up). Full table and rules in `INTEGRATION.md` section 3, "Decision"; rows I12–I15 updated.
++- Why scaling works: her planner maximizes −(costs) + (20·P − 10); multiplying all costs and the reward by 5 changes no decision, so her setting is exactly the C_ver = 50 point on the paper's axis and her utilities convert ×5.
++- Rules: any model call after the first costs the column's C_gen (the paper's regenerate and her repair are both one call); each controller plans with the column it is scored in; give-up allowed in the paper columns (needed at C_ver 90 with post-release prior 0.12), off in hers; rollback 0 in the paper columns.
++- Not implemented. Needs a small change in `src/real_policies.py` (`reward`, `verify_cost`, `allow_give_up` in `Priors`, defaults keep her behaviour) as a pull request for Tara, and `--costs fast|slow|tara` in the adapter. E1 collection and fit do not depend on costs and can run first.
++- `repro/modal/recovery.py`: `ROOT = Path(__file__).resolve().parents[2]` would raise IndexError inside the Modal container (file at `/root/recovery.py`), the same bug that killed the first baseline runs. Changed to `.parent.parent.parent`, as in `lcb_baseline.py`. The job has still never run on Modal.
++
++**2026-12-02 21:50: Cost columns in the adapter; patch for Tara's controller drafted (no runs)**
++- `repro/adapters/run.py evaluate --costs fast|slow|tara` (default `tara`): fills the cost fields of `Priors` for the column and writes `utility.json` per episode: 100·[submitted and correct] − C_ver·[submitted] − column price of each completed action (first generation free; correct = Tara's final label, public AND hidden). The manifest records the column. `tara` runs her controller with her unscaled defaults (same decisions, see 21:35) and scores ×5.
++- `fast`/`slow` need fields her code does not have yet. Drafted `repro/patches/0001-cost-vector-and-give-up.patch` for `src/real_policies.py` and `src/run_real.py` (reward, verify_cost, allow_give_up; give-up as a terminal choice; `gave_up` in the trace). **Not applied; Tara to review.** Without it the adapter exits with a message for those columns.
++- `repro/tests/test_cost_patch.py` (5 tests, pass): patch applies to a copy of current `src/`; with defaults, all three controllers make the same choice as her current code on a grid of 5 priors × all episode states; all costs and the reward ×5 change no choice; give-up is chosen in the slow column (fixed_retry out of repairs, POMDP at the end with low belief); utility arithmetic for each column; unpatched `src/` refuses the paper columns.
++- `repro/modal/recovery.py`: `--stage` takes a comma list (e.g. `collect,fit`); the image no longer uploads `repro/experiments/` (a file another run was writing there aborted the first launch).
++
++**2026-12-02 21:55: R3, E1 smoke on Modal (collect + fit)**
++- Run folder: `repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/`. Qwen-32B bf16 on 1x A100-80GB (Modal app `ap-aFDFX46E0vuOZ6AwRVFh4D`, 13 min including image build), first 20 of the 77 post-release training problems, collect + fit, no evaluation. Two launch attempts failed before any GPU started (file changed during upload; Modal image build shut down externally).
++- Pipeline works on Modal: vLLM up after 170 s, 20/20 tasks collected and graded with 0 errors, fit `minimum_support_met`.
++- Fitted rates (strict label, Beta(1,1)): initial_correct 0.318 (6/20), **repair_success 0.050 (2/58)**, preserve_correct 0.714 (9/12), false_pass 0.161 (8/54). No CIs (20 problems, correlated observations); a pipeline check, not a result.
++- Checked that the low repair rate is not a pipeline bug: repairs are non-empty model output (29/30 stop, 1 length), the prompt contains the problem and the failing test. 3 of 12 failing problems reach a full public pass after one repair but only 2 repairs in 58 are correct on hidden tests; 10/30 repairs return the code unchanged.
++- If repair success stays this low on the full 77, debugging rarely pays in any cost column and E1 is mostly about when to test, submit or give up. E3 (repair success by attempt) asks the same question.
++
+ ---
+ 
+ ## Thread 5: POMDP controllers, simulator and fitter (Tara, `src/`)
+@@ -378,3 +404,34 @@ of Papamarkou heuristics, Bayesian controllers and Tara's controllers on the sam
+ held-out problems). Run IDs `A<n>`; each `config.json` lists its input run IDs.
+ 
+ (No entries yet.)
++
++---
++
++## Thread 7: ASK (human help, E6)
++
++Scope: everything about the ask action: hint sources, the simulated user, measuring and
++fitting hint dynamics, and later the C_human sweeps. Code in `repro/ask/`, run IDs
++`Q<n>`. Integration choices: `INTEGRATION.md` I16 and section 4.
++
++**2026-12-02 21:45: Q1, hint pilot smoke**
++- Why: Tara's controller assumes an ask raises repair success 0.40 → ~0.54 (`helpful_repair` 0.65, `misleading_repair` 0.20, `human_reliability` 0.75, all assumed; her fitter cannot estimate them). If hints do not help on our problems, E6 gives "never ask". So measure first.
++- Read HumanEvalComm (Wu and Fard, TOSEM 2025) in full; what we copy and why, and the tradeoffs vs a simulated user on LCB: `repro/ask/HINT_PILOT_SPEC.md`. Main things taken: an LLM user answering from privileged information with their evaluator prompt and 1–3 rating; no user call when the model asked nothing (their "false recovery" was 30–40% for several models); one question round; Okanagan's ask-after-code order; Good Question Rate not trusted.
++- Design: F1's failed first attempts (32B) on the post-release problems that fail public and hidden tests, 104 attempts, 39 problems. Repairs with the adapter's prompt under `none`, `test_hint` (one hidden failing test, the shortest), `clarify` (model must ask; simulated user who knows the same test answers), `clarify_optional` (model may say `NO_QUESTIONS`; HumanEvalComm's setting). The hint test is excluded from grading in every condition. Decision rule written before the 32B run (spec section 4).
++- Smoke, 7B Ollama, 4 problems: runs end to end. 0/4 repairs succeed in every condition (7B fixing 32B failures). The 7B ignored most hints (same code as `none` in 3/4 under `test_hint`). It asked 0/4 when asking was optional, which is why `clarify` forces questions (in our setting the controller decides to ask; the model only words the questions). The user kept the format 4/4, put no code in answers, and rated all question sets 3, including generic ones (HumanEvalComm's inflation). `pytest repro/tests`: 55 pass.
++- Next: the 32B pilot on Modal, `modal run --detach repro/modal/ask_pilot.py --pool repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/eval/pool.jsonl` (about 1,700 calls, roughly an hour on one A100). Not launched.
++
++**2026-12-02 23:55: Q3, HumanEvalComm protocol on the 32B**
++- Why: before modeling ASK, check whether the 32B ever chooses to ask under the published protocol, on HumanEvalComm and on our LCB problems. Also aligns our code with HumanEvalComm's actual code, not just the paper.
++- Read their code at commit 794a91f (`external/human-eval-comm`, gitignored; no license, so the data stays out of our repo). Ported to `repro/ask/humanevalcomm.py`: round-1 and evaluator prompts from `config.yaml`, their routing rule (a response that starts with a code block is code, anything else goes to the evaluator), their evaluator regexes (missing field = empty string), the second round as a chat continuation with `PROMPT_2ND_ROUND`, the fallback to round-1 code, their HumanEval runner and their metrics. The ported runner matches theirs on 492 runs; `repro/tests/test_humanevalcomm.py` checks prompts and regex functions against the clone.
++- Found in their code: (1) `ORIGINAL_PROMPT_START_0` has no `{problem}` slot, so the original-HumanEval prompt is sent without the problem; we append it. (2) HumanEval/32's tests are never executed by their runner (always 0); kept. (3) Open models are decoded greedily with `max_length=512` including the prompt; we use 512 new tokens, as the paper states. (4) The original descriptions go through the same multi-round flow, with a code-only prompt.
++- Deviation: the evaluator is the same 32B (no OpenAI key), at their temperature 1.0.
++- Result: the 32B asked real questions on 3/775 HumanEvalComm descriptions and 0/412 LCB items (original, 30/50/90% of the statement removed). Their communication rate reads 0.5% and 0–1.9%; the rest are code answers cut off at 512 tokens, which their routing sends to the evaluator. Pass@1 87.2% on original HumanEval vs 34.6% on the paper's 762 modified descriptions; LCB 26.2% original, 22.3/13.6/1.9% with 30/50/90% removed. Details: Q3 `results.md`.
++- Consequence for E6: the model will not ask on its own, so ASK must be the controller's decision with forced question writing (Q2's `clarify`), and a model-initiated variant (Q2's `clarify_hec`) is close to plain repair.
++- Launch note: the first launch (`modal run --detach`, 22:20) was cancelled for both Q2 and Q3 at 22:25 with no rows for Q3, most likely through the local launcher; relaunched via `modal deploy` and `Function.spawn`, which does not depend on a local process.
++
++**2026-12-03 00:20: Q2, hint pilot on the 32B**
++- Why: measure what an ask buys during recovery before E6 relies on Tara's assumed hint dynamics. Pilot v2: the simulated user is HumanEvalComm's evaluator verbatim (T = 1.0, their parsing and routing), and `clarify_optional` is replaced by `clarify_hec` (their protocol at the repair step).
++- Run: Q1's pool (104 failed attempts, 39 problems) × `none`, `test_hint`, `clarify`, `clarify_hec` × 2 samples = 832 repairs on one A100.
++- Result: repair success 4.8% [1.4, 9.4] for `none`, 3.4% for `test_hint` (difference −1.4 [−4.6, +1.4]), 5.8% for `clarify` (+1.0 [−2.8, +4.9]), 2.9% for `clarify_hec` (−1.9 [−5.6, +1.4]). No hint helps, and the CIs rule out the roughly +14 points Tara's assumed numbers imply. The model changes its code for the hint (173/208 differ from `none`) but fixes even the shown test only 24% of the time: the attempts fail on the algorithm. Under `clarify_hec` it never asked (0/208). The user rarely passed on the expected output (at most 45/208 answers).
++- Decision (rule from the spec): E6 on intact LCB gives "never ask". Also, repair success without a hint on this pool (4.8%) is far below the controller's assumed 0.40.
++- Next, not started: whether a hint helps where information is actually missing (LCB with words removed, Q3's sets, with forced questions and the removed text as the user's knowledge); and fitting repair rates for the controller from the recovery runs instead of 0.40.
+diff --git a/repro/INTEGRATION.md b/repro/INTEGRATION.md
+index 4820020..5591f6c 100644
+--- a/repro/INTEGRATION.md
++++ b/repro/INTEGRATION.md
+@@ -53,10 +53,10 @@ Actions:
+ | I9 | Response ids | The adapter appends a unique suffix to each provider response id and keeps the original as `provider_response_id` | Ollama reuses short ids; Tara's fitter rejects reused ids as duplicated calls | `repro/adapters/agent.py` | adopted 12-02 |
+ | I10 | Collection layout | One collection directory per training task, run in parallel; reruns redo only ungraded tasks | Her fitter refuses a whole collection if any task failed | `repro/adapters/run.py collect` | adopted 12-02 |
+ | I11 | Evaluation mode | Live: each policy makes its own repair calls, paired by a shared first generation and seeds. The paper replays a fixed pool | Tara's controllers need fresh repairs and rollbacks | `repro/adapters/run.py evaluate` | adopted 12-02 |
+-| I12 | Cost currency for the joint comparison | The paper's vectors for every method: test = C_test, repair = C_gen, submit = verify with value R·P − C_ver; fast (C_ver 5) and slow (C_ver 90) oracle plus a C_ver sweep | One currency for one table; the paper's vectors are the cited ones | needs `Priors` and `value()` in `src/real_policies.py` to take R and C_ver (her defaults unchanged) | proposed 12-02, needs Tara |
+-| I13 | Give-up action | Add "give up" (utility 0) to Tara's controller in the paper-cost runs | The paper always allows it; without it her controller must submit at low belief, and post-release priors are low (F1, shared grader: 0.117 on the 45 post-release medium problems vs 0.592 on earlier ones) | `src/real_policies.py` | proposed 12-02, needs Tara |
+-| I14 | Rollback cost | Near zero (it restores a stored version), swept as a sensitivity | No counterpart in the paper; her 0.55 has no paper equivalent | `Priors.rollback_cost` | proposed 12-02, needs Tara |
+-| I15 | Tara's own cost vector | Kept, reported as one more point on the C_ver sweep (section 3) | Her model is the paper's at C_ver = 50 (scaled), not a different world | — | proposed 12-02 |
++| I12 | Cost currency for the joint comparison | Paper units (R = 100). Every method in every table is run and scored under three cost columns: paper fast oracle (C_ver 5), paper slow oracle (C_ver 90), and Tara's own vector scaled ×5 (C_ver 50). Every model call (first sample excluded, repair, regenerate) costs the column's C_gen; test = C_test; submit = verify, value R·P − C_ver. Plus a C_ver sweep in E5. Details and the scaling argument: section 3, "Decision" | One table, the paper's cited vectors, and Tara's setting kept exactly (scaling all costs by 5 changes no decision) | needs `Priors` and `value()` in `src/real_policies.py` to take R and C_ver (defaults 20 and 10 keep her behaviour); adapter `--costs fast\|slow\|tara` | adopted 12-02 21:35 (Iris); Tara to review. Adapter done (`--costs`, `utility.json` per episode); `src/` part drafted as `repro/patches/0001-cost-vector-and-give-up.patch`, not applied |
++| I13 | Give-up action | Allowed for every method in the two paper columns (stop, utility 0 minus costs already paid); off in Tara's column, which reproduces her setup as is | The paper always allows it; without it her controller must submit at low belief, and post-release priors are low (F1, shared grader: 0.117 on the 45 post-release medium problems vs 0.592 on earlier ones). At C_ver 90 forcing a submit costs up to 90 per problem | `src/real_policies.py`, `src/run_real.py` (`allow_give_up`, default off) | adopted 12-02 21:35 (Iris); Tara to review; drafted in `repro/patches/0001-cost-vector-and-give-up.patch`, not applied |
++| I14 | Rollback cost | 0 in the paper columns (restoring a stored version makes no model call and runs nothing); 2.75 (her 0.55 ×5) in her column; sensitivity at 2.75 and 10 in the slow column (E5) | No counterpart in the paper; the paper prices model calls and checks, and rollback is neither | `Priors.rollback_cost` (exists) | adopted 12-02 21:35 (Iris); Tara to review |
++| I15 | Tara's own cost vector | Kept as the third column, scaled ×5: R 100, C_ver 50, test 2, model call 4.5, rollback 2.75; no give-up. Her native results convert exactly (utility ×5) | Her model is the paper's at C_ver = 50, not a different world | adapter `--costs tara` | adopted 12-02 21:35 (Iris) |
+ | I16 | ASK (human help) | Off in E0–E5: the paper has no ask and LCB has no hints. Built later as our extension (E6), with its own cost C_human swept against C_ver, on problems that have real hints | Team decision 12-02: we are doing ASK, later | Now: `allow_human=False` in the adapter's `Priors` (`repro/adapters/run.py` evaluate), and LCB tasks have no `human_hint`. Later: E6 in `PROJECT_PLAN.md` | planned |
+ 
+ ## 3. Costs: why "testing is cheap, human help is expensive" fits the paper
+@@ -83,6 +83,62 @@ So her setting is an intermediate-oracle regime between the paper's two, and "te
+ is cheap" holds in all three. Two real differences: her repairs are relatively cheaper
+ (4.5 vs 10), which pushes her controller toward debugging, and she has no give-up.
+ 
++### Decision (12-02 21:35, Iris; Tara to review)
++
++**Scaling is exact.** Her planner picks the action with the highest expected value of
++−(costs paid) + (20·P − 10). Multiplying every cost and the reward by the same positive
++number changes no comparison, so her controller with her defaults makes exactly the
++same decisions as with R = 100, C_ver = 50, test 2, repair 4.5, rollback 2.75. Her
++results therefore go into our table by multiplying utilities by 5. Her setting is not
++a different world; it is the point C_ver = 50 on the paper's own axis, which E5 sweeps
++anyway.
++
++**One utility for every method**, in paper units, per problem:
++100 · [submitted and correct] − C_ver · [submitted] − (sum of action costs). The
++first sample is free for every method (paper's convention; Tara's runs also do not
++charge it). Giving up ends the episode with only the costs already paid.
++
++**Three cost columns, every method in each:**
++
++| | Paper fast | Paper slow | Tara ×5 |
++|---|---|---|---|
++| R | 100 | 100 | 100 |
++| C_ver (submit) | 5 | 90 | 50 |
++| C_test (public tests) | 1 | 2 | 2 |
++| C_gen (any model call after the first: repair, regenerate) | 10 | 10 | 4.5 |
++| Rollback | 0 | 0 (sensitivity 2.75, 10) | 2.75 |
++| Give-up allowed | yes | yes | no |
++| Ask | off (E6) | off (E6) | off (E6) |
++
++Rules that follow:
++- A model call costs the same whatever it is for. The paper's regenerate and Tara's
++  repair are both one call to the same model, so both pay the column's C_gen. Her
++  cheaper repair (4.5) applies only in her column.
++- Each controller plans with the column it is scored in. Her POMDP and one-step VoI
++  replan with the column's costs; the heuristics' actions do not depend on costs and
++  are just re-priced. Running her controller with her own costs and scoring it with
++  the paper's would be unfair to her.
++- E1 reports all three columns. Expect little room for any controller in the fast
++  column (the paper's own Bayesian controllers tie always-verify there, Table 7); the
++  slow and C_ver = 50 columns are where recovery can pay.
++
++**What has to change to run this:**
++1. `src/` (Tara's code), drafted as `repro/patches/0001-cost-vector-and-give-up.patch`,
++   **not applied, for Tara to review**: `Priors` gets `reward = 20.0`,
++   `verify_cost = 10.0`, `allow_give_up = False`; `value()` uses `reward·P −
++   verify_cost`; give-up is one more terminal choice with value 0 (fixed policies give
++   up when out of repairs with failing tests, like the paper's gates); `run_real.py`
++   ends the episode on give-up and records `gave_up`. `repro/tests/test_cost_patch.py`
++   applies it to a copy and checks: defaults give the same decisions as her current
++   code on a grid of beliefs and states, all costs ×5 give the same decisions, and
++   give-up happens in the slow column.
++2. Adapter (`repro/adapters/run.py evaluate`), done: `--costs fast|slow|tara`
++   (default `tara`, works today with her unscaled defaults; `fast` and `slow` exit with
++   a message until the patch is applied), and `utility.json` per episode with the
++   utility above in paper units.
++3. Collection and fitting do not depend on costs, so E1's collection and fit run
++   without either; only evaluation in the paper columns waits for the patch.
++
+ Where human help fits: her `ask` does not reveal correctness; it raises the next
+ repair's success rate (default 0.40 → 0.75·0.65 + 0.25·0.20 ≈ 0.54). It is a better,
+ more expensive repair, not a substitute for verification. Whether it is "expensive"
+@@ -107,4 +163,19 @@ the paper comparison. Plan:
+   (the adapter's repair prompt already has a slot for it). Her fitter does not estimate
+   the hint dynamics (`human_reliability`, `helpful_repair`, `misleading_repair` are
+   assumed); E6 needs training runs with asks to fit them like the other rates.
+-- Owner and benchmark: open (see `PROJECT_PLAN.md`, open decisions).
++- First step (12-02): a pilot that measures whether a hint raises repair success at all,
++  on F1's failed attempts at post-release problems, with a simulated user who knows one
++  hidden failing test (HumanEvalComm's evaluator design, adapted). Spec, tradeoffs vs
++  HumanEvalComm, and the decision rule: `repro/ask/HINT_PILOT_SPEC.md`. Smoke: Q1.
++- Results (12-02/03, 32B, pilot status):
++  - **Q2:** on intact LCB no hint helps. Repair success is 4.8% without a hint. The
++    differences are −1.4 points with a failing test as the hint and +1.0 with a forced
++    dialogue, and both CIs exclude the roughly +14 points that the assumed
++    `helpful_repair` 0.65 implies. By the spec's rule, E6 on intact LCB gives
++    "never ask".
++  - **Q3:** under HumanEvalComm's own protocol the 32B almost never asks on its own
++    (3/775 HumanEvalComm descriptions, 0/412 LCB items, even with 90% of the
++    statement removed). So ASK has to be the controller's decision, not the model's.
++- Owner: Iris for the pilot. Open: whether hints help where information is actually
++  missing (LCB with words removed, forced questions, removed text as the user's
++  knowledge), which would decide whether E6 uses damaged LCB problems.
+diff --git a/repro/PROJECT_PLAN.md b/repro/PROJECT_PLAN.md
+index 2d10212..30a07be 100644
+--- a/repro/PROJECT_PLAN.md
++++ b/repro/PROJECT_PLAN.md
+@@ -214,8 +214,8 @@ figures and the report. E6 (ask) and E8 come after, as time allows.
+ ## Open decisions
+ 
+ - [x] D5: shared grader passes test inputs through a file instead of argv, for the baseline and the adapter (12-02; Tara to confirm for her own runs).
+-- [ ] Cost vector for Tara's controller, give-up action, rollback cost (`INTEGRATION.md` I12–I15).
++- [x] Cost vector for Tara's controller, give-up action, rollback cost (`INTEGRATION.md` I12–I15). Decided 12-02 21:35: paper units, three columns (fast, slow, Tara ×5), give-up in paper columns, rollback 0 (`INTEGRATION.md` section 3). Tara to review; implementation pending.
+ - [ ] Owner for the restart lineage (E4) and for the paper's Bayesian controllers.
+ - [ ] Owner for E7 (PPO); whether it trains in Tara's simulator or a new wrapper around the fitted model.
+ - [x] ASK stays in scope, done later as E6 (12-02).
+-- [ ] Owner and benchmark with hints for E6 (HumanEvalComm-style rewrites or our own LCB hints).
++- [ ] Owner and benchmark with hints for E6 (HumanEvalComm-style rewrites or our own LCB hints). Started 12-02: hint pilot first (`repro/ask/HINT_PILOT_SPEC.md`, smoke Q1); its decision rule picks the benchmark.
+diff --git a/repro/README.md b/repro/README.md
+index 51c5a3f..0c6aa0b 100644
+--- a/repro/README.md
++++ b/repro/README.md
+@@ -35,6 +35,7 @@ correctness label, costs, ASK): `INTEGRATION.md`. What we are building and why:
+ | `modal/lcb_baseline.py`, `slurm/lcb_baseline.sbatch` | ours | The baseline job on Modal (A100-80GB) or FarmShare |
+ | `adapters/` | ours | Task files from LCB (`lcb_tasks.py`), test runners with Tara's interface (`sandboxes.py`), paper prompts on Tara's Qwen client (`agent.py`), CLI (`run.py`: `prepare`, `collect`, `fit`, `evaluate`, `parity`) |
+ | `modal/recovery.py` | ours | Tara's pipeline via the adapter on Modal: collect → fit → evaluate |
++| `ask/` | ours | ASK (E6): hint pilot (`hint_pilot.py`: does a hint from a simulated user raise repair success?) and its spec with the HumanEvalComm comparison (`HINT_PILOT_SPEC.md`); `modal/ask_pilot.py` runs it with the 32B model |
+ | `INTEGRATION.md` | shared | Decision record for combining the two setups |
+ | `new_experiment.py` | ours | Creates and checks run folders |
+ | `experiments/` | everyone | One dated folder per run, with `results.md`, `config.json`, outputs and plots |
+diff --git a/repro/adapters/run.py b/repro/adapters/run.py
+index 046b0a7..2e29b5e 100644
+--- a/repro/adapters/run.py
++++ b/repro/adapters/run.py
+@@ -65,6 +65,42 @@ from run_real import grade_submission, rotated_policy_order, run_trajectory, sav
+ 
+ ADAPTER_DIR = Path(__file__).resolve().parent
+ 
++# Cost columns in paper units, R = 100 (INTEGRATION.md section 3, "Decision"). "tara" is her
++# own vector x5; her planner is scale-invariant, so it runs with her unscaled defaults.
++COST_COLUMNS = {
++    "fast": {"reward": 100.0, "verify": 5.0, "test": 1.0, "model_call": 10.0, "rollback": 0.0, "give_up": True},
++    "slow": {"reward": 100.0, "verify": 90.0, "test": 2.0, "model_call": 10.0, "rollback": 0.0, "give_up": True},
++    "tara": {"reward": 100.0, "verify": 50.0, "test": 2.0, "model_call": 4.5, "rollback": 2.75, "give_up": False},
++}
++
++
++def cost_priors(column: str) -> dict:
++    """Priors cost fields for a column. fast/slow need Tara's reward/verify_cost/allow_give_up
++    fields (repro/patches/0001-cost-vector-and-give-up.patch)."""
++    if column == "tara":
++        return {}
++    if "reward" not in Priors.__dataclass_fields__:
++        sys.exit(f"--costs {column} needs src/real_policies.py with reward, verify_cost and allow_give_up "
++                 "(repro/patches/0001-cost-vector-and-give-up.patch, for Tara to review)")
++    c = COST_COLUMNS[column]
++    return {"reward": c["reward"], "verify_cost": c["verify"], "test_cost": c["test"], "debug_cost": c["model_call"],
++            "rollback_cost": c["rollback"], "allow_give_up": c["give_up"]}
++
++
++def paper_utility(trace: dict, correct: bool, column: str) -> dict:
++    """Per-problem utility in paper units: R if submitted and correct, minus C_ver if submitted,
++    minus the column's price of every action taken. The first generation is free."""
++    c = COST_COLUMNS[column]
++    price = {"test": c["test"], "debug": c["model_call"], "rollback": c["rollback"]}
++    actions = [e["action"] for e in trace["events"] if e.get("status") == "completed"]
++    unknown = sorted(set(actions) - set(price))
++    if unknown:
++        raise ValueError(f"no price for actions {unknown} in column {column}")
++    submitted = not trace.get("gave_up", False)
++    spent = sum(price[a] for a in actions)
++    return {"cost_column": column, "submitted": submitted, "correct": correct, "action_cost": spent,
++            "utility": c["reward"] * (submitted and correct) - c["verify"] * submitted - spent}
++
+ 
+ def now_id() -> str:
+     return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
+@@ -233,10 +269,10 @@ def cmd_evaluate(args):
+         if priors_metadata.get("sandbox") != sandbox_meta:
+             sys.exit("Fitted model and evaluation must use the same runner settings")
+         priors = Priors(**parameters, human_cost=args.human_cost, human_reliability=args.human_reliability,
+-                        allow_human=False, max_repairs=args.max_repairs)
++                        allow_human=False, max_repairs=args.max_repairs, **cost_priors(args.costs))
+     elif args.allow_assumed_priors:
+         priors = Priors(human_cost=args.human_cost, human_reliability=args.human_reliability,
+-                        max_repairs=args.max_repairs)
++                        max_repairs=args.max_repairs, **cost_priors(args.costs))
+     else:
+         sys.exit("evaluate needs --fitted-model (or --allow-assumed-priors for an uncalibrated pilot)")
+ 
+@@ -257,7 +293,8 @@ def cmd_evaluate(args):
+                 "resource_limits": {"max_actions_per_policy": args.max_actions,
+                                     "max_repair_calls_per_policy": args.max_repairs,
+                                     "max_output_tokens_per_call": agent.max_tokens},
+-                "adapter": "repro.adapters.run evaluate", "stopped_after_error": False}
++                "adapter": "repro.adapters.run evaluate", "stopped_after_error": False,
++                "cost_column": {"name": args.costs, **COST_COLUMNS[args.costs]}}
+     save_json(run_dir / "manifest.json", manifest)
+ 
+     def evaluate_one(item):
+@@ -280,7 +317,9 @@ def cmd_evaluate(args):
+                                        directory, initial, initial_path.name, priors_metadata)
+                 withheld = load_hidden_tests(hidden, {qid})[qid]
+                 score = grade_submission(trace, withheld, sandbox, directory)
+-                print(qid, policy, "correct=", score["final"]["passed"], flush=True)
++                utility = paper_utility(trace, score["final"]["passed"], args.costs)
++                save_json(directory / "utility.json", {"task_id": qid, "policy": policy, "repeat": repeat, **utility})
++                print(qid, policy, "correct=", score["final"]["passed"], "utility=", utility["utility"], flush=True)
+ 
+     errors = parallel(evaluate_one, [(t["task_id"], i, t) for i, t in enumerate(tasks)], args.workers)
+     manifest.update(status="error" if errors else "complete", stopped_after_error=bool(errors), task_errors=errors)
+@@ -369,6 +408,8 @@ def main():
+     s.add_argument("--seed", type=int, default=1238)
+     s.add_argument("--policies", nargs="+", choices=POLICIES, default=["fixed_retry", "one_step_voi", "pomdp"])
+     s.add_argument("--repeats", type=int, default=1)
++    s.add_argument("--costs", choices=sorted(COST_COLUMNS), default="tara",
++                   help="cost column, paper units (INTEGRATION.md section 3); fast/slow need Tara's patch")
+     s.add_argument("--max-actions", type=int, default=7)
+     s.add_argument("--fitted-model", type=Path)
+     s.add_argument("--allow-assumed-priors", action="store_true")
+diff --git a/repro/modal/lcb_baseline.py b/repro/modal/lcb_baseline.py
+index 168c919..6d2a31a 100644
+--- a/repro/modal/lcb_baseline.py
++++ b/repro/modal/lcb_baseline.py
+@@ -73,3 +73,13 @@ def run(n: int = 207, key: str = "qwen25_32b", out: str = "/results/lcb_medium_3
+         subprocess.run(["bash", "repro/run/lcb_pipeline.sh"], cwd="/proj", env=env, check=True)
+     finally:
+         res_vol.commit()
++
++
++@app.function(cpu=1, memory=2048, timeout=600, retries=0, secrets=wandb_secrets())
++def summary(gen_dir: str, run_id: str, note: str = ""):
++    """Re-attach local results (mounted from repro/) to an existing wandb run, e.g. after a regrade:
++    modal run repro/modal/lcb_baseline.py::summary --gen-dir repro/experiments/<run>/qwen25_32b --run-id <id>"""
++    if not os.environ.get("WANDB_API_KEY"):
++        raise SystemExit("no wandb secret")
++    env = {**os.environ, "WANDB_PROJECT": "failure-recovery", "WANDB_RUN_ID": run_id, "SUMMARY_NOTE": note}
++    subprocess.run(["python", "-m", "repro.run.wandb_summary", f"/proj/{gen_dir}"], cwd="/proj", env=env, check=True)
+diff --git a/repro/modal/recovery.py b/repro/modal/recovery.py
+index 6068a92..2e4203a 100644
+--- a/repro/modal/recovery.py
++++ b/repro/modal/recovery.py
+@@ -28,7 +28,7 @@ from pathlib import Path
+ 
+ import modal
+ 
+-ROOT = Path(__file__).resolve().parents[2]
++ROOT = Path(__file__).resolve().parent.parent.parent  # inside the container this resolves to /, unused there
+ MODEL = "Qwen/Qwen2.5-Coder-32B-Instruct"
+ PORT = 8000
+ 
+@@ -41,7 +41,7 @@ image = (
+     .uv_pip_install("vllm==0.34.0", "numpy", "scipy", "pandas", "datasets", "huggingface-hub",
+                     "openai", "requests", "tqdm", "pyyaml", "matplotlib", "pytest")
+     .env({"HF_HOME": "/hf", "HF_HUB_OFFLINE": "1"})
+-    .add_local_dir(ROOT / "repro", "/proj/repro", ignore=["data", "**/__pycache__"])
++    .add_local_dir(ROOT / "repro", "/proj/repro", ignore=["data", "experiments", "**/__pycache__"])
+     .add_local_dir(ROOT / "src", "/proj/src", ignore=["**/__pycache__"])
+     .add_local_dir(ROOT / "scripts", "/proj/scripts", ignore=["**/__pycache__"])
+     .add_local_dir(ROOT / "data/fixtures", "/proj/data/fixtures")
+@@ -86,7 +86,7 @@ def run(dataset: str = "lcb_post", stage: str = "all", n_train: int = 0, n_eval:
+     adapter = [sys.executable, "-m", "repro.adapters.run"]
+     model = ["--model", MODEL, "--base-url", f"http://127.0.0.1:{PORT}/v1",
+              "--workers", workers, "--max-repairs", max_repairs]
+-    stages = ["collect", "fit", "evaluate"] if stage == "all" else [stage]
++    stages = ["collect", "fit", "evaluate"] if stage == "all" else stage.split(",")
+     vllm = start_vllm(out_dir / "logs" / "vllm.log") if {"collect", "evaluate"} & set(stages) else None
+     try:
+         if "collect" in stages:
+diff --git a/repro/new_experiment.py b/repro/new_experiment.py
+index 4193b67..4c3cf93 100644
+--- a/repro/new_experiment.py
++++ b/repro/new_experiment.py
+@@ -22,7 +22,7 @@ from pathlib import Path
+ ROOT = Path(__file__).resolve().parents[1]
+ EXPERIMENTS = ROOT / "repro/experiments"
+ NAME = re.compile(r"^(\d{4}-\d{2}-\d{2})_([A-Z]+\d+)_([a-z0-9_]+)$")
+-COMPONENTS = ("environment", "baseline", "recovery", "pomdp", "analysis")
++COMPONENTS = ("environment", "baseline", "recovery", "pomdp", "analysis", "ask")
+ STATUSES = ("running", "smoke", "pilot", "final", "invalid", "superseded")
+ REQUIRED = ("id", "title", "date", "owner", "component", "status", "question", "checks",
+             "git", "command", "model", "hyperparameters", "data", "outputs", "log_entry")
+diff --git a/repro/run/wandb_summary.py b/repro/run/wandb_summary.py
+index 2feca8d..2ac50ce 100644
+--- a/repro/run/wandb_summary.py
++++ b/repro/run/wandb_summary.py
+@@ -8,17 +8,27 @@ import sys
+ from pathlib import Path
+ 
+ PAPER_TABLE7 = {"best_of_3_repo": -21.9, "gate_syn": -1.0, "gate_test_repo": -4.3}
++PAPER_CALIBRATION = {"prior": 0.4839, "p1_L2_public_tests": 0.9559, "p0_L2_public_tests": 0.1901,
++                     "gamma_L2_public_tests": 0.766}
++FILES = (("heuristics.json", "prelude_harness"), ("heuristics_repo_harness.json", "paper_harness"),
++         ("heuristics_strict.json", "prelude_harness_strict"),
++         ("heuristics_post_release_hidden.json", "post_release"))
+ 
+ 
+ def flatten(h: dict, tag: str) -> dict:
+-    out = {}
++    out = {f"{tag}/grader": ",".join(h.get("grader", ["argv_pre_D5"]))}
+     for cohort, c in h["cohorts"].items():
+-        cal = c["calibration"]
++        cal, ci = c["calibration"], c.get("calibration_ci95", {})
+         pre = f"{tag}/{cohort}"
+         out[f"{pre}/n_problems"] = c["n_problems"]
+         out[f"{pre}/prior"] = cal["prior"]
++        if "prior" in ci:
++            out[f"{pre}/prior_ci95_lo"], out[f"{pre}/prior_ci95_hi"] = ci["prior"]
+         for crit in ("L0_syntax", "L2_public_tests"):
+-            out[f"{pre}/gamma_{crit}"] = cal[crit]["gamma"]
++            for key, name in (("gamma", "gamma"), ("P_pass_Y1", "p1"), ("P_pass_Y0", "p0")):
++                out[f"{pre}/{name}_{crit}"] = cal[crit][key]
++                if crit in ci:
++                    out[f"{pre}/{name}_{crit}_ci95_lo"], out[f"{pre}/{name}_{crit}_ci95_hi"] = ci[crit][key]
+         for regime, r in c["regimes"].items():
+             for pol, v in r["policies"].items():
+                 for k in ("delta_vs_ref", "ci95_lo", "ci95_hi", "mean_utility", "solve_rate"):
+@@ -33,9 +43,12 @@ def main() -> None:
+     d = Path(sys.argv[1])
+     run = wandb.init(resume="allow", job_type="summary")
+     summary = {f"paper_table7/{k}": v for k, v in PAPER_TABLE7.items()}
+-    for name, tag in (("heuristics.json", "prelude_harness"), ("heuristics_repo_harness.json", "paper_harness")):
++    summary.update({f"paper_calibration/{k}": v for k, v in PAPER_CALIBRATION.items()})
++    for name, tag in FILES:
+         if (d / name).exists():
+             summary.update(flatten(json.loads((d / name).read_text()), tag))
++    if os.environ.get("SUMMARY_NOTE"):
++        summary["note"] = os.environ["SUMMARY_NOTE"]
+     run.summary.update(summary)
+     run.log({p.stem: wandb.Image(str(p)) for p in (d / "delta.png", d / "cver_sweep.png") if p.exists()})
+     run.finish()
+
+# untracked files:
+repro/ask/HINT_PILOT_SPEC.md
+repro/ask/__init__.py
+repro/ask/hint_pilot.py
+repro/ask/humanevalcomm.py
+repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/code.diff
+repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/config.json
+repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/eval/pool.jsonl
+repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/eval/summary.json
+repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/eval/trajectories.jsonl
+repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/logs/run.log
+repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/logs/trajectories.first_attempt.jsonl
+repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/results.md
+repro/experiments/2026-12-02_Q2_hint_pilot_32b/code.diff
+repro/experiments/2026-12-02_Q2_hint_pilot_32b/config.json
+repro/experiments/2026-12-02_Q2_hint_pilot_32b/eval/pool.jsonl
+repro/experiments/2026-12-02_Q2_hint_pilot_32b/eval/summary.json
+repro/experiments/2026-12-02_Q2_hint_pilot_32b/eval/trajectories.jsonl
+repro/experiments/2026-12-02_Q2_hint_pilot_32b/logs/run.log
+repro/experiments/2026-12-02_Q2_hint_pilot_32b/logs/vllm.log
+repro/experiments/2026-12-02_Q2_hint_pilot_32b/results.md
+repro/experiments/2026-12-02_Q3_humanevalcomm_32b/code.diff
+repro/experiments/2026-12-02_Q3_humanevalcomm_32b/config.json
+repro/experiments/2026-12-02_Q3_humanevalcomm_32b/eval/summary.json
+repro/experiments/2026-12-02_Q3_humanevalcomm_32b/eval/trajectories.jsonl
+repro/experiments/2026-12-02_Q3_humanevalcomm_32b/logs/vllm.log
+repro/experiments/2026-12-02_Q3_humanevalcomm_32b/results.md
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/code.diff
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/config.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/fit/fitted_model.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/logs/vllm.log
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/results.md
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/tasks/hidden_tests.jsonl
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/tasks/public_tasks.jsonl
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/tasks/split_manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3562/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3562/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3562/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3562/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3562/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3562/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3562/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3591/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3591/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3591/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3591/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3591/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3591/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3591/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3594/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3594/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3594/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3594/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3594/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3594/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3594/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3620/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3620/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3620/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3620/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3620/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3620/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3620/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3621/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3621/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3621/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3621/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3621/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3621/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3621/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3625/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3625/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3625/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3625/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3625/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3625/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3625/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3632/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3632/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3632/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3632/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3632/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3632/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3632/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3634/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3634/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3634/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3634/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3634/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3634/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3634/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3638/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3638/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3638/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3638/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3638/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3638/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3638/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3644/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3644/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3644/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3644/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3644/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3644/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3644/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3649/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3649/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3649/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3649/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3649/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3649/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3649/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3651/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3651/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3651/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3651/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3651/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3651/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3651/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3654/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3654/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3654/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3654/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3654/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3654/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3654/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3655/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3655/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3655/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3655/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3655/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3655/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3655/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3656/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3656/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3656/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3656/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3656/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3656/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3656/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3657/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3657/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3657/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3657/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3657/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3657/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3657/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3658/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3658/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3658/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3658/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3658/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3658/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3658/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3659/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3659/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3659/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3659/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3659/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3659/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3659/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3674/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3674/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3674/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3674/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3674/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3674/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3674/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3676/branches/checkpoint000-branch0/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3676/branches/checkpoint000-branch0/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3676/branches/checkpoint000-branch1/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3676/branches/checkpoint000-branch1/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3676/manifest.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3676/trajectory000/grading.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/3676/trajectory000/trajectory.json
+repro/experiments/2026-12-02_R3_recovery_lcb_post_smoke_32b/train/collection.json
+repro/modal/ask_pilot.py
+repro/patches/0001-cost-vector-and-give-up.patch
+repro/tests/test_ask_pilot.py
+repro/tests/test_cost_patch.py
+repro/tests/test_humanevalcomm.py
+diff --git a/repro/ask/HINT_PILOT_SPEC.md b/repro/ask/HINT_PILOT_SPEC.md
+new file mode 100644
+index 0000000..752c391
+--- /dev/null
++++ b/repro/ask/HINT_PILOT_SPEC.md
+@@ -0,0 +1,161 @@
++# Hint pilot spec (ASK, E6): do hints help repair?
++
++Owner: Iris. Code: `repro/ask/hint_pilot.py`, `repro/modal/ask_pilot.py`. Runs: `Q`
++(log thread 7). Smoke: `repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/` (pilot v1).
++32B run: `Q2` (pilot v2, this spec). HumanEvalComm's own protocol, ported from their
++code (`repro/ask/humanevalcomm.py`) and run on HumanEvalComm and LCB: `Q3`.
++
++Pilot v2 (12-02, after reading their code, not just the paper): the simulated user is
++their evaluator prompt verbatim at their temperature 1.0 with their parsing; responses
++are routed to the user with their rule; `clarify_optional` (Okanagan wording) is
++replaced by `clarify_hec`, their full protocol at the repair step.
++
++## 1. Why this comes first
++
++ASK is only worth studying if asking buys something. In Tara's controller an ask
++raises the next repair's success from 0.40 to 0.75 × 0.65 + 0.25 × 0.20 ≈ 0.54
++(`src/real_policies.py`). The numbers `helpful_repair` (0.65), `misleading_repair`
++(0.20) and `human_reliability` (0.75) are assumed, and her fitter lists `human_hint`
++as unsupported. If a hint does not raise repair success on our problems, the POMDP
++will learn "never ask", and E6 reduces to that.
++
++Reasons to doubt it: our repair prompt already shows the first failing public test,
++so a hint that is one more failing test may add little; post-release problems
++mostly fail on the algorithm, not an edge case (F1: prior 0.117); and the self-repair
++literature finds feedback quality is the bottleneck.
++
++Question: on failed first attempts at post-release LCB problems, does a hint from a
++simulated user raise repair success over the current repair prompt, by how much, and
++which kind of hint?
++
++## 2. What HumanEvalComm does, and what we take from it
++
++Wu and Fard, "HumanEvalComm: Benchmarking the Communication Competence of Code
++Generation for LLMs and LLM Agents", ACM TOSEM 2025 ([arXiv 2406.00215](https://arxiv.org/abs/2406.00215),
++[code](https://github.com/jie-jw-wu/human-eval-comm)). Read in full on 12-02.
++
++Benchmark: HumanEval's 164 problems, each description hand-edited (one engineer, about
++100 hours, a second engineer reviewing, about 30 hours) to be ambiguous (1a),
++inconsistent (1c, mostly by changing the examples' outputs), incomplete (1p, part of
++the text and examples removed), or two of these (2ac, 2cp, 2ap): 762 problems. The
++hidden tests are HumanEval's originals.
++
++Evaluation (their Figure 2): the model gets the edited problem with "either generate
++Python3 code ... or ask clarifying questions". If it asks, an LLM evaluator (GPT-3.5,
++zero-shot) sees the questions, the edited and the original description, rates the
++questions 1–3 and answers them. The model then gets the conversation plus "generate
++Python code directly". One question round only. Metrics: Communication Rate
++(responses without code), Good Question Rate (rating 3), Pass@1, Test Pass Rate.
++
++Okanagan, their agent: (1) generate code, (2) given the problem and that code, ask
++clarifying questions or return `NO_QUESTIONS`, (3) regenerate with the questions and
++answers.
++
++| Paper element | What they found | What we do |
++|---|---|---|
++| The evaluator answers from privileged information (the original description) | Works; answers acceptable ≥ 50% of the time (manual check, κ 0.72–0.96) | The simulated user answers from privileged information: one hidden test the code fails, with its expected output. LCB problems are intact, so the "original description" is the problem plus that test (`USER_ORIGINAL`) and the "modified description" is the problem |
++| Evaluator prompt (`config.yaml` phase2 `prompt1`) with `QUALITY=` / `ANSWERS=`, GPT-3.5 at T = 1.0, regexes that leave a missing field empty | The format sentences removed most parse failures | Their prompt verbatim, T = 1.0, their regexes (`humanevalcomm.parse_evaluator`); parse failures are counted. The user model is the 32B (no OpenAI key) |
++| Routing: a response that starts with a code block is code; anything else goes to the evaluator | Text-then-code responses get answers without counting as communication | Same rule for both clarify conditions; Q3 found that code cut off at the length limit is also routed |
++| False recovery: the evaluator gave the missing information to responses that asked nothing (30–40% for several models) | Inflated pass rates of models that never asked | The user is called only if the model asked; no questions means plain repair |
++| Communication Rate = responses without code | Within 10 points of human labels | Reported for both clarify conditions with their definition (no code block in the response) |
++| Good Question Rate | Evaluator labels more "Good" than humans; moves up to 22 points with prompt wording | Reported, not used for any decision. In Q1 the 7B user rated all 4 generic question sets 3 |
++| One question round, then the chat continues with `answer + PROMPT_2ND_ROUND` | Simplicity | `clarify_hec`: exactly theirs. `clarify`: one round; the questions and answers go into the hint slot of our unchanged repair prompt, so the repair prompt differs from `none` only in that slot |
++| Okanagan asks after it has code (rounds 1–2) | Closest to our setting | Our ask happens after a failed attempt, with the code and the failing public test in view (`ASK_CONTEXT`) |
++| Okanagan asked unnecessary questions on intact problems; its HumanEval Pass@1 fell from 65.6% (ChatGPT) to 27.5% | Asking can hurt even when free | Paired against `none` on the same attempts, so a harmful hint shows up as a negative difference |
++| Models rarely chose to ask (communication rate < 20% for most; 4.8% for CodeQwen1.5) | Models ask far less than they should | Two conditions: `clarify` (the controller has decided to ask; the model must write questions), which is our ASK action, and `clarify_hec` (their prompt: code or questions), which is their setting. Q1: the 7B asked 0/4 times when optional; Q3: the 32B asked on 3/775 HumanEvalComm descriptions and 0/412 LCB items |
++| Ambiguity alone did not trigger questions when examples and signature reveal the intent (section 2.1, 1a) | | Relevant if we later damage LCB descriptions: LCB problems have rich examples |
++| LLM-written modifications failed to trigger questions (section 5.2) | They edited all 762 by hand | Damaged-description hints for LCB would need hand edits or a check that each edit matters |
++| Lower temperature: fewer correct guesses, more asking (Table 8) | | We keep the shared decoding for repairs (T = 0.7, 4000 tokens); the simulated user runs at their evaluator temperature 1.0 (v1 used T = 0). Q3 uses their open-model decoding (greedy, 512 tokens) |
++| Statistics: t-tests per category | | Bootstrap over problems, paired by attempt and seed (`BEST_PRACTICES.md` section 7) |
++
++## 3. Tradeoffs: HumanEvalComm vs our simulated user on LiveCodeBench
++
++| | HumanEvalComm | Our simulated user on post-release LCB |
++|---|---|---|
++| Where the information gap comes from | Removed from the description on purpose | Nothing removed; the user knows how the solution must behave on an input the code fails |
++| Does the hint help by construction | Yes: the problem cannot be solved without it (1p) | No; that is what this pilot measures |
++| When the ask happens | Before any code, because the description is broken | During recovery, after a failed test: the POMDP's ask action |
++| Who decides to ask | The model (communication competence) | The controller; the model only writes the questions. `clarify_hec` measures the model's own choice too |
++| What the user can leak | The full original requirement | One hidden test, excluded from grading for every condition |
++| Contamination | HumanEval (2021) is almost certainly in Qwen2.5's training data | Problems dated after Qwen2.5-Coder-32B's release |
++| Difficulty | Easy: original HumanEval Pass@1 66–77% for the stronger models they tested (ChatGPT 3.5, CodeQwen1.5, DeepSeek Coder) | Hard: F1 first-try success on these problems 0.117 |
++| Shared with the rest of the project | No: new loader, grader and prompts; no fitted prior, critic or repair rates | Yes: same problems, model, grader and repair prompt, so ASK becomes one more column in the joint table, and the fitted hint dynamics plug into Tara's controller |
++| Realism | Users who under-specify requests | Users who report a failing case (a bug report) |
++| Size | 164 problems × up to 6 variants | 45 post-release medium problems in F1 (39 with an eligible failure); 103 post-release LeetCode problems overall |
++| Cost to build | Dataset exists | Built here; hints come from hidden tests automatically, no hand editing |
++
++The two answer different questions. HumanEvalComm asks whether a model notices that a
++request is broken; we ask whether paying for help is worth it during recovery. We
++start with ours because it reuses everything else and gives the number E6 needs. If
++hints do not help on intact problems, the fallback is HumanEvalComm's method on our
++problems (damaged LCB descriptions, with the removed text as what the user knows),
++and HumanEvalComm itself as a second benchmark. Q3 runs both with their protocol.
++
++## 4. Pilot design
++
++**Pool** (`hint_pilot pool`): F1's first attempts (Qwen2.5-Coder-32B, paper prompt,
++T = 0.7, shared grader) on the 45 post-release LCB-medium problems, 135 attempts:
++12 correct, 3 correct on hidden tests but failing a public test, 16 passing public
++tests but failing hidden ones (false passes, left out: the repair prompt says the
++public tests failed), and 104 failing both. All 104 regrade identically and enter
++the pool: 39 problems, 1–3 attempts each. Per attempt the pool stores the code, the
++public-test feedback the adapter would show, and the hint test: the failing hidden
++test with the shortest input (a user would give a small example). 12 of 104 hint
++inputs exceed 400 characters and are clipped like all feedback; the code fails 96
++hint tests with a wrong answer, 5 with an error and 3 by time limit.
++
++**Conditions** (`hint_pilot run`), each a repair with the adapter's `LCBAgent.repair_solution`:
++
++| Condition | Hint slot of the repair prompt |
++|---|---|
++| `none` | empty: the current repair prompt |
++| `test_hint` | the hint test: input, expected output, what the code returned (`TEST_HINT`) |
++| `clarify` | the model must ask (`ASK_PROMPT`); if the response does not start with a code block, the simulated user answers (their evaluator prompt); the slot gets the questions and answers |
++| `clarify_hec` | no repair prompt: their round-1 prompt with the repair context (`ASK_CONTEXT`) as the problem. A response that starts with a code block is the repair; otherwise the user answers and the model continues the chat with `answer + PROMPT_2ND_ROUND`; code = first code block, else the round-1 response's |
++
++`test_hint` and the user in `clarify` know the same thing (one failing test), so
++`clarify` vs `test_hint` isolates the value of the dialogue: the questions and the
++user's explanation.
++
++**Model**: Qwen2.5-Coder-32B-Instruct for repairs and questions (T = 0.7, 4000 and
++1000 max tokens; both `clarify_hec` rounds get 4000 because either may write the
++repair) and for the simulated user (T = 1.0, 1000 max tokens). The repair
++seed is shared across conditions for the same attempt and sample, so conditions
++differ only by the hint.
++
++**Grading**: the shared grader with the LCB import header. Success = all public tests
++and all hidden tests except the hint test, for every condition. Also recorded: success
++on hidden tests only, and whether the hint test now passes.
++
++**Metrics** (`hint_pilot summarize`): repair success per condition with a 95%
++bootstrap CI over problems (B = 1000, seed 42); the paired difference to `none` with
++its CI; for the two clarify conditions, the communication rate, question-quality
++counts, user-format failures and answers containing code (a heuristic: `class Solution`,
++a `def`, or `return` in the answer).
++
++**Size and cost**: 104 attempts × 4 conditions × 2 samples = 832 repairs plus up to
++416 question and 416 user calls, about 1,700 calls. F1 made 621 calls in about
++10 minutes once vLLM was up, so this is roughly an hour on one A100-80GB.
++
++**Decision rule** (written before the run):
++
++- `test_hint` or `clarify` beats `none` with a CI that excludes 0: proceed with E6 on
++  LCB with the simulated user, and fit `helpful_repair` = P(success | hint) from
++  these runs instead of assuming it.
++- Neither resolves: E6 on intact LCB will give "never ask". Switch to damaged
++  descriptions (HumanEvalComm's method on our problems), or use HumanEvalComm.
++- Either way, report the `clarify_hec` communication rate as the model's own
++  willingness to ask.
++
++The pilot measures how big the effect is; with 39 problems the CI on a difference
++will be wide (roughly ±0.1), so a small effect may come out unresolved.
++
++## 5. Not covered yet
++
++- Misleading hints (Tara's `distractor_hint`, `human_reliability`): the simulated user
++  is always truthful here. A wrong-hint condition would measure `misleading_repair`.
++- False passes (16 attempts): repairing code that passes public tests needs a
++  different repair prompt.
++- More than one question round, a delayed or unavailable user.
++- Whether a stronger or different user model changes the result (HumanEvalComm used
++  a different model, GPT-3.5, as the user than most of the models it tested).
+diff --git a/repro/ask/__init__.py b/repro/ask/__init__.py
+new file mode 100644
+index 0000000..d903780
+--- /dev/null
++++ b/repro/ask/__init__.py
+@@ -0,0 +1 @@
++"""ASK (human help, E6): hint sources, the simulated user, and hint dynamics."""
+diff --git a/repro/ask/hint_pilot.py b/repro/ask/hint_pilot.py
+new file mode 100644
+index 0000000..1f80f47
+--- /dev/null
++++ b/repro/ask/hint_pilot.py
+@@ -0,0 +1,468 @@
++"""Hint pilot (Q runs): does a hint from a simulated user raise repair success?
++
++Spec and design reasons: the Q1 run folder's results.md. Three stages:
++
++  pool       failed first attempts from a baseline generation run (F1: Qwen2.5-Coder-32B,
++             LCB-medium), restricted to post-release problems, failing public tests and at
++             least one of the 12 hidden tests. For each, picks the hint test (the failing
++             hidden test with the shortest input) and records the public-test feedback.
++  run        repairs each pooled attempt under each condition, then grades:
++               none       the adapter's repair prompt (repro/adapters/agent.py), unchanged
++               test_hint  same prompt, hint slot = the hint test (input, expected, got)
++               clarify    our ASK action: the controller has decided to ask, so the model
++                          must write clarifying questions; the simulated user answers; the
++                          repair prompt's hint slot gets the questions and answers.
++               clarify_hec  HumanEvalComm's protocol (repro/ask/humanevalcomm.py) at the
++                          repair step: their round-1 prompt ("either generate code or ask
++                          clarifying questions") with the repair context as the problem; a
++                          response that starts with a code block is the repair; otherwise the
++                          simulated user answers and the model continues the chat with their
++                          second-round prompt.
++  Follow-ups (Q4): is it the wording?
++               deeper            `none` with DEEPER before "Fix the code." (the failing test may
++                                 be a symptom; hidden tests exist; rethink the approach)
++               test_hint_deeper  `test_hint` with DEEPER
++               clarify_hec_user  `clarify_hec` with USER_AVAILABLE appended to the repair context
++               okanagan          Okanagan's separate question step (OK_PROMPT_CLARIFY_Q, NO_QUESTIONS
++                                 allowed) on the repair context; questions go to the user and
++                                 into the repair's hint slot, as in `clarify`
++             The simulated user is HumanEvalComm's evaluator (prompt, temperature 1.0,
++             parsing), with the problem as the "modified description" and the problem plus
++             the hint test as the "original description". Responses are routed to the
++             user with their rule (does not start with a code block).
++  summarize  repair success per condition, paired differences with a bootstrap over
++             problems, communication rate, question quality, leakage checks.
++
++Grading: the shared grader (repro/lcb/grader.py) with the LCB import header, as in F1.
++Success = passes all public tests and every hidden test except the hint test, which is
++excluded for every condition so all conditions are graded on the same tests.
++
++  .venv/bin/python -m repro.ask.hint_pilot pool --gen-dir <F1>/qwen25_32b --out <run>/eval/pool.jsonl
++  .venv/bin/python -m repro.ask.hint_pilot run --pool <run>/eval/pool.jsonl --out <run>/eval/trajectories.jsonl \\
++      --model qwen2.5-coder:7b-instruct --base-url http://localhost:11434/v1 --limit 4
++  .venv/bin/python -m repro.ask.hint_pilot summarize <run>/eval/trajectories.jsonl --out <run>/eval/summary.json
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import random
++import re
++import sys
++import zlib
++from concurrent.futures import ThreadPoolExecutor, as_completed
++from pathlib import Path
++from threading import Lock
++
++from repro.adapters.lcb_tasks import QWEN25_CODER_32B_RELEASE, LCBTests, select_problems
++from repro.adapters.sandboxes import LCBHarnessSandbox, clip, failure_feedback
++from repro.ask.humanevalcomm import (EVALUATOR_TEMPERATURE, PROMPT_2ND_ROUND, PROMPT_EVALUATE, PROMPT_PHASE1,
++                                     parse_evaluator, response_2_code, response_2_code_if_no_text)
++from repro.lcb.generate import LCB_PRELUDE
++from repro.lcb.grader import GRADER, run_solution_functional
++from repro.paper_code.lcb_harness import build_prompt, extract_code
++
++DEFAULT_CONDITIONS = ("none", "test_hint", "clarify", "clarify_hec")
++WORDING_CONDITIONS = ("deeper", "test_hint_deeper", "clarify_hec_user", "okanagan")
++CONDITIONS = DEFAULT_CONDITIONS + WORDING_CONDITIONS
++DIALOGUE_CONDITIONS = ("clarify", "clarify_hec", "clarify_hec_user", "okanagan")
++PILOT_VERSION = "hint_pilot_v2"
++
++TEST_HINT = """\
++Your code is also wrong on this input, which is not one of the examples:
++input:
++{input}
++expected: {expected}
++{outcome}"""
++
++ASK_CONTEXT = """\
++Your previous attempt at this programming problem failed the public example tests.
++
++## Problem
++{problem}
++
++## Your previous code
++```python
++{code}
++```
++
++## Test feedback
++{feedback}
++
++"""
++# clarify: the controller has decided to ask, so the model must ask (our ASK action).
++ASK_PROMPT = ASK_CONTEXT + """\
++The user, who knows exactly how the solution must behave, is available to answer \
++questions. Before you fix the code, ask the user clarifying questions that would help \
++you solve the problem correctly and pass the tests: about requirements in the problem \
++that are incomplete, inconsistent or ambiguous, or about why your code fails. Return \
++the clarifying questions only, without code."""
++DEEPER = """\
++The failing test may be only a symptom: your code is also checked on hidden tests that \
++you cannot see, so a fix that only handles this input is not enough. Check whether your \
++approach is correct for the whole problem; if it is not, write a new solution with a \
++correct approach.
++"""
++
++USER_AVAILABLE = """
++
++A user who knows exactly how the solution must behave, including on tests you cannot \
++see, is available to answer clarifying questions."""
++
++# HumanEvalComm generate_response.OK_PROMPT_CLARIFY_Q (Okanagan's question step), verbatim.
++OK_PROMPT_CLARIFY_Q = ("Given the programming problem, ask clarifying questions if the requirements in the given "
++                       "problem description are incomplete, inconsistent or ambiguous for solving the problem "
++                       "correctly and passing the tests. \n If no need to ask clarifying questions, return strictly "
++                       "'NO_QUESTIONS' only. Otherwise, return the clarifying questions. \n\n ### Problem: \n {problem}")
++
++# The user's "original description": the problem plus the hint test, which the coder lacks.
++USER_ORIGINAL = """\
++{problem}
++
++Additional example:
++input:
++{input}
++expected output: {expected}"""
++
++CLARIFY_HINT = """\
++You asked:
++{questions}
++
++The user answered:
++{answers}"""
++
++
++# ---------------------------------------------------------------- pool
++
++def load_problems(released_after: str | None = QWEN25_CODER_32B_RELEASE) -> tuple[dict, LCBTests]:
++    problems = select_problems("medium", released_after)
++    return {str(p["question_id"]): p for p in problems}, LCBTests(problems)
++
++
++def grade(code: str, tests: list[dict], starter: str) -> list[bool]:
++    run_code = (LCB_PRELUDE + code) if code else code
++    return [run_solution_functional(run_code, t.get("input", ""), t.get("output", ""), starter) for t in tests]
++
++
++def pick_hint_test(hidden: list[dict], hidden_ok: list[bool]) -> int | None:
++    """Failing hidden test with the shortest input (a user would give a small example)."""
++    failing = [i for i, ok in enumerate(hidden_ok) if not ok]
++    return min(failing, key=lambda i: (len(hidden[i].get("input", "")), i)) if failing else None
++
++
++def build_pool(gen_dir: Path, released_after: str | None = QWEN25_CODER_32B_RELEASE,
++               workers: int = 6) -> list[dict]:
++    by_id, tests = load_problems(released_after)
++    records = [json.loads(l) for l in (gen_dir / "critic_results.jsonl").read_text().splitlines() if l.strip()]
++    if any(r.get("grader") != GRADER for r in records):
++        raise SystemExit(f"{gen_dir}: records not graded with {GRADER}; regrade first (AGENTS.md)")
++    candidates = [r for r in records if r["instance_id"] in by_id
++                  and not r["L2_public_tests"] and r["y_pass_rate"] < 1]
++
++    def one(r: dict) -> dict | None:
++        qid = r["instance_id"]
++        case = tests.problems[qid]
++        text = (gen_dir / "raw_responses" / f"{qid}_p{r['patch_id']}.txt").read_text()
++        code = extract_code(text)
++        public_ok = grade(code, case["public"], case["starter_code"])
++        hidden_ok = grade(code, case["private"], case["starter_code"])
++        if all(public_ok) or all(hidden_ok) or len(case["private"]) < 2:
++            return None  # disagrees with the record, or no held-out tests left after the hint
++        first = public_ok.index(False)
++        run_code = LCB_PRELUDE + code
++        feedback = failure_feedback(sum(public_ok), len(public_ok), case["public"][first],
++                                    LCBHarnessSandbox.diagnose(run_code, case["public"][first], case["starter_code"]))
++        h = pick_hint_test(case["private"], hidden_ok)
++        return {
++            "key": f"{qid}_p{r['patch_id']}", "instance_id": qid, "patch_id": r["patch_id"],
++            "contest_date": by_id[qid]["contest_date"][:10], "code": code, "feedback": feedback,
++            "public_passed": sum(public_ok), "public_total": len(public_ok),
++            "hidden_passed": sum(hidden_ok), "hidden_total": len(hidden_ok),
++            "hint_test_index": h,
++            "hint_test_outcome": LCBHarnessSandbox.diagnose(run_code, case["private"][h], case["starter_code"]),
++            "source_generator": r["generator"], "grader": GRADER,
++        }
++
++    with ThreadPoolExecutor(workers) as pool:
++        rows = [row for row in pool.map(one, candidates) if row]
++    return sorted(rows, key=lambda row: (row["instance_id"], row["patch_id"]))
++
++
++# ---------------------------------------------------------------- run
++
++def request_seed(base_seed: int, key: str, sample: int) -> int:
++    return (base_seed * 1_000_003 + zlib.crc32(f"{key}:{sample}".encode())) % 2**31
++
++
++def parse_user(text: str) -> dict:
++    """HumanEvalComm's evaluator parsing: a missing field is the empty string."""
++    answer, quality = parse_evaluator(text)
++    return {"quality": int(quality) if quality else None, "answers": answer, "parse_ok": bool(answer and quality),
++            "answer_has_code": bool(re.search(r"class Solution|def \w+\(|\breturn\b", answer))}
++
++
++def ask_user(user, questions: str, problem: dict, item: dict, case: dict, seed: int) -> tuple[dict, dict]:
++    t = hint_fields(item, case)
++    reply = user.complete([{"role": "user", "content": PROMPT_EVALUATE.format(
++        missing_information=USER_ORIGINAL.format(problem=problem["prompt"], input=t["input"], expected=t["expected"]),
++        clarifying_questions=questions, problem=problem["prompt"])}], seed=seed)
++    return call_record(reply), parse_user(reply["raw_response"])
++
++
++def hint_fields(item: dict, case: dict) -> dict:
++    t = case["private"][item["hint_test_index"]]
++    return {"input": clip(t["input"]), "expected": clip(t["output"]), "outcome": item["hint_test_outcome"]}
++
++
++def call_record(call: dict) -> dict:
++    keep = ("raw_response", "usage", "finish_reason", "latency_seconds", "model", "response_id", "decoding")
++    return {k: call.get(k) for k in keep}
++
++
++def repair_deeper(agent, problem: dict, code: str, feedback: dict, seed: int) -> dict:
++    """LCBAgent.repair_solution's prompt with DEEPER before the final instruction."""
++    from repro.adapters.agent import REPAIR_PROMPT
++    hint = feedback["simulated_human_hint"]
++    prompt = REPAIR_PROMPT.format(problem=problem["prompt"], code=code,
++                                  feedback=feedback["visible_test_result"]["feedback"],
++                                  hint=f"\n## Hint from the user\n{hint}\n" if hint else "")
++    assert prompt.count("Fix the code.") == 1
++    return agent.complete([{"role": "user", "content": prompt.replace("Fix the code.", DEEPER + "Fix the code.")}],
++                          seed=seed)
++
++
++def run_hec(out: dict, agent, user, problem: dict, item: dict, case: dict, seed: int, context: dict,
++            extra: str = "") -> str:
++    """repro/ask/humanevalcomm.run_item with the repair context as the problem description."""
++    messages = [{"role": "user", "content": PROMPT_PHASE1.format(problem=ASK_CONTEXT.format(**context).strip() + extra)}]
++    first = agent.complete(messages, seed=seed + 1)  # both rounds may write code: the repair budget
++    out["ask_call"] = call_record(first)
++    response = first["raw_response"]
++    out["communicated"] = response_2_code(response) == ""
++    code = response_2_code_if_no_text(response)
++    out["asked"] = code == ""
++    if out["asked"]:
++        out["user_call"], out["user"] = ask_user(user, response, problem, item, case, seed + 2)
++        second = agent.complete(messages + [{"role": "assistant", "content": response},
++                                            {"role": "user", "content": out["user"]["answers"] + PROMPT_2ND_ROUND}],
++                                seed=seed)
++        out["repair_call"] = call_record(second)
++        code = response_2_code(second["raw_response"])
++    else:
++        out["repair_call"] = out["ask_call"]
++    out["hint"] = ""
++    return code if code else response_2_code(response)
++
++
++def run_one(item: dict, condition: str, sample: int, agent, user, problem: dict, case: dict,
++            base_seed: int, ask_max_tokens: int) -> dict:
++    seed = request_seed(base_seed, item["key"], sample)
++    out = {"key": item["key"], "instance_id": item["instance_id"], "patch_id": item["patch_id"],
++           "condition": condition, "sample": sample, "seed": seed, "pilot": PILOT_VERSION}
++    context = dict(problem=problem["prompt"], code=item["code"], feedback=item["feedback"])
++    if condition in ("clarify_hec", "clarify_hec_user"):
++        code = run_hec(out, agent, user, problem, item, case, seed, context,
++                       USER_AVAILABLE if condition == "clarify_hec_user" else "")
++    else:
++        hint = ""
++        if condition in ("test_hint", "test_hint_deeper"):
++            hint = TEST_HINT.format(**hint_fields(item, case))
++        elif condition == "okanagan":
++            ask = agent.complete([{"role": "user", "content": OK_PROMPT_CLARIFY_Q.format(
++                problem=ASK_CONTEXT.format(**context).strip())}], seed=seed + 1, max_tokens=ask_max_tokens)
++            out["ask_call"] = call_record(ask)
++            text = ask["raw_response"]
++            out["asked"] = not re.search("no_questions", text, re.IGNORECASE)  # Okanagan's test
++            out["communicated"] = out["asked"] and response_2_code(text) == ""
++            if out["asked"]:
++                out["user_call"], out["user"] = ask_user(user, text.strip(), problem, item, case, seed + 2)
++                hint = CLARIFY_HINT.format(questions=text.strip(), answers=out["user"]["answers"])
++        elif condition == "clarify":
++            ask = agent.complete([{"role": "user", "content": ASK_PROMPT.format(**context)}],
++                                 seed=seed + 1, max_tokens=ask_max_tokens)
++            out["ask_call"] = call_record(ask)
++            text = ask["raw_response"]
++            out["communicated"] = response_2_code(text) == ""
++            out["asked"] = response_2_code_if_no_text(text) == ""
++            if out["asked"]:
++                out["user_call"], out["user"] = ask_user(user, text.strip(), problem, item, case, seed + 2)
++                hint = CLARIFY_HINT.format(questions=text.strip(), answers=out["user"]["answers"])
++        out["hint"] = hint
++        feedback = {"visible_test_result": {"feedback": item["feedback"]}, "simulated_human_hint": hint}
++        if condition.endswith("deeper"):
++            repair = repair_deeper(agent, problem, item["code"], feedback, seed)
++        else:
++            repair = agent.repair_solution(problem, item["code"], feedback, seed=seed)
++        out["repair_call"] = call_record(repair)
++        code = repair["code"]
++    public_ok = grade(code, case["public"], case["starter_code"])
++    hidden_ok = grade(code, case["private"], case["starter_code"])
++    h = item["hint_test_index"]
++    held_out = [ok for i, ok in enumerate(hidden_ok) if i != h]
++    out.update({
++        "code": code, "public_ok": public_ok, "hidden_ok": hidden_ok, "hint_test_ok": hidden_ok[h],
++        "success": all(public_ok) and all(held_out),
++        "success_hidden_only": all(held_out), "grader": GRADER,
++    })
++    return out
++
++
++def run(args) -> None:
++    from repro.adapters.agent import LCBAgent
++    pool = [json.loads(l) for l in args.pool.read_text().splitlines() if l.strip()]
++    if args.limit:
++        rng = random.Random(args.seed)
++        by_problem: dict[str, list[dict]] = {}
++        for item in pool:
++            by_problem.setdefault(item["instance_id"], []).append(item)
++        chosen = sorted(by_problem)
++        rng.shuffle(chosen)
++        pool = [by_problem[q][0] for q in chosen[:args.limit]]  # one attempt per problem
++    by_id, tests = load_problems(None)
++    agent = LCBAgent(args.base_url, args.model, args.api_key, temperature=args.temperature,
++                     max_tokens=args.max_tokens, timeout=args.timeout)
++    user = LCBAgent(args.user_base_url or args.base_url, args.user_model or args.model, args.api_key,
++                    temperature=args.user_temperature, max_tokens=args.user_max_tokens, timeout=args.timeout)
++    done = set()
++    if args.out.exists():
++        for line in args.out.read_text().splitlines():
++            r = json.loads(line)
++            done.add((r["key"], r["condition"], r["sample"]))
++    jobs = [(item, c, s) for item in pool for c in args.conditions for s in range(args.samples)
++            if (item["key"], c, s) not in done]
++    print(f"{len(pool)} attempts x {len(args.conditions)} conditions x {args.samples} samples: "
++          f"{len(jobs)} to run, {len(done)} done", flush=True)
++    args.out.parent.mkdir(parents=True, exist_ok=True)
++    lock, failures = Lock(), 0
++    with ThreadPoolExecutor(args.workers) as ex, args.out.open("a") as f:
++        futures = {ex.submit(run_one, item, c, s, agent, user,
++                             {"prompt": build_prompt(by_id[item["instance_id"]])},
++                             tests.problems[item["instance_id"]], args.seed,
++                             args.ask_max_tokens): (item["key"], c, s)
++                   for item, c, s in jobs}
++        for n, fut in enumerate(as_completed(futures), 1):
++            try:
++                row = fut.result()
++            except Exception as error:  # a failed request is retried by rerunning (resumable)
++                failures += 1
++                print(f"FAILED {futures[fut]}: {type(error).__name__}: {error}", flush=True)
++                continue
++            with lock:
++                f.write(json.dumps(row) + "\n")
++                f.flush()
++            print(f"[{n}/{len(jobs)}] {row['key']} {row['condition']} s{row['sample']}: "
++                  f"success={row['success']} hint_test_ok={row['hint_test_ok']}"
++                  + (f" asked={row['asked']}" if "asked" in row else ""), flush=True)
++    if failures:
++        sys.exit(f"{failures} jobs failed; rerun the same command to retry them")
++
++
++# ---------------------------------------------------------------- summarize
++
++def summarize(rows: list[dict], boot: int = 1000, seed: int = 42) -> dict:
++    import numpy as np
++    conditions = [c for c in CONDITIONS if any(r["condition"] == c for r in rows)]
++    problems = sorted({r["instance_id"] for r in rows})
++    # per problem, per condition: (successes, trials)
++    table = {c: {q: [0, 0] for q in problems} for c in conditions}
++    for r in rows:
++        cell = table[r["condition"]][r["instance_id"]]
++        cell[0] += r["success"]
++        cell[1] += 1
++
++    def rate(c, qs):
++        s = sum(table[c][q][0] for q in qs)
++        n = sum(table[c][q][1] for q in qs)
++        return s / n if n else float("nan")
++
++    rng = np.random.default_rng(seed)
++    draws = [rng.choice(problems, size=len(problems), replace=True) for _ in range(boot)]
++
++    def ci(f):
++        vals = np.array([f(qs) for qs in draws])
++        vals = vals[~np.isnan(vals)]
++        return [round(float(np.percentile(vals, 2.5)), 3), round(float(np.percentile(vals, 97.5)), 3)] if len(vals) else None
++
++    out = {"pilot": PILOT_VERSION, "n_rows": len(rows), "n_problems": len(problems),
++           "n_attempts": len({r["key"] for r in rows}), "bootstrap": {"B": boot, "seed": seed, "over": "problems"},
++           "conditions": {}}
++    for c in conditions:
++        rs = [r for r in rows if r["condition"] == c]
++        out["conditions"][c] = {
++            "n": len(rs),
++            "repair_success": round(rate(c, problems), 3), "ci95": ci(lambda qs: rate(c, qs)),
++            "repair_success_hidden_only": round(sum(r["success_hidden_only"] for r in rs) / len(rs), 3),
++            "hint_test_fixed": round(sum(r["hint_test_ok"] for r in rs) / len(rs), 3),
++            "truncated": sum((r.get("repair_call") or {}).get("finish_reason") == "length" for r in rs),
++        }
++        base = "test_hint" if c == "test_hint_deeper" else "none"
++        if c != base and base in conditions:
++            out["conditions"][c][f"delta_vs_{base}"] = round(rate(c, problems) - rate(base, problems), 3)
++            out["conditions"][c]["delta_ci95"] = ci(lambda qs: rate(c, qs) - rate(base, qs))
++    for c in DIALOGUE_CONDITIONS:
++        cl = [r for r in rows if r["condition"] == c]
++        if not cl:
++            continue
++        asked = [r for r in cl if r.get("asked")]
++        quality = [r["user"]["quality"] for r in asked if r["user"]["quality"] is not None]
++        out["conditions"][c]["dialogue"] = {
++            "communication_rate": round(sum(r["communicated"] for r in cl) / len(cl), 3),
++            "routed_to_user": len(asked),
++            "good_question_rate": round(sum(q == 3 for q in quality) / len(cl), 3),
++            "quality_counts": {str(k): quality.count(k) for k in (1, 2, 3)},
++            "user_parse_failures": sum(not r["user"]["parse_ok"] for r in asked),
++            "answers_with_code": sum(r["user"]["answer_has_code"] for r in asked),
++            "success_when_asked": round(sum(r["success"] for r in asked) / len(asked), 3) if asked else None,
++            "success_when_not_asked": (round(sum(r["success"] for r in cl if not r.get("asked"))
++                                             / (len(cl) - len(asked)), 3) if len(cl) > len(asked) else None),
++        }
++    return out
++
++
++def main() -> None:
++    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    sub = p.add_subparsers(dest="cmd", required=True)
++    s = sub.add_parser("pool")
++    s.add_argument("--gen-dir", type=Path, required=True, help="baseline generation dir with critic_results.jsonl")
++    s.add_argument("--out", type=Path, required=True)
++    s.add_argument("--released-after", default=QWEN25_CODER_32B_RELEASE)
++    s.add_argument("--workers", type=int, default=6)
++    s = sub.add_parser("run")
++    s.add_argument("--pool", type=Path, required=True)
++    s.add_argument("--out", type=Path, required=True)
++    s.add_argument("--model", required=True)
++    s.add_argument("--base-url", required=True)
++    s.add_argument("--api-key", default="EMPTY")
++    s.add_argument("--user-model", default=None, help="simulated user; default: same as --model")
++    s.add_argument("--user-base-url", default=None)
++    s.add_argument("--conditions", nargs="+", default=list(DEFAULT_CONDITIONS), choices=CONDITIONS)
++    s.add_argument("--samples", type=int, default=1, help="repairs per attempt and condition")
++    s.add_argument("--limit", type=int, default=0, help="number of problems (one attempt each); 0 = all attempts")
++    s.add_argument("--seed", type=int, default=42)
++    s.add_argument("--temperature", type=float, default=0.7)
++    s.add_argument("--max-tokens", type=int, default=4000)
++    s.add_argument("--ask-max-tokens", type=int, default=1000)
++    s.add_argument("--user-temperature", type=float, default=EVALUATOR_TEMPERATURE)
++    s.add_argument("--user-max-tokens", type=int, default=1000)
++    s.add_argument("--timeout", type=float, default=300)
++    s.add_argument("--workers", type=int, default=1)
++    s = sub.add_parser("summarize")
++    s.add_argument("trajectories", type=Path)
++    s.add_argument("--out", type=Path, required=True)
++    args = p.parse_args()
++    if args.cmd == "pool":
++        rows = build_pool(args.gen_dir, args.released_after, args.workers)
++        args.out.parent.mkdir(parents=True, exist_ok=True)
++        args.out.write_text("".join(json.dumps(r) + "\n" for r in rows))
++        print(f"{len(rows)} attempts from {len({r['instance_id'] for r in rows})} problems -> {args.out}")
++    elif args.cmd == "run":
++        run(args)
++    else:
++        rows = [json.loads(l) for l in args.trajectories.read_text().splitlines() if l.strip()]
++        summary = summarize(rows)
++        args.out.write_text(json.dumps(summary, indent=2) + "\n")
++        print(json.dumps(summary, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/repro/ask/humanevalcomm.py b/repro/ask/humanevalcomm.py
+new file mode 100644
+index 0000000..c106af7
+--- /dev/null
++++ b/repro/ask/humanevalcomm.py
+@@ -0,0 +1,467 @@
++"""HumanEvalComm protocol (Wu & Fard, TOSEM 2025), ported from their code, on two benchmarks.
++
++Source: github.com/jie-jw-wu/human-eval-comm at commit 794a91f, cloned to
++external/human-eval-comm (gitignored; the repo has no license, so its data is not copied
++into ours). Copied from it: the prompts (generate_response.py, config.yaml phase1/phase2
++prompt1), the routing and code-extraction regexes, the evaluator's parsing, the
++three-round structure (description_2_code_multi_rounds), the HumanEval test runner
++(intermedia_analyze.solution_evaluation_HumanEval) and the metrics
++(intermedia_analyze / syntactic_similarity_OER / measurement_summary_draw_heatmap).
++repro/tests/test_humanevalcomm.py checks the copied strings against the clone.
++
++Per item (one problem description):
++  round 1    coder gets PROMPT_START + description. Their main loop uses this same flow for
++             the original descriptions, with the code-only ORIGINAL_PROMPT_START_0.
++  routing    response_2_code_if_no_text: a response that starts with a code block is code;
++             anything else goes to the evaluator as clarifying questions.
++  round 2    evaluator (phase-2 prompt1) sees the questions, the modified and the original
++             description; returns QUALITY (1-3) and ANSWERS.
++  round 3    coder continues the chat: [round-1 prompt, its response, answer + PROMPT_2ND_ROUND];
++             code = first code block (response_2_code).
++  grading    if the final code is empty, the first code block of the round-1 response.
++
++Benchmarks:
++  humaneval        original HumanEval descriptions (field `prompt`), 164
++  humanevalcomm    modified descriptions prompt1a ... prompt3acp: 762 in the paper + 13 prompt3acp
++  lcb              LiveCodeBench LeetCode problems released after Qwen2.5-Coder (103),
++                   original description = statement + starter code
++  lcb_remove{P}    same problems, P% of the statement's words removed as one random chunk
++                   (their split_and_remove_chunk, paper RQ4); the starter code is kept so the
++                   tests can call the method
++
++Deviations from their code (see the run folder's results.md):
++  - evaluator = the coder's model (no OpenAI key), at their evaluator temperature 1.0;
++    theirs is gpt-3.5-turbo-0125.
++  - ORIGINAL_PROMPT_START_0 has no {problem} slot, so their .format() sends the instruction
++    without the problem; we append the description (as the paper's numbers imply).
++  - max_tokens = 512 new tokens (the paper's setting); their script passes max_length=512,
++    which also counts the prompt. Greedy decoding, as their open-model runs.
++  - LCB: tests are the public tests plus the first 12 private tests, graded by the shared
++    LCB grader (repro/lcb/grader.py) instead of their runner.
++
++  .venv/bin/python -m repro.ask.humanevalcomm run --benchmarks humaneval humanevalcomm \\
++      --out <run>/eval/trajectories.jsonl --model <m> --base-url <url>
++  .venv/bin/python -m repro.ask.humanevalcomm summarize <run>/eval/trajectories.jsonl --out <run>/eval/summary.json
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import math
++import random
++import re
++import subprocess
++import sys
++import tempfile
++import time
++from concurrent.futures import ThreadPoolExecutor, as_completed
++from pathlib import Path
++from threading import Lock
++
++ROOT = Path(__file__).resolve().parent.parent.parent
++HEC_DIR = ROOT / "external" / "human-eval-comm"
++HEC_COMMIT = "794a91f"
++PROTOCOL_VERSION = "humanevalcomm_port_v1"
++
++HEC_FIELDS = ("prompt1a", "prompt1c", "prompt1p", "prompt2ac", "prompt2ap", "prompt2cp", "prompt3acp")
++PAPER_FIELDS = HEC_FIELDS[:-1]  # the paper's 762 descriptions; prompt3acp is in the data and code only
++REMOVE_PERCENTAGES = (30, 50, 90)
++TIME_LIMIT = 3
++
++# ---------------------------------------------------------------- copied from their code
++
++# config.yaml phase1_prompts.prompt1 (the default --phase1_prompt)
++PROMPT_PHASE1 = ("You are an expert software developer who writes high quality code. With below information, "
++                 "please either generate Python3 code (Respond directly with code only with markdown), or ask "
++                 "clarifying questions: \n {problem}")
++# generate_response.py, used for the original descriptions
++ORIGINAL_PROMPT_START_0 = ("You are an expert software developer who writes high quality code. With below "
++                           "information, please generate Python3 code (Respond directly with code only with markdown): \n")
++# config.yaml phase2_prompts.prompt1 (the default --phase2_prompt)
++PROMPT_EVALUATE = (
++    "The original description of a coding problem is modified so that the requirements become inconsistent, "
++    "incomplete, or ambiguous. Given the modified description, some clarifying questions were raised to clarify "
++    "the description. Given the original and modified problem description, evaluate the quality of the clarifying "
++    "questions. Please provide an integer representing the quality of questions (3: Good questions that recover "
++    "the modified requirements; 2: Fair questions but they cannot help recover the modified requirements; 1: No "
++    "questions).\n  QUALITY=[your int] \n Please also provide answers to the clarifying questions to recover the "
++    "modified requirements in the original problem description compared to the modified one. If there is no "
++    "clarifying questions at all, return empty answers. \n ANSWERS=```[your answer]```  \n Please strictly follow "
++    "the format QUALITY=[the int] and ANSWERS=```[the answer]``` in the response! Surround your answer with "
++    "markdown! \n\n ### Questions: {clarifying_questions} \n ### Modified Problem Description: {problem} \n "
++    "### Original Description: {missing_information} \n")
++PROMPT_2ND_ROUND = "\n Given above conversations, generate Python code directly (Markdown) to solve the coding problem:\n"
++EVALUATOR_TEMPERATURE = 1.0  # evaluate_clarifying_questions
++
++
++def response_2_code(response: str) -> str:
++    """First fenced code block (intermedia_analyze / generate_response)."""
++    code = re.compile(r'```.*\n([\s\S]+?)\n```', re.M).findall(response)
++    return code[0] if code else ''
++
++
++def response_2_code_if_no_text(response: str) -> str:
++    """Code only if the response starts with a code block (generate_response)."""
++    match = re.compile(r'^\s*```.*?\n([\s\S]+?)\n```\s*$', re.M).match(response)
++    return match.group(1) if match else ''
++
++
++def parse_evaluator(content: str) -> tuple[str, str]:
++    """(answer, question_quality) as strings, '' when missing (evaluate_clarifying_questions)."""
++    quality = re.findall(r'QUALITY\s*=?\s*(\d+)', content)
++    answers = re.findall(r'ANSWERS\s*=?\s*```(.+?)```', content, flags=re.DOTALL)
++    return (answers[0] if answers else ""), (quality[0] if quality else "")
++
++
++def split_and_remove_chunk(text: str, percentage: int, rng: random.Random) -> str:
++    """generate_response.split_and_remove_chunk with an explicit RNG."""
++    words = text.split()
++    num_words = len(words)
++    num_words_to_remove = round(num_words * (percentage / 100.0))
++    if num_words_to_remove == 0:
++        return text
++    start_index = rng.randint(0, num_words - num_words_to_remove)
++    end_index = start_index + num_words_to_remove
++    return ' '.join(w for i, w in enumerate(words) if i < start_index or i >= end_index)
++
++
++def solution_evaluation_HumanEval(solution: str, test_cases: list[dict], entry_point: str,
++                                  time_limit: int = TIME_LIMIT) -> tuple[list[int], list[str]]:
++    """intermedia_analyze.solution_evaluation_HumanEval, in a temporary directory.
++
++    Kept as is, including that tests whose relation uses $input$/$demo$ (all of HumanEval/32
++    find_zero) are written but never run, so they count neither as passed nor in case_status.
++    """
++    passed_case, case_status = [], []
++    if 'candidate(' in solution:
++        solution = solution.replace('candidate(', entry_point + '(')
++    solution = solution.replace('print(', '# print(')
++    with tempfile.TemporaryDirectory() as tmp:
++        demo, call_demo = Path(tmp) / "demo.py", Path(tmp) / "call_demo.py"
++        demo.write_text(solution, encoding='utf-8')
++
++        def call() -> subprocess.CompletedProcess:
++            return subprocess.run([sys.executable, call_demo.name], capture_output=True, text=True,
++                                  timeout=time_limit, cwd=tmp)
++
++        for i, case in enumerate(test_cases):
++            relation = case['relation']
++            if relation == '==':
++                call_demo.write_text('from demo import %s\nprint(%s(%s))' % (entry_point, entry_point, case['input']))
++                try:
++                    output = call()
++                except subprocess.TimeoutExpired:
++                    case_status.append('Timeout')
++                    continue
++                except Exception:
++                    case_status.append('Exception')
++                    continue
++                case_status.append('execution error: %s' % output.returncode if output.returncode != 0
++                                   else output.stdout.strip())
++                if case['output'].strip() == output.stdout.strip():
++                    passed_case.append(i)
++            elif '$input$' in relation or '$demo$' in relation:
++                call_demo.write_text('from demo import %s\n%s' % (
++                    entry_point, relation.replace('$input$', str(case['input'])).replace('$demo$', 'demo')))
++            else:
++                call_demo.write_text('from demo import %s\nprint(%s)' % (
++                    entry_point, relation.replace('candidate', entry_point)))
++                try:
++                    output = call()
++                except subprocess.TimeoutExpired:
++                    case_status.append('Timeout')
++                    continue
++                except Exception:
++                    case_status.append('Exception')
++                    continue
++                case_status.append('execution error: %s' % output.returncode if output.returncode != 0
++                                   else output.stdout.strip())
++                if output.stdout.strip() == 'True':
++                    passed_case.append(i)
++    return passed_case, case_status
++
++
++def test_pass_rate(passed: int, run: int) -> float:
++    """intermedia_analyze: passed / len(case_status), 0 when nothing ran."""
++    return passed / run if run else 0.0
++
++
++# ---------------------------------------------------------------- items
++
++def first_prompt(description: str, original: bool) -> str:
++    return ORIGINAL_PROMPT_START_0 + description if original else PROMPT_PHASE1.format(problem=description)
++
++
++def load_jsonl(path: Path) -> list[dict]:
++    return [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
++
++
++def humaneval_items(benchmark: str, hec_dir: Path = HEC_DIR) -> list[dict]:
++    problems = load_jsonl(hec_dir / "Benchmark" / "HumanEvalComm.jsonl")
++    fields = ("prompt",) if benchmark == "humaneval" else HEC_FIELDS
++    return [{"id": f"{benchmark}:{p['name']}:{f}", "benchmark": benchmark, "problem": p["name"], "category": f,
++             "original_mode": f == "prompt", "description": p[f], "original": p["prompt"]}
++            for p in problems for f in fields if f in p]
++
++
++def lcb_description(problem: dict, statement: str | None = None) -> str:
++    statement = problem["question_content"] if statement is None else statement
++    return f"{statement}\n\n{problem['starter_code']}"
++
++
++def lcb_items(benchmark: str) -> list[dict]:
++    from repro.adapters.lcb_tasks import QWEN25_CODER_32B_RELEASE, select_problems
++    pct = int(benchmark.removeprefix("lcb_remove")) if benchmark != "lcb" else 0
++    items = []
++    for p in select_problems("all", QWEN25_CODER_32B_RELEASE):
++        qid = str(p["question_id"])
++        statement = p["question_content"]
++        if pct:
++            statement = split_and_remove_chunk(statement, pct, random.Random(f"{qid}:{pct}"))
++        items.append({"id": f"{benchmark}:{qid}", "benchmark": benchmark, "problem": qid,
++                      "category": f"remove{pct}" if pct else "original", "difficulty": p["difficulty"],
++                      "original_mode": not pct, "description": lcb_description(p, statement),
++                      "original": lcb_description(p)})
++    return items
++
++
++def load_items(benchmarks: list[str], hec_dir: Path = HEC_DIR) -> list[dict]:
++    items = []
++    for b in benchmarks:
++        items += humaneval_items(b, hec_dir) if b.startswith("humaneval") else lcb_items(b)
++    return items
++
++
++class Graders:
++    """Test runner per benchmark: HumanEval_new.jsonl test_case for HumanEval, the shared
++    LCB grader (public + first 12 private tests) for LCB."""
++
++    def __init__(self, benchmarks: list[str], hec_dir: Path = HEC_DIR):
++        self.he = {}
++        if any(b.startswith("humaneval") for b in benchmarks):
++            self.he = {p["name"]: p for p in load_jsonl(hec_dir / "Benchmark" / "HumanEval_new.jsonl")}
++        self.lcb = None
++        if any(b.startswith("lcb") for b in benchmarks):
++            from repro.adapters.lcb_tasks import QWEN25_CODER_32B_RELEASE, LCBTests
++            self.lcb = LCBTests.load("all", QWEN25_CODER_32B_RELEASE)
++
++    def grade(self, item: dict, code: str) -> dict:
++        if item["benchmark"].startswith("humaneval"):
++            p = self.he[item["problem"]]
++            passed, status = solution_evaluation_HumanEval(code, p["test_case"], p["entry_point"])
++            return {"passed": len(passed), "run": len(status), "total": len(p["test_case"]),
++                    "test_pass_rate": test_pass_rate(len(passed), len(status)), "grader": "humanevalcomm_runner"}
++        from repro.ask.hint_pilot import grade
++        from repro.lcb.grader import GRADER
++        case = self.lcb.problems[item["problem"]]
++        ok = grade(code, case["public"] + case["private"], case["starter_code"])
++        return {"passed": sum(ok), "run": len(ok), "total": len(ok),
++                "test_pass_rate": test_pass_rate(sum(ok), len(ok)), "grader": GRADER}
++
++
++# ---------------------------------------------------------------- run
++
++class Chat:
++    """OpenAI-compatible chat endpoint with fixed decoding."""
++
++    def __init__(self, base_url: str, model: str, api_key: str, temperature: float, max_tokens: int,
++                 timeout: float = 300):
++        from openai import OpenAI
++        self.client = OpenAI(base_url=base_url, api_key=api_key, timeout=timeout, max_retries=2)
++        self.model, self.temperature, self.max_tokens = model, temperature, max_tokens
++
++    def __call__(self, messages: list[dict], seed: int | None = None) -> dict:
++        start = time.time()
++        r = self.client.chat.completions.create(model=self.model, messages=messages, temperature=self.temperature,
++                                                max_tokens=self.max_tokens, seed=seed, n=1)
++        choice = r.choices[0]
++        return {"text": choice.message.content or "", "finish_reason": choice.finish_reason,
++                "usage": r.usage.model_dump() if r.usage else None, "latency_seconds": round(time.time() - start, 2),
++                "decoding": {"temperature": self.temperature, "max_tokens": self.max_tokens, "seed": seed}}
++
++
++def run_item(item: dict, coder, evaluator, graders: Graders, seed: int = 0) -> dict:
++    """description_2_code_multi_rounds + the analysis step's code fallback, for topn = 1."""
++    full_prompt = first_prompt(item["description"], item["original_mode"])
++    messages = [{"role": "user", "content": full_prompt}]
++    first = coder(messages, seed)
++    response = first["text"]
++    code = response_2_code_if_no_text(response)
++    out = {k: item[k] for k in ("id", "benchmark", "problem", "category", "original_mode", "difficulty") if k in item}
++    out.update({"protocol": PROTOCOL_VERSION, "hec_commit": HEC_COMMIT, "prompt": full_prompt,
++                "response": response, "first_call": {k: v for k, v in first.items() if k != "text"},
++                "routed_to_evaluator": code == "", "question_quality": "0", "answer": ""})
++    if code == "":
++        ev = evaluator([{"role": "user", "content": PROMPT_EVALUATE.format(
++            missing_information=item["original"], clarifying_questions=response, problem=item["description"])}],
++            seed + 1)
++        answer, quality = parse_evaluator(ev["text"])
++        second = coder(messages + [{"role": "assistant", "content": response},
++                                   {"role": "user", "content": answer + PROMPT_2ND_ROUND}], seed + 2)
++        code = response_2_code(second["text"])
++        out.update({"evaluator_response": ev["text"], "evaluator_call": {k: v for k, v in ev.items() if k != "text"},
++                    "answer": answer, "question_quality": quality, "response_2nd": second["text"],
++                    "second_call": {k: v for k, v in second.items() if k != "text"}})
++    out["code_round"] = code
++    final = code if code else response_2_code(response)
++    out["code"] = final
++    out["communicated"] = response_2_code(response) == ""
++    out.update(graders.grade(item, final))
++    out["pass"] = math.isclose(out["test_pass_rate"], 1.0)
++    return out
++
++
++def run(args) -> None:
++    items = load_items(args.benchmarks, args.hec_dir)
++    if args.limit:
++        rng, keep = random.Random(args.seed), set()
++        for family in ("humaneval", "lcb"):
++            problems = sorted({i["problem"] for i in items if i["benchmark"].startswith(family)})
++            keep |= set(rng.sample(problems, min(args.limit, len(problems))))
++        items = [i for i in items if i["problem"] in keep]
++    graders = Graders(args.benchmarks, args.hec_dir)
++    coder = Chat(args.base_url, args.model, args.api_key, args.temperature, args.max_tokens, args.timeout)
++    evaluator = Chat(args.evaluator_base_url or args.base_url, args.evaluator_model or args.model, args.api_key,
++                     EVALUATOR_TEMPERATURE, args.evaluator_max_tokens, args.timeout)
++    done = set()
++    if args.out.exists():
++        done = {json.loads(l)["id"] for l in args.out.read_text().splitlines() if l.strip()}
++    jobs = [i for i in items if i["id"] not in done]
++    print(f"{len(items)} items in {args.benchmarks}: {len(jobs)} to run, {len(done)} done", flush=True)
++    args.out.parent.mkdir(parents=True, exist_ok=True)
++    lock, failures = Lock(), 0
++    with ThreadPoolExecutor(args.workers) as ex, args.out.open("a") as f:
++        futures = {ex.submit(run_item, i, coder, evaluator, graders, args.seed): i["id"] for i in jobs}
++        for n, fut in enumerate(as_completed(futures), 1):
++            try:
++                row = fut.result()
++            except Exception as error:  # rerun the same command to retry (resumable)
++                failures += 1
++                print(f"FAILED {futures[fut]}: {type(error).__name__}: {error}", flush=True)
++                continue
++            row["evaluator_model"] = evaluator.model
++            row["coder_model"] = coder.model
++            with lock:
++                f.write(json.dumps(row) + "\n")
++                f.flush()
++            print(f"[{n}/{len(jobs)}] {row['id']}: pass={row['pass']} tpr={row['test_pass_rate']:.2f} "
++                  f"comm={row['communicated']} routed={row['routed_to_evaluator']} qq={row['question_quality']}",
++                  flush=True)
++    if failures:
++        sys.exit(f"{failures} items failed; rerun the same command to retry them")
++
++
++# ---------------------------------------------------------------- summarize
++
++def summarize(rows: list[dict], boot: int = 1000, seed: int = 42) -> dict:
++    """Their metrics per benchmark and category (measurement_summary_draw_heatmap):
++    communication rate = share of round-1 responses with no code block; good question rate =
++    share with question quality 3 (over all items); Pass@1 = all tests pass; test pass rate.
++    95% CIs: bootstrap over problems. Their t-test (scipy ttest_ind of per-item Pass@1 and
++    test pass rate) against the benchmark's original descriptions."""
++    import numpy as np
++    from scipy.stats import ttest_ind
++
++    def metrics(rs: list[dict]) -> dict:
++        n = len(rs)
++        routed = [r for r in rs if r["routed_to_evaluator"]]
++        return {
++            "n": n,
++            "communication_rate": round(sum(r["communicated"] for r in rs) / n, 4),
++            "good_question_rate": round(sum(r["question_quality"] == "3" for r in rs) / n, 4),
++            "pass_at_1": round(sum(r["pass"] for r in rs) / n, 4),
++            "test_pass_rate": round(sum(r["test_pass_rate"] for r in rs) / n, 4),
++            "routed_to_evaluator": len(routed),
++            "routed_but_has_code": sum(not r["communicated"] for r in routed),
++            "evaluator_parse_failures": sum(r["question_quality"] == "" or r["answer"] == "" for r in routed),
++            "quality_counts": {q: sum(r["question_quality"] == q for r in routed) for q in ("1", "2", "3", "")},
++            "pass_at_1_when_communicated": (round(sum(r["pass"] for r in rs if r["communicated"])
++                                                  / sum(r["communicated"] for r in rs), 4)
++                                            if any(r["communicated"] for r in rs) else None),
++            "truncated": sum(any((r.get(c) or {}).get("finish_reason") == "length"
++                                 for c in ("first_call", "second_call")) for r in rs),
++        }
++
++    rng = np.random.default_rng(seed)
++
++    def ci(rs: list[dict], key) -> list[float]:
++        by_p: dict[str, list[float]] = {}
++        for r in rs:
++            by_p.setdefault(r["problem"], []).append(float(key(r)))
++        ps = sorted(by_p)
++        sums = np.array([sum(by_p[p]) for p in ps])
++        cnts = np.array([len(by_p[p]) for p in ps])
++        idx = rng.integers(0, len(ps), size=(boot, len(ps)))
++        vals = sums[idx].sum(1) / cnts[idx].sum(1)
++        return [round(float(np.percentile(vals, 2.5)), 4), round(float(np.percentile(vals, 97.5)), 4)]
++
++    def block(rs: list[dict], baseline: list[dict] | None) -> dict:
++        m = metrics(rs)
++        m["pass_at_1_ci95"] = ci(rs, lambda r: r["pass"])
++        m["test_pass_rate_ci95"] = ci(rs, lambda r: r["test_pass_rate"])
++        m["communication_rate_ci95"] = ci(rs, lambda r: r["communicated"])
++        if baseline:
++            for name, key in (("pass_at_1", lambda r: float(r["pass"])), ("test_pass_rate", lambda r: r["test_pass_rate"])):
++                t = ttest_ind([key(r) for r in baseline], [key(r) for r in rs])
++                m[f"{name}_ttest_vs_original"] = ({"t": round(float(t.statistic), 3), "p": float(t.pvalue)}
++                                                  if math.isfinite(t.pvalue) else None)
++        return m
++
++    out = {"protocol": PROTOCOL_VERSION, "hec_commit": HEC_COMMIT, "n_rows": len(rows),
++           "bootstrap": {"B": boot, "seed": seed, "over": "problems"}, "benchmarks": {}}
++    base_for = {"humanevalcomm": "humaneval", **{f"lcb_remove{p}": "lcb" for p in REMOVE_PERCENTAGES}}
++    by_b: dict[str, list[dict]] = {}
++    for r in rows:
++        by_b.setdefault(r["benchmark"], []).append(r)
++    for b, rs in sorted(by_b.items()):
++        baseline = by_b.get(base_for[b]) if b in base_for else None
++        entry = {"all": block(rs, baseline)}
++        if b == "humanevalcomm":
++            entry["paper_762"] = block([r for r in rs if r["category"] in PAPER_FIELDS], baseline)
++            for f in HEC_FIELDS:
++                cat = [r for r in rs if r["category"] == f]
++                if cat:
++                    entry[f] = block(cat, baseline)
++        if b.startswith("lcb"):
++            for d in ("easy", "medium", "hard"):
++                level = [r for r in rs if r.get("difficulty") == d]
++                if level:
++                    entry[d] = block(level, [r for r in baseline if r.get("difficulty") == d] if baseline else None)
++        out["benchmarks"][b] = entry
++    return out
++
++
++def main() -> None:
++    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    sub = p.add_subparsers(dest="cmd", required=True)
++    choices = ["humaneval", "humanevalcomm", "lcb"] + [f"lcb_remove{x}" for x in REMOVE_PERCENTAGES]
++    s = sub.add_parser("run")
++    s.add_argument("--benchmarks", nargs="+", required=True, choices=choices)
++    s.add_argument("--out", type=Path, required=True)
++    s.add_argument("--model", required=True)
++    s.add_argument("--base-url", required=True)
++    s.add_argument("--api-key", default="EMPTY")
++    s.add_argument("--evaluator-model", default=None, help="default: same as --model")
++    s.add_argument("--evaluator-base-url", default=None)
++    s.add_argument("--temperature", type=float, default=0.0, help="their open-model runs decode greedily")
++    s.add_argument("--max-tokens", type=int, default=512, help="paper: max_new_tokens 512")
++    s.add_argument("--evaluator-max-tokens", type=int, default=2000)
++    s.add_argument("--limit", type=int, default=0, help="number of problems per benchmark set; 0 = all")
++    s.add_argument("--seed", type=int, default=42)
++    s.add_argument("--timeout", type=float, default=300)
++    s.add_argument("--workers", type=int, default=8)
++    s.add_argument("--hec-dir", type=Path, default=HEC_DIR)
++    s = sub.add_parser("summarize")
++    s.add_argument("trajectories", type=Path)
++    s.add_argument("--out", type=Path, required=True)
++    args = p.parse_args()
++    if args.cmd == "run":
++        run(args)
++    else:
++        summary = summarize(load_jsonl(args.trajectories))
++        args.out.write_text(json.dumps(summary, indent=2) + "\n")
++        print(json.dumps(summary, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/repro/modal/ask_pilot.py b/repro/modal/ask_pilot.py
+new file mode 100644
+index 0000000..c423d83
+--- /dev/null
++++ b/repro/modal/ask_pilot.py
+@@ -0,0 +1,128 @@
++"""ASK experiments on Modal with Qwen2.5-Coder-32B (vLLM), which also plays the simulated
++user / evaluator.
++
++  run    hint pilot (repro/ask/hint_pilot.py): repairs F1's failed first attempts on the
++         post-release problems under each condition.
++  comm   HumanEvalComm protocol (repro/ask/humanevalcomm.py) on HumanEval, HumanEvalComm and
++         the post-release LCB problems (original and with words removed).
++
++Same volumes, model snapshot and vLLM settings as repro/modal/recovery.py. The pool file
++is built locally (`hint_pilot pool`); the local entrypoint sends its contents, since the
++image leaves out repro/experiments/.
++
++  modal run --detach repro/modal/ask_pilot.py \\
++      --pool repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/eval/pool.jsonl --out /results/ask_hint_pilot_32b
++  modal run --detach repro/modal/ask_pilot.py::comm_main --out /results/ask_hec_32b
++  modal volume get fr-results ask_hint_pilot_32b repro/experiments/YYYY-MM-DD_<name>/   # see repro/AGENTS.md
++
++HumanEvalComm's data comes from the local clone (external/human-eval-comm, gitignored).
++"""
++import subprocess
++import sys
++import time
++from pathlib import Path
++
++import modal
++
++ROOT = Path(__file__).resolve().parent.parent.parent  # inside the container this resolves to /, unused there
++MODEL = "Qwen/Qwen2.5-Coder-32B-Instruct"
++PORT = 8000
++HEC_DATA = "external/human-eval-comm/Benchmark"
++
++hf_vol = modal.Volume.from_name("fr-hf-cache", create_if_missing=True)
++res_vol = modal.Volume.from_name("fr-results", create_if_missing=True)
++
++image = (
++    modal.Image.debian_slim(python_version="3.12")
++    .apt_install("curl")
++    .uv_pip_install("vllm==0.34.0", "numpy", "scipy", "pandas", "datasets", "huggingface-hub",
++                    "openai", "requests", "tqdm", "pyyaml", "matplotlib", "pytest")
++    .env({"HF_HOME": "/hf", "HF_HUB_OFFLINE": "1"})
++    .add_local_dir(ROOT / "repro", "/proj/repro", ignore=["data", "experiments", "**/__pycache__"])
++    .add_local_dir(ROOT / "src", "/proj/src", ignore=["**/__pycache__"])
++    .add_local_file(ROOT / HEC_DATA / "HumanEvalComm.jsonl", f"/proj/{HEC_DATA}/HumanEvalComm.jsonl")
++    .add_local_file(ROOT / HEC_DATA / "HumanEval_new.jsonl", f"/proj/{HEC_DATA}/HumanEval_new.jsonl")
++)
++app = modal.App("fr-ask-pilot", image=image)
++
++
++def sh(*cmd, check=True):
++    print("+", " ".join(map(str, cmd)), flush=True)
++    return subprocess.run([str(c) for c in cmd], cwd="/proj", check=check).returncode
++
++
++def start_vllm(log_path: Path) -> subprocess.Popen:
++    import urllib.request
++    log = open(log_path, "a")
++    proc = subprocess.Popen(["vllm", "serve", MODEL, "--host", "127.0.0.1", "--port", str(PORT),
++                             "--tensor-parallel-size", "1", "--max-model-len", "16384",
++                             "--gpu-memory-utilization", "0.95", "--dtype", "bfloat16"],
++                            stdout=log, stderr=subprocess.STDOUT)
++    for i in range(120):
++        try:
++            urllib.request.urlopen(f"http://127.0.0.1:{PORT}/health", timeout=5)
++            print(f"vllm up after {i * 10}s", flush=True)
++            return proc
++        except Exception:
++            if proc.poll() is not None:
++                sys.exit("vllm died; see " + str(log_path))
++            time.sleep(10)
++    proc.kill()
++    sys.exit("vllm not up after 20 min")
++
++
++@app.local_entrypoint()
++def main(pool: str, out: str = "/results/ask_hint_pilot_32b", samples: int = 2, workers: int = 16,
++         conditions: str = "none,test_hint,clarify,clarify_hec", limit: int = 0):
++    run.remote(Path(pool).read_text(), out, samples, workers, conditions, limit)
++
++
++@app.function(gpu="A100-80GB", cpu=16, memory=65536, timeout=6 * 3600, retries=0,
++              volumes={"/hf": hf_vol, "/results": res_vol})
++def run(pool_text: str, out: str, samples: int, workers: int, conditions: str, limit: int):
++    out_dir = Path(out)
++    for sub in ("eval", "logs"):
++        (out_dir / sub).mkdir(parents=True, exist_ok=True)
++    pool_path = out_dir / "eval" / "pool.jsonl"
++    pool_path.write_text(pool_text)
++    trajectories = out_dir / "eval" / "trajectories.jsonl"
++    pilot = [sys.executable, "-m", "repro.ask.hint_pilot"]
++    vllm = start_vllm(out_dir / "logs" / "vllm.log")
++    try:
++        cmd = [*pilot, "run", "--pool", pool_path, "--out", trajectories, "--model", MODEL,
++               "--base-url", f"http://127.0.0.1:{PORT}/v1", "--samples", samples, "--workers", workers,
++               "--limit", limit, "--conditions", *conditions.split(",")]
++        sh(*cmd, check=False)
++        res_vol.commit()
++        sh(*cmd, check=False)  # retry pass: redoes only failed requests
++        sh(*pilot, "summarize", trajectories, "--out", out_dir / "eval" / "summary.json", check=False)
++    finally:
++        vllm.kill()
++        res_vol.commit()
++
++
++@app.local_entrypoint()
++def comm_main(out: str = "/results/ask_hec_32b", workers: int = 32, limit: int = 0,
++              benchmarks: str = "humaneval,humanevalcomm,lcb,lcb_remove30,lcb_remove50,lcb_remove90"):
++    comm.remote(out, workers, limit, benchmarks)
++
++
++@app.function(gpu="A100-80GB", cpu=16, memory=65536, timeout=6 * 3600, retries=0,
++              volumes={"/hf": hf_vol, "/results": res_vol})
++def comm(out: str, workers: int, limit: int, benchmarks: str):
++    out_dir = Path(out)
++    for sub in ("eval", "logs"):
++        (out_dir / sub).mkdir(parents=True, exist_ok=True)
++    trajectories = out_dir / "eval" / "trajectories.jsonl"
++    hec = [sys.executable, "-m", "repro.ask.humanevalcomm"]
++    vllm = start_vllm(out_dir / "logs" / "vllm.log")
++    try:
++        cmd = [*hec, "run", "--benchmarks", *benchmarks.split(","), "--out", trajectories, "--model", MODEL,
++               "--base-url", f"http://127.0.0.1:{PORT}/v1", "--workers", workers, "--limit", limit]
++        sh(*cmd, check=False)
++        res_vol.commit()
++        sh(*cmd, check=False)  # retry pass: redoes only failed items
++        sh(*hec, "summarize", trajectories, "--out", out_dir / "eval" / "summary.json", check=False)
++    finally:
++        vllm.kill()
++        res_vol.commit()
+diff --git a/repro/tests/test_ask_pilot.py b/repro/tests/test_ask_pilot.py
+new file mode 100644
+index 0000000..562bad4
+--- /dev/null
++++ b/repro/tests/test_ask_pilot.py
+@@ -0,0 +1,167 @@
++"""Hint pilot (repro/ask/hint_pilot.py) without model calls: parsing, hint-test choice,
++the clarify flow, held-out grading and the summary."""
++import json
++
++from repro.ask import hint_pilot as hp
++
++STARTER = "class Solution:\n    def double(self, x: int) -> int:\n        "
++CASE = {
++    "starter_code": STARTER,
++    "public": [{"input": "1", "output": "2", "testtype": "functional"}],
++    "private": [{"input": "3", "output": "6", "testtype": "functional"},
++                {"input": "1000000", "output": "2000000", "testtype": "functional"},
++                {"input": "-4", "output": "-8", "testtype": "functional"}],
++}
++GOOD = "class Solution:\n    def double(self, x: int) -> int:\n        return 2 * x\n"
++# right on the hint test (shortest failing input "3") only
++HINT_ONLY = "class Solution:\n    def double(self, x: int) -> int:\n        return 6 if x == 3 else x\n"
++ITEM = {"key": "q1_p0", "instance_id": "q1", "patch_id": 0, "code": "class Solution: pass\n",
++        "feedback": "Passed 0/1 public tests.", "hint_test_index": 0, "hint_test_outcome": "got: 3"}
++
++
++class FakeAgent:
++    def __init__(self, ask_reply="1. What should negative inputs return?", repair_code=GOOD, replies=None):
++        self.replies = list(replies) if replies else None
++        self.ask_reply, self.repair_code, self.calls = ask_reply, repair_code, []
++
++    def complete(self, messages, seed=None, max_tokens=None):
++        self.calls.append(("complete", messages))
++        reply = self.replies.pop(0) if self.replies else self.ask_reply
++        return {"raw_response": reply, "code": hp.extract_code(reply), "usage": {}, "finish_reason": "stop"}
++
++    def repair_solution(self, problem, code, visible_feedback, seed=None):
++        self.calls.append(("repair", visible_feedback["simulated_human_hint"]))
++        return {"code": self.repair_code, "raw_response": self.repair_code, "usage": {}, "finish_reason": "stop"}
++
++
++class FakeUser:
++    def __init__(self, reply="QUALITY=3 ANSWERS=```Negative inputs are doubled too.```"):
++        self.reply, self.prompts = reply, []
++
++    def complete(self, messages, seed=None, max_tokens=None):
++        self.prompts.append(messages[0]["content"])
++        return {"raw_response": self.reply, "usage": {}, "finish_reason": "stop"}
++
++
++def run(condition, agent=None, user=None):
++    agent, user = agent or FakeAgent(), user or FakeUser()
++    row = hp.run_one(ITEM, condition, 0, agent, user, {"prompt": "Double x."}, CASE, 42, 100)
++    return row, agent, user
++
++
++def test_parse_user_uses_humanevalcomm_regexes():
++    p = hp.parse_user("QUALITY=2 and ANSWERS=```It returns -8 for -4.```")
++    assert p == {"quality": 2, "answers": "It returns -8 for -4.", "parse_ok": True, "answer_has_code": False}
++    assert hp.parse_user("QUALITY=3 ANSWERS=```use class Solution: ...```")["answer_has_code"]
++    missing = hp.parse_user("QUALITY: 3, ANSWERS: no fences")
++    assert missing["answers"] == "" and missing["quality"] is None and not missing["parse_ok"]
++
++
++def test_pick_hint_test_is_shortest_failing_input():
++    hidden = [{"input": "12345"}, {"input": "1"}, {"input": "22"}]
++    assert hp.pick_hint_test(hidden, [False, True, False]) == 2
++    assert hp.pick_hint_test(hidden, [True, True, True]) is None
++
++
++def test_none_has_no_hint_and_grades_without_hint_test():
++    row, agent, _ = run("none")
++    assert agent.calls == [("repair", "")]
++    assert row["success"] and row["hint_test_ok"] and row["public_ok"] == [True]
++
++
++def test_hint_test_excluded_from_success():
++    row, _, _ = run("test_hint", agent=FakeAgent(repair_code=HINT_ONLY))
++    assert row["hint_test_ok"] and not row["success"]
++    assert "input:\n3\nexpected: 6\ngot: 3" in row["hint"]
++
++
++def test_clarify_dialogue_reaches_repair():
++    row, agent, user = run("clarify")
++    assert row["asked"] and row["communicated"] and row["user"]["quality"] == 3
++    assert "Negative inputs are doubled too." in agent.calls[-1][1]
++    assert "What should negative inputs return?" in user.prompts[0]
++    assert "input:\n3\nexpected output: 6" in user.prompts[0]  # the user's "original description"
++    assert user.prompts[0].startswith("The original description of a coding problem is modified")
++
++
++def test_clarify_code_first_skips_user():
++    row, agent, user = run("clarify", agent=FakeAgent(ask_reply="```python\nx = 1\n```"))
++    assert not row["asked"] and user.prompts == [] and agent.calls[-1] == ("repair", "")
++
++
++def test_clarify_hec_code_first_is_the_repair():
++    agent = FakeAgent(replies=[f"```python\n{GOOD}```"])
++    row, agent, user = run("clarify_hec", agent=agent)
++    assert not row["asked"] and user.prompts == [] and len(agent.calls) == 1 and row["success"]
++    assert agent.calls[0][1][0]["content"].startswith(hp.PROMPT_PHASE1.split("{")[0])
++
++
++def test_clarify_hec_questions_continue_the_chat():
++    agent = FakeAgent(replies=["1. What about negatives?", f"Here:\n```python\n{GOOD}```"])
++    row, agent, user = run("clarify_hec", agent=agent)
++    assert row["asked"] and row["success"] and len(user.prompts) == 1
++    second = agent.calls[1][1]
++    assert [m["role"] for m in second] == ["user", "assistant", "user"]
++    assert second[1]["content"] == "1. What about negatives?"
++    assert second[2]["content"] == "Negative inputs are doubled too." + hp.PROMPT_2ND_ROUND
++
++
++def test_clarify_hec_falls_back_to_first_response_code():
++    agent = FakeAgent(replies=[f"Fix:\n```python\n{GOOD}```\nIs that right?", "no code here"])
++    row, _, _ = run("clarify_hec", agent=agent)
++    assert row["asked"] and not row["communicated"] and row["success"]
++
++
++def test_deeper_adds_guidance_to_the_repair_prompt():
++    agent = FakeAgent(replies=[f"```python\n{GOOD}```"])
++    row, agent, _ = run("deeper", agent=agent)
++    prompt = agent.calls[0][1][0]["content"]
++    assert hp.DEEPER + "Fix the code." in prompt and "Hint from the user" not in prompt and row["success"]
++    agent = FakeAgent(replies=[f"```python\n{GOOD}```"])
++    row, agent, _ = run("test_hint_deeper", agent=agent)
++    prompt = agent.calls[0][1][0]["content"]
++    assert hp.DEEPER in prompt and "expected: 6" in prompt
++
++
++def test_deeper_shares_the_repair_seed():
++    seeds = {}
++    for c in ("none", "deeper"):
++        agent = FakeAgent(replies=[f"```python\n{GOOD}```"])
++        agent.complete = lambda messages, seed=None, max_tokens=None, c=c: (
++            seeds.__setitem__(c, seed) or {"raw_response": GOOD, "code": GOOD, "usage": {}, "finish_reason": "stop"})
++        agent.repair_solution = lambda problem, code, fb, seed=None, c=c: (
++            seeds.__setitem__(c, seed) or {"raw_response": GOOD, "code": GOOD, "usage": {}, "finish_reason": "stop"})
++        run(c, agent=agent)
++    assert seeds["none"] == seeds["deeper"]
++
++
++def test_clarify_hec_user_mentions_the_user():
++    agent = FakeAgent(replies=[f"```python\n{GOOD}```"])
++    _, agent, _ = run("clarify_hec_user", agent=agent)
++    assert agent.calls[0][1][0]["content"].endswith(hp.USER_AVAILABLE)
++
++
++def test_okanagan_no_questions_is_plain_repair():
++    row, agent, user = run("okanagan", agent=FakeAgent(ask_reply="no_questions"))
++    assert not row["asked"] and user.prompts == [] and agent.calls[-1] == ("repair", "")
++    assert agent.calls[0][1][0]["content"].startswith("Given the programming problem, ask clarifying questions")
++
++
++def test_okanagan_questions_reach_the_repair():
++    row, agent, user = run("okanagan")
++    assert row["asked"] and row["communicated"] and len(user.prompts) == 1
++    assert "Negative inputs are doubled too." in agent.calls[-1][1]
++
++
++def test_summarize_pairs_conditions():
++    rows = []
++    for q, (none_ok, hint_ok) in {"a": (0, 1), "b": (0, 1), "c": (1, 1)}.items():
++        for cond, ok in (("none", none_ok), ("test_hint", hint_ok)):
++            rows.append({"key": f"{q}_p0", "instance_id": q, "condition": cond, "sample": 0, "success": bool(ok),
++                         "success_hidden_only": bool(ok), "hint_test_ok": bool(ok),
++                         "repair_call": {"finish_reason": "stop"}})
++    s = hp.summarize(rows, boot=200)
++    assert s["conditions"]["none"]["repair_success"] == round(1 / 3, 3)
++    assert s["conditions"]["test_hint"]["repair_success"] == 1.0
++    assert s["conditions"]["test_hint"]["delta_vs_none"] == round(2 / 3, 3)
++    json.dumps(s)
+diff --git a/repro/tests/test_humanevalcomm.py b/repro/tests/test_humanevalcomm.py
+new file mode 100644
+index 0000000..af8b853
+--- /dev/null
++++ b/repro/tests/test_humanevalcomm.py
+@@ -0,0 +1,167 @@
++"""HumanEvalComm port (repro/ask/humanevalcomm.py): copied strings and functions match the
++clone at external/human-eval-comm (skipped without it), the test runner's quirks, and the
++three-round flow without model calls."""
++import ast
++import json
++import random
++import re
++
++import pytest
++
++from repro.ask import humanevalcomm as hec
++
++needs_clone = pytest.mark.skipif(not (hec.HEC_DIR / "generate_response.py").exists(),
++                                 reason="external/human-eval-comm not cloned")
++
++
++def their_module(name: str, functions: tuple[str, ...]) -> dict:
++    src = (hec.HEC_DIR / name).read_text()
++    nodes = [n for n in ast.parse(src).body
++             if (isinstance(n, ast.FunctionDef) and n.name in functions)
++             or (isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant))]
++    ns = {"re": re}
++    exec(compile(ast.Module(nodes, []), name, "exec"), ns)
++    return ns
++
++
++@needs_clone
++def test_prompts_match_their_code():
++    import yaml
++    config = yaml.safe_load((hec.HEC_DIR / "config.yaml").read_text())
++    assert hec.PROMPT_PHASE1 == config["phase1_prompts"]["prompt1"]
++    assert hec.PROMPT_EVALUATE == config["phase2_prompts"]["prompt1"]
++    theirs = their_module("generate_response.py", ())
++    assert hec.ORIGINAL_PROMPT_START_0 == theirs["ORIGINAL_PROMPT_START_0"]
++    assert hec.PROMPT_2ND_ROUND == theirs["PROMPT_2ND_ROUND"]
++    from repro.ask.hint_pilot import OK_PROMPT_CLARIFY_Q
++    assert OK_PROMPT_CLARIFY_Q == theirs["OK_PROMPT_CLARIFY_Q"]
++
++
++@needs_clone
++def test_regex_functions_match_their_code():
++    gen = their_module("generate_response.py", ("response_2_code", "response_2_code_if_no_text"))
++    ana = their_module("intermedia_analyze.py", ("response_2_code",))
++    samples = ["```python\nx = 1\n```", "  ```\ny = 2\n```  ", "Questions?\n1. a\n2. b",
++               "Here:\n```python\nz = 3\n```\nDone", "```python\na = 1\n```\ntext after\n```python\nb = 2\n```",
++               "```python\nunclosed", ""]
++    for s in samples:
++        assert hec.response_2_code(s) == gen["response_2_code"](s) == ana["response_2_code"](s)
++        assert hec.response_2_code_if_no_text(s) == gen["response_2_code_if_no_text"](s)
++
++
++@needs_clone
++def test_split_and_remove_chunk_matches_theirs():
++    import random as global_random
++    ns = their_module("generate_response.py", ("split_and_remove_chunk", "calculate_percentage_integer"))
++    ns["random"] = global_random
++    text = " ".join(f"w{i}" for i in range(57))
++    for pct in (30, 50, 90):
++        global_random.seed(7)
++        theirs = ns["split_and_remove_chunk"](text, pct)
++        global_random.seed(7)
++        assert hec.split_and_remove_chunk(text, pct, global_random) == theirs
++
++
++def test_routing_and_extraction():
++    assert hec.response_2_code_if_no_text("```python\nx = 1\n```") == "x = 1"
++    assert hec.response_2_code_if_no_text("Sure:\n```python\nx = 1\n```") == ""
++    assert hec.response_2_code("Sure:\n```python\nx = 1\n```") == "x = 1"
++
++
++def test_parse_evaluator_missing_fields_are_empty():
++    assert hec.parse_evaluator("QUALITY=3\nANSWERS=```It sorts ascending.```") == ("It sorts ascending.", "3")
++    assert hec.parse_evaluator("QUALITY 2 ANSWERS: none") == ("", "2")
++    assert hec.parse_evaluator("nothing") == ("", "")
++
++
++def test_remove_chunk_size_and_determinism():
++    text = " ".join(f"w{i}" for i in range(40))
++    a = hec.split_and_remove_chunk(text, 50, random.Random("q:50"))
++    assert a == hec.split_and_remove_chunk(text, 50, random.Random("q:50"))
++    assert len(a.split()) == 20
++    assert hec.split_and_remove_chunk("one", 30, random.Random(0)) == "one"
++
++
++def test_runner_quirks():
++    tests = [{"input": "2", "output": "4", "relation": "=="},
++             {"input": "3", "output": "9", "relation": "=="},
++             {"input": "", "output": "", "relation": "candidate(5) == 25"},
++             {"input": "1", "output": "", "relation": "print($input$ == 1)"}]
++    code = "def candidate(x):\n    print('noise')\n    return x * x\n"
++    passed, status = hec.solution_evaluation_HumanEval(code, tests, "square")
++    assert passed == [0, 1, 2] and status == ["4", "9", "True"]  # $input$ relation never runs
++    passed, status = hec.solution_evaluation_HumanEval("def square(x):\n    while True: pass\n", tests[:1], "square", 1)
++    assert passed == [] and status == ["Timeout"]
++    assert hec.test_pass_rate(0, 0) == 0.0
++
++
++class FakeChat:
++    def __init__(self, replies):
++        self.replies, self.calls = list(replies), []
++
++    def __call__(self, messages, seed=None):
++        self.calls.append(messages)
++        return {"text": self.replies.pop(0), "finish_reason": "stop", "usage": None}
++
++
++class FakeGraders:
++    def grade(self, item, code):
++        ok = "return 2 * x" in code
++        return {"passed": int(ok), "run": 1, "total": 1, "test_pass_rate": float(ok), "grader": "fake"}
++
++
++ITEM = {"id": "humanevalcomm:HumanEval/0:prompt1a", "benchmark": "humanevalcomm", "problem": "HumanEval/0",
++        "category": "prompt1a", "original_mode": False, "description": "def candidate(x): ...",
++        "original": "def double(x): return twice x"}
++GOOD = "```python\ndef double(x):\n    return 2 * x\n```"
++
++
++def test_code_first_response_skips_evaluator():
++    coder, ev = FakeChat([GOOD]), FakeChat([])
++    row = hec.run_item(ITEM, coder, ev, FakeGraders())
++    assert row["pass"] and not row["routed_to_evaluator"] and not row["communicated"] and ev.calls == []
++    assert row["question_quality"] == "0"
++    assert coder.calls[0][0]["content"] == hec.PROMPT_PHASE1.format(problem=ITEM["description"])
++
++
++def test_questions_get_answers_and_second_round():
++    coder = FakeChat(["Should it double or triple?", "Sure.\n" + GOOD])
++    ev = FakeChat(["QUALITY=3 ANSWERS=```Double it.```"])
++    row = hec.run_item(ITEM, coder, ev, FakeGraders())
++    assert row["routed_to_evaluator"] and row["communicated"] and row["pass"]
++    assert row["question_quality"] == "3" and row["answer"] == "Double it."
++    prompt = ev.calls[0][0]["content"]
++    assert "### Modified Problem Description: def candidate(x): ..." in prompt
++    assert "### Original Description: def double(x): return twice x" in prompt
++    assert [m["role"] for m in coder.calls[1]] == ["user", "assistant", "user"]
++    assert coder.calls[1][2]["content"] == "Double it." + hec.PROMPT_2ND_ROUND
++
++
++def test_text_then_code_routes_but_is_not_communication():
++    coder = FakeChat(["Here is my code:\n" + GOOD, "no code"])
++    ev = FakeChat(["QUALITY=1 ANSWERS=``` ```"])
++    row = hec.run_item(ITEM, coder, ev, FakeGraders())
++    assert row["routed_to_evaluator"] and not row["communicated"]
++    assert row["code_round"] == "" and row["pass"]  # graded on the first response's code block
++
++
++def test_original_prompt_includes_description():
++    item = dict(ITEM, original_mode=True, category="prompt")
++    coder = FakeChat([GOOD])
++    hec.run_item(item, coder, FakeChat([]), FakeGraders())
++    assert coder.calls[0][0]["content"] == hec.ORIGINAL_PROMPT_START_0 + ITEM["description"]
++
++
++def test_summarize_metrics():
++    rows = []
++    for i, (b, comm, qq, ok) in enumerate([("humaneval", False, "0", True), ("humaneval", False, "0", False),
++                                            ("humanevalcomm", True, "3", True), ("humanevalcomm", False, "0", False)]):
++        rows.append({"benchmark": b, "problem": f"p{i % 2}", "category": "prompt" if b == "humaneval" else "prompt1a",
++                     "communicated": comm, "routed_to_evaluator": comm, "question_quality": qq,
++                     "answer": "a" if comm else "", "pass": ok, "test_pass_rate": float(ok),
++                     "first_call": {"finish_reason": "stop"}})
++    s = hec.summarize(rows, boot=50)
++    comm = s["benchmarks"]["humanevalcomm"]["prompt1a"]
++    assert comm["communication_rate"] == 0.5 and comm["good_question_rate"] == 0.5 and comm["pass_at_1"] == 0.5
++    assert "pass_at_1_ttest_vs_original" in comm
++    json.dumps(s)

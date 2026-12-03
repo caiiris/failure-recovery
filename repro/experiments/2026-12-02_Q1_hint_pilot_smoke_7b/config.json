@@ -1,0 +1,75 @@
+{
+  "id": "Q1",
+  "title": "ASK pilot: do hints help repair? Smoke test (7B, Ollama)",
+  "date": "2026-12-02",
+  "owner": "iris",
+  "component": "ask",
+  "status": "smoke",
+  "question": "Does a hint from a simulated user (a hidden failing test, or answers to the model's clarifying questions, HumanEvalComm-style) raise repair success over the current repair prompt, on failed first attempts at post-release LCB problems?",
+  "checks": "Pipeline end to end on 4 problems: pool (104 attempts regrade identically), four conditions, simulated user format, hint test held out of grading, summary. Not an effect estimate.",
+  "git": {
+    "commit": "a1d629d",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff",
+    "note": "repro/ask/ (hint_pilot.py, HINT_PILOT_SPEC.md), repro/modal/ask_pilot.py and repro/tests/test_ask_pilot.py were new and untracked during the run; hint_pilot.py gained the forced clarify condition after the first attempt (results.md, caveats)."
+  },
+  "command": [
+    ".venv/bin/python -m repro.ask.hint_pilot pool --gen-dir repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/qwen25_32b --out repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/eval/pool.jsonl --workers 8",
+    ".venv/bin/python -m repro.ask.hint_pilot run --pool repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/eval/pool.jsonl --out repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/eval/trajectories.jsonl --model qwen2.5-coder:7b-instruct --base-url http://localhost:11434/v1 --limit 4 --conditions none test_hint clarify clarify_optional --workers 1",
+    ".venv/bin/python -m repro.ask.hint_pilot summarize repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/eval/trajectories.jsonl --out repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/eval/summary.json"
+  ],
+  "model": {
+    "name": "qwen2.5-coder:7b-instruct (repairs, questions and simulated user)",
+    "snapshot": "ollama digest dae161e27b0e",
+    "serving": "Ollama, OpenAI-compatible endpoint, Q4_K_M, local Mac"
+  },
+  "hyperparameters": {
+    "pilot_version": "hint_pilot_v1",
+    "conditions": ["none", "test_hint", "clarify", "clarify_optional"],
+    "samples_per_attempt": 1,
+    "limit_problems": 4,
+    "selection_seed": 42,
+    "repair": {"temperature": 0.7, "max_tokens": 4000, "prompt": "repro/adapters/agent.py REPAIR_PROMPT (hint slot)"},
+    "ask": {"temperature": 0.7, "max_tokens": 1000, "prompts": "ASK_PROMPT (clarify), ASK_OPTIONAL_PROMPT (clarify_optional)"},
+    "user": {"temperature": 0.0, "max_tokens": 1000, "prompt": "USER_PROMPT", "private_info": "the hint test: input, expected output, what the code returned"},
+    "seeds": "repair seed = request_seed(42, key, sample), shared across conditions; ask seed + 1; user seed + 2",
+    "hint_test": "failing hidden test with the shortest input",
+    "success": "all public tests and all hidden tests except the hint test",
+    "grader": "repro/lcb/grader.py (lcb_args_file_v1), LCB import header, 5 s per test, first 12 private tests",
+    "bootstrap": {"B": 1000, "seed": 42, "over": "problems"}
+  },
+  "data": {
+    "dataset": "LiveCodeBench code_generation_lite @ 0fe84c3912ea0c4d4a78037083943e8f0c4dd505",
+    "selection": "F1 first attempts on LeetCode medium problems dated after 2024-11-12 that fail public and hidden tests: 104 attempts, 39 problems; this run: 4 problems (3620, 3677, 3748, 3786), one attempt each",
+    "n_problems": 4,
+    "split": "none (pilot uses all post-release problems; no fitting)",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {
+    "eval/pool.jsonl": "104 failed attempts with code, public feedback and hint test",
+    "eval/trajectories.jsonl": "16 repairs with hints, dialogue, repaired code and per-test results",
+    "eval/summary.json": "per-condition success, bootstrap CIs, dialogue statistics",
+    "logs/run.log": "console output",
+    "logs/trajectories.first_attempt.jsonl": "discarded first attempt (optional-question prompt under the name clarify)"
+  },
+  "compute": {
+    "where": "local Mac",
+    "hardware": "Apple silicon, Ollama",
+    "host": "mac.lan",
+    "wall_time": "pool 80 s; 16 repairs about 4 min"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "wandb": "0.31.3"
+  },
+  "inputs": ["F1"],
+  "log_entry": "Thread 7, 2026-12-02 21:45: Q1, hint pilot smoke",
+  "supersedes": null,
+  "superseded_by": null
+}

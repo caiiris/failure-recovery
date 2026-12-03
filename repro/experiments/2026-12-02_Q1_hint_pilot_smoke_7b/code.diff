@@ -1,0 +1,120 @@
+diff --git a/repro/BEST_PRACTICES.md b/repro/BEST_PRACTICES.md
+index ffc7235..a075e0d 100644
+--- a/repro/BEST_PRACTICES.md
++++ b/repro/BEST_PRACTICES.md
+@@ -153,6 +153,7 @@ thread in `EXPERIMENT_LOG.md`, and run ID letters.
+ | `recovery`: Tara's controllers on our benchmark via the adapter | Iris (adapter), Tara (controllers) | `repro/adapters/`, `repro/modal/recovery.py`; calls `src/` | 4 | `R` |
+ | `pomdp`: Tara's simulator, controllers and fitter | Tara | `src/`, `tests/`, `scripts/`, `sandbox/` | 5 | `T` |
+ | `analysis`: cross-component tables and figures | anyone | `repro/analysis/` | 6 | `A` |
++| `ask`: human help (ASK, E6): hint sources, simulated user, hint dynamics | Iris | `repro/ask/` | 7 | `Q` |
+ 
+ Rules between components:
+ 
+diff --git a/repro/EXPERIMENT_LOG.md b/repro/EXPERIMENT_LOG.md
+index ef6dd5e..365cfd7 100644
+--- a/repro/EXPERIMENT_LOG.md
++++ b/repro/EXPERIMENT_LOG.md
+@@ -299,6 +299,10 @@ Scope: `always_verify`, `best_of_3`, `gate(syntax)`, `gate(public tests)`, `fixe
+ - Post-release (45 problems after 2024-11-12): prior 0.117 [0.051, 0.204] (15/135; 0.080 under argv grading); the 162 earlier problems 0.592 (288/486). The contamination gap is larger than it looked before D5.
+ - E0 status: prior, γ_syn, γ_test and all three comparable Table 7 deltas match within our CIs; p1 differs (logged above, cause unknown). F1 stays pilot until someone signs off the numbers (`BEST_PRACTICES.md` section 5).
+ 
++**2026-12-02 21:30: F1, wandb summary replaced with the shared-grader numbers**
++- New CPU-only Modal function `repro/modal/lcb_baseline.py::summary` re-attaches local results (the `repro/` mount) to an existing wandb run. `repro/run/wandb_summary.py` now also logs the grader, calibration CIs, p1/p0, the strict and post-release files, and the paper's calibration targets (`paper_calibration/*`).
++- Ran it on run `qwen25_32b-n207-20261203-035846` (Modal app `ap-IPAYYHq4per5W4pXBIUQ9t`, ~25 s): summary keys overwritten with the values in F1's `heuristics*.json`, new plots logged, `note` field explains the change. The live generation charts (`frac_Y` 0.242 etc.) are from generation-time argv grading and cannot be rewritten; use the summary.
++
+ ---
+ 
+ ## Thread 4: Recovery pipeline on LCB (adapter to Tara's `src/`)
+diff --git a/repro/modal/lcb_baseline.py b/repro/modal/lcb_baseline.py
+index 168c919..6d2a31a 100644
+--- a/repro/modal/lcb_baseline.py
++++ b/repro/modal/lcb_baseline.py
+@@ -73,3 +73,13 @@ def run(n: int = 207, key: str = "qwen25_32b", out: str = "/results/lcb_medium_3
+         subprocess.run(["bash", "repro/run/lcb_pipeline.sh"], cwd="/proj", env=env, check=True)
+     finally:
+         res_vol.commit()
++
++
++@app.function(cpu=1, memory=2048, timeout=600, retries=0, secrets=wandb_secrets())
++def summary(gen_dir: str, run_id: str, note: str = ""):
++    """Re-attach local results (mounted from repro/) to an existing wandb run, e.g. after a regrade:
++    modal run repro/modal/lcb_baseline.py::summary --gen-dir repro/experiments/<run>/qwen25_32b --run-id <id>"""
++    if not os.environ.get("WANDB_API_KEY"):
++        raise SystemExit("no wandb secret")
++    env = {**os.environ, "WANDB_PROJECT": "failure-recovery", "WANDB_RUN_ID": run_id, "SUMMARY_NOTE": note}
++    subprocess.run(["python", "-m", "repro.run.wandb_summary", f"/proj/{gen_dir}"], cwd="/proj", env=env, check=True)
+diff --git a/repro/modal/recovery.py b/repro/modal/recovery.py
+index 6068a92..2e8a974 100644
+--- a/repro/modal/recovery.py
++++ b/repro/modal/recovery.py
+@@ -28,7 +28,7 @@ from pathlib import Path
+ 
+ import modal
+ 
+-ROOT = Path(__file__).resolve().parents[2]
++ROOT = Path(__file__).resolve().parent.parent.parent  # inside the container this resolves to /, unused there
+ MODEL = "Qwen/Qwen2.5-Coder-32B-Instruct"
+ PORT = 8000
+ 
+diff --git a/repro/new_experiment.py b/repro/new_experiment.py
+index 4193b67..4c3cf93 100644
+--- a/repro/new_experiment.py
++++ b/repro/new_experiment.py
+@@ -22,7 +22,7 @@ from pathlib import Path
+ ROOT = Path(__file__).resolve().parents[1]
+ EXPERIMENTS = ROOT / "repro/experiments"
+ NAME = re.compile(r"^(\d{4}-\d{2}-\d{2})_([A-Z]+\d+)_([a-z0-9_]+)$")
+-COMPONENTS = ("environment", "baseline", "recovery", "pomdp", "analysis")
++COMPONENTS = ("environment", "baseline", "recovery", "pomdp", "analysis", "ask")
+ STATUSES = ("running", "smoke", "pilot", "final", "invalid", "superseded")
+ REQUIRED = ("id", "title", "date", "owner", "component", "status", "question", "checks",
+             "git", "command", "model", "hyperparameters", "data", "outputs", "log_entry")
+diff --git a/repro/run/wandb_summary.py b/repro/run/wandb_summary.py
+index 2feca8d..2ac50ce 100644
+--- a/repro/run/wandb_summary.py
++++ b/repro/run/wandb_summary.py
+@@ -8,17 +8,27 @@ import sys
+ from pathlib import Path
+ 
+ PAPER_TABLE7 = {"best_of_3_repo": -21.9, "gate_syn": -1.0, "gate_test_repo": -4.3}
++PAPER_CALIBRATION = {"prior": 0.4839, "p1_L2_public_tests": 0.9559, "p0_L2_public_tests": 0.1901,
++                     "gamma_L2_public_tests": 0.766}
++FILES = (("heuristics.json", "prelude_harness"), ("heuristics_repo_harness.json", "paper_harness"),
++         ("heuristics_strict.json", "prelude_harness_strict"),
++         ("heuristics_post_release_hidden.json", "post_release"))
+ 
+ 
+ def flatten(h: dict, tag: str) -> dict:
+-    out = {}
++    out = {f"{tag}/grader": ",".join(h.get("grader", ["argv_pre_D5"]))}
+     for cohort, c in h["cohorts"].items():
+-        cal = c["calibration"]
++        cal, ci = c["calibration"], c.get("calibration_ci95", {})
+         pre = f"{tag}/{cohort}"
+         out[f"{pre}/n_problems"] = c["n_problems"]
+         out[f"{pre}/prior"] = cal["prior"]
++        if "prior" in ci:
++            out[f"{pre}/prior_ci95_lo"], out[f"{pre}/prior_ci95_hi"] = ci["prior"]
+         for crit in ("L0_syntax", "L2_public_tests"):
+-            out[f"{pre}/gamma_{crit}"] = cal[crit]["gamma"]
++            for key, name in (("gamma", "gamma"), ("P_pass_Y1", "p1"), ("P_pass_Y0", "p0")):
++                out[f"{pre}/{name}_{crit}"] = cal[crit][key]
++                if crit in ci:
++                    out[f"{pre}/{name}_{crit}_ci95_lo"], out[f"{pre}/{name}_{crit}_ci95_hi"] = ci[crit][key]
+         for regime, r in c["regimes"].items():
+             for pol, v in r["policies"].items():
+                 for k in ("delta_vs_ref", "ci95_lo", "ci95_hi", "mean_utility", "solve_rate"):
+@@ -33,9 +43,12 @@ def main() -> None:
+     d = Path(sys.argv[1])
+     run = wandb.init(resume="allow", job_type="summary")
+     summary = {f"paper_table7/{k}": v for k, v in PAPER_TABLE7.items()}
+-    for name, tag in (("heuristics.json", "prelude_harness"), ("heuristics_repo_harness.json", "paper_harness")):
++    summary.update({f"paper_calibration/{k}": v for k, v in PAPER_CALIBRATION.items()})
++    for name, tag in FILES:
+         if (d / name).exists():
+             summary.update(flatten(json.loads((d / name).read_text()), tag))
++    if os.environ.get("SUMMARY_NOTE"):
++        summary["note"] = os.environ["SUMMARY_NOTE"]
+     run.summary.update(summary)
+     run.log({p.stem: wandb.Image(str(p)) for p in (d / "delta.png", d / "cver_sweep.png") if p.exists()})
+     run.finish()

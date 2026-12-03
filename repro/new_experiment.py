@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EXPERIMENTS = ROOT / "repro/experiments"
 NAME = re.compile(r"^(\d{4}-\d{2}-\d{2})_([A-Z]+\d+)_([a-z0-9_]+)$")
-COMPONENTS = ("environment", "baseline", "recovery", "pomdp", "analysis")
+COMPONENTS = ("environment", "baseline", "recovery", "pomdp", "analysis", "ask")
 STATUSES = ("running", "smoke", "pilot", "final", "invalid", "superseded")
 REQUIRED = ("id", "title", "date", "owner", "component", "status", "question", "checks",
             "git", "command", "model", "hyperparameters", "data", "outputs", "log_entry")

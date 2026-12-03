@@ -1,0 +1,48 @@
+{
+  "id": "Q4",
+  "title": "Is it the wording? Deeper-problem repair prompt and ask prompts, Qwen2.5-Coder-32B",
+  "date": "2026-12-03",
+  "owner": "iris",
+  "component": "ask",
+  "status": "running",
+  "question": "On Q2's 104 failed attempts, does telling the model the failing test may be a symptom of a wrong approach raise repair success, and does telling it a knowledgeable user is available (or giving it Okanagan's separate question step) make it ask?",
+  "checks": "",
+  "git": {
+    "commit": "a1d629d",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [],
+  "model": {
+    "name": "",
+    "snapshot": "",
+    "serving": ""
+  },
+  "hyperparameters": {},
+  "data": {
+    "dataset": "",
+    "selection": "",
+    "n_problems": null,
+    "split": "",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {},
+  "compute": {
+    "where": "",
+    "hardware": "",
+    "host": "MacBook-Pro-5.local"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "",
+  "supersedes": null,
+  "superseded_by": null
+}

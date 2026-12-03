@@ -153,6 +153,7 @@ thread in `EXPERIMENT_LOG.md`, and run ID letters.
 | `recovery`: Tara's controllers on our benchmark via the adapter | Iris (adapter), Tara (controllers) | `repro/adapters/`, `repro/modal/recovery.py`; calls `src/` | 4 | `R` |
 | `pomdp`: Tara's simulator, controllers and fitter | Tara | `src/`, `tests/`, `scripts/`, `sandbox/` | 5 | `T` |
 | `analysis`: cross-component tables and figures | anyone | `repro/analysis/` | 6 | `A` |
+| `ask`: human help (ASK, E6): hint sources, simulated user, hint dynamics | Iris | `repro/ask/` | 7 | `Q` |
 
 Rules between components:
 

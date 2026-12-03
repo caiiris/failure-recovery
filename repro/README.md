@@ -35,6 +35,7 @@ correctness label, costs, ASK): `INTEGRATION.md`. What we are building and why:
 | `modal/lcb_baseline.py`, `slurm/lcb_baseline.sbatch` | ours | The baseline job on Modal (A100-80GB) or FarmShare |
 | `adapters/` | ours | Task files from LCB (`lcb_tasks.py`), test runners with Tara's interface (`sandboxes.py`), paper prompts on Tara's Qwen client (`agent.py`), CLI (`run.py`: `prepare`, `collect`, `fit`, `evaluate`, `parity`) |
 | `modal/recovery.py` | ours | Tara's pipeline via the adapter on Modal: collect → fit → evaluate |
+| `ask/` | ours | ASK (E6): hint pilot (`hint_pilot.py`: does a hint from a simulated user raise repair success?) and its spec with the HumanEvalComm comparison (`HINT_PILOT_SPEC.md`); `modal/ask_pilot.py` runs it with the 32B model |
 | `INTEGRATION.md` | shared | Decision record for combining the two setups |
 | `new_experiment.py` | ours | Creates and checks run folders |
 | `experiments/` | everyone | One dated folder per run, with `results.md`, `config.json`, outputs and plots |

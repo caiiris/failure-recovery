@@ -53,10 +53,10 @@ Actions:
 | I9 | Response ids | The adapter appends a unique suffix to each provider response id and keeps the original as `provider_response_id` | Ollama reuses short ids; Tara's fitter rejects reused ids as duplicated calls | `repro/adapters/agent.py` | adopted 12-02 |
 | I10 | Collection layout | One collection directory per training task, run in parallel; reruns redo only ungraded tasks | Her fitter refuses a whole collection if any task failed | `repro/adapters/run.py collect` | adopted 12-02 |
 | I11 | Evaluation mode | Live: each policy makes its own repair calls, paired by a shared first generation and seeds. The paper replays a fixed pool | Tara's controllers need fresh repairs and rollbacks | `repro/adapters/run.py evaluate` | adopted 12-02 |
-| I12 | Cost currency for the joint comparison | The paper's vectors for every method: test = C_test, repair = C_gen, submit = verify with value R·P − C_ver; fast (C_ver 5) and slow (C_ver 90) oracle plus a C_ver sweep | One currency for one table; the paper's vectors are the cited ones | needs `Priors` and `value()` in `src/real_policies.py` to take R and C_ver (her defaults unchanged) | proposed 12-02, needs Tara |
-| I13 | Give-up action | Add "give up" (utility 0) to Tara's controller in the paper-cost runs | The paper always allows it; without it her controller must submit at low belief, and post-release priors are low (F1, shared grader: 0.117 on the 45 post-release medium problems vs 0.592 on earlier ones) | `src/real_policies.py` | proposed 12-02, needs Tara |
-| I14 | Rollback cost | Near zero (it restores a stored version), swept as a sensitivity | No counterpart in the paper; her 0.55 has no paper equivalent | `Priors.rollback_cost` | proposed 12-02, needs Tara |
-| I15 | Tara's own cost vector | Kept, reported as one more point on the C_ver sweep (section 3) | Her model is the paper's at C_ver = 50 (scaled), not a different world | — | proposed 12-02 |
+| I12 | Cost currency for the joint comparison | Paper units (R = 100). Every method in every table is run and scored under three cost columns: paper fast oracle (C_ver 5), paper slow oracle (C_ver 90), and Tara's own vector scaled ×5 (C_ver 50). Every model call (first sample excluded, repair, regenerate) costs the column's C_gen; test = C_test; submit = verify, value R·P − C_ver. Plus a C_ver sweep in E5. Details and the scaling argument: section 3, "Decision" | One table, the paper's cited vectors, and Tara's setting kept exactly (scaling all costs by 5 changes no decision) | needs `Priors` and `value()` in `src/real_policies.py` to take R and C_ver (defaults 20 and 10 keep her behaviour); adapter `--costs fast\|slow\|tara` | adopted 12-02 21:35 (Iris); Tara to review. Adapter done (`--costs`, `utility.json` per episode); `src/` part drafted as `repro/patches/0001-cost-vector-and-give-up.patch`, not applied |
+| I13 | Give-up action | Allowed for every method in the two paper columns (stop, utility 0 minus costs already paid); off in Tara's column, which reproduces her setup as is | The paper always allows it; without it her controller must submit at low belief, and post-release priors are low (F1, shared grader: 0.117 on the 45 post-release medium problems vs 0.592 on earlier ones). At C_ver 90 forcing a submit costs up to 90 per problem | `src/real_policies.py`, `src/run_real.py` (`allow_give_up`, default off) | adopted 12-02 21:35 (Iris); Tara to review; drafted in `repro/patches/0001-cost-vector-and-give-up.patch`, not applied |
+| I14 | Rollback cost | 0 in the paper columns (restoring a stored version makes no model call and runs nothing); 2.75 (her 0.55 ×5) in her column; sensitivity at 2.75 and 10 in the slow column (E5) | No counterpart in the paper; the paper prices model calls and checks, and rollback is neither | `Priors.rollback_cost` (exists) | adopted 12-02 21:35 (Iris); Tara to review |
+| I15 | Tara's own cost vector | Kept as the third column, scaled ×5: R 100, C_ver 50, test 2, model call 4.5, rollback 2.75; no give-up. Her native results convert exactly (utility ×5) | Her model is the paper's at C_ver = 50, not a different world | adapter `--costs tara` | adopted 12-02 21:35 (Iris) |
 | I16 | ASK (human help) | Off in E0–E5: the paper has no ask and LCB has no hints. Built later as our extension (E6), with its own cost C_human swept against C_ver, on problems that have real hints | Team decision 12-02: we are doing ASK, later | Now: `allow_human=False` in the adapter's `Priors` (`repro/adapters/run.py` evaluate), and LCB tasks have no `human_hint`. Later: E6 in `PROJECT_PLAN.md` | planned |
 
 ## 3. Costs: why "testing is cheap, human help is expensive" fits the paper
@@ -83,6 +83,62 @@ So her setting is an intermediate-oracle regime between the paper's two, and "te
 is cheap" holds in all three. Two real differences: her repairs are relatively cheaper
 (4.5 vs 10), which pushes her controller toward debugging, and she has no give-up.
 
+### Decision (12-02 21:35, Iris; Tara to review)
+
+**Scaling is exact.** Her planner picks the action with the highest expected value of
+−(costs paid) + (20·P − 10). Multiplying every cost and the reward by the same positive
+number changes no comparison, so her controller with her defaults makes exactly the
+same decisions as with R = 100, C_ver = 50, test 2, repair 4.5, rollback 2.75. Her
+results therefore go into our table by multiplying utilities by 5. Her setting is not
+a different world; it is the point C_ver = 50 on the paper's own axis, which E5 sweeps
+anyway.
+
+**One utility for every method**, in paper units, per problem:
+100 · [submitted and correct] − C_ver · [submitted] − (sum of action costs). The
+first sample is free for every method (paper's convention; Tara's runs also do not
+charge it). Giving up ends the episode with only the costs already paid.
+
+**Three cost columns, every method in each:**
+
+| | Paper fast | Paper slow | Tara ×5 |
+|---|---|---|---|
+| R | 100 | 100 | 100 |
+| C_ver (submit) | 5 | 90 | 50 |
+| C_test (public tests) | 1 | 2 | 2 |
+| C_gen (any model call after the first: repair, regenerate) | 10 | 10 | 4.5 |
+| Rollback | 0 | 0 (sensitivity 2.75, 10) | 2.75 |
+| Give-up allowed | yes | yes | no |
+| Ask | off (E6) | off (E6) | off (E6) |
+
+Rules that follow:
+- A model call costs the same whatever it is for. The paper's regenerate and Tara's
+  repair are both one call to the same model, so both pay the column's C_gen. Her
+  cheaper repair (4.5) applies only in her column.
+- Each controller plans with the column it is scored in. Her POMDP and one-step VoI
+  replan with the column's costs; the heuristics' actions do not depend on costs and
+  are just re-priced. Running her controller with her own costs and scoring it with
+  the paper's would be unfair to her.
+- E1 reports all three columns. Expect little room for any controller in the fast
+  column (the paper's own Bayesian controllers tie always-verify there, Table 7); the
+  slow and C_ver = 50 columns are where recovery can pay.
+
+**What has to change to run this:**
+1. `src/` (Tara's code), drafted as `repro/patches/0001-cost-vector-and-give-up.patch`,
+   **not applied, for Tara to review**: `Priors` gets `reward = 20.0`,
+   `verify_cost = 10.0`, `allow_give_up = False`; `value()` uses `reward·P −
+   verify_cost`; give-up is one more terminal choice with value 0 (fixed policies give
+   up when out of repairs with failing tests, like the paper's gates); `run_real.py`
+   ends the episode on give-up and records `gave_up`. `repro/tests/test_cost_patch.py`
+   applies it to a copy and checks: defaults give the same decisions as her current
+   code on a grid of beliefs and states, all costs ×5 give the same decisions, and
+   give-up happens in the slow column.
+2. Adapter (`repro/adapters/run.py evaluate`), done: `--costs fast|slow|tara`
+   (default `tara`, works today with her unscaled defaults; `fast` and `slow` exit with
+   a message until the patch is applied), and `utility.json` per episode with the
+   utility above in paper units.
+3. Collection and fitting do not depend on costs, so E1's collection and fit run
+   without either; only evaluation in the paper columns waits for the patch.
+
 Where human help fits: her `ask` does not reveal correctness; it raises the next
 repair's success rate (default 0.40 → 0.75·0.65 + 0.25·0.20 ≈ 0.54). It is a better,
 more expensive repair, not a substitute for verification. Whether it is "expensive"
@@ -107,4 +163,25 @@ the paper comparison. Plan:
   (the adapter's repair prompt already has a slot for it). Her fitter does not estimate
   the hint dynamics (`human_reliability`, `helpful_repair`, `misleading_repair` are
   assumed); E6 needs training runs with asks to fit them like the other rates.
-- Owner and benchmark: open (see `PROJECT_PLAN.md`, open decisions).
+- First step (12-02): a pilot that measures whether a hint raises repair success at all,
+  on F1's failed attempts at post-release problems, with a simulated user who knows one
+  hidden failing test (HumanEvalComm's evaluator design, adapted). Spec, tradeoffs vs
+  HumanEvalComm, and the decision rule: `repro/ask/HINT_PILOT_SPEC.md`. Smoke: Q1.
+- Results (12-02/03, 32B, pilot status):
+  - **Q2:** on intact LCB no hint helps. Repair success is 4.8% without a hint. The
+    differences are −1.4 points with a failing test as the hint and +1.0 with a forced
+    dialogue, and both CIs exclude the roughly +14 points that the assumed
+    `helpful_repair` 0.65 implies. By the spec's rule, E6 on intact LCB gives
+    "never ask".
+  - **Q3:** under HumanEvalComm's own protocol the 32B almost never asks on its own
+    (3/775 HumanEvalComm descriptions, 0/412 LCB items, even with 90% of the
+    statement removed). So ASK has to be the controller's decision, not the model's.
+  - **Why:** Q2's hints were a counterexample or answers about requirements, under a
+    repair prompt that says only "fix this failing test". Prior work that gains from
+    help gives a diagnosis of what the code does wrong (Olausson et al., ICLR 2024:
+    GPT-4 repair 33.3% → 52.6%). Details in Q2 `results.md`.
+- Owner: Iris. Next step (running, Q4): whether the wording is the cause. One check is
+  a repair prompt that warns the failing test may be a symptom of a wrong approach;
+  the other is whether the model asks when told a knowledgeable user is available, or
+  when given Okanagan's separate question step. Still open: hints where information is
+  actually missing (LCB with words removed), and an Olausson-style diagnostic hint.

@@ -1,0 +1,98 @@
+[703/796] 3793_p0 test_hint s1: success=False hint_test_ok=True
+[704/796] 3793_p0 clarify_hec s0: success=True hint_test_ok=True asked=False
+[705/796] 3791_p2 test_hint s0: success=False hint_test_ok=False
+[706/796] 3791_p2 clarify_hec s0: success=False hint_test_ok=False asked=False
+[707/796] 3791_p2 clarify_hec s1: success=False hint_test_ok=False asked=False
+[708/796] 3793_p0 clarify_hec s1: success=False hint_test_ok=True asked=False
+[709/796] 3793_p2 test_hint s0: success=False hint_test_ok=True
+[710/796] 3793_p2 none s1: success=False hint_test_ok=True
+[711/796] 3791_p2 clarify s1: success=False hint_test_ok=False asked=True
+[712/796] 3793_p2 none s0: success=False hint_test_ok=True
+[713/796] 3791_p2 none s0: success=False hint_test_ok=False
+[714/796] 3793_p2 clarify_hec s0: success=False hint_test_ok=True asked=False
+[715/796] 3793_p2 test_hint s1: success=False hint_test_ok=False
+[716/796] 3793_p2 clarify_hec s1: success=True hint_test_ok=True asked=False
+[717/796] 3793_p0 clarify s0: success=False hint_test_ok=True asked=True
+[718/796] 3793_p0 clarify s1: success=False hint_test_ok=True asked=True
+[719/796] 3791_p2 test_hint s1: success=False hint_test_ok=False
+[720/796] 3793_p2 clarify s1: success=False hint_test_ok=True asked=True
+[721/796] 3791_p2 clarify s0: success=False hint_test_ok=False asked=True
+[722/796] 3794_p0 none s0: success=False hint_test_ok=False
+[723/796] 3794_p0 none s1: success=False hint_test_ok=False
+[724/796] 3794_p0 test_hint s0: success=False hint_test_ok=False
+[725/796] 3794_p0 test_hint s1: success=False hint_test_ok=True
+[726/796] 3793_p2 clarify s0: success=False hint_test_ok=True asked=True
+[727/796] 3794_p0 clarify_hec s0: success=False hint_test_ok=False asked=False
+[728/796] 3794_p0 clarify_hec s1: success=False hint_test_ok=False asked=False
+[729/796] 3794_p0 clarify s1: success=False hint_test_ok=False asked=True
+[730/796] 3794_p1 none s0: success=False hint_test_ok=False
+[731/796] 3794_p0 clarify s0: success=False hint_test_ok=False asked=True
+[732/796] 3794_p1 none s1: success=False hint_test_ok=False
+[733/796] 3794_p1 clarify_hec s0: success=False hint_test_ok=False asked=False
+[734/796] 3794_p1 test_hint s1: success=False hint_test_ok=False
+[735/796] 3794_p2 none s1: success=False hint_test_ok=True
+[736/796] 3794_p1 test_hint s0: success=False hint_test_ok=False
+[737/796] 3794_p2 none s0: success=False hint_test_ok=True
+[738/796] 3794_p2 test_hint s0: success=False hint_test_ok=True
+[739/796] 3794_p1 clarify_hec s1: success=False hint_test_ok=False asked=False
+[740/796] 3794_p2 test_hint s1: success=False hint_test_ok=True
+[741/796] 3794_p2 clarify_hec s0: success=False hint_test_ok=True asked=False
+[742/796] 3794_p2 clarify_hec s1: success=False hint_test_ok=True asked=False
+[743/796] 3794_p2 clarify s0: success=False hint_test_ok=True asked=True
+[744/796] 3794_p2 clarify s1: success=False hint_test_ok=True asked=True
+[745/796] 3795_p0 test_hint s0: success=False hint_test_ok=True
+[746/796] 3795_p0 clarify_hec s1: success=False hint_test_ok=False asked=False
+[747/796] 3794_p1 clarify s1: success=False hint_test_ok=False asked=True
+[748/796] 3795_p0 clarify_hec s0: success=False hint_test_ok=False asked=False
+[749/796] 3795_p1 none s0: success=False hint_test_ok=False
+[750/796] 3795_p1 none s1: success=False hint_test_ok=False
+[751/796] 3795_p1 test_hint s0: success=False hint_test_ok=True
+[752/796] 3795_p1 test_hint s1: success=False hint_test_ok=False
+[753/796] 3795_p1 clarify_hec s1: success=False hint_test_ok=False asked=False
+[754/796] 3795_p1 clarify_hec s0: success=False hint_test_ok=False asked=False
+[755/796] 3794_p1 clarify s0: success=False hint_test_ok=False asked=True
+[756/796] 3795_p0 clarify s1: success=False hint_test_ok=False asked=True
+[757/796] 3795_p2 none s0: success=False hint_test_ok=False
+[758/796] 3795_p0 clarify s0: success=False hint_test_ok=False asked=True
+[759/796] 3795_p2 none s1: success=False hint_test_ok=False
+[760/796] 3795_p1 clarify s1: success=False hint_test_ok=False asked=True
+[761/796] 3795_p2 test_hint s1: success=False hint_test_ok=False
+[762/796] 3795_p2 clarify_hec s1: success=False hint_test_ok=False asked=False
+[763/796] 3795_p2 clarify_hec s0: success=False hint_test_ok=True asked=False
+[764/796] 3795_p1 clarify s0: success=False hint_test_ok=False asked=True
+[765/796] 3795_p2 test_hint s0: success=False hint_test_ok=False
+[766/796] 3795_p2 clarify s0: success=False hint_test_ok=True asked=True
+[767/796] 3805_p0 none s1: success=False hint_test_ok=False
+[768/796] 3795_p0 test_hint s1: success=False hint_test_ok=False
+[769/796] 3805_p0 test_hint s1: success=False hint_test_ok=False
+[770/796] 3805_p0 clarify_hec s1: success=False hint_test_ok=False asked=False
+[771/796] 3805_p0 clarify_hec s0: success=False hint_test_ok=False asked=False
+[772/796] 3795_p2 clarify s1: success=False hint_test_ok=False asked=True
+[773/796] 3805_p1 none s1: success=False hint_test_ok=False
+[774/796] 3805_p0 none s0: success=False hint_test_ok=False
+[775/796] 3805_p1 test_hint s0: success=False hint_test_ok=True
+[776/796] 3805_p0 test_hint s0: success=False hint_test_ok=False
+[777/796] 3805_p0 clarify s1: success=False hint_test_ok=True asked=True
+[778/796] 3805_p1 test_hint s1: success=False hint_test_ok=False
+[779/796] 3805_p1 clarify_hec s1: success=False hint_test_ok=False asked=False
+[780/796] 3805_p1 clarify_hec s0: success=False hint_test_ok=False asked=False
+[781/796] 3805_p0 clarify s0: success=False hint_test_ok=True asked=True
+[782/796] 3805_p1 none s0: success=False hint_test_ok=False
+[783/796] 3805_p2 none s0: success=False hint_test_ok=False
+[784/796] 3805_p2 none s1: success=False hint_test_ok=False
+[785/796] 3791_p1 test_hint s0: success=False hint_test_ok=False
+[786/796] 3805_p2 test_hint s0: success=False hint_test_ok=False
+[787/796] 3805_p2 test_hint s1: success=False hint_test_ok=False
+[788/796] 3805_p2 clarify_hec s0: success=False hint_test_ok=False asked=False
+[789/796] 3805_p2 clarify_hec s1: success=False hint_test_ok=False asked=False
+[790/796] 3805_p1 clarify s1: success=False hint_test_ok=False asked=True
+[791/796] 3791_p2 none s1: success=False hint_test_ok=False
+[792/796] 3805_p1 clarify s0: success=False hint_test_ok=False asked=True
+[793/796] 3805_p2 clarify s1: success=False hint_test_ok=False asked=True
+[794/796] 3805_p2 clarify s0: success=False hint_test_ok=False asked=True
+[795/796] 3795_p0 none s0: success=False hint_test_ok=False
+[796/796] 3795_p0 none s1: success=False hint_test_ok=False
++ /usr/local/bin/python -m repro.ask.hint_pilot run --pool /results/ask_hint_pilot_32b/eval/pool.jsonl --out /results/ask_hint_pilot_32b/eval/trajectories.jsonl --model Qwen/Qwen2.5-Coder-32B-Instruct --base-url http://127.0.0.1:8000/v1 --samples 2 --workers 16 --limit 0 --conditions none test_hint clarify clarify_hec
+104 attempts x 4 conditions x 2 samples: 0 to run, 832 done
++ /usr/local/bin/python -m repro.ask.hint_pilot summarize /results/ask_hint_pilot_32b/eval/trajectories.jsonl --out /results/ask_hint_pilot_32b/eval/summary.json
+  "pilot": "hint_pilot_v2",
