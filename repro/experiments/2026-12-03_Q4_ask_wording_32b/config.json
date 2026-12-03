@@ -4,34 +4,105 @@
   "date": "2026-12-03",
   "owner": "iris",
   "component": "ask",
-  "status": "running",
+  "status": "pilot",
   "question": "On Q2's 104 failed attempts, does telling the model the failing test may be a symptom of a wrong approach raise repair success, and does telling it a knowledgeable user is available (or giving it Okanagan's separate question step) make it ask?",
-  "checks": "",
+  "checks": "832 rows, no failures; pool sha256 equals Q2's; repair seeds equal Q2's (unit test); OK_PROMPT_CLARIFY_Q equals their source.",
   "git": {
     "commit": "a1d629d",
     "branch": "main",
     "dirty": true,
     "diff_file": "code.diff"
   },
-  "command": [],
+  "command": [
+    "modal deploy repro/modal/ask_pilot.py",
+    "modal.Function.from_name('fr-ask-pilot','run').spawn(<Q1 eval/pool.jsonl text>, '/results/ask_q4_wording_32b', 2, 16, 'deeper,test_hint_deeper,clarify_hec_user,okanagan', 0)",
+    "modal volume get fr-results ask_q4_wording_32b/eval/{trajectories.jsonl,summary.json,pool.jsonl} <run>/eval/",
+    ".venv/bin/python -m repro.ask.hint_pilot summarize <Q2 + Q4 trajectories> --out <run>/eval/summary_with_q2.json"
+  ],
   "model": {
-    "name": "",
-    "snapshot": "",
-    "serving": ""
+    "name": "Qwen/Qwen2.5-Coder-32B-Instruct (repairs, questions and simulated user)",
+    "snapshot": "381fc969f78efac66bc87ff7ddeadb7e73c218a7",
+    "serving": "vLLM 0.34.0 OpenAI server, bf16, max-model-len 16384"
   },
-  "hyperparameters": {},
+  "hyperparameters": {
+    "pilot_version": "hint_pilot_v2",
+    "conditions": [
+      "deeper",
+      "test_hint_deeper",
+      "clarify_hec_user",
+      "okanagan"
+    ],
+    "samples_per_attempt": 2,
+    "repair": {
+      "temperature": 0.7,
+      "max_tokens": 4000,
+      "prompt": "repro/adapters/agent.py REPAIR_PROMPT (hint slot)"
+    },
+    "ask": {
+      "temperature": 0.7,
+      "max_tokens": 1000,
+      "prompt": "ASK_PROMPT (clarify)"
+    },
+    "clarify_hec": {
+      "temperature": 0.7,
+      "max_tokens": 4000,
+      "prompts": "HumanEvalComm phase1 prompt1 with ASK_CONTEXT as the problem; PROMPT_2ND_ROUND",
+      "routing": "response_2_code_if_no_text"
+    },
+    "user": {
+      "temperature": 1.0,
+      "max_tokens": 1000,
+      "prompt": "HumanEvalComm phase2 prompt1 verbatim; modified description = problem, original = problem + hint test (USER_ORIGINAL)",
+      "parsing": "HumanEvalComm regexes"
+    },
+    "seeds": "repair seed = request_seed(42, key, sample), shared across conditions; ask seed + 1; user seed + 2",
+    "hint_test": "failing hidden test with the shortest input",
+    "success": "all public tests and all hidden tests except the hint test",
+    "grader": "repro/lcb/grader.py (lcb_args_file_v1), LCB import header, 5 s per test, first 12 private tests",
+    "bootstrap": {
+      "B": 1000,
+      "seed": 42,
+      "over": "problems"
+    },
+    "workers": 16,
+    "baselines": "Q2 rows for none, test_hint, clarify, clarify_hec (same seeds)",
+    "deeper": "repro/ask/hint_pilot.py DEEPER, inserted before 'Fix the code.' in REPAIR_PROMPT",
+    "clarify_hec_user": "clarify_hec with USER_AVAILABLE appended to the repair context",
+    "okanagan": {
+      "prompt": "HumanEvalComm OK_PROMPT_CLARIFY_Q verbatim, problem = ASK_CONTEXT",
+      "asked": "no 'no_questions' in reply (re.IGNORECASE)",
+      "then": "user answers; questions and answers in the repair's hint slot"
+    }
+  },
   "data": {
-    "dataset": "",
-    "selection": "",
-    "n_problems": null,
-    "split": "",
+    "dataset": "LiveCodeBench code_generation_lite @ 0fe84c3912ea0c4d4a78037083943e8f0c4dd505",
+    "selection": "F1 first attempts on LeetCode medium problems dated after 2024-11-12 that fail public and hidden tests: 104 attempts, 39 problems (pool from Q1)",
+    "n_problems": 39,
+    "split": "none (pilot)",
     "split_manifest_sha256": ""
   },
-  "outputs": {},
+  "outputs": {
+    "eval/pool.jsonl": {
+      "rows": 104,
+      "sha256": "d7d809b4ec82bdf21dbb7d7601b2e2df339de5e7c5017acd1bca93309993fc53"
+    },
+    "eval/trajectories.jsonl": {
+      "rows": 832,
+      "sha256": "d9bec9ce1c70e8af491207cd912dabf2c78e8c4d9a0e897b07e444ccce64f1a2"
+    },
+    "eval/summary.json": {
+      "sha256": "56ee9f49df4214c30afc6f233c471cebf4d5d3fdbe0dd734739c585e34820dd8"
+    },
+    "eval/summary_with_q2.json": {
+      "sha256": "37714b6d7f7519bb2dce807883504ae2e52175fe48a44844711ccc617d859267"
+    },
+    "logs/vllm.log": {}
+  },
   "compute": {
-    "where": "",
-    "hardware": "",
-    "host": "MacBook-Pro-5.local"
+    "where": "Modal, app fr-ask-pilot (deployed), function run",
+    "hardware": "1x A100-80GB, 16 CPU, 64 GB",
+    "host": "mac.lan (launcher)",
+    "wall_clock": "launched 01:45, finished before 02:27"
   },
   "environment": {
     "python": "3.11.16",
@@ -42,7 +113,7 @@
     "matplotlib": "3.11.2",
     "wandb": "0.31.3"
   },
-  "log_entry": "",
+  "log_entry": "repro/EXPERIMENT_LOG.md, thread 7, entry \"2026-12-03 02:35: Q4, wording checks\"",
   "supersedes": null,
   "superseded_by": null
 }

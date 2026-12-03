@@ -1,0 +1,192 @@
+{
+  "pilot": "hint_pilot_v2",
+  "n_rows": 1664,
+  "n_problems": 39,
+  "n_attempts": 104,
+  "bootstrap": {
+    "B": 1000,
+    "seed": 42,
+    "over": "problems"
+  },
+  "conditions": {
+    "none": {
+      "n": 208,
+      "repair_success": 0.048,
+      "ci95": [
+        0.014,
+        0.094
+      ],
+      "repair_success_hidden_only": 0.067,
+      "hint_test_fixed": 0.207,
+      "truncated": 9
+    },
+    "test_hint": {
+      "n": 208,
+      "repair_success": 0.034,
+      "ci95": [
+        0.009,
+        0.067
+      ],
+      "repair_success_hidden_only": 0.048,
+      "hint_test_fixed": 0.24,
+      "truncated": 3,
+      "delta_vs_none": -0.014,
+      "delta_ci95": [
+        -0.046,
+        0.014
+      ]
+    },
+    "clarify": {
+      "n": 208,
+      "repair_success": 0.058,
+      "ci95": [
+        0.018,
+        0.105
+      ],
+      "repair_success_hidden_only": 0.087,
+      "hint_test_fixed": 0.303,
+      "truncated": 2,
+      "delta_vs_none": 0.01,
+      "delta_ci95": [
+        -0.028,
+        0.049
+      ],
+      "dialogue": {
+        "communication_rate": 1.0,
+        "routed_to_user": 208,
+        "good_question_rate": 0.74,
+        "quality_counts": {
+          "1": 0,
+          "2": 54,
+          "3": 154
+        },
+        "user_parse_failures": 0,
+        "answers_with_code": 17,
+        "success_when_asked": 0.058,
+        "success_when_not_asked": null
+      }
+    },
+    "clarify_hec": {
+      "n": 208,
+      "repair_success": 0.029,
+      "ci95": [
+        0.005,
+        0.062
+      ],
+      "repair_success_hidden_only": 0.043,
+      "hint_test_fixed": 0.25,
+      "truncated": 0,
+      "delta_vs_none": -0.019,
+      "delta_ci95": [
+        -0.056,
+        0.014
+      ],
+      "dialogue": {
+        "communication_rate": 0.0,
+        "routed_to_user": 0,
+        "good_question_rate": 0.0,
+        "quality_counts": {
+          "1": 0,
+          "2": 0,
+          "3": 0
+        },
+        "user_parse_failures": 0,
+        "answers_with_code": 0,
+        "success_when_asked": null,
+        "success_when_not_asked": 0.029
+      }
+    },
+    "deeper": {
+      "n": 208,
+      "repair_success": 0.062,
+      "ci95": [
+        0.023,
+        0.113
+      ],
+      "repair_success_hidden_only": 0.077,
+      "hint_test_fixed": 0.298,
+      "truncated": 4,
+      "delta_vs_none": 0.014,
+      "delta_ci95": [
+        -0.024,
+        0.057
+      ]
+    },
+    "test_hint_deeper": {
+      "n": 208,
+      "repair_success": 0.067,
+      "ci95": [
+        0.024,
+        0.118
+      ],
+      "repair_success_hidden_only": 0.101,
+      "hint_test_fixed": 0.298,
+      "truncated": 0,
+      "delta_vs_test_hint": 0.034,
+      "delta_ci95": [
+        0.005,
+        0.065
+      ]
+    },
+    "clarify_hec_user": {
+      "n": 208,
+      "repair_success": 0.029,
+      "ci95": [
+        0.005,
+        0.061
+      ],
+      "repair_success_hidden_only": 0.048,
+      "hint_test_fixed": 0.212,
+      "truncated": 0,
+      "delta_vs_none": -0.019,
+      "delta_ci95": [
+        -0.059,
+        0.01
+      ],
+      "dialogue": {
+        "communication_rate": 0.0,
+        "routed_to_user": 3,
+        "good_question_rate": 0.005,
+        "quality_counts": {
+          "1": 0,
+          "2": 2,
+          "3": 1
+        },
+        "user_parse_failures": 0,
+        "answers_with_code": 0,
+        "success_when_asked": 0.333,
+        "success_when_not_asked": 0.024
+      }
+    },
+    "okanagan": {
+      "n": 208,
+      "repair_success": 0.043,
+      "ci95": [
+        0.015,
+        0.077
+      ],
+      "repair_success_hidden_only": 0.067,
+      "hint_test_fixed": 0.255,
+      "truncated": 4,
+      "delta_vs_none": -0.005,
+      "delta_ci95": [
+        -0.029,
+        0.02
+      ],
+      "dialogue": {
+        "communication_rate": 0.37,
+        "routed_to_user": 90,
+        "good_question_rate": 0.361,
+        "quality_counts": {
+          "1": 0,
+          "2": 15,
+          "3": 75
+        },
+        "user_parse_failures": 0,
+        "answers_with_code": 9,
+        "success_when_asked": 0.067,
+        "success_when_not_asked": 0.025
+      }
+    }
+  }
+}

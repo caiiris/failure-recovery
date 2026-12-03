@@ -137,7 +137,9 @@ hint. (2) Whether the model asks when told that a user who knows the intended be
 available (`clarify_hec` with that sentence), and with Okanagan's separate question step
 (their prompt, `NO_QUESTIONS` allowed). A diagnostic hint in the style of Olausson et al.
 is the natural follow-up, but needs a correct solution to diagnose from, which LCB does
-not provide; not started.
+not provide; not started. Q4 result: the separate question step makes the model ask in
+43% of repairs, telling it a user is available does not (0%); neither raises repair
+success, and the deeper-problems paragraph adds at most about 2 points.
 
 ## Checks
 

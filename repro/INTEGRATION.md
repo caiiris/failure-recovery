@@ -180,8 +180,10 @@ the paper comparison. Plan:
     repair prompt that says only "fix this failing test". Prior work that gains from
     help gives a diagnosis of what the code does wrong (Olausson et al., ICLR 2024:
     GPT-4 repair 33.3% → 52.6%). Details in Q2 `results.md`.
-- Owner: Iris. Next step (running, Q4): whether the wording is the cause. One check is
-  a repair prompt that warns the failing test may be a symptom of a wrong approach;
-  the other is whether the model asks when told a knowledgeable user is available, or
-  when given Okanagan's separate question step. Still open: hints where information is
-  actually missing (LCB with words removed), and an Olausson-style diagnostic hint.
+  - **Q4, wording:** a separate "ask or NO_QUESTIONS" step makes the 32B ask in 43%
+    of repairs, while telling it a knowledgeable user is available does not (0%). But
+    asking still doesn't raise repair success (−0.5 points). Warning in the repair
+    prompt that the failing test may be a symptom adds at most about 2 points.
+- Owner: Iris. Still open: hints where information is actually missing (LCB with words
+  removed), and an Olausson-style diagnostic hint, which needs a correct solution to
+  diagnose from.
