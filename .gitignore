@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+.DS_Store
+tmp/
+data/local/
+results/real_qwen/
+results/real_qwen_training/
+results/learned_models/
+references/
+paper/
