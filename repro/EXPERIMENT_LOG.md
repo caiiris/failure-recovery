@@ -1,0 +1,380 @@
+# Experiment Log
+
+Replication baseline: Papamarkou et al., "Bayesian Control for Coding Agents"
+(arXiv 2606.24453, EMNLP 2026). Code: `external/bayesian_control_for_coding_agents`
+(github.com/rvz16/bayesian_control_for_coding_agents, commit `2a3de1d`, unmodified).
+
+Each thread has its own section, one per project component. Newest entries at the
+bottom of each thread, header `**YYYY-MM-DD HH:MM: <run ID>, <what>**`. Every run has a
+folder in `repro/experiments/` with `results.md` and `config.json`; rules in
+`repro/BEST_PRACTICES.md`.
+
+| Thread | Component | Owner | Run IDs |
+|---|---|---|---|
+| 1 | Environment, data, infrastructure | Iris | E |
+| 2 | Baseline: LCB candidate generation | Iris | S, F |
+| 3 | Baseline: heuristic policies | Iris | H, P |
+| 4 | Recovery pipeline on LCB (adapter to Tara's `src/`) | Iris, Tara | R |
+| 5 | POMDP controllers, simulator and fitter (`src/`) | Tara | T |
+| 6 | Cross-component analysis (joint tables, figures) | anyone | A |
+
+## Code layout: ours vs the paper's
+
+| Path | Whose | What |
+|---|---|---|
+| `external/bayesian_control_for_coding_agents/` | paper | untouched clone @ `2a3de1d`; our code never imports it (tests do, to compare) |
+| `repro/paper_code/lcb_harness.py` | paper, copied verbatim | the 10 functions + 4 constants we use: `load_lcb`, `decode_private_tests`, `build_prompt`, `extract_code`, `critic_L0_syntax`, `check_tests`, `run_solution_functional`, `run_solution_stdin`, `_parse_lcb_test_input`, `_parse_lcb_test_output`; `CACHED_LCB`, `TEST_PYTHON`, `TIMEOUT_S`, `MAX_PRIVATE_TESTS`. Only the import block is ours. |
+| `repro/lcb/generate.py` | ours | generation loop (Ollama or vLLM backend, parallel workers, resume), LiveCodeBench import prelude (D3), scoring into the paper's record schema, `--regrade` |
+| `repro/slurm/lcb_baseline.sbatch` | ours | FarmShare job: vLLM server + generate + regrade check + heuristics + plots |
+| `repro/baselines/heuristics.py` | ours | all heuristic policies, replay, bootstrap, prior/γ (re-implementations; no paper code) |
+| `repro/tests/` | ours | `test_paper_code_verbatim.py` (copies identical to originals), `test_heuristics.py` (hand-computed + equivalence to paper code) |
+| `repro/experiments/` | ours | one dated folder per run: outputs, results, plots, and a README with the exact command (see `repro/AGENTS.md`) |
+| `src/`, `tests/` | Tara (commit `a67f4d4`) | recovery pipeline: Qwen client, Docker runner, generate/test/repair collection, fitter, fixed-retry / one-step VoI / POMDP controllers, synthetic simulator. Not edited by us |
+| `repro/adapters/` | ours | runs `src/` on LCB-medium with our split, grader and vLLM server (thread 4) |
+| `repro/modal/recovery.py` | ours | Modal job for the adapter: collect → fit → evaluate |
+| `repro/new_experiment.py` | ours | creates run folders (`config.json` with git commit and versions, `results.md` template) and checks them (`--check`, also run by `pytest`) |
+| `repro/README.md`, `repro/BEST_PRACTICES.md`, `repro/AGENTS.md`, `repro/PROJECT_PLAN.md` | ours | what is here, run and audit rules, short rules for people and agents, project plan |
+
+Run everything from the project root, e.g. `.venv/bin/python -m pytest repro/tests`.
+
+---
+
+## Global decisions
+
+| Decision | Choice | Notes |
+|---|---|---|
+| Benchmark | LCB-medium: LeetCode, `difficulty=medium`, releases v1–v6 (`lcb_version="all"`) | 207 problems, matches paper Table 3. Baseline replication only; recovery experiments use the 103 post-release LeetCode problems (12-02, `INTEGRATION.md` I2) |
+| Correctness label | strict (public AND hidden) primary; hidden-only for paper comparisons | 12-02, `INTEGRATION.md` I8 |
+| Combining with Tara's pipeline | adapter, no edits to `src/`; all choices in `repro/INTEGRATION.md` | 12-02 |
+| ASK (human help) | off in E0–E5; planned later as E6 | 12-02, team decision; `INTEGRATION.md` I16 |
+| Scope vs the original proposal and progress report | every item mapped in `PROJECT_PLAN.md` ("Coverage of the original proposal"); PPO promoted from stretch to E7 (promised in the progress report); attempt-dependent repair rates (E3) and richer observations, incl. model confidence (E8), added; ClassEval dropped to stretch | 12-02 |
+| Generator (real runs) | Qwen2.5-Coder-32B-Instruct | Paper targets (Tables 5, 6): prior 0.484 [0.44, 0.53], γ_test 0.766 |
+| Generator (smoke tests) | Qwen2.5-Coder-7B-Instruct | |
+| Critics | syntax (`ast.parse`), public tests | LLM-judge critic dropped |
+| Verifier | LCB hidden tests | |
+| Cost regimes | fast oracle: C_ver=5, C_syn=C_test=1, C_gen=10; slow oracle: C_ver=90, C_syn=1, C_test=2, C_gen=10 | R=100 in both (paper §5.2) |
+| Candidates per problem | 3 | paper §5.4 |
+| Audits | sign-off by someone other than the owner that the reported numbers match the saved outputs; no reruns of generation or collection | 12-02, Iris; `BEST_PRACTICES.md` section 5 |
+| Significance | every comparison (policies, runs, ours vs paper) reported with a 95% bootstrap CI over problems; "matches"/"beats" only if the CI says so; a CI including 0 is "not resolved" | 12-02, Iris; `BEST_PRACTICES.md` section 7 |
+
+## Deviations from the paper
+
+| # | Deviation | Reason | Status |
+|---|---|---|---|
+| D1 | No LLM-judge critic (Cr_llm / L3) | team decision | in effect |
+| D2 | Smoke runs use Ollama Q4_K_M quantized weights, not bf16 on vLLM | runs on Mac | smoke only |
+| D3 | Prepend LiveCodeBench's standard import header to model code before running public and hidden tests (`--harness lcb_prelude`). Prompt unchanged. | Repo's test driver has only `import sys, json`; 149/207 LCB-medium starter stubs use `List[...]` etc. without importing them, so correct code crashes with `NameError`. LeetCode and official LiveCodeBench pre-import these. | in effect from S2 |
+| D4 | (open) Verifier = hidden tests only, capped at 12 (repo behaviour). Official LiveCodeBench grades public + hidden together. | In S2, 3/60 candidates fail a statement example yet pass all hidden tests (problems 3141, 3033 have exactly 12 hidden tests, so not the cap). These are wrong solutions counted as Y=1. | open, kept as repo for now |
+| D5 | (proposed) Pass functional-test arguments to the test process through a temp file instead of one argv string. Driver, prelude, 12-test cap and 5 s timeout unchanged. | The paper's `run_solution_functional` puts `json.dumps(args)` on the command line. Linux rejects one argument over 128 KB, macOS over ~1 MB total; the `OSError` is counted as a failed test. On LCB-medium 316/2484 functional hidden tests are over 128 KB (100/207 problems), so grading depends on the OS: F1 prior 0.238 on Linux, 0.360 on macOS, 0.488 with arguments via file. Only the file version reproduces the paper (train prior 0.4839, exactly their fit). Thread 3, 2026-12-02 20:40. | **in effect from 12-02 20:50** (Iris; Tara to confirm for her own runs). Implemented in `repro/lcb/grader.py`, used by `generate.py` and `repro/adapters/sandboxes.py`; records carry `grader: lcb_args_file_v1`. Records without it (S1, S2, F1 originals, R0–R2) were graded via argv and must be regraded before use. |
+
+---
+
+## Thread 1: Environment and data setup
+
+**2026-11-16: Python environment**
+- `.venv/` at project root, Python 3.11.16 (Homebrew).
+- Installed: numpy, scipy, pandas, datasets, huggingface-hub, openai, tqdm, pyyaml, python-dotenv, pytest, requests.
+- Skipped from the paper repo's `requirements.txt`: swebench, docker, anthropic, scikit-learn, statsmodels, matplotlib, seaborn (not needed for LCB).
+- Check: `analysis.controller` and `calibration.lcb` import cleanly.
+
+**2026-11-16: LiveCodeBench download**
+- `livecodebench/code_generation_lite`, files `test.jsonl` … `test6.jsonl`, snapshot `0fe84c39…` (the one the repo's loader expects), 4.2 GB in `~/.cache/huggingface`.
+- Counts via `load_lcb(..., lcb_version="all")`: LeetCode easy 135 / medium 207 / hard 102, matching paper Table 3. `lcb_version="v1"` gives only 90 medium.
+- Per LCB-medium problem: public tests median 2 (range 2–4); hidden tests median 25 (range 12–100).
+- Note: the repo's verifier caps hidden tests at `MAX_PRIVATE_TESTS = 12` (`calibration/lcb.py`). Kept as-is for now.
+
+---
+
+**2026-12-02: FarmShare access**
+- Local `~/.ssh/config` `Host farmshare` (login.farmshare.stanford.edu, user iriscai) now has `ControlMaster auto`, `ControlPath ~/.ssh/cm/%r@%h:%p`, `ControlPersist 12h`, `ServerAliveInterval 60`. User logs in once (password + Duo); later commands reuse the socket. End early with `ssh -O exit farmshare`.
+- Cluster survey (read-only; login node rice-01):
+  - `gpu` partition: 6 nodes (oat-01..06), each 4× NVIDIA **L40S 48 GB** (not A40), 64 CPUs, 256 GB RAM. 2-day wall limit.
+  - QoS `gpu`: max 4 GPUs per user, 4 running / 32 submitted jobs per user. QoS `normal`: 1 GPU per user. `long`: 7 days, CPU only (cpu=128).
+  - Queue on 2026-12-02 14:40: all 6 GPU nodes allocated, ~20 GPU jobs pending → expect waits.
+  - Storage: `/scratch/users/iriscai` (NFS, 28 TB free on the shared volume, no per-user quota shown; 30 GB used by other projects; same as `/farmshare/user_data/iriscai`). Home is NFS, 5.8 GB used.
+  - Software: system Python 3.12.3, `uv` in `~/.local/bin`, Lmod modules incl. `cuda/12.9.0` (needs `bash -l`).
+- Implication: Qwen2.5-Coder-32B bf16 (~65 GB) needs 2 L40S with tensor parallel 2 (96 GB total), within the 4-GPU limit.
+
+**2026-12-02: FarmShare copy, environment, downloads**
+- Project root on cluster: `/scratch/users/iriscai/failure-recovery/` (rsync of `repro/` without `repro/data`, `EXPERIMENT_LOG.md`, and the paper clone `external/bayesian_control_for_coding_agents`). Re-synced after the generate.py / heuristics.py changes below.
+- Env: uv venv `/scratch/users/iriscai/venvs/failure-recovery`, Python 3.12, vllm 0.34.0, torch 2.14.0+cu130 (CUDA 13.0 wheels), plus the same packages as the local `.venv`. uv cache in `/scratch/users/iriscai/.uv-cache`. Build log: `logs/build_env.log`.
+- Downloads to `HF_HOME=/scratch/users/iriscai/hf` (80 GB total; log `logs/download.log`): LCB `test.jsonl`…`test6.jsonl` at snapshot `0fe84c39…` (same as local and as the paper's `CACHED_LCB`), `Qwen/Qwen2.5-Coder-7B-Instruct`, `Qwen/Qwen2.5-Coder-32B-Instruct` (snapshot `381fc969…`). Jobs run with `HF_HUB_OFFLINE=1`.
+- Check: `pytest repro/tests` on the cluster env, 33 passed.
+- Open: CUDA 13 wheels need a recent driver on the oat nodes; the smoke job's `nvidia-smi` / `torch.cuda.is_available()` will show it.
+
+**2026-12-02 20:20: Shared folder for the team (prepared for GitHub, not pushed)**
+- `repro/` is the shared folder: code, `README.md` (what is set up and how it joins Tara's pipeline), `BEST_PRACTICES.md` (run folders, `results.md` / `config.json`, auditing, components, comparability, git), `AGENTS.md` (short version), `requirements.txt`, and this log and `PROJECT_PLAN.md` (moved from the project root).
+- Run outputs moved from `repro/data/` into dated run folders in `repro/experiments/`: S1, S2 (with H1, P1), R0, R1 (dataset smoke: fixtures, MBPP), R2 (post-release smoke), plus F1 (downloaded from Modal). Each has a back-filled `results.md` and `config.json`; back-filled runs record commit `a67f4d4` with `dirty: true`, because `repro/` was not in git yet. Paths in code, tests, logs and run outputs were rewritten to the new locations; absolute paths in R0's outputs were made repo-relative (so the fitted-model hash in R0's eval manifest no longer matches; noted in its `config.json`). An interrupted R2 evaluate attempt (2 of 4 trajectories) was deleted.
+- `repro/new_experiment.py`: creates a run folder with date, git commit, branch, uncommitted diff (`code.diff`) and package versions; `--check` enforces the folder name, required files and keys, status values, no final runs on uncommitted code, no files over 50 MB, no home-directory paths or tokens. `repro/tests/test_experiments.py` runs the check.
+- `repro/modal/recovery.py` now writes the standard layout: `tasks/`, `train/`, `fit/fitted_model.json`, `eval/`, `logs/vllm.log`.
+- Tests that compare with the paper's repo skip when `external/` is absent (it is not committed; README says how to clone it at `2a3de1d`). `external/` and `papers/` are git-ignored.
+
+## Thread 2: LCB candidate generation (smoke)
+
+**2026-11-16: Run S1, Qwen-7B smoke on 5 problems**
+- Script: `repro/lcb/generate.py` (then named `scripts/smoke_lcb.py`; uses the paper's `load_lcb`, `build_prompt`, `extract_code`, `critic_L0_syntax`, `check_tests`; skips the LLM judge so no API key is needed).
+- Command (current paths): `.venv/bin/python -m repro.lcb.generate --n-instances 5 --out repro/experiments/2026-11-16_S1_lcb_smoke_7b --harness repo`
+- Hyperparameters: model `qwen2.5-coder:7b-instruct` (Ollama, 7.6B, Q4_K_M), temperature 0.7, max tokens 4000, num_ctx 16384, 3 candidates per problem, shuffle seed 42 (same sampling as repo).
+- Problems: 2833, 2916, 3200, 3492, 3794.
+- Output: `repro/experiments/2026-11-16_S1_lcb_smoke_7b/qwen25_7b_ollama/critic_results.jsonl` (repo schema) + `raw_responses/`.
+- Results: 15 candidates; Y=1: 0/15; syntax pass: 14/15; public tests pass: 0/15. Generation time median 8.7 s, max 174.7 s (that candidate failed syntax, likely hit the token limit).
+- Diagnosis: results are a harness artifact, not model quality. The repo's functional test driver starts with only `import sys, json`; model code uses `List[...]` (as in LeetCode's own starter code), so every run dies with `NameError: name 'List' is not defined` before any test executes. LeetCode and the official LiveCodeBench harness pre-import `typing` etc.
+- Status: S1 results are invalid. Decision D3 pending (add standard imports vs. keep repo harness).
+
+**2026-11-16: Decision D3, import prelude**
+- Chose adding imports in the grader over changing the prompt: keeps the paper's prompt and model behaviour, and matches how LeetCode / official LiveCodeBench grade.
+- `--harness lcb_prelude` (default) prepends LiveCodeBench's import header (`from typing import *`, `collections`, `heapq`, `math`, …, `sys.setrecursionlimit(50000)`) to the extracted code for public and hidden tests. The syntax critic still sees the raw code. `--harness repo` reproduces the old behaviour. Each record stores `harness`.
+- Check: re-graded S1's saved responses with the prelude (no regeneration). Tests now execute: 1/15 candidates fully correct (2916 p2, 12/12 hidden), others show partial passes instead of crashing.
+
+**2026-11-16: Run S2, Qwen-7B on 20 problems, prelude harness**
+- Command (current paths): `.venv/bin/python -m repro.lcb.generate --n-instances 20 --out repro/experiments/2026-11-16_S2_lcb_smoke_7b`
+- Hyperparameters: same as S1 (Ollama `qwen2.5-coder:7b-instruct` Q4_K_M, temperature 0.7, max tokens 4000, num_ctx 16384, 3 candidates, seed 42), harness `lcb_prelude`. First 5 problems are S1's 5.
+- Infra note: two earlier launches as background jobs died after 0 and 3 candidates (killed with the launching shell); the reported run was in the foreground (11 min). Output overwritten by the final run.
+- Output: `repro/experiments/2026-11-16_S2_lcb_smoke_7b/qwen25_7b_ollama/critic_results.jsonl`, `raw_responses/`, `run.log`.
+- Results (60 candidates, 20 problems):
+  - Y=1: 15/60 → prior (Beta(1,1)) 0.258. First candidate correct on 5/20 problems; ≥1 of 3 correct on 9/20.
+  - Syntax critic passes 60/60 → γ_syn = −0.038 (uninformative, as in the paper).
+  - Public tests vs Y: TP 12, FP 11, FN 3, TN 34 → γ_test = +0.509 (paper's Qwen-32B: 0.766).
+  - Generation time median 5.9 s, max 23.8 s.
+- Observation → D4: the 3 false negatives (3141 p0, 3141 p2, 3033 p2) are wrong solutions that fail a statement example but pass all 12 hidden tests.
+- Caveat: 20 problems, 7B, 4-bit. Not comparable to paper numbers; this is a pipeline check.
+
+**2026-11-16: Restructure into `repro/` + verification (no new generation)**
+- Moved our code and data under `repro/`; paper functions copied verbatim into `repro/paper_code/lcb_harness.py` (extracted with `inspect.getsource`, not retyped). Our code no longer imports from `external/`.
+- Prelude checked against LiveCodeBench source (`lcb_runner/evaluation/testing_util.py`, `import_string`, commit `28fef95`). The S1/S2 version had the same imports with the 16 `import x` lines merged into one line; `generate.py` now uses LiveCodeBench's exact string.
+- Verification:
+  - `test_paper_code_verbatim.py`: all 10 functions have source identical to the paper repo; 4 constants identical.
+  - Regraded S2's 60 saved responses with `repro/` code + exact prelude (`--regrade`): 0 field differences vs the original S2 records (Y, syntax, public tests, pass rates, code length).
+  - Regraded S1 with `--harness repo`: 0 differences vs original S1 (all Y=0). With `--harness lcb_prelude`: Y=1 on 1/15 (2916 p2), as in the D3 check.
+  - Regraded records are in `critic_results.regraded.jsonl` next to each original.
+
+**2026-12-02: vLLM backend for generate.py**
+- `--backend vllm` sends the same prompt (paper's `build_prompt`, single user message) to an OpenAI-compatible vLLM server; same temperature 0.7 and max tokens 4000. Records also store prompt/completion tokens and `finish_reason`.
+- `--workers N` runs problems/candidates in a thread pool; records are appended as they finish (file order is no longer problem order; replay sorts by patch_id). Re-running skips (problem, patch) pairs already in the file, so a killed job can resume.
+- Check: regraded S2 with `--workers 8`: 0 differences in Y, syntax, public tests, pass rates, code length vs original S2.
+- Grading timeout is the paper's 5 s per test; with many parallel workers a slow-but-correct solution could time out. The Slurm job therefore re-grades every run with 8 workers afterwards and prints how many records change.
+
+**2026-12-02: Slurm job, `repro/slurm/lcb_baseline.sbatch`**
+- One script, parametrised by `MODEL`, `KEY`, `N`, `TP`, `OUT`: starts `vllm serve` (bf16, `--max-model-len 8192`, `--gpu-memory-utilization 0.90`, tensor parallel TP), waits for `/health`, runs generate (32 workers, vLLM backend), kills the server, regrades with 8 workers and diffs, runs heuristics and plots. Partition `gpu`, QoS `gpu`, 32 CPUs, 128 GB RAM. Logs: `logs/lcb-baseline-<jobid>.out`, server log `$OUT/vllm.log`.
+- C1 (job 2059562): smoke, Qwen2.5-Coder-7B-Instruct bf16, 1 GPU, 5 problems, `OUT=repro/data/cluster_smoke`, 45 min limit. Submitted, pending.
+- F1 (job 2059563): **paper baseline run**, Qwen2.5-Coder-32B-Instruct bf16, 2 GPUs TP=2, all 207 LCB-medium problems × 3 candidates, `OUT=repro/data/lcb_medium_32b`, 4 h limit. Submitted with `--dependency=afterok:2059562`, so it starts only if C1 succeeds.
+- Difference from local S1/S2: bf16 weights via vLLM instead of 4-bit Ollama (removes D2 for these runs).
+
+**2026-12-02 16:10: Review of the job, resubmitted as F1 (job 2060084)**
+- C1 and the first F1 sat in the queue for about 1 h with an estimated start of 21:55. Cancelled both (2059562, 2059563). F1 resubmitted alone, no smoke dependency, `--time=02:00:00`.
+- Checked against the paper's `calibration/lcb.py` + `_common/generators.py`: they also serve `Qwen/Qwen2.5-Coder-32B-Instruct` from local vLLM (key `qwen25_32b`), single user message from `build_prompt`, temperature 0.7, max_tokens 4000, 3 patches; scoring is the same as ours apart from the extra `L1_lint` field, which no Table 7 policy uses. The repo does not record their `vllm serve` flags or vLLM version.
+- Fixes to the job script before resubmitting:
+  - `--max-model-len` 8192 → 16384 (vLLM rejects requests where prompt + 4000 max tokens exceeds the limit; that would silently drop candidates).
+  - Second generate pass after the first, which only redoes failed (problem, patch) pairs.
+  - Added a regrade with the paper's unmodified harness (`--harness repo`, new `--regrade-out critic_results.repo_harness.jsonl`) and heuristics on it (`heuristics_repo_harness.json`), so we have both the exact-paper-harness baseline and the D3 baseline.
+  - Prints record count, problems with < 3 candidates, `finish_reason` counts, and regrade differences.
+  - vLLM bound to 127.0.0.1; venv activated before `set -u`.
+- Checks: dry run of all post-generation steps on a copy of S2 (records 60/60, regrade 0 differences, all outputs written); `bash -n` ok; 33 tests pass locally and on the cluster; `vllm serve` options exist in vLLM 0.34 source. The "Failed to import vllm._C" warning on the login node comes from vLLM's CPU fallback (no GPU there); the CUDA path loads `_C_stable_libtorch`, which is installed.
+- On S2 the harness matters a lot: Y=1 on 15/60 candidates with the prelude, 5/60 with the paper's harness.
+- Still unverified until the job runs: the oat nodes' driver supports the CUDA 13 wheels.
+
+---
+
+## Thread 3: Heuristic baselines
+
+Scope: `always_verify`, `best_of_3`, `gate(syntax)`, `gate(public tests)`, `fixed_pipeline` (syntax AND public tests). Self-Refine / Reflexion are with the trajectory-generation teammate.
+
+**2026-11-16: Audit of repo implementations (no code written yet)**
+- The paper's LCB numbers come from `analysis/lcb_compare.py`, which uses the policies in `analysis/controller.py` replayed by `simulate_policy`.
+- Mismatches between paper text and repo code:
+  1. `always_verify`: text (App. A.6.1) moves to the next candidate after a failed verify; code stops after one verify. **Open.**
+  2. `best_of_3`: text verifies all 3 and keeps the best (3·C_gen + 3·C_ver); code generates twice more and verifies only the 3rd candidate. **Open.**
+  3. `gate(public tests)`: code charges the syntax-critic cost instead of C_test (matters only in the slow-oracle regime). **Open.**
+  4. `fixed_pipeline`: code runs syntax + LLM judge and skips public tests. Without the judge the code version never verifies, so we use syntax AND public tests. **Decided by necessity.**
+- Matches: gates regenerate on fail until the 3 candidates run out, then give up; first generation is treated as sunk cost for every policy.
+
+**2026-11-16: Implementation, `repro/baselines/heuristics.py`**
+- Policies replay one problem's 3 candidates in patch_id order. First generation sunk for all policies; each further candidate costs c_gen. Verify is terminal except in `always_verify_retry` and `best_of_3`.
+- Both versions implemented where text and code disagree (decision: keep both, compare):
+
+  | Policy | Version | Rule |
+  |---|---|---|
+  | `always_verify` | code (Δ reference) | verify candidate 0, stop |
+  | `always_verify_retry` | text | verify candidates in order until one passes |
+  | `best_of_3` | text | verify all 3 (2·c_gen + 3·c_ver), reward if any passes |
+  | `best_of_3_repo` | code | 2·c_gen, verify only candidate 2 |
+  | `gate_syn` | both | syntax; pass → verify, fail → next candidate; out → give up |
+  | `gate_test` | text | public-test gate charged c_test |
+  | `gate_test_repo` | code | public-test gate charged c_syn |
+  | `fixed_pipeline` | ours | pay c_syn + c_test on every candidate (no short-circuit, per A.6.1); verify iff both pass |
+
+- `best_of_3` text says 3·C_gen; we charge 2·C_gen to keep the sunk-first-generation convention consistent across policies.
+- Δ = per-problem utility minus `always_verify`, paired bootstrap 95% CI (B=1000, seed 42), as in repo `lcb_compare.py`. Also reports Beta(1,1) prior and γ per critic.
+- Tests (`repro/tests/test_heuristics.py`, 17 pass): hand-computed utilities for every policy on a toy pool (slow oracle); gate give-up path; exact agreement of `always_verify`, `best_of_3_repo`, `gate_syn`, `gate_test_repo` with the repo's own `simulate_policy` + policies on all 512 possible 3-candidate pools, both regimes.
+
+**2026-11-16: Run H1, heuristics on S2**
+- Command (current paths): `.venv/bin/python -m repro.baselines.heuristics repro/experiments/2026-11-16_S2_lcb_smoke_7b/qwen25_7b_ollama/critic_results.jsonl` → `heuristics.json` next to the records.
+- Fast oracle (C_ver=5): mean utility always_verify 20.0, gate_syn 19.0, always_verify_retry 17.5, best_of_3_repo 15.0, best_of_3 10.0, gate_test 9.15, gate_test_repo 9.15, fixed_pipeline 7.05. Winner: always_verify; all CIs on Δ include 0 except gate_syn (−1).
+- Slow oracle (C_ver=90): gate_test_repo −37.6 (Δ +27.4 [+10.7, +43.2]), gate_test −39.7 (Δ +25.3 [+8.9, +40.9]), fixed_pipeline −41.8 (Δ +23.2), always_verify −65.0, gate_syn −66.0, best_of_3_repo −70.0, always_verify_retry −195.0, best_of_3 −245.0. Winner: public-test gate.
+- Sanity checks vs paper: always_verify wins with cheap verification (regime C); public-test gating wins with expensive verification (regime B); gate_syn = always_verify − c_syn because syntax always passes. All three match the paper's qualitative claims.
+- Notes: gates solve only 25% although 45% of problems have a correct candidate, because public-test false positives lead to a terminal failed verify. The text versions of always_verify / best_of_3 score below the code versions in both regimes (they pay c_ver up to 3 times); the gap is large only in the slow regime.
+
+**2026-11-16: Verification of H1 after restructure**
+- Re-ran `repro.baselines.heuristics` on S2: `heuristics.json` identical to H1.
+- Cross-check on the real S2 pools against the paper's code: for `always_verify`, `best_of_3_repo`, `gate_syn`, `gate_test_repo`, the paper's `simulate_policy` + policies + `paired_bootstrap_ci` give the same mean utility, Δ and 95% CI as ours in both regimes.
+- Prior and γ from the paper's `compute_likelihoods` on the same records: prior 0.2581, γ_syn −0.0375, γ_test 0.5094, identical to ours.
+- The text-version policies (`always_verify_retry`, `best_of_3`, `gate_test`, `fixed_pipeline`) have no paper code to compare against; they are covered by the hand-computed tests only.
+
+**2026-11-16: Audit against paper Table 7 (no new runs)**
+- Paper sections reproduced: §5.3 + App. A.6.1 (policy definitions), §5.4 single-shot calibration (m=3 patches, Beta(1,1) prior / likelihoods), §5.5 Δ metric, App. A.6.3 replay ("regenerate consumes the next patch"), Table 5 (prior), Table 6 (γ), Table 7 (Δ per policy).
+- Paper target, Table 7, LCB-medium / Qwen2.5-Coder-32B: BoN −21.9, gate_syn −1.0, gate_test −4.3, gate_llm −12.1, FP −13.9, SR −16.0, Rfx −16.4, BG +0.0, BDP +0.0.
+- Inference 1: Table 7 baselines are the repo-code versions. BoN is −20.0 (= −2·C_gen) or close in most function-level cells, which `best_of_3_repo` gives when P(Y) of candidate 2 ≈ candidate 0; the text version would add −2·C_ver. gate_syn is exactly −1.0 (= −C_syn) in most cells, which holds only if always_verify is the single-verify code version. So compare our `*_repo` columns and `always_verify` to Table 7.
+- Inference 2: Table 7's caption says the slow-oracle vector, but the LCB rows look like fast-oracle (C_ver=5) numbers: BG = BDP = +0.0 (Bayesian control ≡ always_verify, expected only when verification is cheap; at C_ver=90 the verify threshold is b > 0.9, far above prior 0.48); gate_test is negative on LCB-hard (−9.7) with prior 0.10 and γ_test 0.70, where gating at C_ver=90 avoids ~80 utility of failed verifies per problem; §6.2 says "SWE-Bench Lite uses the slow oracle (C_ver=90)", implying function-level cells don't.
+  - **Confirmed in the paper repo:** `analysis/diversity/diversity_fixes/scripts/protocol.py` defines `paper_regime(bench)` = `"slow" if bench.startswith("swe") else "fast"`, and `scripts/run_synthesis_endtoend.py` / `run_synthesis_live.py` label their costs "fast-oracle cost vector (synthesis benchmarks)" (C_gen=10, C_critic=1, C_ver=5, R=100). So the Table 7 LCB numbers are fast-oracle; the caption is wrong for function-level rows.
+  - Consequence: our fast-oracle `always_verify`, `best_of_3_repo`, `gate_syn`, `gate_test` columns are the ones to compare with Table 7's LCB-medium row. Slow-oracle LCB results are an extension beyond what the paper reports.
+  - The eval split is produced by the repo's `scripts/synthesis_train_test_split.py` (SPLIT_SEED=42); see the 2026-12-02 entry below.
+- Not reproducible from our side yet: Table 7 is on the held-out 25% eval split of the problems present in calibration ∩ Self-Refine ∩ Reflexion runs ("STAT_ANCHOR"). Our runs score every problem. Heuristics have no fitted parameters, so this changes only which problems are averaged.
+- Not comparable by design: FP (paper = syntax AND LLM judge; ours = syntax AND public tests), gate_llm (dropped).
+
+**2026-11-16: Plots P1 on S2**
+- Script: `repro/analysis/plot_heuristics.py` (ours; added matplotlib 3.11.2 to `.venv`).
+- Command: `.venv/bin/python -m repro.analysis.plot_heuristics repro/experiments/2026-11-16_S2_lcb_smoke_7b/qwen25_7b_ollama/critic_results.jsonl --title "..."`
+- Outputs next to the records: `delta.png` (Δ vs always_verify with 95% CIs, both regimes; same numbers as H1), `cver_sweep.png` (mean utility vs C_ver ∈ [0, 100], step 2, other costs from slow oracle: C_gen=10, C_syn=1, C_test=2, R=100).
+- Sweep readings (step 0.5): gate_test overtakes always_verify at C_ver ≈ 34. Every policy has negative mean utility above C_ver ≈ 25.5 (always_verify) / 18 (gate_test), i.e. on this 7B run giving up beats all of them in the slow-oracle regime; prior 0.26 is too low for verification at C_ver=90 to pay off. Give-up-always is not among the paper's baselines.
+
+**2026-12-02: Held-out split in heuristics.py**
+- `paper_split(ids, train_frac=0.75, seed=42)` reproduces the paper's `split_one_generator` (`scripts/synthesis_train_test_split.py`): sort problem ids, `random.Random(42).shuffle`, first round(0.75·N) are train. `repro/tests/test_split.py` checks identical splits vs the paper function for N=20 and N=207.
+- `heuristics.json` now has `cohorts.all` (every problem, same numbers as before) and `cohorts.heldout` (policies evaluated on the 25% test ids; prior and γ fit on the train ids, as the paper fits likelihoods on train). Also stores `split.train_ids` / `split.test_ids`.
+- Check: on S2 `cohorts.all` is identical to H1; held-out ids are 2786, 2883, 3141, 3195, 3699.
+- Remaining gap to Table 7: the paper also intersects with problems that have Self-Refine and Reflexion runs (STAT_ANCHOR). With the full 207-problem calibration that intersection should be the whole set, so our held-out cohort should be the same problems, but this depends on the teammates' runs.
+
+**2026-12-02 19:30: Shared pipeline, Modal job, wandb**
+- Pipeline steps moved from the sbatch file into `repro/run/lcb_pipeline.sh` (same steps; adds `GPU_UTIL` and wandb run id). `repro/slurm/lcb_baseline.sbatch` now only sets up the cluster env and calls it. Queued F1 (2060084) keeps the script it was submitted with; it calls the current `generate.py` on disk, which behaves the same without `WANDB_PROJECT`.
+- Modal: `repro/modal/lcb_baseline.py`. Same model and snapshot as FarmShare (`Qwen/Qwen2.5-Coder-32B-Instruct` @ `381fc969`, bf16), LCB @ `0fe84c39`, vllm 0.34.0. One A100-80GB, TP=1, `GPU_UTIL=0.95`, 8 CPUs, 16 workers, 2 h limit, no retries. Volumes `fr-hf-cache`, `fr-results`. Not launched yet: my `modal run` calls were killed during the image build; to be started from the user's terminal.
+- wandb (optional; on only when `WANDB_PROJECT` is set): `generate.py` logs running fraction of Y=1 / syntax pass / public-test pass / truncated outputs, failed requests, gen time and tokens per candidate. `repro/run/wandb_summary.py` adds prior, γ, and Δ with CIs for every policy (both harnesses, both cohorts, both cost regimes), the paper's Table 7 targets, and the two plots. Tested offline locally on 1 problem + S2 heuristics. Installed wandb 0.31.3 in local `.venv` and the cluster env. Modal picks it up only if a Modal secret named `wandb` exists.
+- Paper text (§5.2) says the LCB verifier is "a full hidden test suite" and the test critic runs "LiveCodeBench public examples"; it does not describe the import header. The released code caps hidden tests at 12 and grades with the bare `import sys, json` driver. Which harness produced Table 5–7 is unknown; the F1/Modal runs grade with both, and whichever reproduces prior 0.484 [0.44, 0.53] is the likely one.
+
+**2026-12-02 20:30: F1, baseline results (Modal, Qwen-32B bf16, 207 problems)**
+- Run folder: `repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/` (full numbers in its `results.md`). Status pilot.
+- 621/621 candidates, 0 failed requests, 0 truncated; regrade without GPU load: 0 differences.
+- Prior 0.238 (147/621 correct, hidden-only label), γ_test 0.534. Paper: 0.484 [0.44, 0.53], 0.766. **Not reproduced.** Neither harness explains it: the paper's unmodified runner gives 144/621 (the 32B writes its own imports, so D3 hardly matters here). Strict label: 144/621, prior 0.233.
+- Held-out (52) fast-oracle Δ vs always-verify, hidden-only: best_of_3_repo −23.8 [−33.5, −14.2], gate_syn −1.0, gate_test −6.8 [−13.6, +0.1]; Table 7: −21.9, −1.0, −4.3. All within our CIs, but these deltas depend little on the prior (best-of-3 ≈ −2·C_gen, gate_syn = −C_syn).
+- Slow oracle, held-out: gate_test_repo Δ +19.3 [+8.5, +30.1]; public-test gating wins when verification is expensive, as in S2.
+- Post-release subset (45 problems after 2024-11-12; `heuristics_post_release_*.json`, computed locally after download): prior 0.080 (10/135) vs 0.283 (137/486) on the 162 earlier problems.
+- Next: find the prior gap. Candidates: how Table 5's prior is computed (per candidate vs per problem, which problems), the hidden-test cap, the chat template / system prompt applied by vLLM, the paper's serving setup. (Resolved in the next entry: none of these; the OS limit on argument size in the test runner.)
+
+**2026-12-02 20:40: F1, prior gap explained (E0 replication); grader depends on the OS**
+- Cause: the paper's `run_solution_functional` calls `subprocess.run([python, script, json.dumps(args)])`. Linux caps one argv string at 128 KB (`MAX_ARG_STRLEN`), macOS caps argv + env at ~1 MB (`kern.argmax`). Larger tests raise `OSError`, which `check_tests` counts as a failure. On LCB-medium, 316 of 2484 functional hidden tests are over 128 KB, spread over 100/207 problems; none of those 100 had a correct candidate under Linux grading. 49 problems have a test over 1 MB.
+- Same 621 saved responses, regraded (no new generation):
+
+  | Grading | Correct | Prior, all 207 | Prior, 155 train | γ_test, train | Held-out Δ: BoN / gate_syn / gate_test (fast oracle) |
+  |---|---|---|---|---|---|
+  | Linux argv (Modal; the F1 records) | 147 | 0.238 | 0.263 | 0.569 | −23.8 / −1.0 / −6.8 |
+  | macOS argv (local, 6 workers) | 223 | 0.360 | 0.373 | 0.676 | −18.1 / −1.0 / −4.9 |
+  | arguments via file (`repro/analysis/grade_no_arg_limit.py`) | 303 | 0.488 | **0.4839** (225/465) | 0.826 | −20.0 / −1.0 / −4.9 |
+  | Paper (Tables 5–7; `versions.json` v2) | | 0.484 [0.44, 0.53] | 0.4839 | 0.766 | −21.9 / −1.0 / −4.3 |
+
+- Each step only flips 0 → 1 (Linux → macOS 76, macOS → file 80, none back); public-test results never change, because public tests are small. γ_syn is −0.000 as in the paper.
+- So the paper's numbers were graded without the argv limit. Supporting evidence in the paper repo: `analysis/diversity/action_traces/colleague_diag.json` lists an earlier calibration of this cell, "cal v0 (May-17, prior 0.25)", 0.248, close to our Linux 0.238. The paper uses "cal v2" (0.484). Their raw records are in a private wandb project, so we cannot diff per candidate.
+- `grade_no_arg_limit.py` (removed at 20:50; replaced by `repro/lcb/grader.py`, same runner) was diagnostic: it monkeypatches only `run_solution_functional` to read args from a temp JSON file; driver, prelude, 12-test cap, 5 s timeout and `score()` are unchanged. Strict label with it: train prior 0.482, held-out gate_test −1.1.
+- γ_test is still above the paper's (0.826 vs 0.766). Not investigated; it depends on p0 (public pass given wrong), which is sensitive to the few problems near the timeout.
+- Flagged in F1 `results.md` (warning at the top) and `config.json` (`known_issues`). Fix: D5, adopted at 20:50 (`repro/lcb/grader.py`, used by generation, regrades and the recovery adapter). R0–R2 and the post-release prior (0.080) were graded via argv before D5 and can carry the same bias (only on problems with tests over the limit); not rechecked yet.
+- F1 stays pilot until it is regraded with the shared grader (`critic_results.d5.jsonl`, regrade started 20:43; renamed to `critic_results.jsonl` afterwards, see below) and audited.
+
+**2026-12-02 21:15: F1, regraded with the shared grader (D5); γ_test discrepancy with the paper; CIs for calibration**
+- Regrade of the 621 saved responses with `repro/lcb/grader.py`, macOS, 6 workers, with and without the import header (no new generation). Matches the 20:40 diagnostic regrade with 0 differences in every scored field. Generation fields (tokens, finish_reason, seed) carried over for 621/621; all records have `grader: lcb_args_file_v1`.
+- F1 folder: the shared-grader files now have the default names (`critic_results.jsonl`, `heuristics*.json`, plots). The original Linux-graded files are kept as `*.argv_linux.*`. `critic_results.d5.jsonl` from the line above is now `critic_results.jsonl`.
+- `heuristics.py` now also writes `calibration_ci95`: 95% percentile bootstrap CIs (problems resampled, B = 1000, seed 42) for prior, P(pass | Y) and γ of each critic. New test in `test_heuristics.py`.
+- Results, held-out protocol (calibration on the 155 train problems, Δ on the 52 held-out), hidden-only label:
+
+  | | Ours | 95% CI | Paper |
+  |---|---|---|---|
+  | Prior | 0.4839 (225/465) | [0.413, 0.552] | 0.4839 |
+  | p1 = P(public pass \| correct) | 0.991 (224/225) | [0.980, 0.996] | 0.956 (216/225) |
+  | p0 = P(public pass \| wrong) | 0.165 (39/240) | [0.100, 0.229] | 0.190 (45/240) |
+  | γ_test | 0.826 | [0.764, 0.891] | 0.766 |
+  | Δ best_of_3_repo / gate_syn / gate_test (fast) | −20.0 / −1.0 / −4.9 | [−31.5, −8.5] / – / [−14.4, +4.5] | −21.9 / −1.0 / −4.3 |
+
+  Paper counts recovered from its Beta(1,1) estimates in `versions.json` (v2): 226/467, 217/227, 46/242.
+- **Discrepancy with the paper: p1.** The paper has 9 of 225 correct candidates failing a public test; we have 1 (problem 3793, 3/4 public tests). The paper's p1 is outside our CI, so this is a real difference, not noise. γ_test and p0 are inside our CIs, so the γ_test gap itself is not significant. Correction to the 20:40 entry: the gap comes from p1, not p0.
+  - Ruled out: the import header (no-header grading gives p1 0.991, γ_test 0.816) and grading load (0 differences between graders run under GPU load and without).
+  - Not checkable: their per-candidate records are in a private wandb project. Candidates: public-test timeouts in their grading, a different LiveCodeBench snapshot (ours pinned at `0fe84c39`, theirs unrecorded), sampling (their generations are not ours).
+  - Impact: small. γ_test enters only the public-test gate's behaviour, whose Δ matches Table 7 (−4.9 [−14.4, +4.5] vs −4.3). It would matter for the paper's Bayesian controllers, which use p1 and p0 directly; E2 should use our fitted values and state this difference.
+- Other numbers with the shared grader: without the import header, held-out best_of_3_repo −21.9 [−33.5, −10.4], equal to Table 7, and prior 0.4775. With the header it is −20.0; both CIs contain −21.9, so this does not tell us which runner the paper used. Strict label: train prior 0.482, held-out gate_test −1.1 [−7.7, +6.4]. Slow oracle, held-out: gate_test_repo +21.2 [+10.3, +32.0].
+- Post-release (45 problems after 2024-11-12): prior 0.117 [0.051, 0.204] (15/135; 0.080 under argv grading); the 162 earlier problems 0.592 (288/486). The contamination gap is larger than it looked before D5.
+- E0 status: prior, γ_syn, γ_test and all three comparable Table 7 deltas match within our CIs; p1 differs (logged above, cause unknown). F1 stays pilot until someone signs off the numbers (`BEST_PRACTICES.md` section 5).
+
+---
+
+## Thread 4: Recovery pipeline on LCB (adapter to Tara's `src/`)
+
+**2026-12-02: What Tara's commit `a67f4d4` contains**
+- `src/` + `tests/`: a synthetic POMDP simulator (results in `results/audited_simulation/`, simulation only) and a real pipeline: OpenAI-compatible Qwen client, restricted Docker runner, generate → public tests → repair (≤3) collection with checkpoint probes, offline grading (public AND hidden), a fitter for four rates (initial correctness, repair success, keeping correct code correct, public-test false pass), and fixed-retry / one-step VoI / POMDP controllers (test, debug, rollback, ask, submit). Built for MBPP / HumanEval; no real Qwen results.
+- Her four rates are the paper's quantities: prior, public-test critic likelihoods, and the refinement transition matrix (p01 = repair success, p10 = 1 − preserve). See `PROJECT_PLAN.md`.
+- Her tests: 136 run, 10 Docker tests skipped (opt-in), all pass locally.
+
+**2026-12-02: Adapter, `repro/adapters/` (no edits to `src/`)**
+- `lcb_tasks.py`: writes her three task files for all 207 LCB-medium problems: `prompt` = paper's `build_prompt`, `entry_point` = starter method, split = `paper_split` (155 train / 52 eval, same held-out cohort as the heuristics), hidden = first 12 private tests. Tests are stored as `lcb_test('<qid>', 'public'|'private', i)` reference lines resolved from the pinned LCB snapshot, because raw hidden tests total ~100 MB (86 problems > 1 MB) and exceed her Docker runner's 4 MB job limit. The split manifest stores a fingerprint of the resolved tests; runs refuse a mismatch. Output: `repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/tasks/`.
+- `sandboxes.py`: two runners with her `run(code, tests)` / `preflight()` interface. `--backend harness` (default) runs the paper's `run_solution_functional` per test (5 s), with the D3 import header unless `--harness repo`. `--backend docker` runs each test as an assert script in her container (JSON round-trip comparison, same as the paper's driver). Docker cannot run inside Modal. Both return repair feedback: the first failing public test's input, expected output, and returned value or error. Hidden tests return counts only.
+- `agent.py`: her `QwenAgent` with the paper's prompt as a single user message for first generations, a repair prompt in the layout of the paper's Reflexion prompt (`iter/refine.py`) with the runner's feedback, and the paper's `extract_code`. Default decoding T=0.7, 4000 tokens (paper); hers was 0.2 / 1024. Response ids get a local unique suffix (provider id kept as `provider_response_id`) because Ollama reuses 3-digit ids, which her fitter rejects as duplicated calls.
+- `run.py`: `prepare`, `collect`, `fit`, `evaluate`, `parity`. Calls her `collect_study`, `grade_study`, `run_trajectory`, `grade_submission` and `fit_real_model.py` directly. Changes vs her CLI: one collection directory per training task, run in parallel, so a failed request loses one task, not the study (her fitter refuses a collection with any failed task); rerunning `collect` redoes only ungraded tasks and moves failed attempts to `failed/`. `evaluate` runs tasks in parallel and keeps her manifest format, so `src/summarize_real.py` works unchanged.
+- Checks:
+  - Her validators accept the task files (`load_public_tasks`, `validate_split_manifest`, `validate_dataset_files`, `load_hidden_tests`).
+  - `parity` on S2: the harness runner reproduces the baseline's `L2_public_tests` and `Y` on 60/60 records.
+  - Docker assert scripts agree with `run_solution_functional` on 3 S2 problems × (public + 4 hidden tests) (run as plain subprocesses; Docker daemon was not running, so the live Docker path is untested).
+  - `repro/tests/test_lcb_adapter.py`: 5 tests; `pytest repro/tests`: 38 pass. Her suite still passes.
+
+**2026-12-02: Run R0, local smoke, Qwen-7B (Ollama Q4_K_M), harness runner**
+- `collect --limit 5 --workers 2` (5 train tasks: 2728, 2754, 2755, 2779, 2786; 1 checkpoint probe × 2 continuations per task), `fit --min-training-tasks 5 --min-support 1 --min-row-tasks 1` (thresholds lowered for the smoke only), `evaluate --limit 3 --fitted-model` (eval tasks 2730, 2792, 2802; fixed_retry, one_step_voi, pomdp), `src/summarize_real.py`. Output: `repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/`.
+- Collection: 5/5 graded, 0 errors, ~3 min. 2754 failed all 3 repairs; 2779 passed public tests but failed hidden (a false pass).
+- Fitted (smoothed): initial_correct 0.57, repair_success 0.11, preserve_correct 0.88, false_pass 0.25. Counts are tiny (repair_success 0/7 from 2 tasks); pipeline check only.
+- Evaluation: 2792 and 2802 solved by all three policies on the first try (test, submit); 2730 not solved by any (3 repairs each; VoI and POMDP skip the final re-test).
+- Not comparable to anything: 7B, 4-bit, 8 problems.
+
+**2026-12-02: Modal job, `repro/modal/recovery.py` (not launched)**
+- Same image, volumes, model snapshot and vLLM flags as `lcb_baseline.py`, plus `src/`. One A100-80GB, 16 CPUs, 16 workers, 8 h limit. Stages: collect (prepare if missing, collect, one retry pass, grade) → fit (her default support thresholds) → evaluate (+ `summarize_real.py`). Needs LCB on `fr-hf-cache` (written by `lcb_baseline.py::download`; not on the volume at 19:50).
+
+**2026-12-02 19:55: Dataset choice in the adapter (LCB, MBPP, fixtures)**
+- `run prepare --dataset lcb|mbpp|fixtures`. `mbpp` calls Tara's `scripts/prepare_mbpp.py --download` (pinned sanitized MBPP, 20 train / 20 eval, first assert visible, the rest withheld); `fixtures` copies her 5 smoke tasks. HumanEval needs researcher-written visible tests, so it stays with her `scripts/prepare_humaneval.py`; its output directory works as `--tasks-dir`. Later steps detect the dataset from the split manifest (LCB manifests carry `lcb_tests_sha256`).
+- Her datasets use her prompts (`LocalQwenAgent`, her `QwenAgent` plus the response-id fix) and her default decoding (T=0.2, 1024 tokens); LCB keeps the paper's prompts and T=0.7 / 4000. `--temperature` / `--max-tokens` override either.
+- Runner for her datasets: `--backend docker` = her `DockerSandbox` unchanged; `--backend harness` = `AssertSubprocessSandbox`, her in-container runner script run as a plain subprocess (10 s). Same result format and feedback (her traceback names `tests.py` line N, not the source line, in both); none of Docker's isolation or memory/CPU/process limits.
+- Per-task collection directories now use a filesystem-safe name (`smoke/0` → `smoke_0`).
+- `repro/modal/recovery.py` takes `--dataset` (default `lcb`); output defaults to `/results/recovery_<dataset>_32b`. Image now includes `scripts/` and `data/fixtures/`.
+- Checks: LCB `prepare` output is byte-identical to the earlier one. Ollama 7B smoke (collect `--limit 5`, evaluate `--limit 3 --allow-assumed-priors`): fixtures 2/2 train graded, 3/3 eval solved by all three policies; MBPP 5/5 train graded, 3/3 eval solved; `summarize_real.py` runs on the MBPP output. Outputs in `repro/experiments/2026-12-02_R1_recovery_datasets_smoke_7b/`. New test for the subprocess runner (pass, wrong answer, timeout, process exit); `pytest repro/tests` 39 pass; her suite still passes.
+
+**2026-12-02 20:05: Strict correctness label for the baseline (D4 follow-up)**
+- Decision: report both labels; primary for our results is strict (Y = public AND hidden tests, as in Tara's pipeline); hidden-only (paper) is kept for the Table 7 comparison.
+- `repro/baselines/heuristics.py --label strict|hidden` (default `hidden`, output unchanged: S2 `cohorts.all` identical to H1). Strict sets Y = Y ∧ L2_public_tests and keeps `Y_hidden`; the JSON records `label`. `repro/run/lcb_pipeline.sh` now also writes `heuristics_strict.json`. Jobs already submitted (Modal baseline started 19:41, F1) use the old script; rerun heuristics on their records afterwards.
+- S2, strict vs hidden: prior 0.210 vs 0.258; γ_test +0.689 vs +0.509 (by construction, P(public pass | Y=1) = 1 under strict); fast oracle always_verify 15.0 vs 20.0.
+
+**2026-12-02 20:10: Post-release problem set for recovery experiments (contamination)**
+- Decision: recovery experiments (E1–E5) use only LeetCode problems dated after Qwen2.5-Coder-32B's release (contest_date > 2024-11-12), all difficulties: 103 problems (28 easy, 45 medium, 30 hard), `paper_split` 77 train / 26 held-out. E0 stays on the 207 LCB-medium problems for Table 7, plus a report on its 45 post-release problems. AtCoder post-release problems (163) are excluded: stdin tests, which the adapter does not support.
+- Adapter: `prepare --dataset lcb_post` (new default; `lcb` = the 207). The split manifest records `lcb_selection`, so later steps reload the same tests. Output: `repro/experiments/2026-12-02_R2_recovery_lcb_post_smoke_7b/tasks/`. `repro/modal/recovery.py` defaults to `lcb_post` (output `/results/recovery_lcb_post_32b`).
+- Baseline: `repro/lcb/generate.py --released-after DATE`; `heuristics.py --released-after DATE` (reads dates from the LCB cache; exits cleanly if no problems remain). `lcb_pipeline.sh` takes `DIFFICULTY` (default medium) and `RELEASED_AFTER` (default none) for generation and both regrades, and also writes `heuristics_post_release_{hidden,strict}.json`. `lcb_baseline.py::run --n 103 --difficulty all --released-after 2024-11-12 --out /results/lcb_post_32b_modal` gives the baseline on the same 26 held-out problems (same ids, same split seed) for E2, provided all 103 problems get records.
+- Run folder: R2 (`repro/experiments/2026-12-02_R2_recovery_lcb_post_smoke_7b/`).
+- Checks: `pytest repro/tests` 40 pass (new: post-release selection, 103 tasks, 77 / 26, all dates after the cutoff). Default 207 selection unchanged (S2's 20 ids reproduced). `heuristics.py --released-after` on S2: 4 post-release problems, runs. Ollama 7B smoke on `lcb_post` (collect `--limit 4`: 4/4 graded, 0 errors; evaluate `--limit 2`, fixed_retry and pomdp, assumed priors: 3613 and 3616 unsolved by both after 3 repairs; `summarize_real.py` runs, benchmark `livecodebench_leetcode_all_v1-v6_after_2024-11-12`). Output: `repro/experiments/2026-12-02_R2_recovery_lcb_post_smoke_7b/smoke_ollama/`.
+
+**2026-12-02 20:35: Integration decision record; cost reconciliation; ASK planned (no runs)**
+- New `repro/INTEGRATION.md`: every choice made when combining the baseline and Tara's pipeline (I1–I16), with reason, where it is implemented, and status (adopted / proposed / planned). Linked from both READMEs, `AGENTS.md`, `BEST_PRACTICES.md`, `PROJECT_PLAN.md`, and Global decisions above.
+- Costs: Tara's "testing is cheap, human help is expensive" agrees with the paper's "critics are cheap, the oracle is expensive" on testing. Her terminal value 20·P − 10 is the paper's verify value R·P − C_ver with C_ver/R = 0.5, i.e. an intermediate-oracle regime (C_ver = 50 on the paper's scale; submit threshold P > 0.5 vs 0.05 fast, 0.9 slow). Differences: her repairs are relatively cheaper (4.5 vs 10 scaled), she has no give-up, and the paper has no ask. Proposed (needs Tara): paper vectors for every method in the joint table, a give-up action, rollback near zero and swept, her vector as the C_ver = 50 sweep point (I12–I15).
+- ASK: her ask returns a simulated hint that raises the next repair's success (0.40 → about 0.54 by default); it does not reveal correctness. At C_ver = 5 asking (6.5 scaled) costs more than verifying; at C_ver = 90 it is cheap relative to verifying. Team decision: ASK is in scope, done later as E6 with C_human swept against C_ver on problems with real hints. Off in E0–E5 (`allow_human=False` in the adapter; LCB has no hints).
+
+**2026-12-02 20:45: Flag for recovery runs: the grader depends on the OS (no runs)**
+- `LCBHarnessSandbox` (`repro/adapters/sandboxes.py`) grades with the paper's `run_solution_functional`, which passes test arguments via argv. Tests over 128 KB (Linux, e.g. Modal) or ~1 MB (macOS) fail regardless of the code. Found on F1 (thread 3, 20:40): it halves the prior on Linux.
+- So R runs graded on a Mac and on Modal are not comparable, and correct repairs can be scored as failed on big-input problems. R0–R2 not rechecked. Fix proposed as D5 (Deviations); the adapter should switch together with the baseline so both use one grader.
+
+---
+
+## Thread 5: POMDP controllers, simulator and fitter (Tara, `src/`)
+
+Scope: changes to Tara's controllers, fitter, simulator and sandbox, and runs made with
+her own CLI (`src/run_real.py`, `src/collect_training.py`, `src/run_experiments.py`) on
+MBPP, HumanEval or the simulator. Runs of her pipeline on LCB through the adapter go in
+thread 4. Run IDs `T<n>`, folders in `repro/experiments/` as for every other run.
+
+(No entries yet. Her simulation results from commit `a67f4d4` are in `results/audited_simulation/`, described in the root `README.md`.)
+
+---
+
+## Thread 6: Cross-component analysis
+
+Scope: tables and figures that combine runs from several threads (e.g. the joint table
+of Papamarkou heuristics, Bayesian controllers and Tara's controllers on the same 26
+held-out problems). Run IDs `A<n>`; each `config.json` lists its input run IDs.
+
+(No entries yet.)

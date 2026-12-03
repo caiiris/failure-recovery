@@ -1,5 +1,10 @@
 # Failure recovery for coding agents
 
+> Shared experiments (Bayesian-control baseline replication on LiveCodeBench, and this
+> pipeline run on the same problems through an adapter) live in [`repro/`](repro/README.md).
+> Rules for adding runs: [`repro/BEST_PRACTICES.md`](repro/BEST_PRACTICES.md). What was
+> chosen when combining the two setups: [`repro/INTEGRATION.md`](repro/INTEGRATION.md).
+
 This project compares rules for deciding when a coding agent should test, repair,
 roll back, ask for help, or submit. It includes a synthetic POMDP simulator and a
 Qwen debugging pipeline that runs code in Docker.

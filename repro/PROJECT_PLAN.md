@@ -1,0 +1,221 @@
+# Project plan: POMDP failure recovery for coding agents
+
+Dec 2, 2026. Replaces the Nov 10 brainstorm as the working plan. Experiment details and
+results go in `EXPERIMENT_LOG.md`; this file says what we are building and why.
+
+## Claim
+
+We extend Papamarkou et al. (2026), "Bayesian Control for Coding Agents", rather than
+build a new pipeline. Their controller keeps a belief over "this candidate is correct",
+updates it with critic likelihoods (public tests, syntax, LLM judge), and chooses among
+calling a critic, refining, verifying and stopping. Their 3-step dynamic-programming
+version models refinement with a 2×2 transition matrix (p01: a refinement fixes wrong
+code; p10: it breaks correct code) estimated from refinement trajectories.
+
+Tara's POMDP has the same core, and her four fitted rates are the paper's quantities:
+
+| Tara's rate (`src/fit_real_model.py`) | Paper's quantity |
+|---|---|
+| `initial_correct` | prior P(Y=1) |
+| `false_pass`, `true_pass` | public-test critic likelihoods P(pass \| Y=0), P(pass \| Y=1) |
+| `repair_success` | p01 |
+| `preserve_correct` | 1 − p10 |
+
+What hers adds is ROLLBACK to the first version, with a belief over both the original and
+the current version, and repairs that see the failing test's output rather than a bare
+refinement prompt. Our contribution, relative to the paper, is that extension (and later
+restarts and a failure-cause variable), evaluated on the same problems, model and grader
+as our replication of their baselines, so every result is a difference from a cited
+baseline. Because the training trajectories contain exactly the (Y_t, Y_t+1) pairs the
+paper fits its matrix from, we can also fit the paper's own controllers from them.
+
+## One project, two code bases, one adapter
+
+| Piece | Code | Owner | What it gives the paper |
+|---|---|---|---|
+| Baseline replication | `repro/` (paper code copied verbatim in `repro/paper_code/`) | Iris | Papamarkou's LCB-medium setting and heuristic baselines (Table 7 row); prior and critic likelihoods |
+| Recovery pipeline | `src/` | Tara | Generate / test / debug / rollback loop, fitted transition rates, fixed-retry, one-step VoI and POMDP controllers |
+| Adapter | `repro/adapters/` | shared | Runs `src/` on the baseline's problems, split, grader and model server; no edits to `src/` |
+
+Everything below assumes this shared setup, frozen as of today:
+
+| Setting | Value |
+|---|---|
+| Problems (recovery, E1–E5) | LiveCodeBench LeetCode, releases v1–v6, all difficulties, dated after Qwen2.5-Coder-32B's release (2024-11-12): 103 problems (28 easy, 45 medium, 30 hard), snapshot `0fe84c39…`. `prepare --dataset lcb_post` (default) |
+| Problems (replication, E0) | The paper's LCB-medium set, 207 problems, for the Table 7 comparison; its 45 post-release problems are reported separately too |
+| Split | Paper's `split_one_generator` (seed 42, 75% train). Post-release set: 77 train / 26 held-out; LCB-medium: 155 / 52. Policies are reported on the held-out cohort; the recovery model is fitted on train only. A baseline run on the post-release set (`lcb_baseline.py --n 103 --difficulty all --released-after 2024-11-12`) gets the same 26 held-out problems |
+| Model | Qwen2.5-Coder-32B-Instruct bf16 on vLLM (snapshot `381fc969…`), temperature 0.7, 4000 max tokens |
+| Prompt | Paper's `build_prompt` for every first generation; repair prompt follows the paper's Reflexion layout with public-test feedback |
+| Grader | `repro/lcb/grader.py`: the paper's functional test runner with test inputs via file instead of argv (D5), 5 s per test, with LiveCodeBench's import header (D3) |
+| Public tests (the agent sees these) | The problem's 2–4 statement examples |
+| Hidden tests | First 12 private tests (paper's cap) |
+| Other datasets | Tara's MBPP subset (20 train / 20 eval) and smoke fixtures run through the same adapter (`prepare --dataset mbpp|fixtures`) with her prompts and runner; secondary results only, since MBPP is old, easy for a 32B model, and its tests are public |
+| Compute | Modal, 1× A100-80GB (`repro/modal/lcb_baseline.py`, `repro/modal/recovery.py`); FarmShare as fallback |
+
+### Correctness: two definitions, report both
+
+Primary label for our results: "passes public AND hidden tests" (Tara's definition,
+stricter: on S2, 3/60 candidates pass hidden but fail a public example, D4). The paper's
+"passes the hidden tests" is reported alongside, and is the one used when comparing
+with the paper's Table 7. `heuristics.py --label strict|hidden`; the pipeline writes
+both (`heuristics_strict.json`, `heuristics.json`).
+
+Side effect to state in the paper: under the strict label a correct candidate always
+passes the public tests, so the public-test critic has no false negatives by definition.
+γ_test rises (S2: +0.51 → +0.69) and public-test gating looks better than under the
+paper's label. Tara's fitter already fixes P(public pass | correct) = 1 for this reason.
+
+Every choice made when joining the two setups (problems, split, prompts, grader, label,
+costs, ASK) is recorded with its reason and status in `INTEGRATION.md`.
+
+### Costs: one currency (proposed, needs Tara)
+
+The paper prices critics as cheap and the oracle verifier as expensive (C_gen=10,
+C_test=1 or 2, C_ver=5 or 90, R=100, give up = 0). Tara prices testing as cheap and human
+help as expensive (test 0.4, debug 0.9, rollback 0.55, ask 1.3, terminal value
+20·P − 10). These agree: her terminal value is the paper's verify value R·P − C_ver with
+C_ver/R = 0.5, so her setting is the paper's model at an intermediate oracle cost (C_ver
+= 50 on the paper's scale, between fast 5 and slow 90). Her ask has no paper counterpart.
+
+Proposal (`INTEGRATION.md` I12–I15, section 3): in the joint comparison every method
+uses the paper's vectors (test = C_test, repair = C_gen, submit = verify), Tara's
+controller gets a give-up action, rollback is priced near zero and swept, and her own
+vector is reported as the C_ver = 50 point of the sweep. This needs `Priors` and
+`value()` in `src/real_policies.py` to take R and C_ver, keeping her defaults, so it
+needs Tara's agreement.
+
+## Lineages and baselines
+
+| Lineage | Source | Status | Role |
+|---|---|---|---|
+| Verify / Bayesian control | Papamarkou et al. 2026 | Heuristics replicated (always-verify, best-of-3, syntax and public-test gates, fixed pipeline); paper's greedy and 3-step Bayesian controllers not yet reimplemented (their transition matrix can be fitted from our recovery training trajectories) | Main baseline |
+| Repair with feedback | Self-Refine / Reflexion, as implemented in the paper repo (`iter/refine.py`, LCB mode) | Not run | Iterative baselines in the paper's Table 7 (SR −16.0, Rfx −16.4) |
+| Restart | Luby, Sinclair & Zuckerman 1993; Debugging Decay Index | Not built | Fixed-cutoff and Luby restart schedules over debug rounds; needs a RESAMPLE action |
+| Learned policy | PPO | Not built (E7) | Upper reference for what a trained policy gets from the same fitted model, and its compute cost |
+| Confidence calibration | Model's stated confidence vs outcomes | Not built (E8b) | The proposal's "model calibration" uncertainty source; a confidence-threshold baseline |
+| Ask | Dong et al. 2026 (VoI); HumanEvalComm | Planned (E6) | ASK exists in Tara's controller (simulated hint helper) but is off in E0–E5: the paper has no help action and LCB has no hints. Our extension beyond the paper (`INTEGRATION.md` I16, section 4) |
+
+## Data flow
+
+1. Baseline: 3 independent candidates per problem → replay of every heuristic policy
+
+   (`repro/lcb/generate.py`, `repro/baselines/heuristics.py`).
+2. Recovery training: for each of the 77 train problems, one generation, up to 3 repairs
+
+   while public tests fail, plus checkpoint probes (fresh repairs from saved versions,
+    including passing code, to measure how often a repair breaks correct code). Graded
+    offline after all model calls stop (`python -m repro.adapters.run collect`).
+3. Fit: four rates with Beta smoothing (initial correctness, repair success, keeping
+
+   correct code correct, public-test false pass), with support checks (`run fit`).
+4. Recovery evaluation: each policy runs live on the 26 held-out problems from one
+
+   shared first generation per problem (`run evaluate`, then `src/summarize_real.py`).
+
+Unlike the paper, step 4 is live, not replay. Policies are paired by a shared first
+generation and seeds, but each policy's repairs are fresh calls.
+
+## Experiments, in build order
+
+Each step reuses the previous one's outputs, so stopping early still leaves a complete story.
+
+| # | Experiment | Needs | Status |
+|---|---|---|---|
+| E0 | Baseline replication: our LCB-medium row vs paper Table 7 (fast oracle), held-out cohort; plus the 45-problem post-release subset | Full 207-problem run | F1 regraded with the shared grader (D5): train prior 0.4839, exactly the paper's fit; γ_syn, γ_test and the three comparable Table 7 deltas inside our 95% CIs; p1 = P(public pass | correct) differs (0.991 [0.980, 0.996] vs 0.956), cause unknown. Pilot until someone signs off the numbers |
+| E1 | Recovery controllers on the post-release set: fixed retry vs one-step VoI vs POMDP, held-out 26 | Adapter (done), Modal collection + fit + evaluation | Smoke-tested locally with 7B; ready for Modal |
+| E2 | Joint table: Papamarkou heuristics (from a baseline run on the 103 post-release problems), the paper's greedy and 3-step Bayesian controllers (fitted from the same training trajectories), and Tara's controllers, on the same 26 problems, same costs, hidden-only Y, bootstrap CIs by problem. The POMDP-vs-3-step comparison isolates what rollback adds | E0, E1, cost decision, paper controllers reimplemented | Not started |
+| E3 | Repair dynamics: (a) repair-budget sweep, max repairs 1, 2, 3; (b) repair success and breakage by attempt number (p01, p10 per attempt; "debugging decays") from the E1 trajectories; (c) if success decays, give the POMDP attempt-dependent rates and re-evaluate | E1 | Not started; (b) needs no new model calls |
+| E4 | Restart: add RESAMPLE; fixed-cutoff and Luby schedules; sanity check that the POMDP recovers the fixed-cutoff policy when public tests are perfect | RESAMPLE action in `src/real_policies.py` + adapter | Not started |
+| E5 | Cost sweeps: regime map of which policy wins as C_ver and C_gen vary (the paper's main figure style) | E2 | Not started |
+| E6 | ASK: human help as a priced action, C_human swept against C_ver, on problems with real hints (HumanEvalComm, whose specs are deliberately ambiguous, incomplete or inconsistent; or hints derived from LCB); hint dynamics fitted from training runs with asks. Baselines: never ask, always ask, Tara's fixed escalation (ask after a failed repair). Optional: a delayed or unavailable helper. Prediction: asking pays only when C_human is small relative to C_ver and repairs alone fail | E2's cost currency, a benchmark with hints, hint-dynamics fitting | Planned, after E5 (team decision 12-02) |
+| E7 | RL comparison: PPO trained in the fitted POMDP as a simulator (Tara's simulator with E1's fitted rates), then run live on the 26 held-out problems next to the POMDP. Report correctness, utility, and the compute each needs (PPO training vs POMDP planning). Question from the proposal: does the POMDP get close to PPO with far less compute? | E1 fit; a gym-style wrapper around the fitted model | Planned (promised in the progress report, week 9) |
+| E8 | Richer observations: (a) fraction of public tests passed instead of pass/fail; (b) the model's stated confidence as a critic, calibrated on train (reliability diagram, γ like the other critics), and a confidence-threshold baseline; (c) tests the agent writes itself as a critic, whose errors can share the code's mistakes | E1 | Optional, after E3; (a) needs no new model calls |
+| Stretch | Failure-cause variable (bug vs wrong approach vs misunderstood spec), Self-Refine/Reflexion from the paper repo, ClassEval | — | Cut first if short on time |
+
+Metrics for every comparison: hidden-test pass rate (and public AND hidden); mean utility
+under the paper's cost vector; Δ vs always-verify with paired bootstrap CIs; model calls
+and tokens; repairs and rollbacks; recovery rate (solved after a first failed test).
+
+## Known issues
+
+| Issue | Why it matters | Handling |
+|---|---|---|
+| Contamination | LCB-medium dates run 2023-05 to 2025-03; only 45 of the 207 are dated after Qwen2.5-Coder-32B's release (2024-11-12) | Recovery experiments use only post-release problems (all difficulties, 103). E0 keeps the 207 for comparability with the paper and reports the 45 separately |
+| **Grader depends on the OS** (explains the F1 prior gap) | The paper's runner passes functional-test arguments via argv. Linux rejects > 128 KB (100/207 LCB-medium problems have such a test), macOS > ~1 MB (49/207); the error counts as a failed test. F1 prior: 0.24 Linux, 0.36 macOS, 0.488 with arguments via file; the paper's 0.484 is reproduced only by the last (train fit 0.4839, exact). Affects the baseline and the recovery adapter, and results differ between teammates' machines | Fixed by D5 (adopted 12-02 20:50): everyone grades with `repro/lcb/grader.py`, inputs via file. Records graded before carry no `grader` field and must be regraded before use (`EXPERIMENT_LOG.md` thread 3, 20:40 and 20:50) |
+| Low prior on post-release problems | F1 with the shared grader: 0.117 [0.051, 0.204] on the 45 post-release medium problems vs 0.592 on the 162 earlier ones (under the old argv grading: 0.08 vs 0.28) | Recovery runs will see few first-try successes; check repair-success support in the fit before evaluating |
+| p1 differs from the paper (F1) | P(public pass \| correct) 0.991 [0.980, 0.996] vs the paper's 0.956: 9 of their 225 correct candidates fail a public test, 1 of ours. γ_test (0.826 [0.764, 0.891] vs 0.766) and p0 are within our CIs. Not the import header, not grading load; their records are private | Logged (thread 3, 21:15). Small effect on the heuristics; the paper's Bayesian controllers in E2 use p1 directly, so use our fitted values and state the difference |
+| 26 held-out problems | Wide confidence intervals | Bootstrap by problem; repeats with new seeds if compute allows. Mixed difficulty: report per difficulty where counts allow |
+| Live evaluation | Policies cannot share repair outputs, unlike the paper's replay | Shared first generation and seeds; report realized calls, not only caps |
+| Checkpoint probes are correlated | Several probes per problem are not independent problems | Tara's fitter counts them separately and enforces per-problem support |
+| Binary correctness model | No failure cause: debug decay and wrong-approach failures look alike | Stated limitation unless the stretch item is reached |
+| Different repair prompts | The paper fits p01/p10 from Self-Refine/Reflexion-style refinement; ours repairs from public-test output | Report our fitted p01/p10 next to the paper's; the difference is part of what we change |
+| Two correctness labels | Results can differ by definition | Hidden-only for comparisons with the paper; both reported |
+| Grader timeouts under load | 5 s per test with many parallel workers | Baseline regrades with fewer workers and diffs; the recovery fitter refuses runs where offline grading disagrees with collected public results |
+
+## Coverage of the original proposal and the progress report
+
+The original proposal ("POMDP-Based Failure Recovery and Human Intervention in AI
+Coding Agents") and the progress report we submitted are older than this plan. This
+table checks that every promise in them is covered, changed with a reason, or dropped
+with a reason. Keep it current: the final report is judged against these documents.
+
+| Item from the old documents | Where it is now | Status |
+|---|---|---|
+| Choose between debugging, reverting to a checkpoint, and asking a human | Debug and rollback: Tara's controllers (E1). Ask: E6 | Covered; ask planned |
+| Start a new approach instead of reverting | RESAMPLE action and restart schedules (E4) | Planned |
+| Beat fixed retry and fixed escalation; higher completion and expected reward | Fixed retry in E1; fixed escalation in E6 (it needs ask); utility and completion in every comparison | Covered |
+| "Small open-source model" | Qwen2.5-Coder-32B-Instruct (the paper's model, so we can compare); 7B for smoke runs | Changed: 32B, to match the cited baseline |
+| LiveCodeBench | Post-release LeetCode problems (recovery), LCB-medium (replication) | Covered |
+| HumanEvalComm (ambiguous specs) | E6, the benchmark for ask | Planned |
+| ClassEval | Not planned: class-level tasks need a different harness | Dropped to stretch |
+| Why sequential: a failed debug is evidence of a deeper problem; debugging decays with attempts | Belief update after failed tests (E1); attempt-dependent repair rates (E3b, E3c) | Covered by E3 |
+| State: is the code correct | Belief over correctness | Covered |
+| State: why the code fails (bug, wrong approach, misunderstood spec) | Failure-cause variable (stretch); misunderstood spec is what ask addresses (E6) | Partly; stretch |
+| State: history, earlier versions, effort spent | Tara's belief over original and current version; repair counter | Covered |
+| State: is the user available | Optional delayed or unavailable helper in E6 | Planned, optional |
+| Actions: submit, test, debug, revert, new approach, ask | All of them (E1, E4, E6) | Covered across experiments |
+| Transitions: a fix helps, does nothing, or breaks code | p01 and p10 (`repair_success`, `preserve_correct`) | Covered |
+| Transitions depend on the cause and on attempts so far | Attempts: E3. Cause: stretch | Partly |
+| Asking resolves what the agent cannot, possibly with delay | E6 (hint dynamics fitted; optional delay) | Planned |
+| Correctness = hidden tests the agent never sees | Hidden tests; strict label adds the public tests (`INTEGRATION.md` I8) | Covered |
+| Observation: tests the agent writes itself (can share its mistakes) | We use the problem's public examples, as the paper does; self-written tests are E8c | Changed; optional extension |
+| Observation: error messages and how failures change across debug passes | Error output goes into the repair prompt. The belief uses pass/fail only; pass fraction is E8a | Partly |
+| Observation: the model's own, possibly miscalibrated, confidence | E8b (confidence critic with calibration); the LLM-judge critic was dropped (D1), which is a different signal | Planned, optional |
+| Observation: the user's answers | E6 | Planned |
+| Rewards: + for correct, − for incorrect; compute, time, developer attention | Paper's reward and cost vectors; C_human in E6 (`INTEGRATION.md` section 3) | Covered |
+| Uncertainty: correctness, test reliability, debug outcomes, rollback | Prior, `false_pass`, p01 and p10, Tara's rollback belief | Covered |
+| Uncertainty: model calibration | E8b | Planned, optional |
+| Heuristics: confidence threshold, never ask, always ask, always test, fixed debugging | Paper heuristics (always verify, gates) in E0 and E2; fixed retry and rollback in E1; never and always ask in E6; confidence threshold in E8b | Covered across experiments |
+| One-step VoI baseline | Tara's `one_step_voi` (E1) | Covered |
+| POMDP "plus possible scaling" | Tara's POMDP (depth-limited search); scaling with horizon untested | Partly |
+| RL (PPO); "similar results to PPO with much less compute" | E7 | Planned (was stretch; promoted because the progress report promises it) |
+| Metrics: correctness, number of tests and debug attempts, time and compute, recovery from failed fixes | All in the metrics list above (realized calls, tokens, API seconds, recovery rate) | Covered |
+| Progress report: "reproduced the heuristic baseline results from Papamarkou et al." | F1 with the shared grader (D5): prior 0.4839, exactly the paper's fit; Table 7 deltas within our CIs. The progress report was written before this; it holds now, with the grader fix stated as a deviation | Covered, pending the D5 regrade and an audit |
+| Progress report: collect debugging trajectories with versions, test results, repairs (week 7) | E1 collection (Tara's collector records all of these) | Ready for Modal |
+| Progress report: define the POMDP and fit it from trajectories (week 8) | Tara's controller and fitter; fit on E1 training runs | Built; fit pending E1 |
+| Progress report: POMDP vs heuristics, one-step VoI and RL; rollback if time permits (week 9) | E1, E2, E7; rollback is already built | Planned |
+| Progress report: analysis, figures, report (week 10) | E5 regime maps, E2 joint table, run folders' plots | Planned |
+| Progress report question: CS238 compute | We run on Modal (A100-80GB) and FarmShare | Answered for now |
+| Progress report question: making our own data rigorously | Relevant to E6 hints: rules in `BEST_PRACTICES.md`; write hints before seeing model outputs, keep a held-out split, release-date filter for contamination | Open (E6 benchmark) |
+
+Rough timeline against the progress report: week 7 = E1 collection on Modal; week 8 =
+E1 fit and evaluation, E3b; week 9 = E2 joint table, E7 PPO, E4 if time; week 10 = E5
+figures and the report. E6 (ask) and E8 come after, as time allows.
+
+## Next steps
+
+1. Finish E0: let the D5 regrade of F1 finish, rerun heuristics on it (both labels, post-release subset), have someone audit it, mark it final (`EXPERIMENT_LOG.md` thread 3). Regrade or rerun R0–R2 with the shared grader if their numbers are needed.
+2. Run E1 on Modal: smoke first (`--n-train 20 --n-eval 5`), then full.
+3. Agree on the cost currency with Tara, then build E2's joint table.
+4. Decide whether E4 (RESAMPLE + restart baselines) or the Bayesian controllers of the
+
+   paper (greedy, 3-step) come next; both strengthen the "delta from a cited baseline" story.
+
+## Open decisions
+
+- [x] D5: shared grader passes test inputs through a file instead of argv, for the baseline and the adapter (12-02; Tara to confirm for her own runs).
+- [ ] Cost vector for Tara's controller, give-up action, rollback cost (`INTEGRATION.md` I12–I15).
+- [ ] Owner for the restart lineage (E4) and for the paper's Bayesian controllers.
+- [ ] Owner for E7 (PPO); whether it trains in Tara's simulator or a new wrapper around the fitted model.
+- [x] ASK stays in scope, done later as E6 (12-02).
+- [ ] Owner and benchmark with hints for E6 (HumanEvalComm-style rewrites or our own LCB hints).
