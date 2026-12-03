@@ -54,7 +54,7 @@ correctness label, costs, ASK): `INTEGRATION.md`. What we are building and why:
 | Grader | `repro/lcb/grader.py`: paper's functional runner with inputs via file (D5), 5 s per test, first 12 hidden tests; LiveCodeBench import header added (D3); `--harness repo` drops the header |
 | Correctness | Strict (public AND hidden tests, Tara's definition) is primary; hidden-only (paper) reported for the Table 7 comparison |
 | Costs | Paper's fast oracle (C_gen 10, C_syn 1, C_test 1, C_ver 5, R 100) and slow oracle (C_test 2, C_ver 90). Tara's controller still uses her own units, which equal the paper's model at C_ver = 50; putting her controller on the paper's vectors is proposed (`INTEGRATION.md` I12–I15) |
-| Human help (ASK) | Off for now (the paper has none; LCB has no hints); planned later as E6 |
+| Human help (ASK) | Off in the paper comparison (the paper has none; LCB has no hints). Pilots Q1–Q4 test whether help raises repair success at all (status below); E6 later |
 
 Other datasets through the same adapter (secondary): Tara's MBPP subset and smoke
 fixtures (`prepare --dataset mbpp|fixtures`), HumanEval via her `scripts/prepare_humaneval.py`.
@@ -112,13 +112,17 @@ M="--base-url http://localhost:11434/v1 --model qwen2.5-coder:7b-instruct --api-
 .venv/bin/python src/summarize_real.py $R/eval/<timestamp>
 ```
 
-## Status (2026-12-02)
+## Status (2026-12-03)
 
 | Run | What | Result |
 |---|---|---|
 | F1 | Baseline, 207 LCB-medium problems, Qwen-32B bf16 on Modal | Graded with test inputs via file (D5): train-split prior 0.4839, exactly the paper's fit (0.484 [0.44, 0.53]); held-out Δ vs always-verify (fast oracle, paper label): best-of-3 −20.0, syntax gate −1.0, public-test gate −4.9; paper Table 7: −21.9, −1.0, −4.3. The original Linux grading gave prior 0.24 because the paper's runner fails tests whose inputs exceed the OS argument limit. γ_test 0.826 [0.764, 0.891] vs paper 0.766 (inside CI); P(public pass \| correct) 0.991 vs 0.956 differs (thread 3, 21:15). Post-release subset (45): prior 0.117 vs 0.592 before the cutoff. Pilot until someone signs off the numbers |
 | R0–R2 | (see below) | Graded before D5; regrade before using any number |
 | R0–R2 | Adapter smoke runs with a local 7B model on LCB, LCB post-release, MBPP and fixtures | Pipeline works end to end; numbers are not meaningful |
-| Next | Recovery on the 103 post-release problems (Modal); baseline on the same 103 for the joint table; shared cost vector with Tara | |
+| Q1 | ASK hint pilot smoke, 7B | Pipeline works; numbers not meaningful |
+| Q2 | ASK hint pilot, 32B: 104 failed attempts at post-release problems from F1, repaired once with no hint, a failing hidden test as the hint, or a dialogue with a simulated user | No hint helps: repair success 4.8% without a hint; test hint −1.4 points, dialogue +1.0, both CIs far from the +14 points Tara's assumed hint rates imply. The model never chose to ask (0/208) |
+| Q3 | HumanEvalComm replicated with the 32B (their prompts and evaluator), plus LCB with 30/50/90% of the statement removed | The 32B almost never asks: 3/775 HumanEvalComm problems, 0/412 LCB items, even with 90% removed |
+| Q4 | Is it the wording? Same attempts as Q2 | A separate "ask or NO_QUESTIONS" step makes it ask 43% of the time; saying a knowledgeable user is available does not (0%). Asking still does not raise repair success; telling it the failing test may be a symptom adds at most about 2 points |
+| Next | Recovery on the 103 post-release problems (Modal); baseline on the same 103 for the joint table; shared cost vector with Tara. ASK: what the pilots rule out and the open ideas are in `INTEGRATION.md` section 4 | |
 
 See each run's `results.md` under `experiments/` for details.

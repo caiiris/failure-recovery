@@ -184,6 +184,42 @@ the paper comparison. Plan:
     of repairs, while telling it a knowledgeable user is available does not (0%). But
     asking still doesn't raise repair success (−0.5 points). Warning in the repair
     prompt that the failing test may be a symptom adds at most about 2 points.
-- Owner: Iris. Still open: hints where information is actually missing (LCB with words
-  removed), and an Olausson-style diagnostic hint, which needs a correct solution to
-  diagnose from.
+- Owner: Iris.
+
+### Open questions (12-03)
+
+What the pilots establish, all with the 32B, one repair round, 104 failed attempts at
+39 post-release problems:
+- Repairs of failed attempts rarely succeed (4.8%). Almost all failures are wrong answers
+  (198/208 hint tests), i.e. wrong algorithms, not crashes or formatting.
+- A failing hidden test, answers about the requirements, and prompt wording each move
+  repair success by at most about 2 points. The +14 points implied by Tara's assumed
+  hint rates (`helpful_repair` 0.65) are outside every CI.
+- The model asks only when asking is a separate step. Left to choose between code and
+  questions, it writes code.
+
+What they do not test, as starting points for what to try next:
+- **Help that carries missing information.** On intact LCB the statement is complete, so
+  there may be nothing to ask about. Q3 built LCB items with 30/50/90% of the statement
+  removed (`load_items` in `repro/ask/humanevalcomm.py`), and pass@1 falls from 26.2% to
+  1.9%. A user who knows the full statement could restore it. This is the setting
+  HumanEvalComm was designed for, and the controller (not the model) can decide when to
+  ask.
+- **Diagnostic help** (Olausson et al.): someone who understands the problem explains what
+  the code does wrong. This needs a reference. LCB has no solutions, and F1 has a correct
+  candidate for only 4 of the 39 pilot problems (6 of 104 attempts). The alternatives are
+  a stronger model acting as the user, or older LCB problems, which have higher pass rates
+  but are possibly contaminated.
+- **A stronger simulated user.** The user is the 32B itself, prompted with HumanEvalComm's
+  evaluator text, which is about requirements, not bugs.
+- **More than one repair round**, and whether help after a second failure behaves
+  differently.
+- **Restart instead of repair.** If failed attempts are mostly wrong algorithms, a fresh
+  sample may beat any repair, with or without help (E4, RESAMPLE).
+- **Using the negative result.** Fitting the hint rates from Q2/Q4 instead of assuming
+  them makes a controller with ASK never ask on this benchmark. That is a valid E6 result,
+  and a sweep over assumed `helpful_repair` shows how good help would need to be to pay.
+
+Where to read more: the Q2 `results.md` "Interpretation" section (prior work and why the
+help may be the wrong kind), the Q3 and Q4 `results.md` files, and
+`repro/ask/HINT_PILOT_SPEC.md` (design, and how it compares with HumanEvalComm).
