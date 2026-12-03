@@ -1,0 +1,32 @@
+```python
+from typing import List
+
+class Solution:
+    def countArrays(self, original: List[int], bounds: List[List[int]]) -> int:
+        n = len(original)
+        if n == 0:
+            return 0
+        
+        # Calculate the difference between consecutive elements in the original array
+        diff = [original[i] - original[i - 1] for i in range(1, n)]
+        
+        # Initialize the count of valid starting points
+        count = 0
+        
+        # Iterate over all possible starting values within the first bound
+        for start in range(bounds[0][0], bounds[0][1] + 1):
+            valid = True
+            current = start
+            
+            # Check if we can form a valid array starting with 'start'
+            for i in range(1, n):
+                current += diff[i - 1]
+                if not (bounds[i][0] <= current <= bounds[i][1]):
+                    valid = False
+                    break
+            
+            if valid:
+                count += 1
+        
+        return count
+```

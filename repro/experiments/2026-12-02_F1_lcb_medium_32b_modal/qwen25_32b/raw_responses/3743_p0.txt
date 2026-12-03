@@ -1,0 +1,28 @@
+```python
+from typing import List
+
+class Solution:
+    def maxFreeTime(self, eventTime: int, k: int, startTime: List[int], endTime: List[int]) -> int:
+        n = len(startTime)
+        # Calculate the gaps between meetings
+        gaps = []
+        for i in range(1, n):
+            gaps.append(startTime[i] - endTime[i - 1])
+        
+        # Sort gaps in descending order to consider the largest gaps first
+        gaps.sort(reverse=True)
+        
+        # Calculate the total free time if we reschedule k meetings
+        total_free_time = eventTime - endTime[-1] + startTime[0]
+        reschedule_count = 0
+        
+        # Use the largest k gaps to maximize free time
+        for gap in gaps:
+            if reschedule_count < k:
+                total_free_time += gap
+                reschedule_count += 1
+            else:
+                break
+        
+        return total_free_time
+```

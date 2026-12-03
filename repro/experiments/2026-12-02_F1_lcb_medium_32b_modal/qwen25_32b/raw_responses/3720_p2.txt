@@ -1,0 +1,64 @@
+```python
+from typing import List
+import heapq
+
+class Solution:
+    def minMaxWeight(self, n: int, edges: List[List[int]], threshold: int) -> int:
+        # Create an adjacency list to store the edges
+        adj_list = [[] for _ in range(n)]
+        for u, v, w in edges:
+            adj_list[u].append((v, w))
+        
+        # Function to check if we can reach node 0 from all other nodes with max edge weight <= mid
+        def can_reach_with_max_weight(mid):
+            # Priority queue for Dijkstra's algorithm
+            pq = []
+            # Distance array initialized to infinity
+            dist = [float('inf')] * n
+            # In-degree array to keep track of incoming edges
+            in_degree = [0] * n
+            
+            # Add all edges with weight <= mid to the priority queue
+            for u in range(n):
+                count = 0
+                for v, w in adj_list[u]:
+                    if w <= mid:
+                        if count < threshold:
+                            heapq.heappush(pq, (w, u, v))
+                            count += 1
+                        else:
+                            # Sort the edges by weight and keep only the first 'threshold' edges
+                            adj_list[u] = sorted(adj_list[u], key=lambda x: x[1])[:threshold]
+                            break
+            
+            # Initialize distances for nodes with outgoing edges <= threshold
+            for _, u, v in pq:
+                if dist[u] == float('inf'):
+                    dist[u] = 0
+                    heapq.heappush(pq, (0, u, v))
+            
+            # Run Dijkstra's algorithm
+            while pq:
+                weight, u, v = heapq.heappop(pq)
+                if dist[v] > dist[u] + weight:
+                    dist[v] = dist[u] + weight
+                    for next_v, next_w in adj_list[v]:
+                        if next_w <= mid:
+                            heapq.heappush(pq, (next_w, v, next_v))
+            
+            # Check if all nodes can reach node 0
+            return all(d != float('inf') for d in dist)
+        
+        # Binary search for the minimum possible value of the maximum edge weight
+        left, right = 1, 10**6
+        result = -1
+        while left <= right:
+            mid = (left + right) // 2
+            if can_reach_with_max_weight(mid):
+                result = mid
+                right = mid - 1
+            else:
+                left = mid + 1
+        
+        return result
+```

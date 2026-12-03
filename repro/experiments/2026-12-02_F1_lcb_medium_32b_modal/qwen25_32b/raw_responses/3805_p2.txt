@@ -1,0 +1,48 @@
+```python
+class Solution:
+    def maxActiveSectionsAfterTrade(self, s: str) -> int:
+        # Augment the string with '1' at both ends
+        augmented_s = '1' + s + '1'
+        n = len(augmented_s)
+        
+        # Find all segments of '1's and '0's
+        segments = []
+        current_char = augmented_s[0]
+        current_length = 1
+        
+        for i in range(1, n):
+            if augmented_s[i] == current_char:
+                current_length += 1
+            else:
+                segments.append((current_char, current_length))
+                current_char = augmented_s[i]
+                current_length = 1
+        
+        # Add the last segment
+        segments.append((current_char, current_length))
+        
+        # If there are no '0' segments surrounded by '1's, return the count of '1's
+        if len(segments) <= 2:
+            return s.count('1')
+        
+        max_active_sections = 0
+        
+        # Try each possible trade
+        for i in range(1, len(segments) - 1):
+            if segments[i][0] == '0':  # We can only trade '0' segments surrounded by '1's
+                # Calculate the number of active sections if we trade this segment
+                left_ones = segments[i - 1][1]
+                right_ones = segments[i + 1][1]
+                
+                # If we trade this segment, we lose the '0's but gain the '1's on both sides
+                # plus one additional '1' segment if the trade connects two '1' segments
+                active_sections = sum(count for char, count in segments if char == '1') - segments[i][1] + left_ones + right_ones
+                
+                # If the trade connects two '1' segments, we gain one more active section
+                if left_ones > 0 and right_ones > 0:
+                    active_sections += 1
+                
+                max_active_sections = max(max_active_sections, active_sections)
+        
+        return max_active_sections
+```

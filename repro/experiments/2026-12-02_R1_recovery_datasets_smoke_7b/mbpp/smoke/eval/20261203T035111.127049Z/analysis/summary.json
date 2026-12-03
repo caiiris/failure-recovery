@@ -1,0 +1,124 @@
+{
+  "experiment_type": "REAL_QWEN",
+  "run_status": "complete",
+  "policies": {
+    "fixed_retry": {
+      "n_planned": 3,
+      "n_started": 3,
+      "n_completed": 3,
+      "n_incomplete": 0,
+      "n_unstarted": 0,
+      "completion_fraction": 1.0,
+      "n_tasks": 3,
+      "success_completed_only": 1,
+      "withheld_only_success_completed_secondary": 1,
+      "success_task_bootstrap_95": [
+        1,
+        1
+      ],
+      "success_lower_bound_per_started": 1.0,
+      "mean_action_cost_units_completed_only": 0.4,
+      "initially_incorrect_count": 0,
+      "recovery_success_completed_only": null,
+      "mean_simulated_human_requests_completed_only": 0,
+      "mean_repairs_completed_only": 0,
+      "mean_attributed_api_calls_completed_only": 1,
+      "mean_api_seconds_completed_only": 3.955798222372929,
+      "mean_estimated_usd_attributed_completed_only": null
+    },
+    "one_step_voi": {
+      "n_planned": 3,
+      "n_started": 3,
+      "n_completed": 3,
+      "n_incomplete": 0,
+      "n_unstarted": 0,
+      "completion_fraction": 1.0,
+      "n_tasks": 3,
+      "success_completed_only": 1,
+      "withheld_only_success_completed_secondary": 1,
+      "success_task_bootstrap_95": [
+        1,
+        1
+      ],
+      "success_lower_bound_per_started": 1.0,
+      "mean_action_cost_units_completed_only": 3.1,
+      "initially_incorrect_count": 0,
+      "recovery_success_completed_only": null,
+      "mean_simulated_human_requests_completed_only": 0,
+      "mean_repairs_completed_only": 3,
+      "mean_attributed_api_calls_completed_only": 4,
+      "mean_api_seconds_completed_only": 34.419025180706136,
+      "mean_estimated_usd_attributed_completed_only": null
+    },
+    "pomdp": {
+      "n_planned": 3,
+      "n_started": 3,
+      "n_completed": 3,
+      "n_incomplete": 0,
+      "n_unstarted": 0,
+      "completion_fraction": 1.0,
+      "n_tasks": 3,
+      "success_completed_only": 1,
+      "withheld_only_success_completed_secondary": 1,
+      "success_task_bootstrap_95": [
+        1,
+        1
+      ],
+      "success_lower_bound_per_started": 1.0,
+      "mean_action_cost_units_completed_only": 3.1,
+      "initially_incorrect_count": 0,
+      "recovery_success_completed_only": null,
+      "mean_simulated_human_requests_completed_only": 0,
+      "mean_repairs_completed_only": 3,
+      "mean_attributed_api_calls_completed_only": 4,
+      "mean_api_seconds_completed_only": 36.88687108301868,
+      "mean_estimated_usd_attributed_completed_only": null
+    }
+  },
+  "paired_differences": {
+    "fixed_retry": {
+      "paired_runs": 3,
+      "mean_pomdp_minus_baseline": 0,
+      "task_bootstrap_95": [
+        0,
+        0
+      ]
+    },
+    "one_step_voi": {
+      "paired_runs": 3,
+      "mean_pomdp_minus_baseline": 0,
+      "task_bootstrap_95": [
+        0,
+        0
+      ]
+    }
+  },
+  "incomplete_runs": [],
+  "shared_generation_failures": [],
+  "logged_call_accounting": {
+    "completed_responses_logged": 21,
+    "models": [
+      "qwen2.5-coder:7b-instruct"
+    ],
+    "known_prompt_tokens": 4599,
+    "known_completion_tokens": 1720,
+    "estimated_usd_known_calls": null,
+    "all_logged_calls_have_estimated_usd": false,
+    "note": "Deduplicated logged responses only. Failed calls without responses may also be billed; this is not an invoice."
+  },
+  "planned_runs": 9,
+  "models": [
+    "qwen2.5-coder:7b-instruct"
+  ],
+  "benchmarks": [
+    "MBPP_sanitized_project_withheld_tests"
+  ],
+  "notes": [
+    "Cost units are assumed weights, not dollars.",
+    "Token costs are estimates from configured prices, not invoices.",
+    "Per-policy token costs attribute shared initial generation once to each policy; do not sum them as an invoice.",
+    "CIs resample task IDs; very small samples remain inconclusive.",
+    "All policy mean costs/times and performance metrics use completed trajectories only; partial-call usage is in the deduplicated logged-call ledger.",
+    "Failure/attrition and unstarted planned runs must be reported with completed-only scores."
+  ]
+}

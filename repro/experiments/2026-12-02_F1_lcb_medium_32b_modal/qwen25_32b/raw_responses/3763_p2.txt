@@ -1,0 +1,38 @@
+```python
+from typing import List
+
+class Solution:
+    def separateSquares(self, squares: List[List[int]]) -> float:
+        from sortedcontainers import SortedList
+        
+        # Extract all unique y-coordinates
+        y_coords = SortedList()
+        for x, y, l in squares:
+            y_coords.add(y)
+            y_coords.add(y + l)
+        
+        # Function to calculate the total area below a given y-coordinate
+        def calculate_area_below(y):
+            total_area = 0
+            for x, y_start, l in squares:
+                if y_start < y:
+                    # Calculate the overlapping height
+                    overlap_height = min(y, y_start + l) - y_start
+                    total_area += overlap_height * l
+            return total_area
+        
+        # Binary search on y-coordinates to find the correct line
+        left, right = y_coords[0], y_coords[-1]
+        while right - left > 1e-5:
+            mid = (left + right) / 2
+            area_below_mid = calculate_area_below(mid)
+            total_area = sum(l * l for _, _, l in squares)
+            area_above_mid = total_area - area_below_mid
+            
+            if area_below_mid < area_above_mid:
+                left = mid
+            else:
+                right = mid
+        
+        return left
+```

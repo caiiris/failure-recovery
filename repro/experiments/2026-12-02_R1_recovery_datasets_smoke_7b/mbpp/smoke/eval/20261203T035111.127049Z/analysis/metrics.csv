@@ -1,0 +1,10 @@
+task_id,policy,split,seed,model,all_call_models,benchmark,correct,withheld_only_correct_secondary,initially_incorrect,recovered,cost_units,actions,tests,repairs,repair_call_cap,attributed_api_calls,rollbacks,simulated_human_requests,prompt_tokens,completion_tokens,api_seconds,estimated_usd
+MBPP/11,fixed_retry,eval,1238,qwen2.5-coder:7b-instruct,qwen2.5-coder:7b-instruct,MBPP_sanitized_project_withheld_tests,1,1,0,0,0.4,1,1,0,3,1,0,0,108,82,2.819142125081271,
+MBPP/11,one_step_voi,eval,1238,qwen2.5-coder:7b-instruct,qwen2.5-coder:7b-instruct,MBPP_sanitized_project_withheld_tests,1,1,0,0,3.1,4,1,3,3,4,0,0,891,381,28.47540141735226,
+MBPP/11,pomdp,eval,1238,qwen2.5-coder:7b-instruct,qwen2.5-coder:7b-instruct,MBPP_sanitized_project_withheld_tests,1,1,0,0,3.1,4,1,3,3,4,0,0,888,381,35.39801445836201,
+MBPP/12,fixed_retry,eval,11238,qwen2.5-coder:7b-instruct,qwen2.5-coder:7b-instruct,MBPP_sanitized_project_withheld_tests,1,1,0,0,0.4,1,1,0,3,1,0,0,152,18,4.986785042099655,
+MBPP/12,one_step_voi,eval,11238,qwen2.5-coder:7b-instruct,qwen2.5-coder:7b-instruct,MBPP_sanitized_project_withheld_tests,1,1,0,0,3.1,4,1,3,3,4,0,0,872,72,38.53667054185644,
+MBPP/12,pomdp,eval,11238,qwen2.5-coder:7b-instruct,qwen2.5-coder:7b-instruct,MBPP_sanitized_project_withheld_tests,1,1,0,0,3.1,4,1,3,3,4,0,0,872,72,37.52697270736098,
+MBPP/14,fixed_retry,eval,21238,qwen2.5-coder:7b-instruct,qwen2.5-coder:7b-instruct,MBPP_sanitized_project_withheld_tests,1,1,0,0,0.4,1,1,0,3,1,0,0,106,28,4.061467499937862,
+MBPP/14,one_step_voi,eval,21238,qwen2.5-coder:7b-instruct,qwen2.5-coder:7b-instruct,MBPP_sanitized_project_withheld_tests,1,1,0,0,3.1,4,1,3,3,4,0,0,721,471,36.2450035829097,
+MBPP/14,pomdp,eval,21238,qwen2.5-coder:7b-instruct,qwen2.5-coder:7b-instruct,MBPP_sanitized_project_withheld_tests,1,1,0,0,3.1,4,1,3,3,4,0,0,721,471,37.735626083333045,

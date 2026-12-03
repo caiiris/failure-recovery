@@ -1,0 +1,59 @@
+```python
+from typing import List
+
+class Solution:
+    def separateSquares(self, squares: List[List[int]]) -> float:
+        from collections import defaultdict
+        
+        # Events to process: start and end of each square
+        events = []
+        for x, y, l in squares:
+            events.append((y, 'start', l))       # Start of a square
+            events.append((y + l, 'end', l))     # End of a square
+        
+        # Sort events by y-coordinate
+        events.sort()
+        
+        # Total area of all squares
+        total_area = sum(l * l for _, _, l in squares)
+        target_area = total_area / 2
+        
+        # Sweep line algorithm
+        current_y = 0
+        current_area_below = 0
+        active_squares = defaultdict(int)
+        
+        for y, event_type, length in events:
+            if event_type == 'start':
+                # Add the area of the part of the square that is below the current line
+                current_area_below += (y - current_y) * sum(active_squares.values())
+                # Mark this square as active
+                active_squares[length] += 1
+            else:
+                # Add the area of the part of the square that is below the current line
+                current_area_below += (y - current_y) * sum(active_squares.values())
+                # Mark this square as inactive
+                active_squares[length] -= 1
+                if active_squares[length] == 0:
+                    del active_squares[length]
+            
+            # Check if we have found the correct line
+            if current_area_below >= target_area:
+                if abs(current_area_below - target_area) < 1e-5:
+                    return y
+                else:
+                    # Binary search to find the exact y-coordinate
+                    low, high = current_y, y
+                    while high - low > 1e-5:
+                        mid = (low + high) / 2
+                        area_below_mid = current_area_below - (y - mid) * sum(active_squares.values())
+                        if area_below_mid >= target_area:
+                            high = mid
+                        else:
+                            low = mid
+                    return low
+            
+            current_y = y
+        
+        return -1  # This line should never be reached if input is valid
+```

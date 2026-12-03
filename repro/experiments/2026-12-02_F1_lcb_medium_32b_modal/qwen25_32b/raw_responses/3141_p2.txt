@@ -1,0 +1,28 @@
+```python
+from typing import List
+
+class Solution:
+    def minSizeSubarray(self, nums: List[int], target: int) -> int:
+        total_sum = sum(nums)
+        n = len(nums)
+        target_mod = target % total_sum
+        min_length = float('inf')
+        current_sum = 0
+        start = 0
+        
+        for end in range(2 * n):
+            current_sum += nums[end % n]
+            
+            while current_sum > target_mod and start <= end:
+                current_sum -= nums[start % n]
+                start += 1
+            
+            if current_sum == target_mod:
+                min_length = min(min_length, end - start + 1)
+        
+        if min_length == float('inf'):
+            return -1
+        
+        full_cycles = target // total_sum
+        return full_cycles * n + min_length
+```

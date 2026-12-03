@@ -1,0 +1,119 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING_GRADING_ONLY",
+  "status": "complete",
+  "split": "train",
+  "task_id": "MBPP/603",
+  "trajectory_sha256": "e78e370aaeff2d05eeebc38cc8b0ce53accb208fa3974416b4655f10776d5552",
+  "label_protocol": "visible_and_withheld_v1",
+  "correctness_definition": "passes_visible_and_withheld_tests",
+  "primary_outcome": "passes_all_available_assertions",
+  "visible_tests_sha256": "cb430efee7f609ca7b621987214eef373ace79ebc3ff90ba93972183836b929b",
+  "hidden_tests_sha256": "f0ca2f20a8924a9557458f5cbe819383d9792a1fd9eb80a00a88e1fe6b8a9fe9",
+  "final_tests_sha256": "dc1841652e76815c6174aa0782d01983f020c872833a0068d6411b45a3085e8f",
+  "versions": [
+    {
+      "version": 0,
+      "code_sha256": "e2285c731d8157f0282b8943c6f3da7aef12757a40b3cd711c170dbfc6ecdf9d",
+      "result": {
+        "passed": false,
+        "passes_all_available_assertions": false,
+        "status": "completed",
+        "visible_result": {
+          "runner_protocol": 2,
+          "passed": false,
+          "feedback": "Traceback (most recent call last):\n  File \"<string>\", line 25, in <module>\n  File \"tests.py\", line 1, in <module>\nAssertionError\n",
+          "candidate_error_type": "AssertionError",
+          "status": "completed",
+          "seconds": 0.04765266692265868
+        },
+        "withheld_result": {
+          "runner_protocol": 2,
+          "passed": false,
+          "feedback": "Traceback (most recent call last):\n  File \"<string>\", line 25, in <module>\n  File \"tests.py\", line 1, in <module>\nAssertionError\n",
+          "candidate_error_type": "AssertionError",
+          "status": "completed",
+          "seconds": 0.04195574996992946
+        },
+        "seconds": 0.08960841689258814
+      }
+    },
+    {
+      "version": 1,
+      "code_sha256": "e2285c731d8157f0282b8943c6f3da7aef12757a40b3cd711c170dbfc6ecdf9d",
+      "result": {
+        "passed": false,
+        "passes_all_available_assertions": false,
+        "status": "completed",
+        "visible_result": {
+          "runner_protocol": 2,
+          "passed": false,
+          "feedback": "Traceback (most recent call last):\n  File \"<string>\", line 25, in <module>\n  File \"tests.py\", line 1, in <module>\nAssertionError\n",
+          "candidate_error_type": "AssertionError",
+          "status": "completed",
+          "seconds": 0.03881887486204505
+        },
+        "withheld_result": {
+          "runner_protocol": 2,
+          "passed": false,
+          "feedback": "Traceback (most recent call last):\n  File \"<string>\", line 25, in <module>\n  File \"tests.py\", line 1, in <module>\nAssertionError\n",
+          "candidate_error_type": "AssertionError",
+          "status": "completed",
+          "seconds": 0.03644641675055027
+        },
+        "seconds": 0.07526529161259532
+      }
+    },
+    {
+      "version": 2,
+      "code_sha256": "e2285c731d8157f0282b8943c6f3da7aef12757a40b3cd711c170dbfc6ecdf9d",
+      "result": {
+        "passed": false,
+        "passes_all_available_assertions": false,
+        "status": "completed",
+        "visible_result": {
+          "runner_protocol": 2,
+          "passed": false,
+          "feedback": "Traceback (most recent call last):\n  File \"<string>\", line 25, in <module>\n  File \"tests.py\", line 1, in <module>\nAssertionError\n",
+          "candidate_error_type": "AssertionError",
+          "status": "completed",
+          "seconds": 0.03204275015741587
+        },
+        "withheld_result": {
+          "runner_protocol": 2,
+          "passed": false,
+          "feedback": "Traceback (most recent call last):\n  File \"<string>\", line 25, in <module>\n  File \"tests.py\", line 1, in <module>\nAssertionError\n",
+          "candidate_error_type": "AssertionError",
+          "status": "completed",
+          "seconds": 0.032382875215262175
+        },
+        "seconds": 0.06442562537267804
+      }
+    },
+    {
+      "version": 3,
+      "code_sha256": "e2285c731d8157f0282b8943c6f3da7aef12757a40b3cd711c170dbfc6ecdf9d",
+      "result": {
+        "passed": false,
+        "passes_all_available_assertions": false,
+        "status": "completed",
+        "visible_result": {
+          "runner_protocol": 2,
+          "passed": false,
+          "feedback": "Traceback (most recent call last):\n  File \"<string>\", line 25, in <module>\n  File \"tests.py\", line 1, in <module>\nAssertionError\n",
+          "candidate_error_type": "AssertionError",
+          "status": "completed",
+          "seconds": 0.032022875268012285
+        },
+        "withheld_result": {
+          "runner_protocol": 2,
+          "passed": false,
+          "feedback": "Traceback (most recent call last):\n  File \"<string>\", line 25, in <module>\n  File \"tests.py\", line 1, in <module>\nAssertionError\n",
+          "candidate_error_type": "AssertionError",
+          "status": "completed",
+          "seconds": 0.032186999917030334
+        },
+        "seconds": 0.06420987518504262
+      }
+    }
+  ]
+}

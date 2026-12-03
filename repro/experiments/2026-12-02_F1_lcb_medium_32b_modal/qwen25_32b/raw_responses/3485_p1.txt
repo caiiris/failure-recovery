@@ -1,0 +1,38 @@
+```python
+from typing import List
+
+class Solution:
+    def maxPossibleScore(self, start: List[int], d: int) -> int:
+        # Sort the start points of the intervals
+        start.sort()
+        
+        # Initialize binary search bounds for the score
+        left, right = 0, start[-1] + d - start[0]
+        best_score = 0
+        
+        # Helper function to check if a given score is feasible
+        def canAchieveScore(score):
+            last_picked = start[0]
+            count = 1
+            for i in range(1, len(start)):
+                if start[i] - last_picked >= score:
+                    last_picked = max(last_picked + score, start[i])
+                    count += 1
+                elif start[i] + d - last_picked >= score:
+                    last_picked = start[i]
+                    count += 1
+                if count == len(start):
+                    return True
+            return False
+        
+        # Binary search to find the maximum possible score
+        while left <= right:
+            mid = (left + right) // 2
+            if canAchieveScore(mid):
+                best_score = mid
+                left = mid + 1
+            else:
+                right = mid - 1
+        
+        return best_score
+```

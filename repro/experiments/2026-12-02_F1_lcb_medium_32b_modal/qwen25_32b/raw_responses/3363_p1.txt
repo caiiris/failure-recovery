@@ -1,0 +1,29 @@
+```python
+from typing import List
+import collections
+import bisect
+
+class Solution:
+    def mostFrequentIDs(self, nums: List[int], freq: List[int]) -> List[int]:
+        count = collections.defaultdict(int)
+        sorted_freq = []
+        ans = []
+        
+        for num, f in zip(nums, freq):
+            if num in count:
+                old_count = count[num]
+                bisect.insort_left(sorted_freq, old_count)
+                index = bisect.bisect_left(sorted_freq, old_count)
+                sorted_freq.pop(index)
+            
+            count[num] += f
+            new_count = count[num]
+            bisect.insort_left(sorted_freq, new_count)
+            
+            if sorted_freq:
+                ans.append(sorted_freq[-1])
+            else:
+                ans.append(0)
+        
+        return ans
+```

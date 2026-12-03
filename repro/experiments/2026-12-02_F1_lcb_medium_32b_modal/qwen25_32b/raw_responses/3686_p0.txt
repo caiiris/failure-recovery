@@ -1,0 +1,21 @@
+```python
+from typing import List
+
+class Solution:
+    def beautifulSplits(self, nums: List[int]) -> int:
+        n = len(nums)
+        count = 0
+        
+        # Iterate over possible split points
+        for i in range(1, n - 1):
+            for j in range(i + 1, n):
+                nums1 = nums[:i]
+                nums2 = nums[i:j]
+                nums3 = nums[j:]
+                
+                # Check if nums1 is a prefix of nums2 or nums2 is a prefix of nums3
+                if nums1 == nums2[:len(nums1)] or nums2 == nums3[:len(nums2)]:
+                    count += 1
+        
+        return count
+```

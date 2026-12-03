@@ -1,0 +1,25 @@
+```python
+class Solution:
+    def validSubstringCount(self, word1: str, word2: str) -> int:
+        from collections import Counter
+        
+        target_count = Counter(word2)
+        k = len(word2)
+        count = 0
+        current_count = Counter()
+        
+        for i, char in enumerate(word1):
+            current_count[char] += 1
+            
+            if i >= k:
+                left_char = word1[i - k]
+                if current_count[left_char] == 1:
+                    del current_count[left_char]
+                else:
+                    current_count[left_char] -= 1
+            
+            if current_count & target_count == target_count:
+                count += i - k + 1
+        
+        return count
+```

@@ -1,0 +1,58 @@
+{
+  "experiment_type": "REAL_QWEN_GRADING_ONLY",
+  "task_id": "smoke/2",
+  "final": {
+    "passed": true,
+    "passes_all_available_assertions": true,
+    "status": "completed",
+    "visible_result": {
+      "runner_protocol": 2,
+      "passed": true,
+      "feedback": "",
+      "candidate_error_type": null,
+      "status": "completed",
+      "seconds": 0.053577291779220104
+    },
+    "withheld_result": {
+      "runner_protocol": 2,
+      "passed": true,
+      "feedback": "",
+      "candidate_error_type": null,
+      "status": "completed",
+      "seconds": 0.040938292164355516
+    },
+    "seconds": 0.09451558394357562
+  },
+  "initial": {
+    "passed": true,
+    "passes_all_available_assertions": true,
+    "status": "completed",
+    "visible_result": {
+      "runner_protocol": 2,
+      "passed": true,
+      "feedback": "",
+      "candidate_error_type": null,
+      "status": "completed",
+      "seconds": 0.03580612502992153
+    },
+    "withheld_result": {
+      "runner_protocol": 2,
+      "passed": true,
+      "feedback": "",
+      "candidate_error_type": null,
+      "status": "completed",
+      "seconds": 0.03344825003296137
+    },
+    "seconds": 0.0692543750628829
+  },
+  "initially_incorrect": false,
+  "recovered": false,
+  "initial_code_sha256": "9a9f347ef7ded615a7719c60e8e3692f018b0edeabcb257f20a18bb7aede3cf6",
+  "final_code_sha256": "6154783678d23675c5cf67a8bc1b51fafa3db0cae23ed910bf7d8eabab568aaf",
+  "label_protocol": "visible_and_withheld_v1",
+  "correctness_definition": "passes_visible_and_withheld_tests",
+  "primary_outcome": "passes_all_available_assertions",
+  "visible_tests_sha256": "bcb14150d6b1d08a054bdac8c35a9866a8ee202a51c3b5578576efb414c9a593",
+  "hidden_tests_sha256": "7b302cb833f4e5ab92c4389fb68e15856d0d3e47086527683f773ab43fbc4a87",
+  "final_tests_sha256": "a87dcb4287f3528772ae597317bb0a1b4b8e694c6fbf1cf7befb8efad09b3ffd"
+}

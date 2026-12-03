@@ -1,0 +1,19 @@
+```python
+from typing import List
+
+class Solution:
+    def maxDistinctElements(self, nums: List[int], k: int) -> int:
+        unique_nums = set(nums)
+        min_val = min(unique_nums)
+        max_val = max(unique_nums)
+        
+        # Calculate the range that can be covered by adjusting the numbers
+        range_covered = (max_val - min_val + 1) - len(unique_nums)
+        
+        # If the range covered is less than or equal to 2*k, we can make all elements distinct
+        if range_covered <= 2 * k:
+            return len(unique_nums) + range_covered
+        
+        # Otherwise, we can only make as many distinct as the number of unique elements
+        return len(unique_nums)
+```

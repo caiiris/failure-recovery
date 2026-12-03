@@ -1,0 +1,26 @@
+```python
+from typing import List
+
+class Solution:
+    def maximumOr(self, nums: List[int], k: int) -> int:
+        n = len(nums)
+        prefix_or = [0] * n
+        suffix_or = [0] * n
+        
+        # Calculate prefix OR values
+        for i in range(1, n):
+            prefix_or[i] = prefix_or[i - 1] | nums[i - 1]
+        
+        # Calculate suffix OR values
+        for i in range(n - 2, -1, -1):
+            suffix_or[i] = suffix_or[i + 1] | nums[i + 1]
+        
+        max_result = 0
+        for i in range(n):
+            # Calculate the result if we multiply nums[i] by 2^k
+            current_value = (nums[i] << k)
+            result = prefix_or[i] | current_value | suffix_or[i]
+            max_result = max(max_result, result)
+        
+        return max_result
+```

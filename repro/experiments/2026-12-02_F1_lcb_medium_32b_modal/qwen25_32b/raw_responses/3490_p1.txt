@@ -1,0 +1,27 @@
+```python
+from typing import List
+
+class Solution:
+    def maximumLength(self, nums: List[int]) -> int:
+        if not nums:
+            return 0
+        
+        # Initialize lengths for two types of subsequences
+        # one starting with even sum of first pair, other with odd
+        even_length = 1
+        odd_length = 1
+        max_length = 1
+        
+        # Iterate through the list and update the lengths
+        for i in range(1, len(nums)):
+            current_sum = (nums[i - 1] + nums[i]) % 2
+            if current_sum == 0:
+                even_length = odd_length + 1
+            else:
+                odd_length = even_length + 1
+            
+            # Update the maximum length found so far
+            max_length = max(max_length, even_length, odd_length)
+        
+        return max_length
+```

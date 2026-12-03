@@ -1,0 +1,145 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "checkpoint_branch",
+  "task_id": "MBPP/605",
+  "split": "train",
+  "seed": 1000538,
+  "problem": {
+    "task_id": "MBPP/605",
+    "prompt": "Write a function to check if the given integer is a prime number.",
+    "entry_point": "prime_num",
+    "visible_tests": [
+      "assert prime_num(13)==True"
+    ],
+    "split": "train",
+    "benchmark": "MBPP_sanitized_project_withheld_tests",
+    "source": "https://raw.githubusercontent.com/google-research/google-research/f82046ba5aabbbb427dbfd38a254d26bff08b533/mbpp/sanitized-mbpp.json"
+  },
+  "max_repairs": 1,
+  "requested_model": "qwen2.5-coder:7b-instruct",
+  "decoding": {
+    "temperature": 0.2,
+    "max_tokens": 1024
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "def prime_num(n):\n    if n <= 1:\n        return False\n    if n <= 3:\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5\n    while i * i <= n:\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n        i += 6\n    return True\n",
+      "code_sha256": "27dddcf353e0970100b114414b29ecf2d2e52d7f3e764730765f6a55a0a694a2",
+      "parent_version": null,
+      "parent_code_sha256": "27dddcf353e0970100b114414b29ecf2d2e52d7f3e764730765f6a55a0a694a2",
+      "action": "restore_checkpoint",
+      "seed": null,
+      "call": null,
+      "repair_context": null,
+      "visible_result": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.048002833034843206
+      }
+    },
+    {
+      "version": 1,
+      "code": "def prime_num(n):\n    if n <= 1:\n        return False\n    if n <= 3:\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5\n    while i * i <= n:\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n        i += 6\n    return True\n",
+      "code_sha256": "27dddcf353e0970100b114414b29ecf2d2e52d7f3e764730765f6a55a0a694a2",
+      "parent_version": 0,
+      "parent_code_sha256": "27dddcf353e0970100b114414b29ecf2d2e52d7f3e764730765f6a55a0a694a2",
+      "action": "debug",
+      "seed": 1000539,
+      "call": {
+        "code": "def prime_num(n):\n    if n <= 1:\n        return False\n    if n <= 3:\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5\n    while i * i <= n:\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n        i += 6\n    return True\n",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair the Python 3.11 solution using only the problem and visible feedback. Use only the standard library. Return the complete corrected Python file, including imports. Do not include tests or call input()."
+          },
+          {
+            "role": "user",
+            "content": "Task: MBPP/605\n\nWrite a function to check if the given integer is a prime number.\n\nRequired function: prime_num\n\nVisible tests (these do not cover every case):\nassert prime_num(13)==True\n\nCurrent code:\ndef prime_num(n):\n    if n <= 1:\n        return False\n    if n <= 3:\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5\n    while i * i <= n:\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n        i += 6\n    return True\n\n\nVisible feedback:\n{\"visible_test_result\": {\"runner_protocol\": 2, \"passed\": true, \"feedback\": \"\", \"candidate_error_type\": null, \"status\": \"completed\", \"seconds\": 0.048002833034843206}, \"simulated_human_hint\": \"\"}"
+          }
+        ],
+        "raw_response": "```python\ndef prime_num(n):\n    if n <= 1:\n        return False\n    if n <= 3:\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5\n    while i * i <= n:\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n        i += 6\n    return True\n```",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 273,
+          "prompt_tokens_details": {
+            "cached_tokens": 56
+          },
+          "completion_tokens": 103,
+          "total_tokens": 376
+        },
+        "latency_seconds": 8.606663499958813,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.2,
+          "max_tokens": 1024,
+          "seed": 1000539
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-376-dcb9bb059a40",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-376"
+      },
+      "repair_context": "standard",
+      "visible_result": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.07668270822614431
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "restore_checkpoint",
+      "version": 0,
+      "status": "completed",
+      "parent": {
+        "trajectory": "trajectory000/trajectory.json",
+        "task_id": "MBPP/605",
+        "version": 0,
+        "code_sha256": "27dddcf353e0970100b114414b29ecf2d2e52d7f3e764730765f6a55a0a694a2"
+      }
+    },
+    {
+      "action": "debug",
+      "parent_version": 0,
+      "parent_code_sha256": "27dddcf353e0970100b114414b29ecf2d2e52d7f3e764730765f6a55a0a694a2",
+      "seed": 1000539,
+      "repair_context": "standard",
+      "status": "completed",
+      "version": 1
+    },
+    {
+      "action": "test",
+      "version": 1,
+      "status": "completed",
+      "observation": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.07668270822614431
+      }
+    }
+  ],
+  "parent_checkpoint": {
+    "trajectory": "trajectory000/trajectory.json",
+    "task_id": "MBPP/605",
+    "version": 0,
+    "code_sha256": "27dddcf353e0970100b114414b29ecf2d2e52d7f3e764730765f6a55a0a694a2"
+  },
+  "calibration_probe": true,
+  "final_version": 1,
+  "stop_reason": "visible_pass"
+}

@@ -1,0 +1,26 @@
+```python
+from typing import List
+
+class Solution:
+    def maximumSubarraySum(self, nums: List[int], k: int) -> int:
+        prefix_sum = {nums[0]: 0}
+        current_prefix_sum = nums[0]
+        max_sum = float('-inf')
+        
+        for i in range(1, len(nums)):
+            current_prefix_sum += nums[i]
+            
+            # Check for nums[i] + k
+            if nums[i] + k in prefix_sum:
+                max_sum = max(max_sum, current_prefix_sum - prefix_sum[nums[i] + k])
+            
+            # Check for nums[i] - k
+            if nums[i] - k in prefix_sum:
+                max_sum = max(max_sum, current_prefix_sum - prefix_sum[nums[i] - k])
+            
+            # Update the prefix sum dictionary with the smallest index for each number
+            if nums[i] not in prefix_sum:
+                prefix_sum[nums[i]] = current_prefix_sum - nums[i]
+        
+        return max_sum if max_sum != float('-inf') else 0
+```

@@ -1,0 +1,10 @@
+```python
+class Solution:
+    def makeTheIntegerZero(self, num1: int, num2: int) -> int:
+        for operations in range(61):
+            if num1 - operations * num2 <= 0:
+                remaining = num1 - operations * num2
+                if remaining.bit_count() <= operations and operations <= remaining:
+                    return operations
+        return -1
+```

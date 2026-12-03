@@ -1,0 +1,33 @@
+{
+  "id": "R2",
+  "title": "Recovery pipeline smoke on the 103 post-release LeetCode problems, Qwen-7B",
+  "date": "2026-12-02",
+  "owner": "iris",
+  "component": "recovery",
+  "status": "smoke",
+  "question": "Does the post-release problem set (lcb_post: all difficulties, released after 2024-11-12) prepare and run through collect and evaluate?",
+  "checks": "103 tasks, 77 / 26 split, all dated after the cutoff; training tasks graded with 0 errors; eval finishes; summarize_real.py reports the new benchmark name.",
+  "git": {"commit": "a67f4d4", "branch": "main", "dirty": true, "diff_file": null,
+          "note": "Back-filled 2026-12-02. repro/ untracked at the time. An interrupted first evaluate attempt (2 of 4 trajectories) was deleted."},
+  "command": [
+    "R=repro/experiments/2026-12-02_R2_recovery_lcb_post_smoke_7b; M='--base-url http://localhost:11434/v1 --model qwen2.5-coder:7b-instruct --api-key ollama --max-tokens 1500 --workers 2'",
+    ".venv/bin/python -m repro.adapters.run prepare --dataset lcb_post --out $R/tasks",
+    ".venv/bin/python -m repro.adapters.run collect --tasks-dir $R/tasks --out $R/smoke_ollama/train --limit 4 $M",
+    ".venv/bin/python -m repro.adapters.run evaluate --tasks-dir $R/tasks --out $R/smoke_ollama/eval --limit 2 --policies fixed_retry pomdp --allow-assumed-priors $M",
+    ".venv/bin/python src/summarize_real.py $R/smoke_ollama/eval/20261203T040559.473025Z"
+  ],
+  "model": {"name": "qwen2.5-coder:7b-instruct", "snapshot": "Ollama Q4_K_M", "serving": "Ollama on a Mac"},
+  "hyperparameters": {"temperature": 0.7, "max_tokens": 1500, "max_repairs": 3, "backend": "harness",
+                      "harness": "lcb_prelude", "test_timeout_s": 5, "max_private_tests": 12,
+                      "policies": ["fixed_retry", "pomdp"], "priors": "assumed (no fit)"},
+  "data": {"dataset": "LiveCodeBench code_generation_lite @ 0fe84c39",
+           "selection": "LeetCode, all difficulties, contest_date > 2024-11-12 (103: 28 easy, 45 medium, 30 hard)",
+           "n_problems": 6, "split": "paper_split seed 42: 77 / 26; first 4 train (3562, 3591, 3594, 3620), first 2 eval (3613, 3616)",
+           "split_manifest_sha256": "see tasks/split_manifest.json"},
+  "outputs": {"tasks/": "Tara-format task files for the 103 problems",
+              "smoke_ollama/train/": "per-task collections",
+              "smoke_ollama/eval/20261203T040559.473025Z/": "evaluation trajectories, manifest, analysis/"},
+  "log_entry": "Thread 4, 2026-12-02 20:10: Post-release problem set for recovery experiments",
+  "supersedes": null,
+  "superseded_by": null
+}

@@ -1,0 +1,22 @@
+```python
+from typing import List
+
+class Solution:
+    def maxSubarraySum(self, nums: List[int], k: int) -> int:
+        prefix_sum_mod_k = {0: -1}
+        current_prefix_sum = 0
+        max_sum = float('-inf')
+        
+        for i, num in enumerate(nums):
+            current_prefix_sum += num
+            mod = current_prefix_sum % k
+            
+            if mod in prefix_sum_mod_k:
+                subarray_length = i - prefix_sum_mod_k[mod]
+                if subarray_length >= k:
+                    max_sum = max(max_sum, current_prefix_sum - prefix_sum_mod_k[mod])
+            else:
+                prefix_sum_mod_k[mod] = i
+        
+        return max_sum if max_sum != float('-inf') else 0
+```

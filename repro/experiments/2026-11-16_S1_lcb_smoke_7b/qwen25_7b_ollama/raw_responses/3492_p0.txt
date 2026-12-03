@@ -1,0 +1,32 @@
+```python
+class Solution:
+    def numberOfSubmatrices(self, grid: List[List[str]]) -> int:
+        from collections import defaultdict
+        from itertools import product
+        
+        rows, cols = len(grid), len(grid[0])
+        result = 0
+        
+        # Iterate over all possible top-left and bottom-right corners
+        for top, bottom in product(range(rows), repeat=2):
+            if top > bottom:
+                continue
+            freq = defaultdict(int)
+            freq[0] = 1
+            x_count = 0
+            y_count = 0
+            
+            # Iterate over columns
+            for col in range(cols):
+                if top <= bottom:
+                    if grid[top][col] == 'X':
+                        x_count += 1
+                    elif grid[top][col] == 'Y':
+                        y_count += 1
+                if x_count > 0:
+                    diff = x_count - y_count
+                    result += freq[diff]
+                    freq[diff] += 1
+        
+        return result
+```

@@ -1,0 +1,52 @@
+```python
+from typing import List
+
+class Solution:
+    def minCost(self, n: int, cost: List[List[int]]) -> int:
+        # Initialize the dp array with infinity
+        dp = [[float('inf')] * 3 for _ in range(n)]
+        
+        # Base case: the cost of painting the first house with each color
+        for j in range(3):
+            dp[0][j] = cost[0][j]
+        
+        # Fill the dp table
+        for i in range(1, n):
+            for j in range(3):
+                for k in range(3):
+                    if j != k:
+                        dp[i][j] = min(dp[i][j], dp[i-1][k] + cost[i][j])
+        
+        # Find the minimum cost for the first half of the houses
+        min_cost_first_half = [float('inf')] * 3
+        for j in range(3):
+            min_cost_first_half[j] = dp[n//2 - 1][j]
+        
+        # Initialize the dp array for the second half
+        dp2 = [[float('inf')] * 3 for _ in range(n)]
+        
+        # Base case: the cost of painting the last house with each color
+        for j in range(3):
+            dp2[n-1][j] = cost[n-1][j]
+        
+        # Fill the dp table for the second half
+        for i in range(n-2, n//2 - 1, -1):
+            for j in range(3):
+                for k in range(3):
+                    if j != k:
+                        dp2[i][j] = min(dp2[i][j], dp2[i+1][k] + cost[i][j])
+        
+        # Find the minimum cost for the second half of the houses
+        min_cost_second_half = [float('inf')] * 3
+        for j in range(3):
+            min_cost_second_half[j] = dp2[n//2][j]
+        
+        # Calculate the final minimum cost ensuring no two equidistant houses are the same color
+        min_total_cost = float('inf')
+        for j in range(3):
+            for k in range(3):
+                if j != k:
+                    min_total_cost = min(min_total_cost, min_cost_first_half[j] + min_cost_second_half[k])
+        
+        return min_total_cost
+```

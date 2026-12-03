@@ -1,0 +1,26 @@
+```python
+from typing import List
+from math import comb
+
+class Solution:
+    def minMaxSums(self, nums: List[int], k: int) -> int:
+        MOD = 10**9 + 7
+        nums.sort()
+        n = len(nums)
+        
+        max_sum = 0
+        min_sum = 0
+        
+        for i in range(n):
+            if i < k - 1:
+                max_sum = (max_sum + nums[i] * comb(n - i - 1, k - i - 1)) % MOD
+            else:
+                max_sum = (max_sum + nums[i] * comb(i, k - 1)) % MOD
+            
+            if n - i - 1 < k - 1:
+                min_sum = (min_sum + nums[i] * comb(i, k - 1)) % MOD
+            else:
+                min_sum = (min_sum + nums[i] * comb(n - i - 1, k - i - 1)) % MOD
+        
+        return (max_sum + min_sum) % MOD
+```

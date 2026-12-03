@@ -1,0 +1,35 @@
+{
+  "status": "complete",
+  "call": {
+    "code": "class Solution:\n    def maximumOr(self, nums: List[int], k: int) -> int:\n        n = len(nums)\n        left_or = [0] * n\n        right_or = [0] * n\n        \n        # Calculate left_or\n        current_or = 0\n        for i in range(n):\n            left_or[i] = current_or\n            current_or |= nums[i]\n        \n        # Calculate right_or\n        current_or = 0\n        for i in range(n-1, -1, -1):\n            right_or[i] = current_or\n            current_or |= nums[i]\n        \n        # Find the maximum possible value\n        max_or = 0\n        for i in range(n):\n            max_or = max(max_or, left_or[i] | (nums[i] << k) | right_or[i])\n        \n        return max_or",
+    "messages": [
+      {
+        "role": "user",
+        "content": "# Problem: maximum-or\n\nYou are given a 0-indexed integer array nums of length n and an integer k. In an operation, you can choose an element and multiply it by 2.\nReturn the maximum possible value of nums[0] | nums[1] | ... | nums[n - 1] that can be obtained after applying the operation on nums at most k times.\nNote that a | b denotes the bitwise or between two integers a and b.\n \nExample 1:\n\nInput: nums = [12,9], k = 1\nOutput: 30\nExplanation: If we apply the operation to index 1, our new array nums will be equal to [12,18]. Thus, we return the bitwise or of 12 and 18, which is 30.\n\nExample 2:\n\nInput: nums = [8,1,2], k = 2\nOutput: 35\nExplanation: If we apply the operation twice on index 0, we yield a new array of [32,1,2]. Thus, we return 32|1|2 = 35.\n\n \nConstraints:\n\n1 <= nums.length <= 10^5\n1 <= nums[i] <= 10^9\n1 <= k <= 15\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def maximumOr(self, nums: List[int], k: int) -> int:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments."
+      }
+    ],
+    "raw_response": "```python\nclass Solution:\n    def maximumOr(self, nums: List[int], k: int) -> int:\n        n = len(nums)\n        left_or = [0] * n\n        right_or = [0] * n\n        \n        # Calculate left_or\n        current_or = 0\n        for i in range(n):\n            left_or[i] = current_or\n            current_or |= nums[i]\n        \n        # Calculate right_or\n        current_or = 0\n        for i in range(n-1, -1, -1):\n            right_or[i] = current_or\n            current_or |= nums[i]\n        \n        # Find the maximum possible value\n        max_or = 0\n        for i in range(n):\n            max_or = max(max_or, left_or[i] | (nums[i] << k) | right_or[i])\n        \n        return max_or\n```",
+    "model": "qwen2.5-coder:7b-instruct",
+    "requested_model": "qwen2.5-coder:7b-instruct",
+    "usage": {
+      "prompt_tokens": 404,
+      "prompt_tokens_details": {
+        "cached_tokens": 27
+      },
+      "completion_tokens": 187,
+      "total_tokens": 591
+    },
+    "latency_seconds": 11.391528374981135,
+    "cost_usd": null,
+    "cost_basis": "unavailable",
+    "decoding": {
+      "temperature": 0.7,
+      "max_tokens": 4000,
+      "seed": 1238
+    },
+    "finish_reason": "stop",
+    "response_id": "chatcmpl-993-7e400da156f9",
+    "system_fingerprint": "fp_ollama",
+    "provider_response_id": "chatcmpl-993"
+  }
+}

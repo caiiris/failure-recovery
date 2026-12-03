@@ -1,0 +1,33 @@
+```python
+from typing import List
+
+class Solution:
+    def constructProductMatrix(self, grid: List[List[int]]) -> List[List[int]]:
+        MOD = 12345
+        n, m = len(grid), len(grid[0])
+        total_elements = n * m
+        prefix_product = [1] * total_elements
+        suffix_product = [1] * total_elements
+        result = [[1] * m for _ in range(n)]
+        
+        # Calculate prefix products
+        current_prefix = 1
+        for i in range(total_elements):
+            row, col = divmod(i, m)
+            prefix_product[i] = current_prefix
+            current_prefix = (current_prefix * grid[row][col]) % MOD
+        
+        # Calculate suffix products
+        current_suffix = 1
+        for i in range(total_elements - 1, -1, -1):
+            row, col = divmod(i, m)
+            suffix_product[i] = current_suffix
+            current_suffix = (current_suffix * grid[row][col]) % MOD
+        
+        # Calculate result using prefix and suffix products
+        for i in range(total_elements):
+            row, col = divmod(i, m)
+            result[row][col] = (prefix_product[i] * suffix_product[i]) % MOD
+        
+        return result
+```

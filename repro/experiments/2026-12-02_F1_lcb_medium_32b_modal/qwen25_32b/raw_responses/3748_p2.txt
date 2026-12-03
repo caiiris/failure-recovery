@@ -1,0 +1,27 @@
+```python
+from typing import List
+
+class Solution:
+    def sortMatrix(self, grid: List[List[int]]) -> List[List[int]]:
+        n = len(grid)
+        
+        # Sort diagonals in the bottom-left triangle (including the middle diagonal)
+        for d in range(n):
+            diag = []
+            for i in range(n - d):
+                diag.append(grid[i + d][i])
+            diag.sort(reverse=True)
+            for i in range(n - d):
+                grid[i + d][i] = diag[i]
+        
+        # Sort diagonals in the top-right triangle
+        for d in range(1, n):
+            diag = []
+            for i in range(n - d):
+                diag.append(grid[i][i + d])
+            diag.sort()
+            for i in range(n - d):
+                grid[i][i + d] = diag[i]
+        
+        return grid
+```

@@ -1,0 +1,21 @@
+```python
+class Solution:
+    def numberOfSubstrings(self, s: str, k: int) -> int:
+        from collections import Counter
+        
+        def at_least_k_freq_substrings(start, end):
+            if start > end:
+                return 0
+            
+            count = Counter(s[start:end+1])
+            for char in count:
+                if count[char] < k:
+                    left_count = at_least_k_freq_substrings(start, start + count[char] - 1)
+                    right_count = at_least_k_freq_substrings(start + count[char], end)
+                    return left_count + right_count
+            
+            # If all characters in the current substring have frequency >= k
+            return (end - start + 1) * (end - start + 2) // 2
+        
+        return at_least_k_freq_substrings(0, len(s) - 1)
+```

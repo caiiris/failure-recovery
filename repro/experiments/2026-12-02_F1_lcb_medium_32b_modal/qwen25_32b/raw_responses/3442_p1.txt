@@ -1,0 +1,12 @@
+```python
+from typing import List
+
+class Solution:
+    def maxTotalReward(self, rewardValues: List[int]) -> int:
+        rewardValues.sort()
+        total_reward = 0
+        for value in rewardValues:
+            if value > total_reward:
+                total_reward += value
+        return total_reward
+```

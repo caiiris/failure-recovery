@@ -1,0 +1,19 @@
+```python
+class Solution:
+    def minimumSeconds(self, nums: List[int]) -> int:
+        n = len(nums)
+        nums.extend(nums)  # Extend the array to handle circular nature
+        result = float('inf')
+        
+        for num in set(nums):
+            max_distance = 0
+            start = -1
+            for i in range(n * 2):
+                if nums[i] == num:
+                    if start != -1:
+                        max_distance = max(max_distance, (i - start) // 2)
+                    start = i
+            result = min(result, max_distance)
+        
+        return result
+```

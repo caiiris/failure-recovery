@@ -1,0 +1,23 @@
+```python
+from typing import List
+
+class Solution:
+    def validStrings(self, n: int) -> List[str]:
+        if n == 1:
+            return ["0", "1"]
+        
+        def backtrack(current, result):
+            if len(current) == n:
+                result.append(current)
+                return
+            if current[-1] == '0':
+                backtrack(current + '1', result)
+            else:
+                backtrack(current + '0', result)
+                backtrack(current + '1', result)
+        
+        result = []
+        backtrack('0', result)
+        backtrack('1', result)
+        return result
+```

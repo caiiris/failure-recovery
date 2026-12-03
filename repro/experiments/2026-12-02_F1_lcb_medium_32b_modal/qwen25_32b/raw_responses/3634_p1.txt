@@ -1,0 +1,21 @@
+```python
+class Solution:
+    def calculateScore(self, s: str) -> int:
+        mirror = {chr(ord('a') + i): chr(ord('z') - i) for i in range(26)}
+        marked = [False] * len(s)
+        score = 0
+        last_seen = {}
+
+        for i in range(len(s)):
+            if not marked[i]:
+                target = mirror[s[i]]
+                if target in last_seen:
+                    j = last_seen[target]
+                    if not marked[j]:
+                        score += i - j
+                        marked[i] = True
+                        marked[j] = True
+                last_seen[s[i]] = i
+
+        return score
+```

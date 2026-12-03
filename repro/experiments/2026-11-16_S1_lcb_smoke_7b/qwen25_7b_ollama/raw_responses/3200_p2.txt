@@ -1,0 +1,31 @@
+```python
+class Solution:
+    def stringCount(self, n: int) -> int:
+        MOD = 10**9 + 7
+        if n < 4:
+            return 0
+        # dp[i][j][k][l][m] means the number of strings of length i with j 'l's, k 'e's, l 'e's, and m 't's
+        dp = [[[[[0 for _ in range(2)] for _ in range(3)] for _ in range(4)] for _ in range(5)] for _ in range(n + 1)]
+        dp[0][0][0][0][0] = 1
+        for i in range(1, n + 1):
+            for j in range(5):
+                for k in range(4):
+                    for l in range(3):
+                        for m in range(2):
+                            if j < 5:
+                                dp[i][j + 1][k][l][m] += dp[i - 1][j][k][l][m]
+                                dp[i][j + 1][k][l][m] %= MOD
+                            if k < 4:
+                                dp[i][j][k + 1][l][m] += dp[i - 1][j][k][l][m]
+                                dp[i][j][k + 1][l][m] %= MOD
+                            if l < 3:
+                                dp[i][j][k][l + 1][m] += dp[i - 1][j][k][l][m]
+                                dp[i][j][k][l + 1][m] %= MOD
+                            if m < 2:
+                                dp[i][j][k][l][m + 1] += dp[i - 1][j][k][l][m]
+                                dp[i][j][k][l][m + 1] %= MOD
+                            if j >= 1 and k >= 1 and l >= 1 and m >= 1:
+                                dp[i][j][k][l][m] += dp[i - 1][j - 1][k - 1][l - 1][m - 1]
+                                dp[i][j][k][l][m] %= MOD
+        return dp[n][4][3][2][1]
+```

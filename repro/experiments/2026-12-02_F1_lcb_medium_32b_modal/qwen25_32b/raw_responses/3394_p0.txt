@@ -1,0 +1,41 @@
+```python
+class Solution:
+    def minEnd(self, n: int, x: int) -> int:
+        # If x is 0, it's impossible to have a positive integer array with bitwise AND result as 0
+        if x == 0:
+            return 0
+        
+        # Initialize the result with x
+        result = x
+        
+        # We need to ensure that the bitwise AND of all elements is x
+        # This means all bits set in x must be set in all elements of the array
+        # We also need to find the smallest possible last element
+        
+        # Calculate the number of bits in x
+        bits_in_x = x.bit_length()
+        
+        # We need to add n-1 numbers to x such that the AND of all these numbers is x
+        # The smallest such numbers can be constructed by ensuring that each number
+        # has all bits set in x and possibly some additional bits
+        
+        # Start from the highest bit and ensure each bit is set in the result
+        for i in range(bits_in_x):
+            if x & (1 << i):
+                # If the i-th bit is set in x, we need to ensure it is set in the result
+                # We do this by adding numbers that have this bit set
+                # The smallest such number is x itself, but we need to ensure the sequence is increasing
+                # So we add powers of 2 to x to get the next numbers in the sequence
+                
+                # Calculate the number of additional bits needed
+                additional_bits_needed = n - 1
+                
+                # Add the smallest possible numbers with the i-th bit set
+                for j in range(additional_bits_needed):
+                    result |= (1 << (i + j + 1))
+        
+        # The result now contains the minimum possible last element
+        return result
+```
+
+This solution ensures that the bitwise AND of all elements in the array is `x` and finds the minimum possible value of the last element. The approach involves setting the necessary bits in the result to ensure the AND condition is met while constructing the smallest possible sequence.

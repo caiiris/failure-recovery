@@ -1,0 +1,157 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "checkpoint_branch",
+  "task_id": "3562",
+  "split": "train",
+  "seed": 1000238,
+  "problem": {
+    "task_id": "3562",
+    "prompt": "# Problem: maximum-score-of-non-overlapping-intervals\n\nYou are given a 2D integer array intervals, where intervals[i] = [l_i, r_i, weight_i]. Interval i starts at position l_i and ends at r_i, and has a weight of weight_i. You can choose up to 4 non-overlapping intervals. The score of the chosen intervals is defined as the total sum of their weights.\nReturn the lexicographically smallest array of at most 4 indices from intervals with maximum score, representing your choice of non-overlapping intervals.\nTwo intervals are said to be non-overlapping if they do not share any points. In particular, intervals sharing a left or right boundary are considered overlapping.\nAn array a is lexicographically smaller than an array b if in the first position where a and b differ, array a has an element that is less than the corresponding element in b.\nIf the first min(a.length, b.length) elements do not differ, then the shorter array is the lexicographically smaller one.\n \nExample 1:\n\nInput: intervals = [[1,3,2],[4,5,2],[1,5,5],[6,9,3],[6,7,1],[8,9,1]]\nOutput: [2,3]\nExplanation:\nYou can choose the intervals with indices 2, and 3 with respective weights of 5, and 3.\n\nExample 2:\n\nInput: intervals = [[5,8,1],[6,7,7],[4,7,3],[9,10,6],[7,8,2],[11,14,3],[3,5,5]]\nOutput: [1,3,5,6]\nExplanation:\nYou can choose the intervals with indices 1, 3, 5, and 6 with respective weights of 7, 6, 3, and 5.\n\n \nConstraints:\n\n1 <= intevals.length <= 5 * 10^4\nintervals[i].length == 3\nintervals[i] = [l_i, r_i, weight_i]\n1 <= l_i <= r_i <= 10^9\n1 <= weight_i <= 10^9\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def maximumWeight(self, intervals: List[List[int]]) -> List[int]:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.",
+    "entry_point": "maximumWeight",
+    "visible_tests": [
+      "lcb_test('3562', 'public', 0)",
+      "lcb_test('3562', 'public', 1)"
+    ],
+    "split": "train",
+    "benchmark": "livecodebench_leetcode_all_v1-v6_after_2024-11-12",
+    "source": "livecodebench/code_generation_lite@0fe84c3912ea0c4d4a78037083943e8f0c4dd505"
+  },
+  "max_repairs": 1,
+  "requested_model": "qwen2.5-coder:7b-instruct",
+  "decoding": {
+    "temperature": 0.7,
+    "max_tokens": 1500
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "class Solution:\n    def maximumWeight(self, intervals: List[List[int]]) -> List[int]:\n        intervals.sort(key=lambda x: (-x[2], x[0], x[1]))  # Sort by weight (desc), start (asc), end (asc)\n        n = len(intervals)\n        dp = [[0] * 5 for _ in range(n + 1)]\n        prev = [-1] * n\n        for i in range(1, n + 1):\n            dp[i][0], prev[i-1] = dp[i-1][0], -1\n            for j in range(1, 5):\n                if prev[i-1] == -1 or intervals[i-1][0] > intervals[prev[i-1]][1]:\n                    dp[i][j] = dp[i-1][j-1] + intervals[i-1][2]\n                    prev[i-1] = i - 1\n                else:\n                    dp[i][j] = dp[i-1][j]\n        ans = []\n        j = 4\n        for i in range(n, 0, -1):\n            if j > 0 and dp[i][j] != dp[i-1][j]:\n                ans.append(i-1)\n                j -= 1\n        ans.reverse()\n        return ans",
+      "code_sha256": "5b41692d94f37ba1ff85fe4061011e30e6aff5bd8d4b7cef1e4dacd9a48df205",
+      "parent_version": null,
+      "parent_code_sha256": "5b41692d94f37ba1ff85fe4061011e30e6aff5bd8d4b7cef1e4dacd9a48df205",
+      "action": "restore_checkpoint",
+      "seed": null,
+      "call": null,
+      "repair_context": null,
+      "visible_result": {
+        "passed": false,
+        "status": "completed",
+        "feedback": "Passed 0/2 public tests. First failing test:\ninput:\n[[1, 3, 2], [4, 5, 2], [1, 5, 5], [6, 9, 3], [6, 7, 1], [8, 9, 1]]\nexpected: [2, 3]\ngot: []",
+        "candidate_error_type": "LCBTestFailure",
+        "n_passed": 0,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.1324138748459518
+      }
+    },
+    {
+      "version": 1,
+      "code": "class Solution:\n    def maximumWeight(self, intervals: List[List[int]]) -> List[int]:\n        intervals.sort(key=lambda x: (-x[2], x[0], x[1]))  # Sort by weight (desc), start (asc), end (asc)\n        n = len(intervals)\n        dp = [[0] * 5 for _ in range(n + 1)]\n        prev = [-1] * n\n        for i in range(1, n + 1):\n            dp[i][0], prev[i-1] = dp[i-1][0], -1\n            for j in range(1, 5):\n                if prev[i-1] == -1 or intervals[i-1][0] > intervals[prev[i-1]][1]:\n                    dp[i][j] = dp[i-1][j-1] + intervals[i-1][2]\n                    prev[i-1] = i - 1\n                else:\n                    dp[i][j] = dp[i-1][j]\n        ans = []\n        j = 4\n        for i in range(n, 0, -1):\n            if j > 0 and dp[i][j] != dp[i-1][j]:\n                ans.append(i-1)\n                j -= 1\n        ans.reverse()\n        return ans",
+      "code_sha256": "5b41692d94f37ba1ff85fe4061011e30e6aff5bd8d4b7cef1e4dacd9a48df205",
+      "parent_version": 0,
+      "parent_code_sha256": "5b41692d94f37ba1ff85fe4061011e30e6aff5bd8d4b7cef1e4dacd9a48df205",
+      "action": "debug",
+      "seed": 1000239,
+      "call": {
+        "code": "class Solution:\n    def maximumWeight(self, intervals: List[List[int]]) -> List[int]:\n        intervals.sort(key=lambda x: (-x[2], x[0], x[1]))  # Sort by weight (desc), start (asc), end (asc)\n        n = len(intervals)\n        dp = [[0] * 5 for _ in range(n + 1)]\n        prev = [-1] * n\n        for i in range(1, n + 1):\n            dp[i][0], prev[i-1] = dp[i-1][0], -1\n            for j in range(1, 5):\n                if prev[i-1] == -1 or intervals[i-1][0] > intervals[prev[i-1]][1]:\n                    dp[i][j] = dp[i-1][j-1] + intervals[i-1][2]\n                    prev[i-1] = i - 1\n                else:\n                    dp[i][j] = dp[i-1][j]\n        ans = []\n        j = 4\n        for i in range(n, 0, -1):\n            if j > 0 and dp[i][j] != dp[i-1][j]:\n                ans.append(i-1)\n                j -= 1\n        ans.reverse()\n        return ans",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Your previous attempt at this programming problem failed the public example tests.\n\n## Problem\n# Problem: maximum-score-of-non-overlapping-intervals\n\nYou are given a 2D integer array intervals, where intervals[i] = [l_i, r_i, weight_i]. Interval i starts at position l_i and ends at r_i, and has a weight of weight_i. You can choose up to 4 non-overlapping intervals. The score of the chosen intervals is defined as the total sum of their weights.\nReturn the lexicographically smallest array of at most 4 indices from intervals with maximum score, representing your choice of non-overlapping intervals.\nTwo intervals are said to be non-overlapping if they do not share any points. In particular, intervals sharing a left or right boundary are considered overlapping.\nAn array a is lexicographically smaller than an array b if in the first position where a and b differ, array a has an element that is less than the corresponding element in b.\nIf the first min(a.length, b.length) elements do not differ, then the shorter array is the lexicographically smaller one.\n \nExample 1:\n\nInput: intervals = [[1,3,2],[4,5,2],[1,5,5],[6,9,3],[6,7,1],[8,9,1]]\nOutput: [2,3]\nExplanation:\nYou can choose the intervals with indices 2, and 3 with respective weights of 5, and 3.\n\nExample 2:\n\nInput: intervals = [[5,8,1],[6,7,7],[4,7,3],[9,10,6],[7,8,2],[11,14,3],[3,5,5]]\nOutput: [1,3,5,6]\nExplanation:\nYou can choose the intervals with indices 1, 3, 5, and 6 with respective weights of 7, 6, 3, and 5.\n\n \nConstraints:\n\n1 <= intevals.length <= 5 * 10^4\nintervals[i].length == 3\nintervals[i] = [l_i, r_i, weight_i]\n1 <= l_i <= r_i <= 10^9\n1 <= weight_i <= 10^9\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def maximumWeight(self, intervals: List[List[int]]) -> List[int]:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.\n\n## Your previous code\n```python\nclass Solution:\n    def maximumWeight(self, intervals: List[List[int]]) -> List[int]:\n        intervals.sort(key=lambda x: (-x[2], x[0], x[1]))  # Sort by weight (desc), start (asc), end (asc)\n        n = len(intervals)\n        dp = [[0] * 5 for _ in range(n + 1)]\n        prev = [-1] * n\n        for i in range(1, n + 1):\n            dp[i][0], prev[i-1] = dp[i-1][0], -1\n            for j in range(1, 5):\n                if prev[i-1] == -1 or intervals[i-1][0] > intervals[prev[i-1]][1]:\n                    dp[i][j] = dp[i-1][j-1] + intervals[i-1][2]\n                    prev[i-1] = i - 1\n                else:\n                    dp[i][j] = dp[i-1][j]\n        ans = []\n        j = 4\n        for i in range(n, 0, -1):\n            if j > 0 and dp[i][j] != dp[i-1][j]:\n                ans.append(i-1)\n                j -= 1\n        ans.reverse()\n        return ans\n```\n\n## Test feedback\nPassed 0/2 public tests. First failing test:\ninput:\n[[1, 3, 2], [4, 5, 2], [1, 5, 5], [6, 9, 3], [6, 7, 1], [8, 9, 1]]\nexpected: [2, 3]\ngot: []\n\nFix the code. Output ONLY a complete `class Solution:` definition in a single ```python``` code block, with the method exactly as declared in the starter code."
+          }
+        ],
+        "raw_response": "```python\nclass Solution:\n    def maximumWeight(self, intervals: List[List[int]]) -> List[int]:\n        intervals.sort(key=lambda x: (-x[2], x[0], x[1]))  # Sort by weight (desc), start (asc), end (asc)\n        n = len(intervals)\n        dp = [[0] * 5 for _ in range(n + 1)]\n        prev = [-1] * n\n        for i in range(1, n + 1):\n            dp[i][0], prev[i-1] = dp[i-1][0], -1\n            for j in range(1, 5):\n                if prev[i-1] == -1 or intervals[i-1][0] > intervals[prev[i-1]][1]:\n                    dp[i][j] = dp[i-1][j-1] + intervals[i-1][2]\n                    prev[i-1] = i - 1\n                else:\n                    dp[i][j] = dp[i-1][j]\n        ans = []\n        j = 4\n        for i in range(n, 0, -1):\n            if j > 0 and dp[i][j] != dp[i-1][j]:\n                ans.append(i-1)\n                j -= 1\n        ans.reverse()\n        return ans\n```",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 1011,
+          "prompt_tokens_details": {
+            "cached_tokens": 1010
+          },
+          "completion_tokens": 285,
+          "total_tokens": 1296
+        },
+        "latency_seconds": 18.787575291935354,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.7,
+          "max_tokens": 1500,
+          "seed": 1000239
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-31-72c99660c99e",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-31"
+      },
+      "repair_context": "standard",
+      "visible_result": {
+        "passed": false,
+        "status": "completed",
+        "feedback": "Passed 0/2 public tests. First failing test:\ninput:\n[[1, 3, 2], [4, 5, 2], [1, 5, 5], [6, 9, 3], [6, 7, 1], [8, 9, 1]]\nexpected: [2, 3]\ngot: []",
+        "candidate_error_type": "LCBTestFailure",
+        "n_passed": 0,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.22049533296376467
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "restore_checkpoint",
+      "version": 0,
+      "status": "completed",
+      "parent": {
+        "trajectory": "trajectory000/trajectory.json",
+        "task_id": "3562",
+        "version": 0,
+        "code_sha256": "5b41692d94f37ba1ff85fe4061011e30e6aff5bd8d4b7cef1e4dacd9a48df205"
+      }
+    },
+    {
+      "action": "debug",
+      "parent_version": 0,
+      "parent_code_sha256": "5b41692d94f37ba1ff85fe4061011e30e6aff5bd8d4b7cef1e4dacd9a48df205",
+      "seed": 1000239,
+      "repair_context": "standard",
+      "status": "completed",
+      "version": 1
+    },
+    {
+      "action": "test",
+      "version": 1,
+      "status": "completed",
+      "observation": {
+        "passed": false,
+        "status": "completed",
+        "feedback": "Passed 0/2 public tests. First failing test:\ninput:\n[[1, 3, 2], [4, 5, 2], [1, 5, 5], [6, 9, 3], [6, 7, 1], [8, 9, 1]]\nexpected: [2, 3]\ngot: []",
+        "candidate_error_type": "LCBTestFailure",
+        "n_passed": 0,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.22049533296376467
+      }
+    }
+  ],
+  "parent_checkpoint": {
+    "trajectory": "trajectory000/trajectory.json",
+    "task_id": "3562",
+    "version": 0,
+    "code_sha256": "5b41692d94f37ba1ff85fe4061011e30e6aff5bd8d4b7cef1e4dacd9a48df205"
+  },
+  "calibration_probe": false,
+  "final_version": 1,
+  "stop_reason": "repair_limit"
+}

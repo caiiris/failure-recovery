@@ -1,0 +1,18 @@
+```python
+class Solution:
+    def numberOfSubsequences(self, nums: List[int]) -> int:
+        MOD = 10**9 + 7
+        n = len(nums)
+        count = [0] * 1001
+        result = 0
+        
+        for i in range(n):
+            for j in range(1, 1001):
+                if nums[i] * j > 1000:
+                    break
+                result = (result + count[nums[i] * j]) % MOD
+            for j in range(1000, 0, -1):
+                count[j] = (count[j] * 2 + (j == nums[i])) % MOD
+        
+        return result
+```

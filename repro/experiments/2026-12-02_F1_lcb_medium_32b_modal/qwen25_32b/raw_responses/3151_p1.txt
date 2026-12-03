@@ -1,0 +1,22 @@
+```python
+from typing import List
+
+class Solution:
+    def minProcessingTime(self, processorTime: List[int], tasks: List[int]) -> int:
+        # Sort processor times in ascending order
+        processorTime.sort()
+        # Sort tasks in descending order
+        tasks.sort(reverse=True)
+        
+        # Initialize the maximum time taken to complete all tasks
+        max_time = 0
+        
+        # Assign the longest tasks to the earliest available processors
+        for i in range(len(processorTime)):
+            # Calculate the time taken for the current processor to complete its tasks
+            time_taken = processorTime[i] + tasks[i * 4]
+            # Update the maximum time taken
+            max_time = max(max_time, time_taken)
+        
+        return max_time
+```

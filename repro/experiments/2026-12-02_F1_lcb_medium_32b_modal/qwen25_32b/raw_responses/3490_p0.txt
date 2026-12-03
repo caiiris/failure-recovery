@@ -1,0 +1,41 @@
+```python
+from typing import List
+
+class Solution:
+    def maximumLength(self, nums: List[int]) -> int:
+        if not nums:
+            return 0
+        
+        # Initialize counters for the two possible parities
+        even_sum_count = 0
+        odd_sum_count = 0
+        
+        # Determine the parity of the first pair
+        current_parity = None
+        
+        for i in range(1, len(nums)):
+            if current_parity is None:
+                # Set the initial parity based on the first valid pair found
+                if (nums[i-1] + nums[i]) % 2 == 0:
+                    current_parity = 0
+                    even_sum_count = 2
+                else:
+                    current_parity = 1
+                    odd_sum_count = 2
+            else:
+                if (nums[i-1] + nums[i]) % 2 == current_parity:
+                    if current_parity == 0:
+                        even_sum_count += 1
+                    else:
+                        odd_sum_count += 1
+                else:
+                    # Reset the current parity to the new one
+                    current_parity = (nums[i-1] + nums[i]) % 2
+                    if current_parity == 0:
+                        even_sum_count = 2
+                    else:
+                        odd_sum_count = 2
+        
+        # If no valid subsequence was found, return 1 (a single element)
+        return max(even_sum_count, odd_sum_count, 1)
+```

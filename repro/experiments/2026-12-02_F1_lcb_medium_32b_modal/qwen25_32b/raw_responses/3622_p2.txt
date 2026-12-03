@@ -1,0 +1,22 @@
+```python
+from typing import List
+
+class Solution:
+    def maxFrequency(self, nums: List[int], k: int, numOperations: int) -> int:
+        nums.sort()
+        left = 0
+        total_operations = 0
+        max_frequency = 0
+        
+        for right in range(len(nums)):
+            target = nums[right]
+            total_operations += (right - left) * (target - nums[right - 1]) if right > 0 else 0
+            
+            while total_operations > numOperations:
+                total_operations -= (target - nums[left])
+                left += 1
+            
+            max_frequency = max(max_frequency, right - left + 1)
+        
+        return max_frequency
+```

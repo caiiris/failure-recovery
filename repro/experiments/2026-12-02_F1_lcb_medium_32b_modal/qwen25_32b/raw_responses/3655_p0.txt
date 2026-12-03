@@ -1,0 +1,45 @@
+```python
+class Solution:
+    def minOperations(self, n: int, m: int) -> int:
+        def is_prime(x):
+            if x < 2:
+                return False
+            for i in range(2, int(x**0.5) + 1):
+                if x % i == 0:
+                    return False
+            return True
+
+        def get_neighbors(num):
+            num_str = list(str(num))
+            neighbors = set()
+            for i in range(len(num_str)):
+                d = int(num_str[i])
+                if d < 9:
+                    new_num = num_str[:]
+                    new_num[i] = str(d + 1)
+                    neighbors.add(int(''.join(new_num)))
+                if d > 0:
+                    new_num = num_str[:]
+                    new_num[i] = str(d - 1)
+                    neighbors.add(int(''.join(new_num)))
+            return neighbors
+
+        if is_prime(n) or is_prime(m):
+            return -1
+
+        from collections import deque
+
+        queue = deque([(n, 0)])
+        visited = set([n])
+
+        while queue:
+            current, cost = queue.popleft()
+            if current == m:
+                return cost
+            for neighbor in get_neighbors(current):
+                if neighbor not in visited and not is_prime(neighbor):
+                    visited.add(neighbor)
+                    queue.append((neighbor, cost + neighbor))
+
+        return -1
+```

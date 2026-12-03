@@ -1,0 +1,25 @@
+```python
+from sortedcontainers import SortedList
+from typing import List
+
+class Solution:
+    def minAbsoluteDifference(self, nums: List[int], x: int) -> int:
+        n = len(nums)
+        sl = SortedList()
+        min_diff = float('inf')
+        
+        for i in range(x, n):
+            sl.add(nums[i - x])
+            # Find the position to insert nums[i] in the sorted list
+            pos = sl.bisect_left(nums[i])
+            
+            # Check the closest smaller element
+            if pos > 0:
+                min_diff = min(min_diff, nums[i] - sl[pos - 1])
+            
+            # Check the closest larger element
+            if pos < len(sl):
+                min_diff = min(min_diff, sl[pos] - nums[i])
+        
+        return min_diff
+```

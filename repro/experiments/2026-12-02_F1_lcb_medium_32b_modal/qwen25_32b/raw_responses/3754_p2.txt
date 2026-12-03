@@ -1,0 +1,49 @@
+```python
+class Solution:
+    def maxDistance(self, s: str, k: int) -> int:
+        # Count the number of each type of move
+        count = {'N': 0, 'S': 0, 'E': 0, 'W': 0}
+        for move in s:
+            count[move] += 1
+        
+        # Calculate the initial net moves in x and y directions
+        net_x = abs(count['E'] - count['W'])
+        net_y = abs(count['N'] - count['S'])
+        
+        # Calculate the total Manhattan distance without changes
+        initial_distance = net_x + net_y
+        
+        # If we can change all moves, we can go as far as 2 * min(len(s), k) in one direction
+        if k >= len(s):
+            return 2 * len(s)
+        
+        # Try to maximize the distance by changing up to k moves
+        # We can increase the distance by changing 'N' to 'E' or 'W', 'S' to 'E' or 'W'
+        # or 'E' to 'N' or 'S', 'W' to 'N' or 'S'
+        max_distance = initial_distance
+        
+        # Consider changing 'N' to 'E' or 'W'
+        if count['N'] > 0:
+            max_distance = max(max_distance, initial_distance + 2 * min(count['N'], k))
+        
+        # Consider changing 'S' to 'E' or 'W'
+        if count['S'] > 0:
+            max_distance = max(max_distance, initial_distance + 2 * min(count['S'], k))
+        
+        # Consider changing 'E' to 'N' or 'S'
+        if count['E'] > 0:
+            max_distance = max(max_distance, initial_distance + 2 * min(count['E'], k))
+        
+        # Consider changing 'W' to 'N' or 'S'
+        if count['W'] > 0:
+            max_distance = max(max_distance, initial_distance + 2 * min(count['W'], k))
+        
+        # Consider changing pairs of opposite directions
+        # Change 'N' to 'E' and 'S' to 'W' or vice versa
+        max_distance = max(max_distance, initial_distance + 2 * min(count['N'], count['S'], k // 2) * 2)
+        
+        # Change 'E' to 'N' and 'W' to 'S' or vice versa
+        max_distance = max(max_distance, initial_distance + 2 * min(count['E'], count['W'], k // 2) * 2)
+        
+        return max_distance
+```

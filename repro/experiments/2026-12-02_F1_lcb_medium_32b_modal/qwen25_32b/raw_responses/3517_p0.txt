@@ -1,0 +1,36 @@
+```python
+from typing import List
+import heapq
+
+class Solution:
+    def shortestDistanceAfterQueries(self, n: int, queries: List[List[int]]) -> List[int]:
+        # Initialize the graph with the default roads
+        graph = {i: [] for i in range(n)}
+        for i in range(n - 1):
+            graph[i].append((i + 1, 1))
+        
+        # Function to compute the shortest path from 0 to n-1 using Dijkstra's algorithm
+        def dijkstra():
+            dist = [float('inf')] * n
+            dist[0] = 0
+            pq = [(0, 0)]  # (distance, node)
+            
+            while pq:
+                current_dist, u = heapq.heappop(pq)
+                if current_dist > dist[u]:
+                    continue
+                for v, weight in graph[u]:
+                    distance = current_dist + weight
+                    if distance < dist[v]:
+                        dist[v] = distance
+                        heapq.heappush(pq, (distance, v))
+            
+            return dist[n - 1]
+        
+        result = []
+        for u, v in queries:
+            graph[u].append((v, 1))
+            result.append(dijkstra())
+        
+        return result
+```

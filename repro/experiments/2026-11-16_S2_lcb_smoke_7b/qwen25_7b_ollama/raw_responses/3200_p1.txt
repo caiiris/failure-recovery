@@ -1,0 +1,29 @@
+```python
+class Solution:
+    def stringCount(self, n: int) -> int:
+        MOD = 10**9 + 7
+        if n < 4:
+            return 0
+        
+        # dp[i][j][k][l][m] means the number of good strings of length i with j 'l's, k 'e's, l 't's, and m 's's
+        dp = [[[[[0]*2 for _ in range(3)] for _ in range(3)] for _ in range(3)] for _ in range(n+1)]
+        dp[0][0][0][0][0] = 1
+        
+        for i in range(n):
+            for j in range(3):
+                for k in range(3):
+                    for l in range(3):
+                        for m in range(2):
+                            if j < 1:
+                                dp[i+1][j+1][k][l][m] = (dp[i+1][j+1][k][l][m] + dp[i][j][k][l][m]) % MOD
+                            if k < 2:
+                                dp[i+1][j][k+1][l][m] = (dp[i+1][j][k+1][l][m] + dp[i][j][k][l][m]) % MOD
+                            if l < 2:
+                                dp[i+1][j][k][l+1][m] = (dp[i+1][j][k][l+1][m] + dp[i][j][k][l][m]) % MOD
+                            if m < 1:
+                                dp[i+1][j][k][l][m+1] = (dp[i+1][j][k][l][m+1] + dp[i][j][k][l][m]) % MOD
+                            if j >= 1 and k >= 2 and l >= 2 and m >= 1:
+                                dp[i+1][j-1][k-2][l-2][m-1] = (dp[i+1][j-1][k-2][l-2][m-1] + dp[i][j][k][l][m]) % MOD
+        
+        return dp[n][0][0][0][0]
+```

@@ -1,0 +1,37 @@
+```python
+class Solution:
+    def maxDistance(self, s: str, k: int) -> int:
+        # Count the number of each direction
+        count = {'N': 0, 'S': 0, 'E': 0, 'W': 0}
+        for char in s:
+            count[char] += 1
+        
+        # Calculate the net movement in x and y directions
+        net_x = abs(count['E'] - count['W'])
+        net_y = abs(count['N'] - count['S'])
+        
+        # Total unused changes
+        remaining_changes = k
+        
+        # If we have more changes than needed to balance out x and y, we can maximize one direction fully
+        if remaining_changes >= net_x + net_y:
+            return len(s) - min(net_x, net_y)
+        
+        # Otherwise, use the changes to balance out x and y as much as possible
+        if remaining_changes >= net_x:
+            remaining_changes -= net_x
+            net_x = 0
+        else:
+            net_x -= remaining_changes
+            remaining_changes = 0
+        
+        if remaining_changes >= net_y:
+            remaining_changes -= net_y
+            net_y = 0
+        else:
+            net_y -= remaining_changes
+            remaining_changes = 0
+        
+        # The remaining changes can be used to increase the distance further
+        return len(s) - net_x - net_y
+```

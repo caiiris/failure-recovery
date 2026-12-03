@@ -1,0 +1,23 @@
+```python
+class Solution:
+    def minimumBeautifulSubstrings(self, s: str) -> int:
+        def is_beautiful(num):
+            if num == '0':
+                return False
+            return int(num, 2) in {1, 5, 25, 125, 625, 3125, 15625}
+        
+        @cache
+        def dp(i):
+            if i == len(s):
+                return 0
+            if s[i] == '0':
+                return float('inf')
+            ans = float('inf')
+            for j in range(i, len(s)):
+                if is_beautiful(s[i:j+1]):
+                    ans = min(ans, dp(j+1) + 1)
+            return ans
+        
+        result = dp(0)
+        return result if result != float('inf') else -1
+```

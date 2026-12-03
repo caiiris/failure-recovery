@@ -1,0 +1,23 @@
+```python
+class Solution:
+    def answerString(self, word: str, numFriends: int) -> str:
+        # To maximize the lexicographical order, we should try to keep the largest possible characters
+        # towards the beginning of the string. The strategy is to split the string in such a way that
+        # the first part is as large as possible while ensuring we can still split the remaining part
+        # into numFriends - 1 non-empty parts.
+        
+        # If numFriends is equal to the length of the word, the only possible split is individual characters.
+        if numFriends == len(word):
+            return word[-1]
+        
+        # Try to find the largest possible prefix that can be the answer
+        for i in range(len(word) - numFriends + 1):
+            current_prefix = word[i:]
+            # Check if the remaining part can be split into numFriends - 1 non-empty parts
+            if len(current_prefix) >= numFriends - 1:
+                # If so, this could be our answer, but we need to ensure it's the largest
+                return current_prefix
+        
+        # Fallback, should not reach here due to logic above
+        return word[-1]
+```

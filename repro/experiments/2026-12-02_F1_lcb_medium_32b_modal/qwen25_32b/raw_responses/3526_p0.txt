@@ -1,0 +1,30 @@
+```python
+from typing import List
+
+class Solution:
+    def minFlips(self, grid: List[List[int]]) -> int:
+        m, n = len(grid), len(grid[0])
+        
+        def flips_to_palindrome(row_or_col):
+            flips = 0
+            for i in range(len(row_or_col) // 2):
+                if row_or_col[i] != row_or_col[-i - 1]:
+                    flips += 1
+            return flips
+        
+        # Calculate the cost to make all rows palindromic
+        min_row_flips = float('inf')
+        for r in range(m):
+            original_row = grid[r]
+            flipped_row = [1 - x for x in original_row[::-1]]
+            min_row_flips = min(min_row_flips, flips_to_palindrome(original_row), flips_to_palindrome(flipped_row))
+        
+        # Calculate the cost to make all columns palindromic
+        min_col_flips = float('inf')
+        for c in range(n):
+            col = [grid[r][c] for r in range(m)]
+            flipped_col = [1 - x for x in col[::-1]]
+            min_col_flips = min(min_col_flips, flips_to_palindrome(col), flips_to_palindrome(flipped_col))
+        
+        return min(min_row_flips, min_col_flips)
+```

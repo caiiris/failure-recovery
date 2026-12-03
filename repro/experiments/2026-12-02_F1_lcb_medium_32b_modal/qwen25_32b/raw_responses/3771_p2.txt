@@ -1,0 +1,36 @@
+```python
+class Solution:
+    def maxSubstringLength(self, s: str, k: int) -> bool:
+        from collections import Counter
+        
+        # Count the frequency of each character in the string
+        char_count = Counter(s)
+        
+        # Find all special substrings
+        special_substrings = []
+        n = len(s)
+        
+        i = 0
+        while i < n:
+            # If the character appears more than once, skip it
+            if char_count[s[i]] > 1:
+                i += 1
+                continue
+            
+            # Start of a potential special substring
+            start = i
+            j = i
+            # Expand the substring while all characters are unique and appear only once in s
+            while j < n and char_count[s[j]] == 1:
+                j += 1
+            
+            # Add the special substring to the list
+            if start < j:
+                special_substrings.append((start, j))
+            
+            # Move i to the end of the current special substring
+            i = j
+        
+        # Check if we can find at least k disjoint special substrings
+        return len(special_substrings) >= k
+```

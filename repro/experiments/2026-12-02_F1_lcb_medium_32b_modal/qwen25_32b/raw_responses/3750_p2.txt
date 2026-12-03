@@ -1,0 +1,43 @@
+```python
+from typing import List
+
+class Solution:
+    def solveQueries(self, nums: List[int], queries: List[int]) -> List[int]:
+        from collections import defaultdict
+        
+        # Dictionary to store the indices of each number in nums
+        index_map = defaultdict(list)
+        
+        # Populate the dictionary with indices
+        for i, num in enumerate(nums):
+            index_map[num].append(i)
+        
+        n = len(nums)
+        result = []
+        
+        for q in queries:
+            target = nums[q]
+            indices = index_map[target]
+            
+            if len(indices) < 2:
+                result.append(-1)
+            else:
+                # Find the position of the current query index in the list of indices
+                pos = bisect.bisect_left(indices, q)
+                
+                # Calculate distances to the nearest previous and next occurrences
+                if pos == 0:
+                    prev_distance = n + indices[pos] - indices[-1]
+                    next_distance = indices[pos + 1] - indices[pos]
+                elif pos == len(indices) - 1:
+                    prev_distance = indices[pos] - indices[pos - 1]
+                    next_distance = n + indices[0] - indices[pos]
+                else:
+                    prev_distance = indices[pos] - indices[pos - 1]
+                    next_distance = indices[pos + 1] - indices[pos]
+                
+                # The minimum distance is the answer for this query
+                result.append(min(prev_distance, next_distance))
+        
+        return result
+```

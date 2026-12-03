@@ -1,0 +1,36 @@
+```python
+from typing import List
+
+class Solution:
+    def maximumAmount(self, coins: List[List[int]]) -> int:
+        m, n = len(coins), len(coins[0])
+        # dp[i][j][k] means the maximum coins the robot can have at cell (i, j) with k neutralizations left
+        dp = [[[float('-inf')] * 3 for _ in range(n)] for _ in range(m)]
+        
+        # Initialize starting point
+        dp[0][0][2] = coins[0][0]
+        
+        for i in range(m):
+            for j in range(n):
+                for k in range(3):
+                    if dp[i][j][k] == float('-inf'):
+                        continue
+                    # Move right
+                    if j + 1 < n:
+                        if coins[i][j + 1] >= 0:
+                            dp[i][j + 1][k] = max(dp[i][j + 1][k], dp[i][j][k] + coins[i][j + 1])
+                        else:
+                            if k > 0:
+                                dp[i][j + 1][k - 1] = max(dp[i][j + 1][k - 1], dp[i][j][k] - coins[i][j + 1])
+                            dp[i][j + 1][k] = max(dp[i][j + 1][k], dp[i][j][k] + coins[i][j + 1])
+                    # Move down
+                    if i + 1 < m:
+                        if coins[i + 1][j] >= 0:
+                            dp[i + 1][j][k] = max(dp[i + 1][j][k], dp[i][j][k] + coins[i + 1][j])
+                        else:
+                            if k > 0:
+                                dp[i + 1][j][k - 1] = max(dp[i + 1][j][k - 1], dp[i][j][k] - coins[i + 1][j])
+                            dp[i + 1][j][k] = max(dp[i + 1][j][k], dp[i][j][k] + coins[i + 1][j])
+        
+        return max(dp[m - 1][n - 1])
+```

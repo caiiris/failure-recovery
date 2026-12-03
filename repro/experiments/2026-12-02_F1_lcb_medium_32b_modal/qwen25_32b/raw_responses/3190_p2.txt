@@ -1,0 +1,35 @@
+```python
+from typing import List
+
+class Solution:
+    def minOperations(self, nums1: List[int], nums2: List[int]) -> int:
+        n = len(nums1)
+        max1 = max(nums1)
+        max2 = max(nums2)
+        
+        # Check if it's possible to make nums1[n-1] = max1 and nums2[n-1] = max2
+        if (nums1[n-1] != max1 and nums2[n-1] != max1) or (nums1[n-1] != max2 and nums2[n-1] != max2):
+            return -1
+        
+        # Function to calculate the number of swaps needed if we don't swap the last elements
+        def calculate_swaps(a, b, max_a, max_b):
+            swaps = 0
+            for i in range(n-1):
+                if a[i] > max_a or b[i] > max_b:
+                    if a[i] <= max_b and b[i] <= max_a:
+                        swaps += 1
+                    else:
+                        return float('inf')
+            return swaps
+        
+        # Calculate the minimum swaps needed considering both cases: swapping and not swapping the last elements
+        swaps_no_swap = calculate_swaps(nums1, nums2, max1, max2)
+        if nums1[n-1] == max1 and nums2[n-1] == max2:
+            swaps_swap = float('inf')
+        else:
+            nums1[n-1], nums2[n-1] = nums2[n-1], nums1[n-1]
+            swaps_swap = 1 + calculate_swaps(nums1, nums2, max1, max2)
+        
+        result = min(swaps_no_swap, swaps_swap)
+        return result if result != float('inf') else -1
+```

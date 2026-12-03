@@ -1,0 +1,24 @@
+```python
+from typing import List
+
+class Solution:
+    def countWays(self, nums: List[int]) -> int:
+        nums.sort()
+        n = len(nums)
+        ways = 0
+        
+        # Check for the case where no students are selected
+        if nums[0] > 0:
+            ways += 1
+        
+        # Check for the case where all students are selected
+        if nums[-1] < n:
+            ways += 1
+        
+        # Check for the case where k students are selected (1 <= k < n)
+        for k in range(1, n):
+            if nums[k-1] < k < nums[k]:
+                ways += 1
+        
+        return ways
+```

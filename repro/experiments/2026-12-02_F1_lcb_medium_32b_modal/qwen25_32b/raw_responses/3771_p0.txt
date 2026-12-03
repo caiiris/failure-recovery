@@ -1,0 +1,32 @@
+```python
+class Solution:
+    def maxSubstringLength(self, s: str, k: int) -> bool:
+        from collections import defaultdict
+        
+        # Find the first and last occurrence of each character
+        first_occurrence = {}
+        last_occurrence = {}
+        
+        for i, char in enumerate(s):
+            if char not in first_occurrence:
+                first_occurrence[char] = i
+            last_occurrence[char] = i
+        
+        # Create intervals for each character
+        intervals = [(first_occurrence[char], last_occurrence[char]) for char in first_occurrence]
+        
+        # Sort intervals by their starting point
+        intervals.sort()
+        
+        # Use a greedy approach to select non-overlapping intervals
+        selected_intervals = []
+        end_of_last_selected = -1
+        
+        for start, end in intervals:
+            if start > end_of_last_selected:
+                selected_intervals.append((start, end))
+                end_of_last_selected = end
+        
+        # Check if we have at least k disjoint special substrings
+        return len(selected_intervals) >= k
+```

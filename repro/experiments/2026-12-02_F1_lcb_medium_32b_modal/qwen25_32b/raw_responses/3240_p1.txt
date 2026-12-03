@@ -1,0 +1,27 @@
+```python
+class Solution:
+    def findMaximumNumber(self, k: int, x: int) -> int:
+        def count_set_bits_up_to(n: int, position: int) -> int:
+            count = 0
+            power_of_two = 1 << position
+            full_groups = n // (power_of_two * 2)
+            count += full_groups * power_of_two
+            remainder = n % (power_of_two * 2)
+            count += min(remainder - power_of_two + 1, power_of_two) if remainder >= power_of_two else 0
+            return count
+
+        def total_price_up_to(n: int) -> int:
+            total = 0
+            for i in range(x - 1, 60, x):  # 60 is sufficient because 2^60 > 10^15
+                total += count_set_bits_up_to(n, i)
+            return total
+
+        left, right = 1, 10**15
+        while left < right:
+            mid = (left + right + 1) // 2
+            if total_price_up_to(mid) <= k:
+                left = mid
+            else:
+                right = mid - 1
+        return left
+```

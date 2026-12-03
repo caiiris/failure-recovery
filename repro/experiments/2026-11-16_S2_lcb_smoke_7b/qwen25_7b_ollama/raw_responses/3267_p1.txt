@@ -1,0 +1,30 @@
+```python
+class Solution:
+    def maximumLength(self, s: str) -> int:
+        from collections import defaultdict
+        
+        n = len(s)
+        lengths = defaultdict(list)
+        
+        # Iterate through the string and record the lengths of consecutive characters
+        i = 0
+        while i < n:
+            start = i
+            while i < n and s[i] == s[start]:
+                i += 1
+            lengths[s[start]].append(i - start)
+        
+        max_length = -1
+        
+        # Check each character's lengths to find the longest special substring that occurs at least thrice
+        for char, length_list in lengths.items():
+            length_list.sort(reverse=True)
+            if len(length_list) >= 3:
+                max_length = max(max_length, length_list[2])
+            elif len(length_list) == 2:
+                max_length = max(max_length, length_list[1] - 1)
+            elif len(length_list) == 1:
+                max_length = max(max_length, length_list[0] - 2)
+        
+        return max_length
+```

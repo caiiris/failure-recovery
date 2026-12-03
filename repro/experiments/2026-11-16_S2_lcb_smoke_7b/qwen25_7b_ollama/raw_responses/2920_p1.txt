@@ -1,0 +1,16 @@
+```python
+class Solution:
+    def minimumSeconds(self, nums: List[int]) -> int:
+        n = len(nums)
+        nums.extend(nums)  # Extend the array to handle circular nature
+        max_time = 0
+        last_seen = {}
+        
+        for i, num in enumerate(nums):
+            if num in last_seen:
+                distance = (i - last_seen[num] - 1) // 2
+                max_time = max(max_time, distance)
+            last_seen[num] = i
+        
+        return max_time
+```

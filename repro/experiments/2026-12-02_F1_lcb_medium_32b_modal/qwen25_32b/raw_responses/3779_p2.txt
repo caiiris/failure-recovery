@@ -1,0 +1,16 @@
+```python
+from typing import List
+
+class Solution:
+    def maxWeight(self, pizzas: List[int]) -> int:
+        pizzas.sort()
+        total_weight = 0
+        n = len(pizzas)
+        for i in range(n // 4):
+            # On odd-numbered days, gain the weight of the heaviest pizza
+            total_weight += pizzas[n - 4 * i - 1]
+            # On even-numbered days, gain the weight of the second heaviest pizza
+            if 4 * i + 2 < n:
+                total_weight += pizzas[n - 4 * i - 3]
+        return total_weight
+```

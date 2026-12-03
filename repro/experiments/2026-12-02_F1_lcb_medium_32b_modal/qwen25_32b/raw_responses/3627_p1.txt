@@ -1,0 +1,31 @@
+```python
+from typing import List
+import heapq
+
+class Solution:
+    def minTimeToReach(self, moveTime: List[List[int]]) -> int:
+        n, m = len(moveTime), len(moveTime[0])
+        directions = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+        minHeap = [(0, 0, 0)]  # (current_time, row, col)
+        visited = set()
+        
+        while minHeap:
+            current_time, x, y = heapq.heappop(minHeap)
+            
+            if (x, y) in visited:
+                continue
+            
+            visited.add((x, y))
+            
+            if x == n - 1 and y == m - 1:
+                return current_time
+            
+            for dx, dy in directions:
+                nx, ny = x + dx, y + dy
+                
+                if 0 <= nx < n and 0 <= ny < m and (nx, ny) not in visited:
+                    next_time = max(current_time + 1, moveTime[nx][ny])
+                    heapq.heappush(minHeap, (next_time, nx, ny))
+        
+        return -1  # This line should never be reached if input guarantees a path
+```

@@ -1,0 +1,24 @@
+```python
+from typing import List
+
+class Solution:
+    def maxScore(self, a: List[int], b: List[int]) -> int:
+        # Initialize variables to store the maximum scores for different combinations
+        max_a0_b0 = float('-inf')
+        max_a0_b0_a1_b1 = float('-inf')
+        max_a0_b0_a1_b1_a2_b2 = float('-inf')
+        max_score = float('-inf')
+        
+        # Iterate through each element in b
+        for b_i in b:
+            # Update the maximum score for a[3] * b[i_3] + previous best scores
+            max_score = max(max_score, max_a0_b0_a1_b1_a2_b2 + a[3] * b_i)
+            # Update the maximum score for a[2] * b[i_2] + previous best scores
+            max_a0_b0_a1_b1_a2_b2 = max(max_a0_b0_a1_b1_a2_b2, max_a0_b0_a1_b1 + a[2] * b_i)
+            # Update the maximum score for a[1] * b[i_1] + previous best scores
+            max_a0_b0_a1_b1 = max(max_a0_b0_a1_b1, max_a0_b0 + a[1] * b_i)
+            # Update the maximum score for a[0] * b[i_0]
+            max_a0_b0 = max(max_a0_b0, a[0] * b_i)
+        
+        return max_score
+```

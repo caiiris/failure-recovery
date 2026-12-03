@@ -1,0 +1,33 @@
+```python
+from typing import List
+
+class Solution:
+    def minMaxSums(self, nums: List[int], k: int) -> int:
+        MOD = 10**9 + 7
+        nums.sort()
+        n = len(nums)
+        
+        # Precompute powers of 2 up to k
+        power_of_2 = [1] * (k + 1)
+        for i in range(1, k + 1):
+            power_of_2[i] = (power_of_2[i - 1] * 2) % MOD
+        
+        max_sum = 0
+        min_sum = 0
+        
+        # Calculate the contribution of each element as the maximum
+        for i in range(n):
+            if i < k:
+                max_sum = (max_sum + nums[i] * (power_of_2[k - i] - 1)) % MOD
+            else:
+                max_sum = (max_sum + nums[i] * (power_of_2[k] - 1)) % MOD
+        
+        # Calculate the contribution of each element as the minimum
+        for i in range(n):
+            if i < k:
+                min_sum = (min_sum + nums[i] * (power_of_2[i] - 1)) % MOD
+            else:
+                min_sum = (min_sum + nums[i] * (power_of_2[k - 1] - 1)) % MOD
+        
+        return (max_sum + min_sum) % MOD
+```

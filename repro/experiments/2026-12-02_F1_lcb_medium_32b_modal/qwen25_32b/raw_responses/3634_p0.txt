@@ -1,0 +1,20 @@
+```python
+class Solution:
+    def calculateScore(self, s: str) -> int:
+        mirror_map = {chr(i): chr(219 - i) for i in range(ord('a'), ord('z') + 1)}
+        marked = [False] * len(s)
+        score = 0
+        
+        for i in range(len(s)):
+            if marked[i]:
+                continue
+            mirror_char = mirror_map[s[i]]
+            for j in range(i - 1, -1, -1):
+                if not marked[j] and s[j] == mirror_char:
+                    marked[i] = True
+                    marked[j] = True
+                    score += i - j
+                    break
+        
+        return score
+```

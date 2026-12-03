@@ -1,0 +1,26 @@
+```python
+class Solution:
+    def lastNonEmptyString(self, s: str) -> str:
+        from collections import Counter
+        
+        # Count the frequency of each character in the string
+        char_count = Counter(s)
+        
+        # Find the maximum frequency
+        max_freq = max(char_count.values())
+        
+        # Create a set of characters that have the maximum frequency
+        max_chars = {char for char, count in char_count.items() if count == max_freq}
+        
+        # Traverse the string from the end to the beginning
+        # and collect the last occurrences of the max frequency characters
+        result = []
+        seen = set()
+        for char in reversed(s):
+            if char in max_chars and char not in seen:
+                result.append(char)
+                seen.add(char)
+        
+        # Reverse the result to get the correct order
+        return ''.join(reversed(result))
+```

@@ -1,0 +1,147 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "checkpoint_branch",
+  "task_id": "smoke/0",
+  "split": "train",
+  "seed": 1000238,
+  "problem": {
+    "task_id": "smoke/0",
+    "entry_point": "sum_between",
+    "prompt": "def sum_between(values, lower, upper):\n    \"\"\"Return the sum of integers in values strictly greater than lower and strictly less than upper. Duplicates count separately. An empty selection sums to zero.\"\"\"",
+    "visible_tests": [
+      "assert sum_between([1, 2, 3, 4], 1, 4) == 5"
+    ],
+    "human_hint": "Both bounds are excluded; sum every qualifying occurrence.",
+    "distractor_hint": "Include values equal to either bound.",
+    "split": "train",
+    "benchmark": "original_smoke_fixture_NOT_HUMANEVAL",
+    "source": "Original project smoke tasks; no benchmark claims."
+  },
+  "max_repairs": 1,
+  "requested_model": "qwen2.5-coder:7b-instruct",
+  "decoding": {
+    "temperature": 0.2,
+    "max_tokens": 1024
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "def sum_between(values, lower, upper):\n    return sum(value for value in values if lower < value < upper)\n",
+      "code_sha256": "455d956977103c0f6e463d71f9ae08c06705fdfb75fb685cc068bccc5e2cc09e",
+      "parent_version": null,
+      "parent_code_sha256": "455d956977103c0f6e463d71f9ae08c06705fdfb75fb685cc068bccc5e2cc09e",
+      "action": "restore_checkpoint",
+      "seed": null,
+      "call": null,
+      "repair_context": null,
+      "visible_result": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.03271854110062122
+      }
+    },
+    {
+      "version": 1,
+      "code": "def sum_between(values, lower, upper):\n    \"\"\"Return the sum of integers in values strictly greater than lower and strictly less than upper. Duplicates count separately. An empty selection sums to zero.\"\"\"\n    return sum(value for value in values if lower < value < upper)\n",
+      "code_sha256": "6d13963976664537f1d05e8ea5d9c108802b8fbcd0920784de183044060a42cb",
+      "parent_version": 0,
+      "parent_code_sha256": "455d956977103c0f6e463d71f9ae08c06705fdfb75fb685cc068bccc5e2cc09e",
+      "action": "debug",
+      "seed": 1000239,
+      "call": {
+        "code": "def sum_between(values, lower, upper):\n    \"\"\"Return the sum of integers in values strictly greater than lower and strictly less than upper. Duplicates count separately. An empty selection sums to zero.\"\"\"\n    return sum(value for value in values if lower < value < upper)\n",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair the Python 3.11 solution using only the problem and visible feedback. Use only the standard library. Return the complete corrected Python file, including imports. Do not include tests or call input()."
+          },
+          {
+            "role": "user",
+            "content": "Task: smoke/0\n\ndef sum_between(values, lower, upper):\n    \"\"\"Return the sum of integers in values strictly greater than lower and strictly less than upper. Duplicates count separately. An empty selection sums to zero.\"\"\"\n\nRequired function: sum_between\n\nVisible tests (these do not cover every case):\nassert sum_between([1, 2, 3, 4], 1, 4) == 5\n\nCurrent code:\ndef sum_between(values, lower, upper):\n    return sum(value for value in values if lower < value < upper)\n\n\nVisible feedback:\n{\"visible_test_result\": {\"runner_protocol\": 2, \"passed\": true, \"feedback\": \"\", \"candidate_error_type\": null, \"status\": \"completed\", \"seconds\": 0.03271854110062122}, \"simulated_human_hint\": \"\"}"
+          }
+        ],
+        "raw_response": "The provided code is correct and meets the requirements of the task. It correctly sums the integers in the `values` list that are strictly greater than `lower` and strictly less than `upper`. The function handles duplicates separately and returns zero for an empty selection.\n\nHere is the complete corrected Python file, including imports:\n\n```python\ndef sum_between(values, lower, upper):\n    \"\"\"Return the sum of integers in values strictly greater than lower and strictly less than upper. Duplicates count separately. An empty selection sums to zero.\"\"\"\n    return sum(value for value in values if lower < value < upper)\n```\n\nThis function will pass the visible test and any other similar tests that check the functionality described in the task.",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 237,
+          "prompt_tokens_details": {
+            "cached_tokens": 53
+          },
+          "completion_tokens": 145,
+          "total_tokens": 382
+        },
+        "latency_seconds": 10.9891875423491,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.2,
+          "max_tokens": 1024,
+          "seed": 1000239
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-20-429036a5f14f",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-20"
+      },
+      "repair_context": "standard",
+      "visible_result": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.05230379197746515
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "restore_checkpoint",
+      "version": 0,
+      "status": "completed",
+      "parent": {
+        "trajectory": "trajectory000/trajectory.json",
+        "task_id": "smoke/0",
+        "version": 0,
+        "code_sha256": "455d956977103c0f6e463d71f9ae08c06705fdfb75fb685cc068bccc5e2cc09e"
+      }
+    },
+    {
+      "action": "debug",
+      "parent_version": 0,
+      "parent_code_sha256": "455d956977103c0f6e463d71f9ae08c06705fdfb75fb685cc068bccc5e2cc09e",
+      "seed": 1000239,
+      "repair_context": "standard",
+      "status": "completed",
+      "version": 1
+    },
+    {
+      "action": "test",
+      "version": 1,
+      "status": "completed",
+      "observation": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.05230379197746515
+      }
+    }
+  ],
+  "parent_checkpoint": {
+    "trajectory": "trajectory000/trajectory.json",
+    "task_id": "smoke/0",
+    "version": 0,
+    "code_sha256": "455d956977103c0f6e463d71f9ae08c06705fdfb75fb685cc068bccc5e2cc09e"
+  },
+  "calibration_probe": true,
+  "final_version": 1,
+  "stop_reason": "visible_pass"
+}

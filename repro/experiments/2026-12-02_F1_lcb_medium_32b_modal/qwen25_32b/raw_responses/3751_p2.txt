@@ -1,0 +1,29 @@
+```python
+from typing import List
+
+class Solution:
+    def maxFrequency(self, nums: List[int], k: int) -> int:
+        from collections import Counter
+        
+        # Count the frequency of each number in the array
+        count = Counter(nums)
+        
+        # Initialize the result with the current frequency of k
+        max_freq = count[k]
+        
+        # Iterate over each unique number in the array
+        for num in count:
+            if num != k:
+                # Calculate the difference needed to make num equal to k
+                diff = abs(num - k)
+                
+                # Check if we can make enough numbers equal to k using the allowed operations
+                if diff <= k:
+                    # Calculate how many numbers we can convert to k
+                    possible_conversions = min(count[num], k // diff)
+                    
+                    # Update the maximum frequency
+                    max_freq = max(max_freq, count[k] + possible_conversions)
+        
+        return max_freq
+```

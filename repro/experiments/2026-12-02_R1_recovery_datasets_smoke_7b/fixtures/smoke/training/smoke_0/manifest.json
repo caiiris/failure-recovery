@@ -1,0 +1,96 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING_COLLECTION",
+  "schema_version": 1,
+  "label_protocol": "visible_and_withheld_v1",
+  "primary_outcome": "passes_all_available_assertions",
+  "status": "graded",
+  "collection_status": "complete",
+  "split": "train",
+  "task_ids": [
+    "smoke/0"
+  ],
+  "primary_target_count": 1,
+  "completed_primary_count": 1,
+  "split_manifest": {
+    "benchmark": "original_smoke_fixture_NOT_HUMANEVAL",
+    "source": "Original tasks written for harness smoke checks; not drawn from HumanEval.",
+    "license": "Project-authored smoke fixtures; no third-party benchmark data.",
+    "train_task_ids": [
+      "smoke/0",
+      "smoke/1"
+    ],
+    "eval_task_ids": [
+      "smoke/2",
+      "smoke/3",
+      "smoke/4"
+    ],
+    "notes": "Freeze this split before real calls. Three eval tasks are only a smoke test, not evidence of benchmark generalization."
+  },
+  "requested_model": "qwen2.5-coder:7b-instruct",
+  "decoding": {
+    "temperature": 0.2,
+    "max_tokens": 1024
+  },
+  "seed": 238,
+  "max_repairs": 3,
+  "branch_checkpoints": 1,
+  "branch_selection": "all",
+  "branch_continuations": 2,
+  "branch_repairs": 1,
+  "checkpoint_selection": "first saved eligible version per task, then remaining versions in file order",
+  "selected_checkpoints": [
+    {
+      "trajectory": "trajectory000/trajectory.json",
+      "task_id": "smoke/0",
+      "version": 0,
+      "code_sha256": "455d956977103c0f6e463d71f9ae08c06705fdfb75fb685cc068bccc5e2cc09e",
+      "visible_result": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.03271854110062122
+      }
+    }
+  ],
+  "trajectory_paths": [
+    "trajectory000/trajectory.json",
+    "branches/checkpoint000-branch0/trajectory.json",
+    "branches/checkpoint000-branch1/trajectory.json"
+  ],
+  "metadata": {
+    "tasks_sha256": "c0aae4e21dfbcc46859115e1e0a0cee5c3e2f226073ebfbc5bcdad609c9053bd",
+    "sandbox": {
+      "backend": "assert_subprocess",
+      "runner_protocol": 2,
+      "timeout_s": 10,
+      "python": "3.11.16"
+    },
+    "python_version": "3.11.16",
+    "source_sha256": {
+      "src/collect_training.py": "682ea105dbf96523c20c425f5aa82d5ad8f41b4ff22edcf7e79d3af169c0f895",
+      "src/run_real.py": "26e3714c54c2984f642d57d4c81566abcd344e7545220742462c0d03d0a53114",
+      "src/real_policies.py": "d18ccfb6e541da0ecdb6fd2eceebac0feef39206a1e99f26baa958f1017747c8",
+      "src/benchmark.py": "a7288b67c2505eaa6cfdd5d4bbf5f7e9ec93b97ed5d1992a57e073d815b9e827",
+      "src/qwen_agent.py": "bdbdf0ef71c7fb8e65e1c4c67eec3a0a2dace1106d2d8672e19ffe366f4b2de7",
+      "src/fit_real_model.py": "00118e88c6e3433e3ebdede00cf8dc350a933da77329bd40e3099eaa40e73d74",
+      "repro/adapters/__init__.py": "8f8ff1c9a4e6bd0b64a0b8678162da408c05e80e26c88df1a6eb5319ab7552b9",
+      "repro/adapters/agent.py": "d6f74d6dbfd826b1415d41f5f271abbe3745a360f31a1878c86fe77273a9d5f9",
+      "repro/adapters/lcb_tasks.py": "5a56dee5d71a4d0b65fa0a7faf76df180e688ae514bd79e8130bcb32a3414862",
+      "repro/adapters/run.py": "ec39ef89a7644d7ac5a1a96daaf98cf391ecb3df797d54827e329be0115161d3",
+      "repro/adapters/sandboxes.py": "dd14865fb943d9f188fe12a8c897eaf732b262ac3de2b9061af199f6e7c415a5"
+    },
+    "adapter": "repro.adapters.run collect"
+  },
+  "notes": [
+    "No deliberately injected bugs or hidden-feedback decisions.",
+    "Main retries repair visible failures only; visible-pass probes are labeled calibration probes.",
+    "Every branch repair is a fresh call from the saved parent, not replayed counterfactual data.",
+    "Hosted endpoints may not honor deterministic seeds.",
+    "All offline labels are collected only after every generation/repair call has stopped."
+  ],
+  "grading_status": "complete",
+  "correctness_definition": "passes_visible_and_withheld_tests",
+  "hidden_file_sha256": "ddef6d61bf66e8a433bddf2cd2c067684c992aaffb0f44e5647144e0c6cd35aa"
+}

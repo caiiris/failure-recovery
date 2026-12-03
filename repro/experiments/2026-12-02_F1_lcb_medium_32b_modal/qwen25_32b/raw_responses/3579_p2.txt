@@ -1,0 +1,19 @@
+```python
+from typing import List
+
+class Solution:
+    def maxGoodNumber(self, nums: List[int]) -> int:
+        # Generate all permutations of the input list
+        from itertools import permutations
+        
+        max_value = 0
+        for perm in permutations(nums):
+            # Concatenate the binary representations of the numbers in the permutation
+            concatenated_binary = ''.join(bin(num)[2:] for num in perm)
+            # Convert the concatenated binary string back to an integer
+            value = int(concatenated_binary, 2)
+            # Update max_value if the current value is greater
+            max_value = max(max_value, value)
+        
+        return max_value
+```

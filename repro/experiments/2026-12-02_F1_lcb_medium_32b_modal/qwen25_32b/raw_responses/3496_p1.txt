@@ -1,0 +1,25 @@
+```python
+from typing import List
+import math
+
+class Solution:
+    def minNumberOfSeconds(self, mountainHeight: int, workerTimes: List[int]) -> int:
+        def canCompleteInTime(time_limit: int) -> bool:
+            total_height_reduced = 0
+            for worker_time in workerTimes:
+                # Calculate the maximum height this worker can reduce within the time_limit
+                max_x = int(math.sqrt(time_limit // worker_time))
+                if max_x * (worker_time + max_x * worker_time) // 2 > time_limit:
+                    max_x -= 1
+                total_height_reduced += max_x
+            return total_height_reduced >= mountainHeight
+        
+        left, right = 0, mountainHeight * max(workerTimes)
+        while left < right:
+            mid = (left + right) // 2
+            if canCompleteInTime(mid):
+                right = mid
+            else:
+                left = mid + 1
+        return left
+```

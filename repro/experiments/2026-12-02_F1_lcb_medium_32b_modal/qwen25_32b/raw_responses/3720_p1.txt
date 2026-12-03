@@ -1,0 +1,55 @@
+```python
+from typing import List
+import heapq
+
+class Solution:
+    def minMaxWeight(self, n: int, edges: List[List[int]], threshold: int) -> int:
+        # Sort edges by weight
+        edges.sort(key=lambda x: x[2])
+        
+        # Helper function to check if we can reach node 0 from all other nodes
+        def can_reach_all(max_weight):
+            # Build the graph with edges having weight <= max_weight
+            graph = [[] for _ in range(n)]
+            out_degree = [0] * n
+            
+            for u, v, w in edges:
+                if w <= max_weight and out_degree[u] < threshold:
+                    graph[v].append(u)
+                    out_degree[u] += 1
+            
+            # Use BFS to check if all nodes can reach node 0
+            queue = []
+            visited = [False] * n
+            
+            # Find all nodes that can directly reach node 0
+            for u in range(n):
+                if u != 0 and 0 in graph[u]:
+                    queue.append(u)
+                    visited[u] = True
+            
+            # Perform BFS
+            while queue:
+                u = queue.pop(0)
+                for v in graph[u]:
+                    if not visited[v]:
+                        visited[v] = True
+                        queue.append(v)
+            
+            # Check if all nodes except node 0 are visited
+            return all(visited[1:])
+        
+        # Binary search for the minimum possible maximum edge weight
+        left, right = 1, 10**6
+        result = -1
+        
+        while left <= right:
+            mid = (left + right) // 2
+            if can_reach_all(mid):
+                result = mid
+                right = mid - 1
+            else:
+                left = mid + 1
+        
+        return result
+```

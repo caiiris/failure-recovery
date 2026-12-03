@@ -1,0 +1,39 @@
+```python
+from typing import List
+
+class Solution:
+    def numberOfSubmatrices(self, grid: List[List[str]]) -> int:
+        def count_subarrays_with_equal_freq(arr):
+            count = 0
+            prefix_count = {0: 1}
+            balance = 0
+            for char in arr:
+                if char == 'X':
+                    balance += 1
+                elif char == 'Y':
+                    balance -= 1
+                if balance in prefix_count:
+                    count += prefix_count[balance]
+                else:
+                    prefix_count[balance] = 0
+                if char == 'X':
+                    prefix_count[balance] += 1
+            return count
+        
+        rows, cols = len(grid), len(grid[0])
+        total_count = 0
+        
+        for top in range(rows):
+            col_count = [0] * cols
+            for bottom in range(top, rows):
+                for col in range(cols):
+                    if grid[bottom][col] == 'X':
+                        col_count[col] += 1
+                    elif grid[bottom][col] == 'Y':
+                        col_count[col] -= 1
+                
+                # Count subarrays with equal frequency of 'X' and 'Y'
+                total_count += count_subarrays_with_equal_freq(col_count)
+        
+        return total_count
+```

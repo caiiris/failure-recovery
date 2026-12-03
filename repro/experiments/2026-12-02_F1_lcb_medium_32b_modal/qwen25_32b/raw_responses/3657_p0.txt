@@ -1,0 +1,44 @@
+```python
+from typing import List
+
+class Solution:
+    def checkValidCuts(self, n: int, rectangles: List[List[int]]) -> bool:
+        # Extract all unique x and y coordinates from the rectangles
+        x_coords = set()
+        y_coords = set()
+        
+        for rect in rectangles:
+            x_coords.add(rect[0])
+            x_coords.add(rect[2])
+            y_coords.add(rect[1])
+            y_coords.add(rect[3])
+        
+        # Convert sets to sorted lists
+        x_coords = sorted(x_coords)
+        y_coords = sorted(y_coords)
+        
+        # Check for possible horizontal cuts
+        def can_cut_horizontally(y_coords):
+            if len(y_coords) < 3:
+                return False
+            for i in range(1, len(y_coords) - 1):
+                for j in range(i + 1, len(y_coords) - 1):
+                    # Check if we can split the y_coords into three non-empty sections
+                    if y_coords[i] != y_coords[0] and y_coords[j] != y_coords[-1]:
+                        return True
+            return False
+        
+        # Check for possible vertical cuts
+        def can_cut_vertically(x_coords):
+            if len(x_coords) < 3:
+                return False
+            for i in range(1, len(x_coords) - 1):
+                for j in range(i + 1, len(x_coords) - 1):
+                    # Check if we can split the x_coords into three non-empty sections
+                    if x_coords[i] != x_coords[0] and x_coords[j] != x_coords[-1]:
+                        return True
+            return False
+        
+        # Return true if either horizontal or vertical cuts are possible
+        return can_cut_horizontally(y_coords) or can_cut_vertically(x_coords)
+```

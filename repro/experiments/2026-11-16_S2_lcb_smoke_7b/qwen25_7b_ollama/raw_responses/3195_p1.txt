@@ -1,0 +1,14 @@
+```python
+class Solution:
+    def minimumSteps(self, s: str) -> int:
+        steps = 0
+        count_0 = 0
+        
+        for char in s:
+            if char == '0':
+                count_0 += 1
+            elif count_0 > 0:
+                steps += count_0
+        
+        return steps
+```

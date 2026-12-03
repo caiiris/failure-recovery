@@ -1,0 +1,25 @@
+```python
+from typing import List
+
+class Solution:
+    def isZeroArray(self, nums: List[int], queries: List[List[int]]) -> bool:
+        n = len(nums)
+        # Create a difference array to keep track of the increments/decrements
+        diff = [0] * (n + 1)
+        
+        # Process each query
+        for l, r in queries:
+            diff[l] += 1
+            diff[r + 1] -= 1
+        
+        # Apply the difference array to get the actual number of decrements at each index
+        current_decrements = 0
+        for i in range(n):
+            current_decrements += diff[i]
+            # Check if we can make nums[i] zero with the current decrements
+            if nums[i] < current_decrements:
+                return False
+        
+        # Finally, check if we can make all elements zero
+        return all(nums[i] == current_decrements for i in range(n))
+```

@@ -1,0 +1,26 @@
+```python
+class Solution:
+    def minimumString(self, a: str, b: str, c: str) -> str:
+        def merge(x: str, y: str) -> str:
+            if x in y:
+                return y
+            for i in range(len(y), -1, -1):
+                if x.endswith(y[:i]):
+                    return x + y[i:]
+            return x + y
+        
+        def find_shortest(s1: str, s2: str, s3: str) -> str:
+            candidates = [
+                merge(merge(s1, s2), s3),
+                merge(merge(s1, s3), s2),
+                merge(merge(s2, s1), s3),
+                merge(merge(s2, s3), s1),
+                merge(merge(s3, s1), s2),
+                merge(merge(s3, s2), s1)
+            ]
+            min_length = min(len(candidate) for candidate in candidates)
+            shortest_candidates = [candidate for candidate in candidates if len(candidate) == min_length]
+            return min(shortest_candidates)
+        
+        return find_shortest(a, b, c)
+```

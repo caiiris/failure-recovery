@@ -1,0 +1,23 @@
+```python
+from typing import List
+
+class Solution:
+    def minTime(self, skill: List[int], mana: List[int]) -> int:
+        n = len(skill)
+        m = len(mana)
+        
+        # Initialize the end times for each potion
+        end_times = [0] * m
+        
+        for j in range(m):
+            current_time = end_times[j]
+            for i in range(n):
+                # Calculate the time the i-th wizard will finish the j-th potion
+                current_time += skill[i] * mana[j]
+                # Update the end time for the next potion
+                if j + 1 < m:
+                    end_times[j + 1] = max(end_times[j + 1], current_time)
+        
+        # The last potion's end time is the total time required
+        return end_times[-1]
+```

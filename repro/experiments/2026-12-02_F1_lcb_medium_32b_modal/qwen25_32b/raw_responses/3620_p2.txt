@@ -1,0 +1,15 @@
+```python
+from typing import List
+
+class Solution:
+    def maxDistinctElements(self, nums: List[int], k: int) -> int:
+        # Create a set to store unique elements
+        unique_elements = set(nums)
+        
+        # Calculate the range of possible values after operations
+        min_value = min(unique_elements) - k
+        max_value = max(unique_elements) + k
+        
+        # The maximum number of distinct elements is limited by the range of possible values
+        return min(len(unique_elements) + 2 * k, max_value - min_value + 1)
+```

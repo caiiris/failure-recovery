@@ -1,0 +1,55 @@
+```python
+from typing import List
+
+class Solution:
+    def separateSquares(self, squares: List[List[int]]) -> float:
+        from collections import defaultdict
+        
+        events = []
+        for x, y, l in squares:
+            events.append((y, 'start', x, l))
+            events.append((y + l, 'end', x, l))
+        
+        events.sort()
+        
+        def calculate_area(y):
+            active_squares = []
+            current_x = 0
+            area = 0.0
+            
+            for event in events:
+                if event[0] > y:
+                    break
+                
+                while active_squares and active_squares[0][0] <= event[0]:
+                    _, x, l = active_squares.pop(0)
+                    current_x = max(current_x, x + l)
+                
+                if event[1] == 'start':
+                    x, l = event[2], event[3]
+                    if x < current_x:
+                        area += max(0, x + l - current_x) * (event[0] - y)
+                    current_x = max(current_x, x + l)
+                    active_squares.append((event[0] + l, x, l))
+                    active_squares.sort()
+            
+            return area
+        
+        total_area = sum(l * l for _, _, l in squares)
+        low, high = 0, 10**9
+        epsilon = 1e-5
+        
+        while high - low > epsilon:
+            mid = (low + high) / 2
+            area_below = calculate_area(mid)
+            area_above = total_area - area_below
+            
+            if abs(area_below - area_above) < epsilon:
+                return mid
+            elif area_below < area_above:
+                low = mid
+            else:
+                high = mid
+        
+        return low
+```

@@ -1,0 +1,29 @@
+```python
+from typing import List
+
+class Solution:
+    def maxFrequency(self, nums: List[int], k: int) -> int:
+        # Since the values in nums are limited to 1 to 50, we can use a counting approach
+        count = [0] * 51
+        for num in nums:
+            count[num] += 1
+        
+        max_freq = 0
+        for target in range(1, 51):
+            current_sum = 0
+            current_freq = 0
+            for num in range(1, 51):
+                if num < target:
+                    operations_needed = (target - num) * count[num]
+                    if current_sum + operations_needed <= k:
+                        current_sum += operations_needed
+                        current_freq += count[num]
+                    else:
+                        break
+                elif num == target:
+                    current_freq += count[num]
+            
+            max_freq = max(max_freq, current_freq)
+        
+        return max_freq
+```

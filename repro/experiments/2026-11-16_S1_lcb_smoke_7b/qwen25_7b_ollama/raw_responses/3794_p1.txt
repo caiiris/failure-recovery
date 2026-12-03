@@ -1,0 +1,19 @@
+```python
+class Solution:
+    def minTime(self, skill: List[int], mana: List[int]) -> int:
+        # Sort the skill and mana arrays
+        skill.sort()
+        mana.sort()
+        
+        # Initialize the total time
+        total_time = 0
+        
+        # Iterate through each potion and calculate the time taken
+        for i in range(len(mana)):
+            # Calculate the time taken by the i-th wizard on the current potion
+            time_taken = skill[i % len(skill)] * mana[i]
+            # Update the total time to be the maximum of the current total time and the time taken by the current wizard
+            total_time = max(total_time, time_taken)
+        
+        return total_time
+```

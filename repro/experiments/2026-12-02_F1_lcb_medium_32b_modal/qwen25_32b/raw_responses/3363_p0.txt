@@ -1,0 +1,28 @@
+```python
+from typing import List
+from sortedcontainers import SortedList
+
+class Solution:
+    def mostFrequentIDs(self, nums: List[int], freq: List[int]) -> List[int]:
+        id_count = {}
+        count_list = SortedList()
+        ans = []
+        
+        for num, f in zip(nums, freq):
+            if num in id_count:
+                old_count = id_count[num]
+                count_list.remove(old_count)
+            else:
+                old_count = 0
+            
+            new_count = old_count + f
+            id_count[num] = new_count
+            count_list.add(new_count)
+            
+            if count_list:
+                ans.append(count_list[-1])
+            else:
+                ans.append(0)
+        
+        return ans
+```

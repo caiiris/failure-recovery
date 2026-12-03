@@ -1,0 +1,16 @@
+```python
+from typing import List
+
+class Solution:
+    def sumDigitDifferences(self, nums: List[int]) -> int:
+        total_sum = 0
+        num_strs = list(map(str, nums))
+        num_length = len(num_strs[0])
+        
+        for i in range(len(nums)):
+            for j in range(i + 1, len(nums)):
+                digit_difference = sum(1 for k in range(num_length) if num_strs[i][k] != num_strs[j][k])
+                total_sum += digit_difference * 2  # Each pair (i, j) and (j, i) contributes the same difference
+        
+        return total_sum
+```

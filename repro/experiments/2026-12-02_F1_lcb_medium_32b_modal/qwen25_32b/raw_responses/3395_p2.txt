@@ -1,0 +1,16 @@
+```python
+class Solution:
+    def minAnagramLength(self, s: str) -> int:
+        from collections import Counter
+        
+        # Count the frequency of each character in the string
+        char_count = Counter(s)
+        
+        # Find the greatest common divisor (GCD) of all character counts
+        from math import gcd
+        from functools import reduce
+        
+        min_length = reduce(gcd, char_count.values())
+        
+        return min_length
+```

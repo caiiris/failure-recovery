@@ -1,0 +1,33 @@
+```python
+from typing import List
+
+class Solution:
+    def constructProductMatrix(self, grid: List[List[int]]) -> List[List[int]]:
+        MOD = 12345
+        n, m = len(grid), len(grid[0])
+        total_elements = n * m
+        left_products = [1] * total_elements
+        right_products = [1] * total_elements
+        result = [[1] * m for _ in range(n)]
+        
+        # Calculate left products
+        current_product = 1
+        for i in range(total_elements):
+            row, col = divmod(i, m)
+            left_products[i] = current_product
+            current_product = (current_product * grid[row][col]) % MOD
+        
+        # Calculate right products
+        current_product = 1
+        for i in range(total_elements - 1, -1, -1):
+            row, col = divmod(i, m)
+            right_products[i] = current_product
+            current_product = (current_product * grid[row][col]) % MOD
+        
+        # Construct the result matrix
+        for i in range(total_elements):
+            row, col = divmod(i, m)
+            result[row][col] = (left_products[i] * right_products[i]) % MOD
+        
+        return result
+```

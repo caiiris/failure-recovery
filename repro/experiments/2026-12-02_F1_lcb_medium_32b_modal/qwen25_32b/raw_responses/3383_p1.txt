@@ -1,0 +1,19 @@
+```python
+from typing import List
+
+class Solution:
+    def maximumEnergy(self, energy: List[int], k: int) -> int:
+        n = len(energy)
+        dp = [float('-inf')] * n
+        
+        # Initialize the dp array for the last k elements
+        for i in range(n - 1, n - k - 1, -1):
+            dp[i] = energy[i]
+        
+        # Fill the dp array from the end to the beginning
+        for i in range(n - k - 1, -1, -1):
+            dp[i] = energy[i] + max(dp[i + k:])
+        
+        # The result is the maximum value in the dp array
+        return max(dp)
+```

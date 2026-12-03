@@ -1,0 +1,38 @@
+```python
+from typing import List
+import bisect
+
+class Solution:
+    def findMaxSum(self, nums1: List[int], nums2: List[int], k: int) -> List[int]:
+        n = len(nums1)
+        answer = [0] * n
+        # Create a list of tuples (nums1[i], nums2[i]) and sort it by nums1[i]
+        indexed_nums = sorted((num1, num2) for num1, num2 in zip(nums1, nums2))
+        
+        # List to keep track of the largest k nums2 values for indices where nums1 is less than the current nums1[i]
+        max_heap = []
+        # Dictionary to store the sum of the k largest nums2 values for each unique nums1 value
+        prefix_sum = {}
+        
+        for i in range(n-1, -1, -1):
+            num1, num2 = indexed_nums[i]
+            # Find the position to insert num2 in the max_heap to maintain sorted order
+            pos = bisect.bisect_left(max_heap, num2)
+            # Insert num2 into the max_heap
+            max_heap.insert(pos, num2)
+            # If the heap size exceeds k, remove the smallest element
+            if len(max_heap) > k:
+                max_heap.pop(0)
+            # Calculate the sum of the k largest nums2 values
+            current_sum = sum(max_heap)
+            # Store the sum in the prefix_sum dictionary for the current nums1 value
+            prefix_sum[num1] = current_sum
+            # Find the index of the current element in the original nums1 array
+            original_index = nums1.index(num1)
+            # If there are smaller nums1 values, use their prefix sum, otherwise use 0
+            answer[original_index] = prefix_sum.get(indexed_nums[i-1][0], 0) if i > 0 else 0
+        
+        return answer
+```
+
+This solution uses a combination of sorting and a max-heap-like structure (using a list and binary search for insertion) to efficiently find the k largest `nums2` values for each `nums1` value. The `prefix_sum` dictionary helps in storing the cumulative sums for each unique `nums1` value, which are then used to compute the results for the original indices. Note that the `bisect` module is used to maintain the sorted order of the `max_heap` list.

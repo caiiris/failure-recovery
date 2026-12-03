@@ -1,0 +1,40 @@
+```python
+class Solution:
+    def maximumLength(self, s: str) -> int:
+        from collections import defaultdict
+        
+        # Dictionary to store the lengths of special substrings for each character
+        special_lengths = defaultdict(list)
+        
+        # Find all special substrings
+        n = len(s)
+        i = 0
+        while i < n:
+            start = i
+            while i < n and s[i] == s[start]:
+                i += 1
+            length = i - start
+            special_lengths[s[start]].append(length)
+        
+        # Function to count how many times a special substring of a given length occurs
+        def count_occurrences(char, min_length):
+            return sum(1 for length in special_lengths[char] if length >= min_length)
+        
+        max_length = -1
+        
+        # Check each character's special substrings
+        for char in special_lengths:
+            lengths = sorted(special_lengths[char], reverse=True)
+            # Check the top three longest lengths
+            for i in range(len(lengths)):
+                if count_occurrences(char, lengths[i]) >= 3:
+                    max_length = max(max_length, lengths[i])
+                    break
+            # Also check if combining two of the same length and one shorter can form a valid triplet
+            for i in range(len(lengths) - 1):
+                if count_occurrences(char, lengths[i]) >= 2 and count_occurrences(char, lengths[i+1]) >= 1:
+                    max_length = max(max_length, lengths[i+1])
+                    break
+        
+        return max_length
+```

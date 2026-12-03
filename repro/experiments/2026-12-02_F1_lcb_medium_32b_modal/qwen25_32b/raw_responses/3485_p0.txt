@@ -1,0 +1,34 @@
+```python
+from typing import List
+
+class Solution:
+    def maxPossibleScore(self, start: List[int], d: int) -> int:
+        # Sort the start intervals
+        start.sort()
+        
+        # Function to check if we can achieve a minimum difference of 'min_diff'
+        def canAchieve(min_diff):
+            prev = start[0]
+            count = 1
+            for i in range(1, len(start)):
+                # Try to find a number in the current interval that is at least 'min_diff' away from 'prev'
+                if start[i] >= prev + min_diff:
+                    prev = max(prev + min_diff, start[i])
+                    count += 1
+                    if count == len(start):
+                        return True
+            return False
+        
+        # Binary search for the maximum possible score
+        left, right = 0, start[-1] + d - start[0]
+        best_score = 0
+        while left <= right:
+            mid = (left + right) // 2
+            if canAchieve(mid):
+                best_score = mid
+                left = mid + 1
+            else:
+                right = mid - 1
+        
+        return best_score
+```

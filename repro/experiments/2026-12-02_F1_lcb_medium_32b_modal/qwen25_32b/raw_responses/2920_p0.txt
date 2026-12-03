@@ -1,0 +1,32 @@
+```python
+from typing import List
+
+class Solution:
+    def minimumSeconds(self, nums: List[int]) -> int:
+        from collections import defaultdict
+        
+        # Dictionary to store the indices of each unique number
+        index_map = defaultdict(list)
+        n = len(nums)
+        
+        # Populate the dictionary with indices
+        for i, num in enumerate(nums):
+            index_map[num].append(i)
+        
+        # Initialize the answer to a large number
+        min_seconds = float('inf')
+        
+        # Calculate the minimum seconds needed for each unique number
+        for indices in index_map.values():
+            max_distance = 0
+            m = len(indices)
+            for i in range(m):
+                # Calculate the distance to the next occurrence, considering the circular nature
+                distance = (indices[(i + 1) % m] - indices[i] + n) % n
+                # The time to fill the gap is half the distance (rounded up)
+                max_distance = max(max_distance, (distance + 1) // 2)
+            # Update the minimum seconds needed
+            min_seconds = min(min_seconds, max_distance)
+        
+        return min_seconds
+```

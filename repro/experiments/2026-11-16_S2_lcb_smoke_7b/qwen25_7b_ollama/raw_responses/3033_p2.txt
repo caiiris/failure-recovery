@@ -1,0 +1,27 @@
+```python
+class Solution:
+    def minOperations(self, s1: str, s2: str, x: int) -> int:
+        n = len(s1)
+        if n != len(s2):
+            return -1
+        
+        # Find the positions where s1 and s2 differ
+        diff_indices = [i for i in range(n) if s1[i] != s2[i]]
+        
+        # If the number of differing positions is odd, it's impossible to make them equal
+        if len(diff_indices) % 2 != 0:
+            return -1
+        
+        # If there are no differing positions, no operations are needed
+        if len(diff_indices) == 0:
+            return 0
+        
+        # Initialize a DP array
+        dp = [0] * (len(diff_indices) + 1)
+        
+        # Fill the DP array
+        for i in range(1, len(diff_indices) + 1):
+            dp[i] = min(dp[i-1] + x, dp[i-2] + abs(diff_indices[i-1] - diff_indices[i-2]))
+        
+        return dp[-1]
+```

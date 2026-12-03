@@ -1,0 +1,24 @@
+```python
+from typing import List
+
+class Solution:
+    def maxSum(self, nums: List[int], k: int, m: int) -> int:
+        n = len(nums)
+        prefix_sum = [0] * (n + 1)
+        for i in range(n):
+            prefix_sum[i + 1] = prefix_sum[i] + nums[i]
+        
+        # dp[i][j] will store the maximum sum of j non-overlapping subarrays ending before index i
+        dp = [[float('-inf')] * (k + 1) for _ in range(n + 1)]
+        dp[0][0] = 0
+        
+        for i in range(1, n + 1):
+            for j in range(1, k + 1):
+                # Option 1: do not include the current element in the j-th subarray
+                dp[i][j] = dp[i - 1][j]
+                # Option 2: include the current element in the j-th subarray
+                if i >= m:
+                    dp[i][j] = max(dp[i][j], dp[i - m][j - 1] + prefix_sum[i] - prefix_sum[i - m])
+        
+        return dp[n][k]
+```

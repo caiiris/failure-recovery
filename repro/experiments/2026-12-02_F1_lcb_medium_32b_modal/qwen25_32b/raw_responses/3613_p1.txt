@@ -1,0 +1,42 @@
+```python
+from typing import List
+
+class Solution:
+    def maxAmount(self, initialCurrency: str, pairs1: List[List[str]], rates1: List[float], pairs2: List[List[str]], rates2: List[float]) -> float:
+        from collections import defaultdict
+        
+        def build_graph(pairs, rates):
+            graph = defaultdict(dict)
+            for (src, dst), rate in zip(pairs, rates):
+                graph[src][dst] = rate
+                graph[dst][src] = 1 / rate
+            return graph
+        
+        def dfs(graph, start, visited):
+            stack = [(start, 1.0)]
+            max_amount = 1.0
+            while stack:
+                currency, amount = stack.pop()
+                if currency not in visited:
+                    visited.add(currency)
+                    for next_currency, rate in graph[currency].items():
+                        new_amount = amount * rate
+                        max_amount = max(max_amount, new_amount)
+                        stack.append((next_currency, new_amount))
+            return max_amount
+        
+        graph1 = build_graph(pairs1, rates1)
+        graph2 = build_graph(pairs2, rates2)
+        
+        # Day 1 conversions
+        max_after_day1 = dfs(graph1, initialCurrency, set())
+        
+        # Day 2 conversions starting from each reachable currency after day 1
+        max_final_amount = 1.0
+        for currency in graph1:
+            if currency in graph2:
+                max_after_day2 = dfs(graph2, currency, set())
+                max_final_amount = max(max_final_amount, max_after_day1 * max_after_day2)
+        
+        return max_final_amount
+```

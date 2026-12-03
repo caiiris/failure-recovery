@@ -1,0 +1,51 @@
+```python
+from typing import List
+
+class Solution:
+    def maxRemoval(self, nums: List[int], queries: List[List[int]]) -> int:
+        n = len(nums)
+        # Create a difference array to handle range updates efficiently
+        diff = [0] * (n + 1)
+        
+        # Apply each query to the difference array
+        for l, r in queries:
+            diff[l] += 1
+            diff[r + 1] -= 1
+        
+        # Compute the prefix sum to get the actual number of decrements at each index
+        current_decrements = 0
+        for i in range(n):
+            current_decrements += diff[i]
+            diff[i] = current_decrements
+        
+        # Sort the indices of nums based on the values in descending order
+        indices = sorted(range(n), key=lambda x: -nums[x])
+        
+        # Try to satisfy the largest elements first
+        for i in indices:
+            if nums[i] > diff[i]:
+                return -1
+        
+        # Calculate the maximum number of removable queries
+        total_decrements_needed = sum(nums)
+        total_possible_decrements = sum(diff)
+        
+        if total_decrements_needed > total_possible_decrements:
+            return -1
+        
+        # Use a greedy approach to find the maximum number of removable queries
+        used_decrements = 0
+        removable_queries = 0
+        
+        for i in range(n):
+            if nums[i] > 0:
+                needed = nums[i]
+                available = diff[i] - used_decrements
+                if available >= needed:
+                    used_decrements += needed
+                else:
+                    used_decrements += available
+                    removable_queries += 1
+        
+        return len(queries) - removable_queries
+```

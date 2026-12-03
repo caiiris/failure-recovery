@@ -1,0 +1,28 @@
+```python
+from collections import Counter
+from typing import List
+
+class Solution:
+    def maximumLength(self, nums: List[int]) -> int:
+        count = Counter(nums)
+        max_length = 1
+        
+        for num in sorted(count):
+            if num == 1:
+                # Special case for 1s, as 1^k is always 1
+                max_length = max(max_length, count[num] - (1 - count[num] % 2))
+                continue
+            
+            current_length = 1
+            power = num
+            while power * power in count and count[power * power] >= 2:
+                current_length += 2
+                power *= power
+            
+            if power * power in count and count[power * power] == 1:
+                current_length += 1
+            
+            max_length = max(max_length, current_length)
+        
+        return max_length
+```

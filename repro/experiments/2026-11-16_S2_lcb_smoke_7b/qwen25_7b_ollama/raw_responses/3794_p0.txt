@@ -1,0 +1,14 @@
+```python
+class Solution:
+    def minTime(self, skill: List[int], mana: List[int]) -> int:
+        n, m = len(skill), len(mana)
+        time_ij = [[skill[i] * mana[j] for j in range(m)] for i in range(n)]
+        
+        time_ij_sorted = sorted(time_ij, key=lambda x: x[0])
+        
+        max_time = 0
+        for i in range(m):
+            max_time = max(max_time, max(time_ij_sorted[j][i] for j in range(n)))
+        
+        return max_time
+```

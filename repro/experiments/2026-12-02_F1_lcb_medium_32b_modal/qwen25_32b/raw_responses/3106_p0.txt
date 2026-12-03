@@ -1,0 +1,17 @@
+```python
+from typing import List
+
+class Solution:
+    def lengthOfLongestSubsequence(self, nums: List[int], target: int) -> int:
+        # Initialize a list to store the maximum length of subsequence for each sum up to target
+        dp = [-1] * (target + 1)
+        dp[0] = 0  # Base case: a sum of 0 can always be achieved with an empty subsequence
+        
+        for num in nums:
+            # Traverse backwards to avoid using the same element multiple times
+            for s in range(target, num - 1, -1):
+                if dp[s - num] != -1:
+                    dp[s] = max(dp[s], dp[s - num] + 1)
+        
+        return dp[target]
+```

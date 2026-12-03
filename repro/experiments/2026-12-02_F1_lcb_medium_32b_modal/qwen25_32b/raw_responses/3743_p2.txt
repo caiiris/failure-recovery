@@ -1,0 +1,21 @@
+```python
+from typing import List
+
+class Solution:
+    def maxFreeTime(self, eventTime: int, k: int, startTime: List[int], endTime: List[int]) -> int:
+        n = len(startTime)
+        # Calculate the gaps between meetings
+        gaps = []
+        for i in range(1, n):
+            gaps.append(startTime[i] - endTime[i - 1])
+        
+        # Sort gaps in descending order
+        gaps.sort(reverse=True)
+        
+        # We can fill up to k largest gaps
+        total_free_time = eventTime - endTime[-1] + startTime[0]
+        for i in range(min(k, len(gaps))):
+            total_free_time += gaps[i]
+        
+        return total_free_time
+```

@@ -1,0 +1,8 @@
+```python
+class Solution:
+    def minimumLength(self, s: str) -> int:
+        # Use a set to track unique characters
+        unique_chars = set(s)
+        # The minimum length is the number of unique characters
+        return len(unique_chars)
+```

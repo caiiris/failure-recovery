@@ -1,0 +1,161 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "checkpoint_branch",
+  "task_id": "2786",
+  "split": "train",
+  "seed": 1000738,
+  "problem": {
+    "task_id": "2786",
+    "prompt": "# Problem: find-the-longest-semi-repetitive-substring\n\nYou are given a 0-indexed string s that consists of digits from 0 to 9.\nA string t is called a semi-repetitive if there is at most one consecutive pair of the same digits inside t. For example, 0010, 002020, 0123, 2002, and 54944 are semi-repetitive while 00101022, and 1101234883 are not.\nReturn the length of the longest semi-repetitive substring inside s.\nA substring is a contiguous non-empty sequence of characters within a string.\n \nExample 1:\n\nInput: s = \"52233\"\nOutput: 4\nExplanation: The longest semi-repetitive substring is \"5223\", which starts at i = 0 and ends at j = 3. \n\nExample 2:\n\nInput: s = \"5494\"\nOutput: 4\nExplanation: s is a semi-reptitive string, so the answer is 4.\n\nExample 3:\n\nInput: s = \"1111111\"\nOutput: 2\nExplanation: The longest semi-repetitive substring is \"11\", which starts at i = 0 and ends at j = 1.\n\n \nConstraints:\n\n1 <= s.length <= 50\n'0' <= s[i] <= '9'\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def longestSemiRepetitiveSubstring(self, s: str) -> int:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.",
+    "entry_point": "longestSemiRepetitiveSubstring",
+    "visible_tests": [
+      "lcb_test('2786', 'public', 0)",
+      "lcb_test('2786', 'public', 1)",
+      "lcb_test('2786', 'public', 2)"
+    ],
+    "split": "train",
+    "benchmark": "livecodebench_leetcode_medium_v1-v6",
+    "source": "livecodebench/code_generation_lite@0fe84c3912ea0c4d4a78037083943e8f0c4dd505"
+  },
+  "max_repairs": 1,
+  "requested_model": "qwen2.5-coder:7b-instruct",
+  "decoding": {
+    "temperature": 0.7,
+    "max_tokens": 4000
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "class Solution:\n    def longestSemiRepetitiveSubstring(self, s: str) -> int:\n        n = len(s)\n        max_length = 0\n        left = 0\n        consecutive_pairs = 0\n        \n        for right in range(n):\n            if right > 0 and s[right] == s[right - 1]:\n                consecutive_pairs += 1\n            \n            while consecutive_pairs > 1:\n                if s[left] == s[left + 1]:\n                    consecutive_pairs -= 1\n                left += 1\n            \n            max_length = max(max_length, right - left + 1)\n        \n        return max_length",
+      "code_sha256": "c02554497acfe99ceb929b4f87611e3ce32dceb7e17b6c6137f914a53d5d19cc",
+      "parent_version": null,
+      "parent_code_sha256": "c02554497acfe99ceb929b4f87611e3ce32dceb7e17b6c6137f914a53d5d19cc",
+      "action": "restore_checkpoint",
+      "seed": null,
+      "call": null,
+      "repair_context": null,
+      "visible_result": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 3/3 tests.",
+        "candidate_error_type": null,
+        "n_passed": 3,
+        "n_total": 3,
+        "test_statuses": [
+          "completed",
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.34416575031355023
+      }
+    },
+    {
+      "version": 1,
+      "code": "class Solution:\n    def longestSemiRepetitiveSubstring(self, s: str) -> int:\n        n = len(s)\n        max_length = 0\n        left = 0\n        consecutive_pairs = 0\n        \n        for right in range(n):\n            if right > 0 and s[right] == s[right - 1]:\n                consecutive_pairs += 1\n            \n            while consecutive_pairs > 1:\n                if s[left] == s[left + 1]:\n                    consecutive_pairs -= 1\n                left += 1\n            \n            max_length = max(max_length, right - left + 1)\n        \n        return max_length",
+      "code_sha256": "c02554497acfe99ceb929b4f87611e3ce32dceb7e17b6c6137f914a53d5d19cc",
+      "parent_version": 0,
+      "parent_code_sha256": "c02554497acfe99ceb929b4f87611e3ce32dceb7e17b6c6137f914a53d5d19cc",
+      "action": "debug",
+      "seed": 1000739,
+      "call": {
+        "code": "class Solution:\n    def longestSemiRepetitiveSubstring(self, s: str) -> int:\n        n = len(s)\n        max_length = 0\n        left = 0\n        consecutive_pairs = 0\n        \n        for right in range(n):\n            if right > 0 and s[right] == s[right - 1]:\n                consecutive_pairs += 1\n            \n            while consecutive_pairs > 1:\n                if s[left] == s[left + 1]:\n                    consecutive_pairs -= 1\n                left += 1\n            \n            max_length = max(max_length, right - left + 1)\n        \n        return max_length",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Your previous attempt at this programming problem failed the public example tests.\n\n## Problem\n# Problem: find-the-longest-semi-repetitive-substring\n\nYou are given a 0-indexed string s that consists of digits from 0 to 9.\nA string t is called a semi-repetitive if there is at most one consecutive pair of the same digits inside t. For example, 0010, 002020, 0123, 2002, and 54944 are semi-repetitive while 00101022, and 1101234883 are not.\nReturn the length of the longest semi-repetitive substring inside s.\nA substring is a contiguous non-empty sequence of characters within a string.\n \nExample 1:\n\nInput: s = \"52233\"\nOutput: 4\nExplanation: The longest semi-repetitive substring is \"5223\", which starts at i = 0 and ends at j = 3. \n\nExample 2:\n\nInput: s = \"5494\"\nOutput: 4\nExplanation: s is a semi-reptitive string, so the answer is 4.\n\nExample 3:\n\nInput: s = \"1111111\"\nOutput: 2\nExplanation: The longest semi-repetitive substring is \"11\", which starts at i = 0 and ends at j = 1.\n\n \nConstraints:\n\n1 <= s.length <= 50\n'0' <= s[i] <= '9'\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def longestSemiRepetitiveSubstring(self, s: str) -> int:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.\n\n## Your previous code\n```python\nclass Solution:\n    def longestSemiRepetitiveSubstring(self, s: str) -> int:\n        n = len(s)\n        max_length = 0\n        left = 0\n        consecutive_pairs = 0\n        \n        for right in range(n):\n            if right > 0 and s[right] == s[right - 1]:\n                consecutive_pairs += 1\n            \n            while consecutive_pairs > 1:\n                if s[left] == s[left + 1]:\n                    consecutive_pairs -= 1\n                left += 1\n            \n            max_length = max(max_length, right - left + 1)\n        \n        return max_length\n```\n\n## Test feedback\nPassed 3/3 tests.\n\nFix the code. Output ONLY a complete `class Solution:` definition in a single ```python``` code block, with the method exactly as declared in the starter code."
+          }
+        ],
+        "raw_response": "```python\nclass Solution:\n    def longestSemiRepetitiveSubstring(self, s: str) -> int:\n        n = len(s)\n        max_length = 0\n        left = 0\n        consecutive_pairs = 0\n        \n        for right in range(n):\n            if right > 0 and s[right] == s[right - 1]:\n                consecutive_pairs += 1\n            \n            while consecutive_pairs > 1:\n                if s[left] == s[left + 1]:\n                    consecutive_pairs -= 1\n                left += 1\n            \n            max_length = max(max_length, right - left + 1)\n        \n        return max_length\n```",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 652,
+          "prompt_tokens_details": {
+            "cached_tokens": 651
+          },
+          "completion_tokens": 137,
+          "total_tokens": 789
+        },
+        "latency_seconds": 12.111664291936904,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.7,
+          "max_tokens": 4000,
+          "seed": 1000739
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-563-9c6f22bc2cb1",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-563"
+      },
+      "repair_context": "standard",
+      "visible_result": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 3/3 tests.",
+        "candidate_error_type": null,
+        "n_passed": 3,
+        "n_total": 3,
+        "test_statuses": [
+          "completed",
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.21192049980163574
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "restore_checkpoint",
+      "version": 0,
+      "status": "completed",
+      "parent": {
+        "trajectory": "trajectory000/trajectory.json",
+        "task_id": "2786",
+        "version": 0,
+        "code_sha256": "c02554497acfe99ceb929b4f87611e3ce32dceb7e17b6c6137f914a53d5d19cc"
+      }
+    },
+    {
+      "action": "debug",
+      "parent_version": 0,
+      "parent_code_sha256": "c02554497acfe99ceb929b4f87611e3ce32dceb7e17b6c6137f914a53d5d19cc",
+      "seed": 1000739,
+      "repair_context": "standard",
+      "status": "completed",
+      "version": 1
+    },
+    {
+      "action": "test",
+      "version": 1,
+      "status": "completed",
+      "observation": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 3/3 tests.",
+        "candidate_error_type": null,
+        "n_passed": 3,
+        "n_total": 3,
+        "test_statuses": [
+          "completed",
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.21192049980163574
+      }
+    }
+  ],
+  "parent_checkpoint": {
+    "trajectory": "trajectory000/trajectory.json",
+    "task_id": "2786",
+    "version": 0,
+    "code_sha256": "c02554497acfe99ceb929b4f87611e3ce32dceb7e17b6c6137f914a53d5d19cc"
+  },
+  "calibration_probe": true,
+  "final_version": 1,
+  "stop_reason": "visible_pass"
+}

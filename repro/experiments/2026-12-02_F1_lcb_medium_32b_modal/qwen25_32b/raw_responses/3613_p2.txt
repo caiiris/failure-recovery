@@ -1,0 +1,36 @@
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def maxAmount(self, initialCurrency: str, pairs1: List[List[str]], rates1: List[float], pairs2: List[List[str]], rates2: List[float]) -> float:
+        def build_graph(pairs, rates):
+            graph = defaultdict(dict)
+            for (src, tgt), rate in zip(pairs, rates):
+                graph[src][tgt] = rate
+                graph[tgt][src] = 1.0 / rate
+            return graph
+        
+        def dfs(graph, start, visited, current_amount):
+            max_amount = current_amount
+            for neighbor, rate in graph[start].items():
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    max_amount = max(max_amount, dfs(graph, neighbor, visited, current_amount * rate))
+                    visited.remove(neighbor)
+            return max_amount
+        
+        graph1 = build_graph(pairs1, rates1)
+        graph2 = build_graph(pairs2, rates2)
+        
+        # Perform DFS on day 1 to find the maximum amount we can get
+        max_after_day1 = dfs(graph1, initialCurrency, set([initialCurrency]), 1.0)
+        
+        # Perform DFS on day 2 starting from each currency we could have reached on day 1
+        max_final_amount = 0.0
+        for currency in graph1:
+            if currency in graph2:
+                max_final_amount = max(max_final_amount, dfs(graph2, currency, set([currency]), max_after_day1))
+        
+        return max_final_amount
+```

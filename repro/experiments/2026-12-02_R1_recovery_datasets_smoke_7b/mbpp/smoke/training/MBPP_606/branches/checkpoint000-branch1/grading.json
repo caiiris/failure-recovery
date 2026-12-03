@@ -1,0 +1,67 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING_GRADING_ONLY",
+  "status": "complete",
+  "split": "train",
+  "task_id": "MBPP/606",
+  "trajectory_sha256": "eb9a661329f171316b2e6acb7e788b37b4ed101bc4e36105919711ca42681190",
+  "label_protocol": "visible_and_withheld_v1",
+  "correctness_definition": "passes_visible_and_withheld_tests",
+  "primary_outcome": "passes_all_available_assertions",
+  "visible_tests_sha256": "833f0ac872b5ee059519bb2597b62ca8e8801452d358d04426fc890f2a2528fe",
+  "hidden_tests_sha256": "0b8332c4f9c1360bab12032526e630613883b794b07fe9a6ccd89a20aeaf3360",
+  "final_tests_sha256": "fda81ed381877957199030075351030a3eb774e9923886bc5949e3404d9902f2",
+  "versions": [
+    {
+      "version": 0,
+      "code_sha256": "84ea5a14abc3a5aa0eac4ca922b6937c9b19959b847218e26000ce46f41a10cd",
+      "result": {
+        "passed": true,
+        "passes_all_available_assertions": true,
+        "status": "completed",
+        "visible_result": {
+          "runner_protocol": 2,
+          "passed": true,
+          "feedback": "",
+          "candidate_error_type": null,
+          "status": "completed",
+          "seconds": 0.028236291836947203
+        },
+        "withheld_result": {
+          "runner_protocol": 2,
+          "passed": true,
+          "feedback": "",
+          "candidate_error_type": null,
+          "status": "completed",
+          "seconds": 0.027258375193923712
+        },
+        "seconds": 0.055494667030870914
+      }
+    },
+    {
+      "version": 1,
+      "code_sha256": "84ea5a14abc3a5aa0eac4ca922b6937c9b19959b847218e26000ce46f41a10cd",
+      "result": {
+        "passed": true,
+        "passes_all_available_assertions": true,
+        "status": "completed",
+        "visible_result": {
+          "runner_protocol": 2,
+          "passed": true,
+          "feedback": "",
+          "candidate_error_type": null,
+          "status": "completed",
+          "seconds": 0.028200749773532152
+        },
+        "withheld_result": {
+          "runner_protocol": 2,
+          "passed": true,
+          "feedback": "",
+          "candidate_error_type": null,
+          "status": "completed",
+          "seconds": 0.026663916185498238
+        },
+        "seconds": 0.05486466595903039
+      }
+    }
+  ]
+}

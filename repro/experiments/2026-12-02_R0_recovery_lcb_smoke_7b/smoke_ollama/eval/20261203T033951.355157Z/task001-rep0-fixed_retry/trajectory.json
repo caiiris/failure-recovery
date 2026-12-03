@@ -1,0 +1,693 @@
+{
+  "experiment_type": "REAL_QWEN",
+  "status": "submitted",
+  "task_id": "2792",
+  "split": "eval",
+  "policy": "fixed_retry",
+  "seed": 11238,
+  "max_actions": 7,
+  "max_repairs": 3,
+  "priors": {
+    "initial_correct": 0.5714285714285714,
+    "repair_success": 0.1111111111111111,
+    "preserve_correct": 0.875,
+    "false_pass": 0.25,
+    "true_pass": 1.0,
+    "helpful_repair": 0.65,
+    "misleading_repair": 0.2,
+    "human_reliability": 0.75,
+    "test_cost": 0.4,
+    "debug_cost": 0.9,
+    "rollback_cost": 0.55,
+    "human_cost": 1.3,
+    "allow_human": false,
+    "max_repairs": 3
+  },
+  "priors_source": "TRAINING_FITTED",
+  "fitted_model": {
+    "fit_status": "minimum_support_met",
+    "training_task_ids": [
+      "2728",
+      "2754",
+      "2755",
+      "2779",
+      "2786"
+    ],
+    "held_out_task_ids": [
+      "2730",
+      "2792",
+      "2802",
+      "2810",
+      "2828",
+      "2867",
+      "2868",
+      "2869",
+      "2873",
+      "2878",
+      "2915",
+      "2954",
+      "2979",
+      "3104",
+      "3151",
+      "3166",
+      "3171",
+      "3190",
+      "3200",
+      "3225",
+      "3230",
+      "3231",
+      "3292",
+      "3297",
+      "3299",
+      "3317",
+      "3354",
+      "3388",
+      "3394",
+      "3420",
+      "3437",
+      "3487",
+      "3510",
+      "3525",
+      "3559",
+      "3566",
+      "3579",
+      "3622",
+      "3634",
+      "3657",
+      "3699",
+      "3721",
+      "3743",
+      "3748",
+      "3750",
+      "3754",
+      "3763",
+      "3771",
+      "3776",
+      "3779",
+      "3794",
+      "3795"
+    ],
+    "requested_model": "qwen2.5-coder:7b-instruct",
+    "decoding": {
+      "temperature": 0.7,
+      "max_tokens": 4000
+    },
+    "split_manifest": {
+      "benchmark": "livecodebench_leetcode_medium_v1-v6",
+      "source": "livecodebench/code_generation_lite@0fe84c3912ea0c4d4a78037083943e8f0c4dd505, leetcode medium, releases v1-v6",
+      "license": "LiveCodeBench code_generation_lite; see its Hugging Face dataset card for terms",
+      "train_task_ids": [
+        "2728",
+        "2754",
+        "2755",
+        "2779",
+        "2786",
+        "2811",
+        "2817",
+        "2832",
+        "2833",
+        "2834",
+        "2837",
+        "2845",
+        "2848",
+        "2850",
+        "2854",
+        "2855",
+        "2856",
+        "2872",
+        "2877",
+        "2882",
+        "2883",
+        "2887",
+        "2888",
+        "2891",
+        "2893",
+        "2916",
+        "2920",
+        "2953",
+        "3000",
+        "3018",
+        "3026",
+        "3031",
+        "3033",
+        "3046",
+        "3080",
+        "3081",
+        "3094",
+        "3106",
+        "3114",
+        "3141",
+        "3150",
+        "3174",
+        "3192",
+        "3195",
+        "3209",
+        "3210",
+        "3213",
+        "3219",
+        "3228",
+        "3229",
+        "3234",
+        "3235",
+        "3239",
+        "3240",
+        "3244",
+        "3245",
+        "3249",
+        "3262",
+        "3264",
+        "3265",
+        "3267",
+        "3269",
+        "3279",
+        "3291",
+        "3306",
+        "3308",
+        "3328",
+        "3329",
+        "3337",
+        "3346",
+        "3351",
+        "3355",
+        "3356",
+        "3360",
+        "3363",
+        "3373",
+        "3374",
+        "3383",
+        "3384",
+        "3387",
+        "3395",
+        "3403",
+        "3406",
+        "3413",
+        "3416",
+        "3422",
+        "3430",
+        "3442",
+        "3451",
+        "3453",
+        "3455",
+        "3456",
+        "3461",
+        "3462",
+        "3464",
+        "3475",
+        "3479",
+        "3485",
+        "3490",
+        "3492",
+        "3493",
+        "3494",
+        "3495",
+        "3496",
+        "3498",
+        "3502",
+        "3507",
+        "3517",
+        "3518",
+        "3522",
+        "3526",
+        "3528",
+        "3534",
+        "3540",
+        "3541",
+        "3558",
+        "3570",
+        "3573",
+        "3584",
+        "3587",
+        "3591",
+        "3593",
+        "3594",
+        "3607",
+        "3613",
+        "3620",
+        "3627",
+        "3629",
+        "3639",
+        "3647",
+        "3649",
+        "3653",
+        "3654",
+        "3655",
+        "3659",
+        "3677",
+        "3681",
+        "3683",
+        "3686",
+        "3714",
+        "3715",
+        "3716",
+        "3720",
+        "3722",
+        "3737",
+        "3751",
+        "3759",
+        "3760",
+        "3764",
+        "3785",
+        "3786",
+        "3791",
+        "3793",
+        "3805",
+        "3809"
+      ],
+      "eval_task_ids": [
+        "2730",
+        "2792",
+        "2802",
+        "2810",
+        "2828",
+        "2867",
+        "2868",
+        "2869",
+        "2873",
+        "2878",
+        "2915",
+        "2954",
+        "2979",
+        "3104",
+        "3151",
+        "3166",
+        "3171",
+        "3190",
+        "3200",
+        "3225",
+        "3230",
+        "3231",
+        "3292",
+        "3297",
+        "3299",
+        "3317",
+        "3354",
+        "3388",
+        "3394",
+        "3420",
+        "3437",
+        "3487",
+        "3510",
+        "3525",
+        "3559",
+        "3566",
+        "3579",
+        "3622",
+        "3634",
+        "3657",
+        "3699",
+        "3721",
+        "3743",
+        "3748",
+        "3750",
+        "3754",
+        "3763",
+        "3771",
+        "3776",
+        "3779",
+        "3794",
+        "3795"
+      ],
+      "public_sha256": "ec48c424adb0ccc3fda566547875a013f13baa2057f6c9ef34810ee1e00ee23e",
+      "hidden_sha256": "3effb378b1e08177103862ec8820def17a4fc6008b5ec958c02e704378c7d4b4",
+      "lcb_tests_sha256": "375db42c1afd4bc3a9128124bbf4f25c482d71f980ddb119f8e76507093c6e92",
+      "hidden_tests_rule": "first 12 private tests (baseline Y)",
+      "split_rule": "repro.baselines.heuristics.paper_split: sorted ids, random.Random(42).shuffle, first 75% train",
+      "notes": "Test lines are lcb_test(...) references resolved by repro.adapters.lcb_tasks.LCBTests."
+    },
+    "sandbox": {
+      "backend": "lcb_harness",
+      "harness": "lcb_prelude",
+      "per_test_timeout_s": 5,
+      "lcb_tests_sha256": "375db42c1afd4bc3a9128124bbf4f25c482d71f980ddb119f8e76507093c6e92",
+      "python": "3.11.16"
+    },
+    "warnings": [
+      "Counts are conditional on the predeclared collection/checkpoint selection and model settings.",
+      "Checkpoint continuations and repeated calls on one task are correlated; call counts are not independent task counts.",
+      "Natural retries and checkpoint probes are pooled; the binary model assumes their conditional repair rates transfer.",
+      "Human-hint and distinct post-rollback dynamics are unestimated; do not replace them with fitted labels.",
+      "Meeting minimum support does not establish statistical adequacy; inspect raw counts and task variation."
+    ],
+    "counts": {
+      "initial_correct": {
+        "successes": 3,
+        "total": 5,
+        "task_ids": [
+          "2728",
+          "2754",
+          "2755",
+          "2779",
+          "2786"
+        ],
+        "by_source": {
+          "independent_initial": {
+            "successes": 3,
+            "total": 5,
+            "task_ids": [
+              "2728",
+              "2754",
+              "2755",
+              "2779",
+              "2786"
+            ],
+            "n_tasks": 5
+          }
+        },
+        "n_tasks": 5,
+        "mle": 0.6
+      },
+      "repair_success": {
+        "successes": 0,
+        "total": 7,
+        "task_ids": [
+          "2754",
+          "2779"
+        ],
+        "by_source": {
+          "checkpoint_probe_visible_fail": {
+            "successes": 0,
+            "total": 2,
+            "task_ids": [
+              "2754"
+            ],
+            "n_tasks": 1
+          },
+          "natural_repair": {
+            "successes": 0,
+            "total": 3,
+            "task_ids": [
+              "2754"
+            ],
+            "n_tasks": 1
+          },
+          "checkpoint_probe_visible_pass": {
+            "successes": 0,
+            "total": 2,
+            "task_ids": [
+              "2779"
+            ],
+            "n_tasks": 1
+          }
+        },
+        "n_tasks": 2,
+        "mle": 0.0
+      },
+      "preserve_correct": {
+        "successes": 6,
+        "total": 6,
+        "task_ids": [
+          "2728",
+          "2755",
+          "2786"
+        ],
+        "by_source": {
+          "checkpoint_probe_visible_pass": {
+            "successes": 6,
+            "total": 6,
+            "task_ids": [
+              "2728",
+              "2755",
+              "2786"
+            ],
+            "n_tasks": 3
+          }
+        },
+        "n_tasks": 3,
+        "mle": 1.0
+      },
+      "false_pass": {
+        "successes": 1,
+        "total": 6,
+        "task_ids": [
+          "2754",
+          "2779"
+        ],
+        "by_source": {
+          "unique_task_code_observation": {
+            "successes": 1,
+            "total": 6,
+            "task_ids": [
+              "2754",
+              "2779"
+            ],
+            "n_tasks": 2
+          }
+        },
+        "n_tasks": 2,
+        "mle": 0.16666666666666666
+      },
+      "true_pass": {
+        "successes": 3,
+        "total": 3,
+        "task_ids": [
+          "2728",
+          "2755",
+          "2786"
+        ],
+        "by_source": {
+          "unique_task_code_observation": {
+            "successes": 3,
+            "total": 3,
+            "task_ids": [
+              "2728",
+              "2755",
+              "2786"
+            ],
+            "n_tasks": 3
+          }
+        },
+        "n_tasks": 3,
+        "mle": 1.0
+      }
+    },
+    "smoothing": {
+      "method": "symmetric Beta posterior mean",
+      "alpha": 1.0,
+      "formula": "(successes + alpha) / (total + 2 * alpha)",
+      "estimated_fields": [
+        "initial_correct",
+        "repair_success",
+        "preserve_correct",
+        "false_pass"
+      ],
+      "zero_support": "null for estimated fields; true_pass is a structural constant"
+    },
+    "unsupported_dynamics": [
+      "human_hint",
+      "distinct_post_rollback_repair"
+    ],
+    "provenance": {
+      "actual_model_calls": 18,
+      "unique_task_code_observations": 9,
+      "repair_context_call_counts": {
+        "standard": 13
+      },
+      "trajectory_counts": {
+        "independent": 5,
+        "checkpoint_branch": 10
+      },
+      "reported_models": [
+        "qwen2.5-coder:7b-instruct"
+      ],
+      "training_task_ids": [
+        "2728",
+        "2754",
+        "2755",
+        "2779",
+        "2786"
+      ],
+      "independent_training_task_ids": [
+        "2728",
+        "2754",
+        "2755",
+        "2779",
+        "2786"
+      ],
+      "standard_repair_sources": {
+        "checkpoint_probe_visible_fail": {
+          "calls": 2,
+          "task_ids": [
+            "2754"
+          ],
+          "n_tasks": 1
+        },
+        "natural_repair": {
+          "calls": 3,
+          "task_ids": [
+            "2754"
+          ],
+          "n_tasks": 1
+        },
+        "checkpoint_probe_visible_pass": {
+          "calls": 8,
+          "task_ids": [
+            "2728",
+            "2755",
+            "2779",
+            "2786"
+          ],
+          "n_tasks": 4
+        }
+      },
+      "run_directories": [
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2728",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2754",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2755",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2779",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2786"
+      ],
+      "source_sha256": {
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2728/manifest.json": "14511f30e345561d9d142f6776c1cd990f85d07e19da3fcd2ca9f8e027d6e719",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2728/branches/checkpoint000-branch0/trajectory.json": "6df0dc86b8feb66a0ed977506745b508e3515cd5984db612f5b462f1ea2bf955",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2728/branches/checkpoint000-branch0/grading.json": "77e141ebf85453d4a441c25ef6f493a4711682cab52fb4370e72fdffb7e5c491",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2728/branches/checkpoint000-branch1/trajectory.json": "fda57074945d697b6d75688351847628033f139efb27727a845d2852c63c8f11",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2728/branches/checkpoint000-branch1/grading.json": "6d3b9051ed1e5e266a065489942d44440737cce3ceefd2a1eab1d3ffb6fe921c",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2728/trajectory000/trajectory.json": "ce686fd8c7b48ca14d0af2e56058baa0c96ac5a59ec7c7775f809959a8b61c54",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2728/trajectory000/grading.json": "e0fc258ad857ad6a1b3087f989063b63d647fd13f4a4471bfcac9438cd5f4da0",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2754/manifest.json": "6ddba6e2382a44fbe916654aac1a5a21c9c300e5ea9f3816ace3a248f23dda30",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2754/branches/checkpoint000-branch0/trajectory.json": "dfb8e89ea18f7e3b7da165aff700e688ef160767d54ec02f755b472a4931f2f1",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2754/branches/checkpoint000-branch0/grading.json": "1b36f12bf51559cd200b88c7c6c270ad1b3249cb000a240f9575586d659a1724",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2754/branches/checkpoint000-branch1/trajectory.json": "73a95f938188b03142e7c93f8b22a228ee04a0fb5108583f53c8e52f831b1b96",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2754/branches/checkpoint000-branch1/grading.json": "52d0c85a6f827d4fa92a4c5edb09fe2a80137fff8db55f505977d1c2801c3a9f",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2754/trajectory000/trajectory.json": "e08a5b1556b4141663260bb3a9b6d0bbb41bcf454fdb35d0625cbdc1dad7f50b",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2754/trajectory000/grading.json": "e1e520aa59e852976ab281ec8568f3938e2019f5c7ead2dbfdc74cce07eb33e5",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2755/manifest.json": "a26e5af3876473d4bf83f22f6cffccdb8d7e707677de978b8c960bbdd8ec2cd9",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2755/branches/checkpoint000-branch0/trajectory.json": "c243c25266e52bac6972dc5cc6d22659fd31df75d82064894c93ae1f2736e134",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2755/branches/checkpoint000-branch0/grading.json": "6d0ad8d3a7675552ca1ef3a8880ed9b150fa2ed8777a32c4e89ac5796152b4be",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2755/branches/checkpoint000-branch1/trajectory.json": "2041213003db9898791cf3d19f0614b7452240642b0dbbbf32b01070c52c863c",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2755/branches/checkpoint000-branch1/grading.json": "8618d5bdb67feb670b33258c32f529192063fe9548e213d617da8ae422828748",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2755/trajectory000/trajectory.json": "d8457b64dfdbf9c841e83a449d0745fd959b5af629daf6414212d8e1be9a0342",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2755/trajectory000/grading.json": "2d3231510013bd26e757d48d1cc88d7fcc9ba4874da7b962720f4930c3a808d6",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2779/manifest.json": "aa45b7ccbbad41c513ec8aeb13691f09ce3f5739a36452e6b434f1ead893cd4e",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2779/branches/checkpoint000-branch0/trajectory.json": "6a4e6c8afd58009551305a2a9cc16a5ccf2f6ea066a6406becd6d7344dd7a7f1",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2779/branches/checkpoint000-branch0/grading.json": "461b1e8eace06420df800b66385971c44a9417d93691257111653496b5bcbe09",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2779/branches/checkpoint000-branch1/trajectory.json": "00e5c40754a4c20985a92c4f86452ed5a72914e5a33b246ce66e5695e5c5cbab",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2779/branches/checkpoint000-branch1/grading.json": "09a55431ec9c6312f295e4c6ff8c05186c5017a44e7598a9547d04ef14e8e85e",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2779/trajectory000/trajectory.json": "b0bbb2112ed8ecf553fbb1feb63258cb0f15b71a596e674a2ad38ba05baaef19",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2779/trajectory000/grading.json": "1914d35cff1a7788803551a3136066d5880c3f106a2bd7e1123840907868689a",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2786/manifest.json": "bd374dc44dec71a16149328a559fe66be82e56a90cdfe6b02b53a01f7c5da061",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2786/branches/checkpoint000-branch0/trajectory.json": "839895337db8a882a95c4ed10fca6916afd045b95198f07d1d7c3b9c708d1722",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2786/branches/checkpoint000-branch0/grading.json": "d834531718d4cf7e7755413b0c0d8fb893743c387d3b583a149399f0c416206c",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2786/branches/checkpoint000-branch1/trajectory.json": "9e8767bb72e4f3fcbe5cde9b5121e99c3f968d2f43ed77b995cceac8f433d690",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2786/branches/checkpoint000-branch1/grading.json": "fff03ecb83161e48b1a6d5d3a16232d2ba795a3cf0703c0ab02a1169ed607fa0",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2786/trajectory000/trajectory.json": "0d022f40e41afec2d9321dd7f21623581b0028ea21aabc9e151a042e45a73519",
+        "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/training/2786/trajectory000/grading.json": "08a6eb2672ef43e484bbf8e643b33b40ee670e83cdcbdb56585c00057bd7e820"
+      },
+      "estimator_sha256": "00118e88c6e3433e3ebdede00cf8dc350a933da77329bd40e3099eaa40e73d74"
+    },
+    "label_protocol": "visible_and_withheld_v1",
+    "primary_outcome": "passes_all_available_assertions",
+    "parameter_sources": {
+      "initial_correct": "beta_smoothed_training_counts",
+      "repair_success": "beta_smoothed_training_counts",
+      "preserve_correct": "beta_smoothed_training_counts",
+      "false_pass": "beta_smoothed_training_counts",
+      "true_pass": "structural_visible_tests_are_part_of_final_grading"
+    },
+    "support": {
+      "thresholds": {
+        "min_training_tasks": 5,
+        "min_observations_per_row": 1,
+        "min_tasks_per_row": 1
+      },
+      "independent_training_tasks": 5,
+      "meets_thresholds": true,
+      "issues": [],
+      "interpretation": "Predeclared pilot minimum only; does not establish calibrated probabilities or statistical precision."
+    },
+    "model_file": "repro/experiments/2026-12-02_R0_recovery_lcb_smoke_7b/smoke_ollama/fitted_model.json",
+    "model_sha256": "a46c1ae6cdfdc58fef9cb9cfe8b7056ba7944ae1a060d822e52fccc69989555b"
+  },
+  "problem": {
+    "task_id": "2792",
+    "prompt": "# Problem: neighboring-bitwise-xor\n\nA 0-indexed array derived with length n is derived by computing the bitwise XOR (\u2295) of adjacent values in a binary array original of length n.\nSpecifically, for each index i in the range [0, n - 1]:\n\nIf i = n - 1, then derived[i] = original[i] \u2295 original[0].\nOtherwise, derived[i] = original[i] \u2295 original[i + 1].\n\nGiven an array derived, your task is to determine whether there exists a valid binary array original that could have formed derived.\nReturn true if such an array exists or false otherwise.\n\nA binary array is an array containing only 0's and 1's\n\n \nExample 1:\n\nInput: derived = [1,1,0]\nOutput: true\nExplanation: A valid original array that gives derived is [0,1,0].\nderived[0] = original[0] \u2295 original[1] = 0 \u2295 1 = 1 \nderived[1] = original[1] \u2295 original[2] = 1 \u2295 0 = 1\nderived[2] = original[2] \u2295 original[0] = 0 \u2295 0 = 0\n\nExample 2:\n\nInput: derived = [1,1]\nOutput: true\nExplanation: A valid original array that gives derived is [0,1].\nderived[0] = original[0] \u2295 original[1] = 1\nderived[1] = original[1] \u2295 original[0] = 1\n\nExample 3:\n\nInput: derived = [1,0]\nOutput: false\nExplanation: There is no valid original array that gives derived.\n\n \nConstraints:\n\nn == derived.length\n1 <= n <= 10^5\nThe values in derived are either 0's or 1's\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def doesValidArrayExist(self, derived: List[int]) -> bool:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.",
+    "entry_point": "doesValidArrayExist",
+    "visible_tests": [
+      "lcb_test('2792', 'public', 0)",
+      "lcb_test('2792', 'public', 1)",
+      "lcb_test('2792', 'public', 2)"
+    ],
+    "split": "eval",
+    "benchmark": "livecodebench_leetcode_medium_v1-v6",
+    "source": "livecodebench/code_generation_lite@0fe84c3912ea0c4d4a78037083943e8f0c4dd505"
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "class Solution:\n    def doesValidArrayExist(self, derived: List[int]) -> bool:\n        result = 0\n        for value in derived:\n            result ^= value\n        return result == 0",
+      "call": {
+        "code": "class Solution:\n    def doesValidArrayExist(self, derived: List[int]) -> bool:\n        result = 0\n        for value in derived:\n            result ^= value\n        return result == 0",
+        "messages": [
+          {
+            "role": "user",
+            "content": "# Problem: neighboring-bitwise-xor\n\nA 0-indexed array derived with length n is derived by computing the bitwise XOR (\u2295) of adjacent values in a binary array original of length n.\nSpecifically, for each index i in the range [0, n - 1]:\n\nIf i = n - 1, then derived[i] = original[i] \u2295 original[0].\nOtherwise, derived[i] = original[i] \u2295 original[i + 1].\n\nGiven an array derived, your task is to determine whether there exists a valid binary array original that could have formed derived.\nReturn true if such an array exists or false otherwise.\n\nA binary array is an array containing only 0's and 1's\n\n \nExample 1:\n\nInput: derived = [1,1,0]\nOutput: true\nExplanation: A valid original array that gives derived is [0,1,0].\nderived[0] = original[0] \u2295 original[1] = 0 \u2295 1 = 1 \nderived[1] = original[1] \u2295 original[2] = 1 \u2295 0 = 1\nderived[2] = original[2] \u2295 original[0] = 0 \u2295 0 = 0\n\nExample 2:\n\nInput: derived = [1,1]\nOutput: true\nExplanation: A valid original array that gives derived is [0,1].\nderived[0] = original[0] \u2295 original[1] = 1\nderived[1] = original[1] \u2295 original[0] = 1\n\nExample 3:\n\nInput: derived = [1,0]\nOutput: false\nExplanation: There is no valid original array that gives derived.\n\n \nConstraints:\n\nn == derived.length\n1 <= n <= 10^5\nThe values in derived are either 0's or 1's\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def doesValidArrayExist(self, derived: List[int]) -> bool:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments."
+          }
+        ],
+        "raw_response": "```python\nclass Solution:\n    def doesValidArrayExist(self, derived: List[int]) -> bool:\n        result = 0\n        for value in derived:\n            result ^= value\n        return result == 0\n```",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 523,
+          "prompt_tokens_details": {
+            "cached_tokens": 24
+          },
+          "completion_tokens": 48,
+          "total_tokens": 571
+        },
+        "latency_seconds": 2.6548345000483096,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.7,
+          "max_tokens": 4000,
+          "seed": 11238
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-257-9d3845fb561a",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-257"
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "generate",
+      "version": 0
+    },
+    {
+      "step": 0,
+      "action": "test",
+      "version_before": 0,
+      "belief_correct_before": 0.5714285714285714,
+      "status": "completed",
+      "observation": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 3/3 tests.",
+        "candidate_error_type": null,
+        "n_passed": 3,
+        "n_total": 3,
+        "test_statuses": [
+          "completed",
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.16599170910194516
+      },
+      "cost_units": 0.4,
+      "belief_correct_after": 0.8421052631578947
+    },
+    {
+      "step": 1,
+      "action": "submit",
+      "version_before": 0,
+      "belief_correct_before": 0.8421052631578947
+    }
+  ],
+  "human_kind": "simulated_public_hint_not_real_person",
+  "initial_source": "task001-rep0-initial.json",
+  "final_version": 0,
+  "final_code_sha256": "efa05da65bd4dacc14c93e87f9232b180f1222ebfa9c79fbb520fdbf9c69ac04",
+  "action_cost_units": 0.4,
+  "actions": 1
+}

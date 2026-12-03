@@ -1,0 +1,36 @@
+```python
+class Solution:
+    def minimizeStringValue(self, s: str) -> str:
+        from collections import Counter
+        
+        # Count the frequency of each character in the string
+        char_count = Counter(s)
+        
+        # Remove the count of '?' since they are placeholders
+        if '?' in char_count:
+            del char_count['?']
+        
+        # Create a list of characters to replace '?'
+        replacements = []
+        for _ in range(s.count('?')):
+            # Find the character with the minimum frequency
+            min_char = min(char_count, key=lambda x: (char_count[x], x))
+            replacements.append(min_char)
+            # Increment the frequency of the chosen character
+            char_count[min_char] += 1
+        
+        # Sort the replacements to ensure lexicographical order
+        replacements.sort()
+        
+        # Create a list from the original string to allow modifications
+        result = list(s)
+        replacement_index = 0
+        
+        # Replace '?' with the sorted characters
+        for i in range(len(result)):
+            if result[i] == '?':
+                result[i] = replacements[replacement_index]
+                replacement_index += 1
+        
+        return ''.join(result)
+```

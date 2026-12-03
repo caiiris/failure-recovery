@@ -1,0 +1,272 @@
+{
+  "experiment_type": "REAL_QWEN",
+  "status": "submitted",
+  "task_id": "MBPP/12",
+  "split": "eval",
+  "policy": "one_step_voi",
+  "seed": 11238,
+  "max_actions": 7,
+  "max_repairs": 3,
+  "priors": {
+    "initial_correct": 0.3,
+    "repair_success": 0.4,
+    "preserve_correct": 0.95,
+    "false_pass": 0.4,
+    "true_pass": 1.0,
+    "helpful_repair": 0.65,
+    "misleading_repair": 0.2,
+    "human_reliability": 0.75,
+    "test_cost": 0.4,
+    "debug_cost": 0.9,
+    "rollback_cost": 0.55,
+    "human_cost": 1.3,
+    "allow_human": true,
+    "max_repairs": 3
+  },
+  "priors_source": "ASSUMED_NOT_FITTED",
+  "fitted_model": null,
+  "problem": {
+    "task_id": "MBPP/12",
+    "prompt": "Write a function to sort a given matrix in ascending order according to the sum of its rows.",
+    "entry_point": "sort_matrix",
+    "visible_tests": [
+      "assert sort_matrix([[1, 2, 3], [2, 4, 5], [1, 1, 1]])==[[1, 1, 1], [1, 2, 3], [2, 4, 5]]"
+    ],
+    "split": "eval",
+    "benchmark": "MBPP_sanitized_project_withheld_tests",
+    "source": "https://raw.githubusercontent.com/google-research/google-research/f82046ba5aabbbb427dbfd38a254d26bff08b533/mbpp/sanitized-mbpp.json"
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "def sort_matrix(matrix):\n    return sorted(matrix, key=sum)\n",
+      "call": {
+        "code": "def sort_matrix(matrix):\n    return sorted(matrix, key=sum)\n",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Write a complete Python 3.11 solution with the required function, using only the standard library. Return only Python code, including necessary imports. Do not include tests or call input()."
+          },
+          {
+            "role": "user",
+            "content": "Task: MBPP/12\n\nWrite a function to sort a given matrix in ascending order according to the sum of its rows.\n\nRequired function: sort_matrix\n\nVisible tests (these do not cover every case):\nassert sort_matrix([[1, 2, 3], [2, 4, 5], [1, 1, 1]])==[[1, 1, 1], [1, 2, 3], [2, 4, 5]]"
+          }
+        ],
+        "raw_response": "```python\ndef sort_matrix(matrix):\n    return sorted(matrix, key=sum)\n```",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 152,
+          "prompt_tokens_details": {
+            "cached_tokens": 52
+          },
+          "completion_tokens": 18,
+          "total_tokens": 170
+        },
+        "latency_seconds": 4.986785042099655,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.2,
+          "max_tokens": 1024,
+          "seed": 11238
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-724-ff698df496bf",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-724"
+      }
+    },
+    {
+      "version": 1,
+      "code": "def sort_matrix(matrix):\n    return sorted(matrix, key=sum)\n",
+      "call": {
+        "code": "def sort_matrix(matrix):\n    return sorted(matrix, key=sum)\n",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair the Python 3.11 solution using only the problem and visible feedback. Use only the standard library. Return the complete corrected Python file, including imports. Do not include tests or call input()."
+          },
+          {
+            "role": "user",
+            "content": "Task: MBPP/12\n\nWrite a function to sort a given matrix in ascending order according to the sum of its rows.\n\nRequired function: sort_matrix\n\nVisible tests (these do not cover every case):\nassert sort_matrix([[1, 2, 3], [2, 4, 5], [1, 1, 1]])==[[1, 1, 1], [1, 2, 3], [2, 4, 5]]\n\nCurrent code:\ndef sort_matrix(matrix):\n    return sorted(matrix, key=sum)\n\n\nVisible feedback:\n{\"visible_test_result\": {\"runner_protocol\": 2, \"passed\": true, \"feedback\": \"\", \"candidate_error_type\": null, \"status\": \"completed\", \"seconds\": 0.08296649996191263}, \"simulated_human_hint\": \"\"}"
+          }
+        ],
+        "raw_response": "```python\ndef sort_matrix(matrix):\n    return sorted(matrix, key=sum)\n```",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 240,
+          "prompt_tokens_details": {
+            "cached_tokens": 55
+          },
+          "completion_tokens": 18,
+          "total_tokens": 258
+        },
+        "latency_seconds": 9.56138458289206,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.2,
+          "max_tokens": 1024,
+          "seed": 11240
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-852-ee78887fb00e",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-852"
+      },
+      "feedback_code_sha256": "b35eafa936153a0660fab342b2f6d92e3af2251dfa5aaf4789963835322bb082"
+    },
+    {
+      "version": 2,
+      "code": "def sort_matrix(matrix):\n    return sorted(matrix, key=sum)\n",
+      "call": {
+        "code": "def sort_matrix(matrix):\n    return sorted(matrix, key=sum)\n",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair the Python 3.11 solution using only the problem and visible feedback. Use only the standard library. Return the complete corrected Python file, including imports. Do not include tests or call input()."
+          },
+          {
+            "role": "user",
+            "content": "Task: MBPP/12\n\nWrite a function to sort a given matrix in ascending order according to the sum of its rows.\n\nRequired function: sort_matrix\n\nVisible tests (these do not cover every case):\nassert sort_matrix([[1, 2, 3], [2, 4, 5], [1, 1, 1]])==[[1, 1, 1], [1, 2, 3], [2, 4, 5]]\n\nCurrent code:\ndef sort_matrix(matrix):\n    return sorted(matrix, key=sum)\n\n\nVisible feedback:\n{\"visible_test_result\": {\"runner_protocol\": 2, \"passed\": true, \"feedback\": \"\", \"candidate_error_type\": null, \"status\": \"completed\", \"seconds\": 0.08296649996191263}, \"simulated_human_hint\": \"\"}"
+          }
+        ],
+        "raw_response": "```python\ndef sort_matrix(matrix):\n    return sorted(matrix, key=sum)\n```",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 240,
+          "prompt_tokens_details": {
+            "cached_tokens": 239
+          },
+          "completion_tokens": 18,
+          "total_tokens": 258
+        },
+        "latency_seconds": 9.741897916886955,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.2,
+          "max_tokens": 1024,
+          "seed": 11241
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-120-9208f224de7a",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-120"
+      },
+      "feedback_code_sha256": "b35eafa936153a0660fab342b2f6d92e3af2251dfa5aaf4789963835322bb082"
+    },
+    {
+      "version": 3,
+      "code": "def sort_matrix(matrix):\n    return sorted(matrix, key=sum)\n",
+      "call": {
+        "code": "def sort_matrix(matrix):\n    return sorted(matrix, key=sum)\n",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair the Python 3.11 solution using only the problem and visible feedback. Use only the standard library. Return the complete corrected Python file, including imports. Do not include tests or call input()."
+          },
+          {
+            "role": "user",
+            "content": "Task: MBPP/12\n\nWrite a function to sort a given matrix in ascending order according to the sum of its rows.\n\nRequired function: sort_matrix\n\nVisible tests (these do not cover every case):\nassert sort_matrix([[1, 2, 3], [2, 4, 5], [1, 1, 1]])==[[1, 1, 1], [1, 2, 3], [2, 4, 5]]\n\nCurrent code:\ndef sort_matrix(matrix):\n    return sorted(matrix, key=sum)\n\n\nVisible feedback:\n{\"visible_test_result\": {\"runner_protocol\": 2, \"passed\": true, \"feedback\": \"\", \"candidate_error_type\": null, \"status\": \"completed\", \"seconds\": 0.08296649996191263}, \"simulated_human_hint\": \"\"}"
+          }
+        ],
+        "raw_response": "```python\ndef sort_matrix(matrix):\n    return sorted(matrix, key=sum)\n```",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 240,
+          "prompt_tokens_details": {
+            "cached_tokens": 239
+          },
+          "completion_tokens": 18,
+          "total_tokens": 258
+        },
+        "latency_seconds": 14.246602999977767,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.2,
+          "max_tokens": 1024,
+          "seed": 11242
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-350-f5c2430602da",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-350"
+      },
+      "feedback_code_sha256": "b35eafa936153a0660fab342b2f6d92e3af2251dfa5aaf4789963835322bb082"
+    }
+  ],
+  "events": [
+    {
+      "action": "generate",
+      "version": 0
+    },
+    {
+      "step": 0,
+      "action": "test",
+      "version_before": 0,
+      "belief_correct_before": 0.3,
+      "status": "completed",
+      "observation": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.08296649996191263
+      },
+      "cost_units": 0.4,
+      "belief_correct_after": 0.5172413793103449
+    },
+    {
+      "step": 1,
+      "action": "debug",
+      "version_before": 0,
+      "belief_correct_before": 0.5172413793103449,
+      "status": "completed",
+      "version_after": 1,
+      "cost_units": 0.9,
+      "same_code": true,
+      "belief_correct_after": 0.5172413793103449
+    },
+    {
+      "step": 2,
+      "action": "debug",
+      "version_before": 1,
+      "belief_correct_before": 0.5172413793103449,
+      "status": "completed",
+      "version_after": 2,
+      "cost_units": 0.9,
+      "same_code": true,
+      "belief_correct_after": 0.5172413793103449
+    },
+    {
+      "step": 3,
+      "action": "debug",
+      "version_before": 2,
+      "belief_correct_before": 0.5172413793103449,
+      "status": "completed",
+      "version_after": 3,
+      "cost_units": 0.9,
+      "same_code": true,
+      "belief_correct_after": 0.5172413793103449
+    },
+    {
+      "step": 4,
+      "action": "submit",
+      "version_before": 3,
+      "belief_correct_before": 0.5172413793103449
+    }
+  ],
+  "human_kind": "simulated_public_hint_not_real_person",
+  "initial_source": "task001-rep0-initial.json",
+  "final_version": 3,
+  "final_code_sha256": "b35eafa936153a0660fab342b2f6d92e3af2251dfa5aaf4789963835322bb082",
+  "action_cost_units": 3.1,
+  "actions": 4
+}

@@ -1,0 +1,39 @@
+{
+  "status": "complete",
+  "call": {
+    "code": "def alternating_sum(values):\n    return sum(values[::2]) - sum(values[1::2])\n",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Write a complete Python 3.11 solution with the required function, using only the standard library. Return only Python code, including necessary imports. Do not include tests or call input()."
+      },
+      {
+        "role": "user",
+        "content": "Task: smoke/4\n\ndef alternating_sum(values):\n    \"\"\"Return values[0] - values[1] + values[2] - values[3] and so on for a list of integers. Empty input returns zero.\"\"\"\n\nRequired function: alternating_sum\n\nVisible tests (these do not cover every case):\nassert alternating_sum([4, 1, 7]) == 10"
+      }
+    ],
+    "raw_response": "```python\ndef alternating_sum(values):\n    return sum(values[::2]) - sum(values[1::2])\n```",
+    "model": "qwen2.5-coder:7b-instruct",
+    "requested_model": "qwen2.5-coder:7b-instruct",
+    "usage": {
+      "prompt_tokens": 130,
+      "prompt_tokens_details": {
+        "cached_tokens": 50
+      },
+      "completion_tokens": 26,
+      "total_tokens": 156
+    },
+    "latency_seconds": 7.399611209053546,
+    "cost_usd": null,
+    "cost_basis": "unavailable",
+    "decoding": {
+      "temperature": 0.2,
+      "max_tokens": 1024,
+      "seed": 21238
+    },
+    "finish_reason": "stop",
+    "response_id": "chatcmpl-673-36c2c8e3c744",
+    "system_fingerprint": "fp_ollama",
+    "provider_response_id": "chatcmpl-673"
+  }
+}

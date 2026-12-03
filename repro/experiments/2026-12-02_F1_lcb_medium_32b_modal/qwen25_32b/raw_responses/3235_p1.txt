@@ -1,0 +1,47 @@
+```python
+from typing import List
+import heapq
+
+class Solution:
+    def minimumCost(self, source: str, target: str, original: List[str], changed: List[str], cost: List[int]) -> int:
+        # Create a graph representation
+        graph = {}
+        for i in range(len(original)):
+            src, dst = original[i], changed[i]
+            if src not in graph:
+                graph[src] = {}
+            if dst not in graph[src]:
+                graph[src][dst] = float('inf')
+            graph[src][dst] = min(graph[src][dst], cost[i])
+        
+        # Function to find the shortest path from src to all other nodes using Dijkstra's algorithm
+        def dijkstra(src):
+            dist = {char: float('inf') for char in graph}
+            dist[src] = 0
+            priority_queue = [(0, src)]
+            while priority_queue:
+                current_dist, current_node = heapq.heappop(priority_queue)
+                if current_dist > dist[current_node]:
+                    continue
+                for neighbor, weight in graph[current_node].items():
+                    distance = current_dist + weight
+                    if distance < dist[neighbor]:
+                        dist[neighbor] = distance
+                        heapq.heappush(priority_queue, (distance, neighbor))
+            return dist
+        
+        # Precompute shortest paths between all pairs of characters
+        all_pairs_shortest_path = {}
+        for char in graph:
+            all_pairs_shortest_path[char] = dijkstra(char)
+        
+        # Calculate the total minimum cost to convert source to target
+        total_cost = 0
+        for s, t in zip(source, target):
+            if s != t:
+                if t not in all_pairs_shortest_path[s] or all_pairs_shortest_path[s][t] == float('inf'):
+                    return -1
+                total_cost += all_pairs_shortest_path[s][t]
+        
+        return total_cost
+```

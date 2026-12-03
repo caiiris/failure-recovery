@@ -1,0 +1,25 @@
+```python
+class Solution:
+    def numberOfSubstrings(self, s: str) -> int:
+        n = len(s)
+        total_substrings = n * (n + 1) // 2
+        non_dominant_count = 0
+        zero_count = [0] * (n + 1)
+
+        for i in range(n):
+            zero_count[i + 1] = zero_count[i] + (1 if s[i] == '0' else 0)
+
+        for i in range(n):
+            left, right = i, n - 1
+            while left <= right:
+                mid = (left + right) // 2
+                zeros = zero_count[mid + 1] - zero_count[i]
+                ones = (mid - i + 1) - zeros
+                if ones >= zeros * zeros:
+                    right = mid - 1
+                else:
+                    left = mid + 1
+            non_dominant_count += (n - left)
+
+        return total_substrings - non_dominant_count
+```

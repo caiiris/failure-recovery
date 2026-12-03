@@ -1,0 +1,49 @@
+```python
+from typing import List
+
+class Solution:
+    def maxRectangleArea(self, points: List[List[int]]) -> int:
+        def is_valid_rectangle(p1, p2, p3, p4):
+            # Check if the four points form a rectangle with edges parallel to the axes
+            x1, y1 = p1
+            x2, y2 = p2
+            x3, y3 = p3
+            x4, y4 = p4
+            
+            # Sort points to make it easier to check
+            points = sorted([p1, p2, p3, p4])
+            (x1, y1), (x2, y2), (x3, y3), (x4, y4) = points
+            
+            # Check if opposite sides are equal and parallel to axes
+            if x1 == x2 and x3 == x4 and y1 == y3 and y2 == y4:
+                # Check if no other point is inside or on the border
+                for px, py in points:
+                    for ox, oy in points:
+                        if (ox != px or oy != py) and x1 <= ox <= x4 and y1 <= oy <= y4:
+                            return False
+                return True
+            return False
+        
+        max_area = -1
+        n = len(points)
+        
+        # Check all combinations of 4 points
+        for i in range(n):
+            for j in range(i + 1, n):
+                for k in range(j + 1, n):
+                    for l in range(k + 1, n):
+                        if is_valid_rectangle(points[i], points[j], points[k], points[l]):
+                            x1, y1 = points[i]
+                            x2, y2 = points[j]
+                            x3, y3 = points[k]
+                            x4, y4 = points[l]
+                            
+                            # Calculate the area of the rectangle
+                            width = abs(x2 - x1)
+                            height = abs(y3 - y1)
+                            area = width * height
+                            
+                            max_area = max(max_area, area)
+        
+        return max_area
+```

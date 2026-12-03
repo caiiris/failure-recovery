@@ -1,0 +1,28 @@
+```python
+from typing import List
+
+class Solution:
+    def numOfUnplacedFruits(self, fruits: List[int], baskets: List[int]) -> int:
+        # Sort the baskets by their capacity in ascending order
+        baskets.sort()
+        
+        # Initialize a counter for unplaced fruits
+        unplaced_count = 0
+        
+        # Iterate over each fruit type
+        for fruit in fruits:
+            # Try to find a suitable basket for the current fruit
+            placed = False
+            for i in range(len(baskets)):
+                if baskets[i] >= fruit:
+                    # Place the fruit in the basket and mark it as used
+                    baskets[i] = 0  # Set to 0 to indicate it's used
+                    placed = True
+                    break
+            
+            # If the fruit could not be placed in any basket, increment the counter
+            if not placed:
+                unplaced_count += 1
+        
+        return unplaced_count
+```

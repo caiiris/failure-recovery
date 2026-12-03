@@ -1,0 +1,53 @@
+```python
+class Solution:
+    def minimumOperations(self, num: str) -> int:
+        n = len(num)
+        # Check for the presence of '0' and '5' from the end
+        last_zero_index = -1
+        last_five_index = -1
+        
+        for i in range(n - 1, -1, -1):
+            if last_zero_index == -1 and num[i] == '0':
+                last_zero_index = i
+            if last_five_index == -1 and num[i] == '5':
+                last_five_index = i
+            if last_zero_index != -1 and last_five_index != -1:
+                break
+        
+        # If no '0' or '5' is found, we need to remove all digits except one '0'
+        if last_zero_index == -1 and last_five_index == -1:
+            return n - 1 if '0' in num else n
+        
+        # Check for the minimum operations needed to form a number ending in 00, 25, 50, or 75
+        min_operations = n
+        
+        # Check for 00
+        if last_zero_index != -1:
+            second_last_zero_index = num.rfind('0', 0, last_zero_index)
+            if second_last_zero_index != -1:
+                min_operations = min(min_operations, n - second_last_zero_index - 2)
+        
+        # Check for 25
+        if last_five_index != -1:
+            second_last_two_index = num.rfind('2', 0, last_five_index)
+            if second_last_two_index != -1:
+                min_operations = min(min_operations, n - second_last_two_index - 2)
+        
+        # Check for 50
+        if last_zero_index != -1:
+            second_last_five_index = num.rfind('5', 0, last_zero_index)
+            if second_last_five_index != -1:
+                min_operations = min(min_operations, n - second_last_five_index - 2)
+        
+        # Check for 75
+        if last_five_index != -1:
+            second_last_seven_index = num.rfind('7', 0, last_five_index)
+            if second_last_seven_index != -1:
+                min_operations = min(min_operations, n - second_last_seven_index - 2)
+        
+        # If no valid pair is found, we can at least remove all digits except one '0'
+        if min_operations == n and last_zero_index != -1:
+            min_operations = n - 1
+        
+        return min_operations
+```

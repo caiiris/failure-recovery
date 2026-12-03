@@ -1,0 +1,29 @@
+```python
+from typing import List
+
+class Solution:
+    def maximumPoints(self, enemyEnergies: List[int], currentEnergy: int) -> int:
+        # Sort the enemy energies to handle the smallest ones first
+        enemyEnergies.sort()
+        
+        points = 0
+        max_heap = []
+        
+        for energy in enemyEnergies:
+            # While we have enough energy to fight the current enemy
+            while max_heap and currentEnergy < energy:
+                # Recover energy from the largest marked enemy
+                currentEnergy -= heappop(max_heap)
+                points -= 1
+            
+            # If we can fight the current enemy
+            if currentEnergy >= energy:
+                points += 1
+                currentEnergy -= energy
+                # Use a max heap to store negative values to simulate max heap behavior
+                heappush(max_heap, -energy)
+        
+        return points
+```
+
+Note: The above solution uses a max heap to keep track of the largest marked enemy's energy to maximize the energy recovery when needed. However, Python's `heapq` module only provides a min heap, so we store negative values to simulate a max heap. The logic ensures that we always try to maximize our points by strategically using the second operation when necessary.

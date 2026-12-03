@@ -1,0 +1,25 @@
+```python
+from typing import List
+
+class Solution:
+    def countDays(self, days: int, meetings: List[List[int]]) -> int:
+        # Sort meetings by their start times
+        meetings.sort()
+        
+        available_days = 0
+        current_day = 1
+        
+        for start, end in meetings:
+            # Add days before the current meeting starts
+            if current_day < start:
+                available_days += start - current_day
+            
+            # Move current day to the day after the current meeting ends
+            current_day = max(current_day, end + 1)
+        
+        # Add remaining days after the last meeting
+        if current_day <= days:
+            available_days += days - current_day + 1
+        
+        return available_days
+```

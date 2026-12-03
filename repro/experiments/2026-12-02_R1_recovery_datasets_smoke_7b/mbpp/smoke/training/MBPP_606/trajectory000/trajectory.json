@@ -1,0 +1,107 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "independent",
+  "task_id": "MBPP/606",
+  "split": "train",
+  "seed": 638,
+  "problem": {
+    "task_id": "MBPP/606",
+    "prompt": "Write a function to convert degrees to radians.",
+    "entry_point": "radian_degree",
+    "visible_tests": [
+      "assert radian_degree(90)==1.5707963267948966"
+    ],
+    "split": "train",
+    "benchmark": "MBPP_sanitized_project_withheld_tests",
+    "source": "https://raw.githubusercontent.com/google-research/google-research/f82046ba5aabbbb427dbfd38a254d26bff08b533/mbpp/sanitized-mbpp.json"
+  },
+  "max_repairs": 3,
+  "requested_model": "qwen2.5-coder:7b-instruct",
+  "decoding": {
+    "temperature": 0.2,
+    "max_tokens": 1024
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "import math\n\ndef radian_degree(degrees):\n    return degrees * (math.pi / 180)\n",
+      "code_sha256": "84ea5a14abc3a5aa0eac4ca922b6937c9b19959b847218e26000ce46f41a10cd",
+      "parent_version": null,
+      "parent_code_sha256": null,
+      "action": "generate",
+      "seed": 638,
+      "call": {
+        "code": "import math\n\ndef radian_degree(degrees):\n    return degrees * (math.pi / 180)\n",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Write a complete Python 3.11 solution with the required function, using only the standard library. Return only Python code, including necessary imports. Do not include tests or call input()."
+          },
+          {
+            "role": "user",
+            "content": "Task: MBPP/606\n\nWrite a function to convert degrees to radians.\n\nRequired function: radian_degree\n\nVisible tests (these do not cover every case):\nassert radian_degree(90)==1.5707963267948966"
+          }
+        ],
+        "raw_response": "```python\nimport math\n\ndef radian_degree(degrees):\n    return degrees * (math.pi / 180)\n```",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 112,
+          "prompt_tokens_details": {
+            "cached_tokens": 53
+          },
+          "completion_tokens": 28,
+          "total_tokens": 140
+        },
+        "latency_seconds": 8.44658891716972,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.2,
+          "max_tokens": 1024,
+          "seed": 638
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-545-6550727f679c",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-545"
+      },
+      "repair_context": null,
+      "visible_result": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.048985791858285666
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "generate",
+      "seed": 638,
+      "status": "completed",
+      "version": 0
+    },
+    {
+      "action": "test",
+      "version": 0,
+      "status": "completed",
+      "observation": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.048985791858285666
+      }
+    }
+  ],
+  "parent_checkpoint": null,
+  "calibration_probe": false,
+  "final_version": 0,
+  "stop_reason": "visible_pass"
+}

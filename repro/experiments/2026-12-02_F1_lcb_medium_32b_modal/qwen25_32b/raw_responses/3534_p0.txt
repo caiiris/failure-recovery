@@ -1,0 +1,28 @@
+```python
+from typing import List
+
+class Solution:
+    def countPairs(self, nums: List[int]) -> int:
+        def can_be_equal_by_swap(x, y):
+            x_str = str(x)
+            y_str = str(y)
+            if len(x_str) != len(y_str):
+                return False
+            diff = []
+            for i in range(len(x_str)):
+                if x_str[i] != y_str[i]:
+                    diff.append((x_str[i], y_str[i]))
+            if len(diff) == 0:
+                return True
+            if len(diff) == 2:
+                return diff[0] == diff[1][::-1]
+            return False
+        
+        count = 0
+        n = len(nums)
+        for i in range(n):
+            for j in range(i + 1, n):
+                if can_be_equal_by_swap(nums[i], nums[j]):
+                    count += 1
+        return count
+```

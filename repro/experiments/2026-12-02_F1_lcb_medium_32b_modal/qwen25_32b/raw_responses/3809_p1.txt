@@ -1,0 +1,27 @@
+```python
+from typing import List
+
+class Solution:
+    def numberOfComponents(self, properties: List[List[int]], k: int) -> int:
+        def intersect(a, b):
+            return len(set(a) & set(b))
+        
+        n = len(properties)
+        visited = [False] * n
+        
+        def dfs(node):
+            if visited[node]:
+                return
+            visited[node] = True
+            for neighbor in range(n):
+                if not visited[neighbor] and intersect(properties[node], properties[neighbor]) >= k:
+                    dfs(neighbor)
+        
+        components = 0
+        for i in range(n):
+            if not visited[i]:
+                dfs(i)
+                components += 1
+        
+        return components
+```

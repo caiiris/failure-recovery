@@ -1,0 +1,41 @@
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def maximumCoins(self, coins: List[List[int]], k: int) -> int:
+        # Create a dictionary to store the coin values at each position
+        coin_positions = defaultdict(int)
+        
+        # Populate the dictionary with the coin values for each range
+        for l_i, r_i, c_i in coins:
+            for pos in range(l_i, r_i + 1):
+                coin_positions[pos] += c_i
+        
+        # Convert the dictionary to a sorted list of tuples (position, coins)
+        positions = sorted(coin_positions.items())
+        
+        # If there are no positions or k is greater than the number of positions, return 0
+        if not positions or k > len(positions):
+            return 0
+        
+        # Initialize variables for the sliding window
+        max_coins = 0
+        current_sum = 0
+        start_index = 0
+        
+        # Use a sliding window to find the maximum sum of k consecutive positions
+        for end_index, (_, coins) in enumerate(positions):
+            current_sum += coins
+            
+            # Ensure the window size is exactly k
+            if end_index - start_index + 1 > k:
+                current_sum -= positions[start_index][1]
+                start_index += 1
+            
+            # Update the maximum coins found
+            if end_index - start_index + 1 == k:
+                max_coins = max(max_coins, current_sum)
+        
+        return max_coins
+```

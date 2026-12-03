@@ -1,0 +1,115 @@
+{
+ "id": "F1",
+ "title": "Baseline replication: LCB-medium, 207 problems, Qwen2.5-Coder-32B bf16 on Modal",
+ "date": "2026-12-02",
+ "owner": "iris",
+ "component": "baseline",
+ "status": "pilot",
+ "question": "Do we reproduce the paper's LCB-medium / Qwen2.5-Coder-32B calibration (Tables 5-6) and heuristic deltas (Table 7) with the paper's prompt, decoding and grader?",
+ "checks": "621 records, 0 failed requests, 0 truncations; regrade without GPU load changes nothing; prior vs paper 0.484 [0.44, 0.53]; gamma_test vs 0.766; held-out fast-oracle deltas vs Table 7 (BoN -21.9, gate_syn -1.0, gate_test -4.3).",
+ "git": {
+  "commit": "a67f4d4",
+  "branch": "main",
+  "dirty": true,
+  "diff_file": null,
+  "note": "Back-filled 2026-12-02. repro/ was untracked when the Modal image was built (19:41 local). Code changes since then: generate.py gained --released-after (off by default) and heuristics.py gained --label / --released-after (default output verified unchanged), so rerunning the analysis commands with current code reproduces these files. Status stays pilot until the prior gap is explained and the run is audited."
+ },
+ "command": [
+  "modal run --detach repro/modal/lcb_baseline.py::run",
+  "modal volume get fr-results lcb_medium_32b_modal <local dir>, copied to repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/",
+  ".venv/bin/python -m repro.baselines.heuristics repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/qwen25_32b/critic_results.jsonl --label strict --out repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/qwen25_32b/heuristics_strict.json",
+  "for l in hidden strict: .venv/bin/python -m repro.baselines.heuristics repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/qwen25_32b/critic_results.jsonl --label $l --released-after 2024-11-12 --out repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/qwen25_32b/heuristics_post_release_$l.json",
+  ".venv/bin/python -m repro.lcb.generate --generator-key qwen25_32b --n-instances 207 --workers 6 --out repro/experiments/2026-12-02_F1_lcb_medium_32b_modal --regrade --regrade-out critic_results.regraded_macos.jsonl  # on macOS",
+  ".venv/bin/python -m repro.analysis.grade_no_arg_limit repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/qwen25_32b --workers 12  # script removed 12-02 20:50; same runner is now repro/lcb/grader.py",
+  ".venv/bin/python -m repro.baselines.heuristics <gen_dir>/critic_results.regraded_macos.jsonl --out <gen_dir>/heuristics_macos_grading.json",
+  ".venv/bin/python -m repro.baselines.heuristics <gen_dir>/critic_results.regraded_no_arg_limit.jsonl --out <gen_dir>/heuristics_no_arg_limit.json",
+  ".venv/bin/python -m repro.baselines.heuristics <gen_dir>/critic_results.regraded_no_arg_limit.jsonl --label strict --out <gen_dir>/heuristics_no_arg_limit_strict.json",
+  "# 20:43 regrade with the shared grader (D5), then rename: original files -> *.argv_linux.*, *.d5.jsonl -> default names",
+  ".venv/bin/python -m repro.lcb.generate --generator-key qwen25_32b --n-instances 207 --workers 6 --out repro/experiments/2026-12-02_F1_lcb_medium_32b_modal --regrade --regrade-out critic_results.d5.jsonl",
+  ".venv/bin/python -m repro.lcb.generate --generator-key qwen25_32b --n-instances 207 --workers 6 --out repro/experiments/2026-12-02_F1_lcb_medium_32b_modal --harness repo --regrade --regrade-out critic_results.repo_harness.d5.jsonl",
+  ".venv/bin/python -m repro.baselines.heuristics repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/qwen25_32b/critic_results.jsonl",
+  ".venv/bin/python -m repro.baselines.heuristics repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/qwen25_32b/critic_results.jsonl --label strict --out repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/qwen25_32b/heuristics_strict.json",
+  ".venv/bin/python -m repro.baselines.heuristics repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/qwen25_32b/critic_results.repo_harness.jsonl --out repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/qwen25_32b/heuristics_repo_harness.json",
+  "for l in hidden strict; do .venv/bin/python -m repro.baselines.heuristics repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/qwen25_32b/critic_results.jsonl --label $l --released-after 2024-11-12 --out repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/qwen25_32b/heuristics_post_release_$l.json; done",
+  ".venv/bin/python -m repro.analysis.plot_heuristics repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/qwen25_32b/critic_results.jsonl --title \"F1: LCB-medium, Qwen2.5-Coder-32B bf16, shared grader (D5)\""
+ ],
+ "model": {
+  "name": "Qwen/Qwen2.5-Coder-32B-Instruct",
+  "snapshot": "381fc969f78efac66bc87ff7ddeadb7e73c218a7",
+  "serving": "vLLM 0.34.0, bf16, TP 1, max-model-len 16384, gpu-memory-utilization 0.95, 1x A100-80GB (Modal)"
+ },
+ "hyperparameters": {
+  "temperature": 0.7,
+  "max_tokens": 4000,
+  "candidates_per_problem": 3,
+  "shuffle_seed": 42,
+  "workers": 16,
+  "prompt": "paper build_prompt, single user message",
+  "harness": "lcb_prelude (critic_results.jsonl); repo (critic_results.repo_harness.jsonl)",
+  "test_timeout_s": 5,
+  "max_private_tests": 12,
+  "labels": [
+   "hidden",
+   "strict"
+  ],
+  "costs": {
+   "fast_oracle": {
+    "c_gen": 10,
+    "c_syn": 1,
+    "c_test": 1,
+    "c_ver": 5,
+    "reward": 100
+   },
+   "slow_oracle": {
+    "c_gen": 10,
+    "c_syn": 1,
+    "c_test": 2,
+    "c_ver": 90,
+    "reward": 100
+   }
+  },
+  "bootstrap": {
+   "B": 1000,
+   "seed": 42
+  },
+  "grader": "repro/lcb/grader.py (lcb_args_file_v1, D5), regraded 2026-12-02 20:43 on macOS, 6 workers",
+  "calibration_ci": {
+   "method": "percentile bootstrap over problems",
+   "B": 1000,
+   "seed": 42
+  }
+ },
+ "data": {
+  "dataset": "LiveCodeBench code_generation_lite @ 0fe84c3912ea0c4d4a78037083943e8f0c4dd505",
+  "selection": "LeetCode medium, v1-v6",
+  "n_problems": 207,
+  "split": "paper_split seed 42, 75% train: 155 / 52 (ids in heuristics.json split)"
+ },
+ "outputs": {
+  "qwen25_32b/critic_results.jsonl": "621 records, shared grader (D5) with import header",
+  "qwen25_32b/critic_results.repo_harness.jsonl": "shared grader, no import header",
+  "qwen25_32b/heuristics.json": "hidden-only label, all and held-out cohorts, calibration CIs",
+  "qwen25_32b/heuristics_strict.json": "strict label",
+  "qwen25_32b/heuristics_repo_harness.json": "no import header, hidden-only",
+  "qwen25_32b/heuristics_post_release_{hidden,strict}.json": "45 problems dated after 2024-11-12",
+  "qwen25_32b/delta.png, cver_sweep.png": "plots from critic_results.jsonl",
+  "qwen25_32b/raw_responses/": "raw model outputs",
+  "qwen25_32b/*.argv_linux.*": "superseded: original Linux argv grading from Modal (critic_results, its 8-worker regrade, repo-harness regrade, heuristics, plots)",
+  "qwen25_32b/critic_results.regraded_macos.jsonl, heuristics_macos_grading.json": "diagnostic: argv grading on macOS",
+  "qwen25_32b/critic_results.regraded_no_arg_limit.jsonl, heuristics_no_arg_limit{,_strict}.json": "diagnostic from 20:40, identical to critic_results.jsonl",
+  "run.log, regrade.log, regrade_repo_harness.log, vllm.log": "logs from Modal"
+ },
+ "compute": {
+  "where": "Modal app fr-lcb-baseline",
+  "hardware": "1x A100-80GB, 8 CPUs",
+  "wall_time": "vLLM up 03:59 UTC, generation done about 04:09 UTC"
+ },
+ "wandb": "https://forge.coreweave.com/wandb/caiiris1011-research/failure-recovery/runs/qwen25_32b-n207-20261203-035846",
+ "log_entry": "Thread 3, 2026-12-02 20:30: F1 results",
+ "supersedes": null,
+ "superseded_by": null,
+ "known_issues": [
+  "Generation graded with the paper's argv runner on Linux (prior 0.24); regraded with the shared grader (D5), which reproduces the paper's prior exactly. Original files kept as *.argv_linux.*.",
+  "p1 = P(public pass | correct) 0.991 [0.980, 0.996] vs paper 0.956 (9/225 vs our 1/225 correct candidates failing public tests); cause unknown, paper records private. gamma_test 0.826 [0.764, 0.891] vs 0.766 inside CI. Log thread 3, 21:15."
+ ]
+}

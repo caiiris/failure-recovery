@@ -1,0 +1,46 @@
+```python
+from typing import List
+
+class Solution:
+    def constructProductMatrix(self, grid: List[List[int]]) -> List[List[int]]:
+        MOD = 12345
+        n, m = len(grid), len(grid[0])
+        total_elements = n * m
+        prefix_product = [1] * total_elements
+        suffix_product = [1] * total_elements
+        result = [[1] * m for _ in range(n)]
+        
+        # Calculate prefix products
+        index = 0
+        for i in range(n):
+            for j in range(m):
+                if index > 0:
+                    prefix_product[index] = (prefix_product[index - 1] * grid[i][j]) % MOD
+                else:
+                    prefix_product[index] = grid[i][j] % MOD
+                index += 1
+        
+        # Calculate suffix products
+        index = total_elements - 1
+        for i in range(n-1, -1, -1):
+            for j in range(m-1, -1, -1):
+                if index < total_elements - 1:
+                    suffix_product[index] = (suffix_product[index + 1] * grid[i][j]) % MOD
+                else:
+                    suffix_product[index] = grid[i][j] % MOD
+                index -= 1
+        
+        # Construct the result matrix
+        index = 0
+        for i in range(n):
+            for j in range(m):
+                if index > 0 and index < total_elements - 1:
+                    result[i][j] = (prefix_product[index - 1] * suffix_product[index + 1]) % MOD
+                elif index == 0:
+                    result[i][j] = suffix_product[index + 1] % MOD
+                elif index == total_elements - 1:
+                    result[i][j] = prefix_product[index - 1] % MOD
+                index += 1
+        
+        return result
+```

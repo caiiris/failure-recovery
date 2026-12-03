@@ -1,0 +1,30 @@
+```python
+from typing import List
+
+class Solution:
+    def maximumPoints(self, enemyEnergies: List[int], currentEnergy: int) -> int:
+        # Sort the enemy energies to handle the smallest ones first
+        enemyEnergies.sort()
+        points = 0
+        used_energies = []
+        
+        for energy in enemyEnergies:
+            if currentEnergy >= energy:
+                # Gain a point and reduce current energy
+                points += 1
+                currentEnergy -= energy
+                used_energies.append(energy)
+            elif points > 0 and used_energies:
+                # If we have points, we can try to regain some energy
+                # Use the largest energy we previously spent to maximize our current energy
+                max_used_energy = max(used_energies)
+                currentEnergy += max_used_energy
+                used_energies.remove(max_used_energy)
+                # Now try to use the current enemy again
+                if currentEnergy >= energy:
+                    points += 1
+                    currentEnergy -= energy
+                    used_energies.append(energy)
+        
+        return points
+```

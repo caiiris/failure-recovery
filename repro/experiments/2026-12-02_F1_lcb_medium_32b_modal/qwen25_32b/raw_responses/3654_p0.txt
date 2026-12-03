@@ -1,0 +1,30 @@
+```python
+from typing import List
+import heapq
+
+class Solution:
+    def minArraySum(self, nums: List[int], k: int, op1: int, op2: int) -> int:
+        # Create a max heap for the numbers
+        max_heap = [-num for num in nums]
+        heapq.heapify(max_heap)
+        
+        # Apply Operation 2 first since it reduces the number more effectively
+        for _ in range(op2):
+            if not max_heap:
+                break
+            num = -heapq.heappop(max_heap)
+            if num >= k:
+                num -= k
+            heapq.heappush(max_heap, -num)
+        
+        # Apply Operation 1 next
+        for _ in range(op1):
+            if not max_heap:
+                break
+            num = -heapq.heappop(max_heap)
+            num = (num + 1) // 2
+            heapq.heappush(max_heap, -num)
+        
+        # Calculate the minimum possible sum
+        return -sum(max_heap)
+```

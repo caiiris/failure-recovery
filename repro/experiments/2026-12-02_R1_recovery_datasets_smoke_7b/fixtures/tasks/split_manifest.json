@@ -1,0 +1,15 @@
+{
+  "benchmark": "original_smoke_fixture_NOT_HUMANEVAL",
+  "source": "Original tasks written for harness smoke checks; not drawn from HumanEval.",
+  "license": "Project-authored smoke fixtures; no third-party benchmark data.",
+  "train_task_ids": [
+    "smoke/0",
+    "smoke/1"
+  ],
+  "eval_task_ids": [
+    "smoke/2",
+    "smoke/3",
+    "smoke/4"
+  ],
+  "notes": "Freeze this split before real calls. Three eval tasks are only a smoke test, not evidence of benchmark generalization."
+}

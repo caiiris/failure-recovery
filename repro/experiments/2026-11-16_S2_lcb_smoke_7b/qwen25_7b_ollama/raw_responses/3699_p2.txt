@@ -1,0 +1,23 @@
+```python
+class Solution:
+    def numberOfSubsequences(self, nums: List[int]) -> int:
+        from collections import Counter
+        MOD = 10**9 + 7
+        count = 0
+        n = len(nums)
+        pairs = Counter()
+        
+        for i in range(n):
+            pairs[nums[i]] += 1
+        
+        for i in range(n):
+            for j in range(i + 2, n):
+                if nums[j] % nums[i] == 0:
+                    target = nums[j] // nums[i]
+                    if target in pairs:
+                        pairs[target] -= 1
+                        count = (count + pairs[target]) % MOD
+                        pairs[target] += 1
+        
+        return count
+```

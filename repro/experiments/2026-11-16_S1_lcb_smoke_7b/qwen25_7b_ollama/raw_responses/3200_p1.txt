@@ -1,0 +1,143 @@
+```python
+class Solution:
+    def stringCount(self, n: int) -> int:
+        MOD = 10**9 + 7
+        if n < 4:
+            return 0
+        
+        # dp[i][j][k][l][m] means the number of good strings of length i
+        # with j 'l's, k 'e's, l 't's, and m 'e's left to place
+        dp = [[[[[0 for _ in range(n+1)] for _ in range(n+1)] for _ in range(n+1)] for _ in range(n+1)] for _ in range(n+1)]
+        
+        # Initialize the base case
+        dp[4][4][4][0][0] = 1
+        
+        # Fill the dp table
+        for i in range(5, n+1):
+            for j in range(i+1):
+                for k in range(i+1):
+                    for l in range(i+1):
+                        for m in range(i+1):
+                            if j > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j-1][k][l][m]) % MOD
+                            if k > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m]) % MOD
+                            if l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m]) % MOD
+                            if m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l][m-1]) % MOD
+                            if j > 0 and k > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j-1][k-1][l][m]) % MOD
+                            if j > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j-1][k][l-1][m]) % MOD
+                            if j > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j-1][k][l][m-1]) % MOD
+                            if k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l-1][m]) % MOD
+                            if k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if l > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j-1][k-1][l-1][m]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j-1][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j-1][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and k > 0 and m > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k-1][l][m-1]) % MOD
+                            if j > 0 and k > 0 and l > 0:
+                                dp[i][j][k][l][m] = (dp[i][j][k][l][m] + dp[i-1][j][k][l-1][m-1]) % MOD
+                            if j > 0 and

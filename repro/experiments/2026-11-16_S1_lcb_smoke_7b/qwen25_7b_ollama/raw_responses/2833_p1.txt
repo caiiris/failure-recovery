@@ -1,0 +1,44 @@
+```python
+from typing import List
+from collections import defaultdict, deque
+
+class Solution:
+    def countServers(self, n: int, logs: List[List[int]], x: int, queries: List[int]) -> List[int]:
+        # Sort logs and queries to process them in chronological order
+        logs.sort(key=lambda x: x[1])
+        queries = [(q, i) for i, q in enumerate(queries)]
+        queries.sort()
+        
+        # Dictionary to count requests for each server
+        request_count = defaultdict(int)
+        # Deque to keep track of servers in the current window
+        window_servers = deque()
+        # List to store the result for each query
+        result = [0] * len(queries)
+        
+        log_index = 0
+        query_index = 0
+        
+        while log_index < len(logs) or query_index < len(queries):
+            # Process logs that fall within the current window
+            while log_index < len(logs) and logs[log_index][1] <= queries[query_index][0]:
+                server_id, time = logs[log_index]
+                request_count[server_id] += 1
+                window_servers.append(server_id)
+                log_index += 1
+            
+            # Process queries that fall within the current window
+            while query_index < len(queries) and queries[query_index][0] - x <= logs[log_index - 1][1]:
+                q, i = queries[query_index]
+                result[i] = n - len(request_count)
+                query_index += 1
+            
+            # Remove servers that fall out of the current window
+            while window_servers and logs[log_index - 1][1] - logs[window_servers[0]][1] > x:
+                server_id = window_servers.popleft()
+                request_count[server_id] -= 1
+                if request_count[server_id] == 0:
+                    del request_count[server_id]
+        
+        return result
+```

@@ -1,0 +1,27 @@
+```python
+from typing import List
+
+class Solution:
+    def minimizeConcatenatedLength(self, words: List[str]) -> int:
+        from functools import lru_cache
+        
+        @lru_cache(None)
+        def dp(i, left, right):
+            if i == len(words):
+                return 0
+            
+            word = words[i]
+            # Option 1: Append word to the current string
+            append_cost = dp(i + 1, left, word[-1]) + len(word)
+            if right == word[0]:
+                append_cost -= 1
+            
+            # Option 2: Prepend word to the current string
+            prepend_cost = dp(i + 1, word[0], right) + len(word)
+            if left == word[-1]:
+                prepend_cost -= 1
+            
+            return min(append_cost, prepend_cost)
+        
+        return dp(1, words[0][0], words[0][-1]) + len(words[0])
+```

@@ -1,0 +1,200 @@
+{
+  "experiment_type": "REAL_QWEN",
+  "status": "submitted",
+  "task_id": "smoke/3",
+  "split": "eval",
+  "policy": "one_step_voi",
+  "seed": 11238,
+  "max_actions": 7,
+  "max_repairs": 3,
+  "priors": {
+    "initial_correct": 0.3,
+    "repair_success": 0.4,
+    "preserve_correct": 0.95,
+    "false_pass": 0.4,
+    "true_pass": 1.0,
+    "helpful_repair": 0.65,
+    "misleading_repair": 0.2,
+    "human_reliability": 0.75,
+    "test_cost": 0.4,
+    "debug_cost": 0.9,
+    "rollback_cost": 0.55,
+    "human_cost": 1.3,
+    "allow_human": true,
+    "max_repairs": 3
+  },
+  "priors_source": "ASSUMED_NOT_FITTED",
+  "fitted_model": null,
+  "problem": {
+    "task_id": "smoke/3",
+    "entry_point": "prefix_minima",
+    "prompt": "def prefix_minima(values):\n    \"\"\"Return a list where element i is the minimum of values[0:i+1]. values is a list of integers. Empty input returns an empty list. Do not mutate values.\"\"\"",
+    "visible_tests": [
+      "assert prefix_minima([4, 2, 5]) == [4, 2, 2]"
+    ],
+    "human_hint": "Initialize the running minimum from the first value, not from zero.",
+    "distractor_hint": "Initialize the running minimum to zero for all inputs.",
+    "split": "eval",
+    "benchmark": "original_smoke_fixture_NOT_HUMANEVAL",
+    "source": "Original project smoke tasks; no benchmark claims."
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "def prefix_minima(values):\n    \"\"\"Return a list where element i is the minimum of values[0:i+1]. values is a list of integers. Empty input returns an empty list. Do not mutate values.\"\"\"\n    if not values:\n        return []\n    minima = []\n    current_min = float('inf')\n    for value in values:\n        if value < current_min:\n            current_min = value\n        minima.append(current_min)\n    return minima\n",
+      "call": {
+        "code": "def prefix_minima(values):\n    \"\"\"Return a list where element i is the minimum of values[0:i+1]. values is a list of integers. Empty input returns an empty list. Do not mutate values.\"\"\"\n    if not values:\n        return []\n    minima = []\n    current_min = float('inf')\n    for value in values:\n        if value < current_min:\n            current_min = value\n        minima.append(current_min)\n    return minima\n",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Write a complete Python 3.11 solution with the required function, using only the standard library. Return only Python code, including necessary imports. Do not include tests or call input()."
+          },
+          {
+            "role": "user",
+            "content": "Task: smoke/3\n\ndef prefix_minima(values):\n    \"\"\"Return a list where element i is the minimum of values[0:i+1]. values is a list of integers. Empty input returns an empty list. Do not mutate values.\"\"\"\n\nRequired function: prefix_minima\n\nVisible tests (these do not cover every case):\nassert prefix_minima([4, 2, 5]) == [4, 2, 2]"
+          }
+        ],
+        "raw_response": "```python\ndef prefix_minima(values):\n    \"\"\"Return a list where element i is the minimum of values[0:i+1]. values is a list of integers. Empty input returns an empty list. Do not mutate values.\"\"\"\n    if not values:\n        return []\n    minima = []\n    current_min = float('inf')\n    for value in values:\n        if value < current_min:\n            current_min = value\n        minima.append(current_min)\n    return minima\n```",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 141,
+          "prompt_tokens_details": {
+            "cached_tokens": 50
+          },
+          "completion_tokens": 101,
+          "total_tokens": 242
+        },
+        "latency_seconds": 4.141716124955565,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.2,
+          "max_tokens": 1024,
+          "seed": 11238
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-393-0ddd77f4200a",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-393"
+      }
+    },
+    {
+      "version": 1,
+      "code": "def prefix_minima(values):\n    \"\"\"Return a list where element i is the minimum of values[0:i+1]. values is a list of integers. Empty input returns an empty list. Do not mutate values.\"\"\"\n    if not values:\n        return []\n    minima = []\n    current_min = values[0]  # Initialize the running minimum from the first value\n    for value in values:\n        if value < current_min:\n            current_min = value\n        minima.append(current_min)\n    return minima\n",
+      "call": {
+        "code": "def prefix_minima(values):\n    \"\"\"Return a list where element i is the minimum of values[0:i+1]. values is a list of integers. Empty input returns an empty list. Do not mutate values.\"\"\"\n    if not values:\n        return []\n    minima = []\n    current_min = values[0]  # Initialize the running minimum from the first value\n    for value in values:\n        if value < current_min:\n            current_min = value\n        minima.append(current_min)\n    return minima\n",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair the Python 3.11 solution using only the problem and visible feedback. Use only the standard library. Return the complete corrected Python file, including imports. Do not include tests or call input()."
+          },
+          {
+            "role": "user",
+            "content": "Task: smoke/3\n\ndef prefix_minima(values):\n    \"\"\"Return a list where element i is the minimum of values[0:i+1]. values is a list of integers. Empty input returns an empty list. Do not mutate values.\"\"\"\n\nRequired function: prefix_minima\n\nVisible tests (these do not cover every case):\nassert prefix_minima([4, 2, 5]) == [4, 2, 2]\n\nCurrent code:\ndef prefix_minima(values):\n    \"\"\"Return a list where element i is the minimum of values[0:i+1]. values is a list of integers. Empty input returns an empty list. Do not mutate values.\"\"\"\n    if not values:\n        return []\n    minima = []\n    current_min = float('inf')\n    for value in values:\n        if value < current_min:\n            current_min = value\n        minima.append(current_min)\n    return minima\n\n\nVisible feedback:\n{\"visible_test_result\": {\"runner_protocol\": 2, \"passed\": true, \"feedback\": \"\", \"candidate_error_type\": null, \"status\": \"completed\", \"seconds\": 0.10905662504956126}, \"simulated_human_hint\": \"Initialize the running minimum from the first value, not from zero.\"}"
+          }
+        ],
+        "raw_response": "```python\ndef prefix_minima(values):\n    \"\"\"Return a list where element i is the minimum of values[0:i+1]. values is a list of integers. Empty input returns an empty list. Do not mutate values.\"\"\"\n    if not values:\n        return []\n    minima = []\n    current_min = values[0]  # Initialize the running minimum from the first value\n    for value in values:\n        if value < current_min:\n            current_min = value\n        minima.append(current_min)\n    return minima\n```",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 325,
+          "prompt_tokens_details": {
+            "cached_tokens": 3
+          },
+          "completion_tokens": 112,
+          "total_tokens": 437
+        },
+        "latency_seconds": 8.032642832957208,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.2,
+          "max_tokens": 1024,
+          "seed": 11241
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-94-9ace573777e0",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-94"
+      },
+      "feedback_code_sha256": "b2d3a00ba21af0dca3c0a766b4c190c7413119d249bd730ef1d34a139d67c718"
+    }
+  ],
+  "events": [
+    {
+      "action": "generate",
+      "version": 0
+    },
+    {
+      "step": 0,
+      "action": "test",
+      "version_before": 0,
+      "belief_correct_before": 0.3,
+      "status": "completed",
+      "observation": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.10905662504956126
+      },
+      "cost_units": 0.4,
+      "belief_correct_after": 0.5172413793103449
+    },
+    {
+      "step": 1,
+      "action": "ask",
+      "version_before": 0,
+      "belief_correct_before": 0.5172413793103449,
+      "status": "completed",
+      "observation": {
+        "hint": "Initialize the running minimum from the first value, not from zero."
+      },
+      "cost_units": 1.3,
+      "belief_correct_after": 0.5172413793103449
+    },
+    {
+      "step": 2,
+      "action": "debug",
+      "version_before": 0,
+      "belief_correct_before": 0.5172413793103449,
+      "status": "completed",
+      "version_after": 1,
+      "cost_units": 0.9,
+      "same_code": false,
+      "belief_correct_after": 0.7508620689655172
+    },
+    {
+      "step": 3,
+      "action": "test",
+      "version_before": 1,
+      "belief_correct_before": 0.7508620689655172,
+      "status": "completed",
+      "observation": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.09152404172345996
+      },
+      "cost_units": 0.4,
+      "belief_correct_after": 0.8828299209406042
+    },
+    {
+      "step": 4,
+      "action": "submit",
+      "version_before": 1,
+      "belief_correct_before": 0.8828299209406042
+    }
+  ],
+  "human_kind": "simulated_public_hint_not_real_person",
+  "initial_source": "task001-rep0-initial.json",
+  "simulated_hint_draw_for_analysis_only": true,
+  "final_version": 1,
+  "final_code_sha256": "991105e9e2a51f94ce37f5896c67b9ef62509af959cdc11e3c308ea493e5deb9",
+  "action_cost_units": 3.0,
+  "actions": 4
+}

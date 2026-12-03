@@ -1,0 +1,16 @@
+```python
+from typing import List
+
+class Solution:
+    def largestPerimeter(self, nums: List[int]) -> int:
+        nums.sort()
+        total_sum = 0
+        max_perimeter = -1
+        
+        for num in nums:
+            if num < total_sum:
+                max_perimeter = num + total_sum
+            total_sum += num
+        
+        return max_perimeter
+```

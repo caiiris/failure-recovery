@@ -1,0 +1,25 @@
+```python
+class Solution:
+    def longestPalindrome(self, s: str, t: str) -> int:
+        def is_palindrome(sub: str) -> bool:
+            return sub == sub[::-1]
+        
+        max_length = 0
+        
+        # Check all possible substrings of s and t
+        for i in range(len(s) + 1):
+            for j in range(i + 1, len(s) + 1):
+                for k in range(len(t) + 1):
+                    for l in range(k + 1, len(t) + 1):
+                        combined = s[i:j] + t[k:l]
+                        if is_palindrome(combined):
+                            max_length = max(max_length, len(combined))
+        
+        # Check if there is any single character that is common in both strings
+        if not max_length:
+            for char in set(s):
+                if char in t:
+                    max_length = 1
+        
+        return max_length
+```

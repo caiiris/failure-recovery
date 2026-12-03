@@ -1,0 +1,27 @@
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def minChanges(self, nums: List[int], k: int) -> int:
+        n = len(nums)
+        group_count = n // 2
+        group_freq = [defaultdict(int) for _ in range(k)]
+        group_min_changes = [float('inf')] * k
+        
+        for i in range(group_count):
+            num1 = nums[i]
+            num2 = nums[n - i - 1]
+            diff = (num2 - num1) % (k + 1)
+            group_freq[diff][num1] += 1
+            group_min_changes[diff] = min(group_min_changes[diff], k - group_freq[diff][num1])
+        
+        total_min_changes = sum(group_min_changes)
+        max_same_diff_count = 0
+        
+        for diff in range(k):
+            for num, count in group_freq[diff].items():
+                max_same_diff_count = max(max_same_diff_count, count)
+        
+        return min(total_min_changes, group_count - max_same_diff_count)
+```

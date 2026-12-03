@@ -1,0 +1,27 @@
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def countPairs(self, nums: List[int]) -> int:
+        def normalize(num):
+            num_str = str(num)
+            if len(num_str) == 1:
+                return num_str
+            # Generate all possible numbers by swapping any two digits
+            normalized = set()
+            for i in range(len(num_str)):
+                for j in range(i + 1, len(num_str)):
+                    swapped = list(num_str)
+                    swapped[i], swapped[j] = swapped[j], swapped[i]
+                    normalized.add(''.join(swapped))
+            return normalized
+        
+        count = 0
+        n = len(nums)
+        for i in range(n):
+            for j in range(i + 1, n):
+                if str(nums[i]) in normalize(nums[j]) or str(nums[j]) in normalize(nums[i]):
+                    count += 1
+        return count
+```

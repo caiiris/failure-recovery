@@ -1,0 +1,27 @@
+```python
+from typing import List
+
+class Solution:
+    def maxSum(self, grid: List[List[int]], limits: List[int], k: int) -> int:
+        # Sort each row in descending order to consider the largest elements first
+        for row in grid:
+            row.sort(reverse=True)
+        
+        # Create a list to store the cumulative sums of the rows up to their respective limits
+        cumulative_sums = []
+        for i, row in enumerate(grid):
+            cum_sum = [0]
+            for j in range(min(len(row), limits[i])):
+                cum_sum.append(cum_sum[-1] + row[j])
+            cumulative_sums.append(cum_sum)
+        
+        # Use dynamic programming to find the maximum sum of at most k elements
+        dp = [[0] * (k + 1) for _ in range(len(grid) + 1)]
+        
+        for i in range(1, len(grid) + 1):
+            for j in range(k + 1):
+                for l in range(min(j, limits[i - 1]) + 1):
+                    dp[i][j] = max(dp[i][j], dp[i - 1][j - l] + cumulative_sums[i - 1][l])
+        
+        return dp[len(grid)][k]
+```

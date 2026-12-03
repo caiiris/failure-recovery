@@ -1,0 +1,20 @@
+```python
+from typing import List
+
+class Solution:
+    def minimumCost(self, m: int, n: int, horizontalCut: List[int], verticalCut: List[int]) -> int:
+        # Add the boundaries to the cuts
+        horizontalCut = [0] + sorted(horizontalCut) + [m]
+        verticalCut = [0] + sorted(verticalCut) + [n]
+        
+        # Calculate the maximum gap between consecutive horizontal cuts
+        max_horizontal_gap = max(horizontalCut[i] - horizontalCut[i - 1] for i in range(1, len(horizontalCut)))
+        
+        # Calculate the maximum gap between consecutive vertical cuts
+        max_vertical_gap = max(verticalCut[i] - verticalCut[i - 1] for i in range(1, len(verticalCut)))
+        
+        # The total cost is the sum of the products of the maximum gaps and the number of cuts needed
+        total_cost = max_horizontal_gap * (len(verticalCut) - 1) + max_vertical_gap * (len(horizontalCut) - 1)
+        
+        return total_cost
+```

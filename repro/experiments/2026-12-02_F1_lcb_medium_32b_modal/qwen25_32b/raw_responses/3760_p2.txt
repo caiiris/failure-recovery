@@ -1,0 +1,21 @@
+```python
+from typing import List
+
+class Solution:
+    def assignElements(self, groups: List[int], elements: List[int]) -> List[int]:
+        # Create a list of tuples (element, index) and sort it by element value
+        sorted_elements = sorted((e, idx) for idx, e in enumerate(elements))
+        
+        # Initialize the result list with -1
+        assigned = [-1] * len(groups)
+        
+        # Iterate over each group
+        for i, group_size in enumerate(groups):
+            # Check each element to see if it can be assigned to the current group
+            for e, idx in sorted_elements:
+                if group_size % e == 0:
+                    assigned[i] = idx
+                    break
+        
+        return assigned
+```

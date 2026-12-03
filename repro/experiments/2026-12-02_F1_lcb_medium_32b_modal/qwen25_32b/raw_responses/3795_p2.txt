@@ -1,0 +1,30 @@
+```python
+from typing import List
+
+class Solution:
+    def minZeroArray(self, nums: List[int], queries: List[List[int]]) -> int:
+        n = len(nums)
+        # Create a difference array to handle range updates efficiently
+        diff = [0] * (n + 1)
+        
+        # Apply the queries to the difference array
+        for l, r, val in queries:
+            diff[l] += val
+            diff[r + 1] -= val
+        
+        # Calculate the prefix sum to get the actual decrements
+        current_decrement = 0
+        for i in range(n):
+            current_decrement += diff[i]
+            nums[i] -= current_decrement
+        
+        # Find the maximum value in the modified nums array
+        max_value = max(nums)
+        
+        # If the maximum value is negative, it means we cannot make the array zero
+        if max_value < 0:
+            return -1
+        
+        # The minimum number of queries needed is the maximum value in the modified nums array
+        return max_value
+```

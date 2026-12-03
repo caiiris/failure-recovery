@@ -1,0 +1,58 @@
+{
+  "experiment_type": "REAL_QWEN_GRADING_ONLY",
+  "task_id": "MBPP/11",
+  "final": {
+    "passed": true,
+    "passes_all_available_assertions": true,
+    "status": "completed",
+    "visible_result": {
+      "runner_protocol": 2,
+      "passed": true,
+      "feedback": "",
+      "candidate_error_type": null,
+      "status": "completed",
+      "seconds": 0.13748741708695889
+    },
+    "withheld_result": {
+      "runner_protocol": 2,
+      "passed": true,
+      "feedback": "",
+      "candidate_error_type": null,
+      "status": "completed",
+      "seconds": 0.12233683420345187
+    },
+    "seconds": 0.25982425129041076
+  },
+  "initial": {
+    "passed": true,
+    "passes_all_available_assertions": true,
+    "status": "completed",
+    "visible_result": {
+      "runner_protocol": 2,
+      "passed": true,
+      "feedback": "",
+      "candidate_error_type": null,
+      "status": "completed",
+      "seconds": 0.13748741708695889
+    },
+    "withheld_result": {
+      "runner_protocol": 2,
+      "passed": true,
+      "feedback": "",
+      "candidate_error_type": null,
+      "status": "completed",
+      "seconds": 0.12233683420345187
+    },
+    "seconds": 0.25982425129041076
+  },
+  "initially_incorrect": false,
+  "recovered": false,
+  "initial_code_sha256": "613aa500582b942adcbd07c021d6fffd8c53533a433a2b6440bb0e738ce45298",
+  "final_code_sha256": "613aa500582b942adcbd07c021d6fffd8c53533a433a2b6440bb0e738ce45298",
+  "label_protocol": "visible_and_withheld_v1",
+  "correctness_definition": "passes_visible_and_withheld_tests",
+  "primary_outcome": "passes_all_available_assertions",
+  "visible_tests_sha256": "97ac7cc52f63eb90cd48350a6b66bc065740212f1e23a6b20e870ae000fea5a5",
+  "hidden_tests_sha256": "9ad5cf270bcbe83c1c61a3b45558219bc3db5b2cf02fb3678dbf610cdaab2968",
+  "final_tests_sha256": "23ad06ae9a14488480c297ad8de8ac01d71af348e5c4a5ec854c6120a19348a4"
+}

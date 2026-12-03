@@ -1,0 +1,35 @@
+```python
+from typing import List
+import bisect
+
+class Solution:
+    def maximumCoins(self, coins: List[List[int]], k: int) -> int:
+        # Sort coins by their starting position
+        coins.sort()
+        
+        # Create a list of positions and a corresponding list of cumulative coin sums
+        positions = []
+        cumulative_coins = []
+        current_sum = 0
+        
+        for l, r, c in coins:
+            if not positions or positions[-1] < l:
+                positions.append(l)
+                cumulative_coins.append(current_sum)
+            current_sum += (r - l + 1) * c
+            positions.append(r + 1)
+            cumulative_coins.append(current_sum)
+        
+        max_coins = 0
+        
+        # Use sliding window to find the maximum coins in any k consecutive bags
+        for i in range(len(positions)):
+            end_position = positions[i] + k - 1
+            # Find the rightmost position that is less than or equal to end_position
+            end_index = bisect.bisect_right(positions, end_position)
+            # Calculate the coins in the range [positions[i], end_position]
+            coins_in_range = cumulative_coins[end_index] - cumulative_coins[i]
+            max_coins = max(max_coins, coins_in_range)
+        
+        return max_coins
+```

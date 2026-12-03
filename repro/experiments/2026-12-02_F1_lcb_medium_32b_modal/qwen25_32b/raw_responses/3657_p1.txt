@@ -1,0 +1,59 @@
+```python
+from typing import List
+
+class Solution:
+    def checkValidCuts(self, n: int, rectangles: List[List[int]]) -> bool:
+        # Extract all unique x and y coordinates from the rectangles
+        x_coords = set()
+        y_coords = set()
+        
+        for rect in rectangles:
+            x_coords.add(rect[0])
+            x_coords.add(rect[2])
+            y_coords.add(rect[1])
+            y_coords.add(rect[3])
+        
+        # Convert sets to sorted lists
+        x_coords = sorted(x_coords)
+        y_coords = sorted(y_coords)
+        
+        # Check for possible horizontal cuts
+        if len(y_coords) > 2:
+            for i in range(1, len(y_coords) - 1):
+                # Check if we can split the rectangles into three non-empty sections
+                if self.canSplitRectangles(rectangles, y_coords[i], y_coords[i + 1]):
+                    return True
+        
+        # Check for possible vertical cuts
+        if len(x_coords) > 2:
+            for i in range(1, len(x_coords) - 1):
+                # Check if we can split the rectangles into three non-empty sections
+                if self.canSplitRectangles(rectangles, x_coords[i], x_coords[i + 1], is_vertical=True):
+                    return True
+        
+        return False
+    
+    def canSplitRectangles(self, rectangles, cut1, cut2, is_vertical=False):
+        lower = []
+        middle = []
+        upper = []
+        
+        for rect in rectangles:
+            if is_vertical:
+                if rect[2] <= cut1:
+                    lower.append(rect)
+                elif rect[0] >= cut2:
+                    upper.append(rect)
+                else:
+                    middle.append(rect)
+            else:
+                if rect[3] <= cut1:
+                    lower.append(rect)
+                elif rect[1] >= cut2:
+                    upper.append(rect)
+                else:
+                    middle.append(rect)
+        
+        # Check if all three sections are non-empty
+        return len(lower) > 0 and len(middle) > 0 and len(upper) > 0
+```

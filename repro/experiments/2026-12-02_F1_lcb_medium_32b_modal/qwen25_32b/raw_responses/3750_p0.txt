@@ -1,0 +1,46 @@
+```python
+from typing import List
+
+class Solution:
+    def solveQueries(self, nums: List[int], queries: List[int]) -> List[int]:
+        from collections import defaultdict
+        
+        # Dictionary to store indices of each element in nums
+        index_map = defaultdict(list)
+        
+        n = len(nums)
+        
+        # Populate the dictionary with indices
+        for i in range(n):
+            index_map[nums[i]].append(i)
+        
+        # Function to calculate the minimum circular distance
+        def min_circular_distance(indices, start):
+            if len(indices) == 1:
+                return -1
+            min_dist = float('inf')
+            # Find the closest previous index
+            left_index = max(bisect_left(indices, start) - 1, 0)
+            # Find the closest next index
+            right_index = min(bisect_right(indices, start), len(indices) - 1)
+            
+            # Check distance to the previous index
+            if indices[left_index] != start:
+                min_dist = min(min_dist, (start - indices[left_index]) % n)
+            # Check distance to the next index
+            if indices[right_index] != start:
+                min_dist = min(min_dist, (indices[right_index] - start) % n)
+            # Also check the circular distance between the last and first occurrence
+            min_dist = min(min_dist, (indices[-1] - indices[0] + n) % n)
+            
+            return min_dist
+        
+        from bisect import bisect_left, bisect_right
+        
+        # Process each query
+        result = []
+        for q in queries:
+            result.append(min_circular_distance(index_map[nums[q]], q))
+        
+        return result
+```

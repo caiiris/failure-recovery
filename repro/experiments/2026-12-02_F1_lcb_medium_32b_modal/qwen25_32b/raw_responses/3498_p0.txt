@@ -1,0 +1,29 @@
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def minChanges(self, nums: List[int], k: int) -> int:
+        n = len(nums)
+        group_count = [0] * k
+        group_freq = [defaultdict(int) for _ in range(k)]
+        
+        for i in range(n // 2):
+            x = nums[i]
+            y = nums[n - i - 1]
+            diff = (x - y) % k
+            group_count[diff] += 1
+            group_freq[diff][x] += 1
+        
+        min_changes = float('inf')
+        total_pairs = n // 2
+        
+        # Calculate the minimum changes needed if we fix a particular difference
+        for d in range(k):
+            current_changes = total_pairs - group_count[d]
+            max_same_value = max(group_freq[d].values(), default=0)
+            current_changes += total_pairs - max_same_value
+            min_changes = min(min_changes, current_changes)
+        
+        return min_changes
+```

@@ -1,0 +1,31 @@
+```python
+class Solution:
+    def stringCount(self, n: int) -> int:
+        MOD = 10**9 + 7
+        dp = [[[[0 for _ in range(5)] for _ in range(5)] for _ in range(2)] for _ in range(n+1)]
+        dp[0][0][0][0] = 1
+        
+        for i in range(n):
+            for a in range(5):
+                for b in range(5):
+                    for c in range(5):
+                        for d in range(5):
+                            if a == 0 and b == 0 and c == 0 and d == 0:
+                                continue
+                            dp[i+1][a][b][c] += dp[i][a][b][c]
+                            dp[i+1][a][b][c] %= MOD
+                            if a > 0:
+                                dp[i+1][a-1][b][c] += dp[i][a][b][c]
+                                dp[i+1][a-1][b][c] %= MOD
+                            if b > 0 and a > 0:
+                                dp[i+1][a-1][b-1][c] += dp[i][a][b][c]
+                                dp[i+1][a-1][b-1][c] %= MOD
+                            if c > 0 and b > 0 and a > 0:
+                                dp[i+1][a-1][b-1][c-1] += dp[i][a][b][c]
+                                dp[i+1][a-1][b-1][c-1] %= MOD
+                            if d > 0 and c > 0 and b > 0 and a > 0:
+                                dp[i+1][a-1][b-1][c-1] += dp[i][a][b][c]
+                                dp[i+1][a-1][b-1][c-1] %= MOD
+        
+        return dp[n][0][0][0]
+```

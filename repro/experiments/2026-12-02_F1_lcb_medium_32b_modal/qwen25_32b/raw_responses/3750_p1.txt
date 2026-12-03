@@ -1,0 +1,42 @@
+```python
+from typing import List
+
+class Solution:
+    def solveQueries(self, nums: List[int], queries: List[int]) -> List[int]:
+        from collections import defaultdict
+        
+        # Dictionary to store the indices of each element in nums
+        index_map = defaultdict(list)
+        
+        n = len(nums)
+        
+        # Populate the dictionary with indices for each element
+        for i in range(n):
+            index_map[nums[i]].append(i)
+        
+        # Function to calculate the minimum distance in a circular array
+        def min_distance(indices, start):
+            if len(indices) == 1:
+                return -1
+            min_dist = float('inf')
+            # Find the position of the start index in the sorted list of indices
+            pos = indices.index(start)
+            # Calculate distance to the previous occurrence
+            if pos > 0:
+                min_dist = min(min_dist, start - indices[pos - 1])
+            else:
+                min_dist = min(min_dist, start - indices[-1] + n)
+            # Calculate distance to the next occurrence
+            if pos < len(indices) - 1:
+                min_dist = min(min_dist, indices[pos + 1] - start)
+            else:
+                min_dist = min(min_dist, indices[0] + n - start)
+            return min_dist
+        
+        # Process each query
+        result = []
+        for q in queries:
+            result.append(min_distance(index_map[nums[q]], q))
+        
+        return result
+```

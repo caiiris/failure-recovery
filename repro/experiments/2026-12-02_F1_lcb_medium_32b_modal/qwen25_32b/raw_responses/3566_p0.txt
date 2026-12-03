@@ -1,0 +1,24 @@
+```python
+from typing import List
+
+class Solution:
+    def stringSequence(self, target: str) -> List[str]:
+        result = []
+        current = ""
+        
+        for char in target:
+            while current and current[-1] > char:
+                current = current[:-1]
+                result.pop()
+            
+            if not current or current[-1] < char:
+                steps = ord(char) - ord(current[-1]) if current else ord(char) - ord('a') + 1
+                for _ in range(steps):
+                    if not current:
+                        current += 'a'
+                    else:
+                        current = current[:-1] + chr(ord(current[-1]) + 1)
+                    result.append(current[:])
+        
+        return result
+```

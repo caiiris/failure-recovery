@@ -1,0 +1,45 @@
+```python
+class Solution:
+    def maxDistance(self, s: str, k: int) -> int:
+        # Count the number of each direction
+        count = {'N': 0, 'S': 0, 'E': 0, 'W': 0}
+        for char in s:
+            count[char] += 1
+        
+        # Calculate the net movement in each direction
+        net_x = abs(count['E'] - count['W'])
+        net_y = abs(count['N'] - count['S'])
+        
+        # Total unused changes
+        remaining_changes = k
+        
+        # If we have more changes than the total number of moves, we can reach the maximum possible distance
+        if remaining_changes >= len(s):
+            return len(s)
+        
+        # Try to maximize the Manhattan distance
+        # We can convert pairs of opposite directions into one direction
+        # For example, convert 'N' and 'S' to all 'N' or all 'S'
+        # Similarly for 'E' and 'W'
+        
+        # Calculate the potential increase in distance by changing 'N' and 'S'
+        ns_increase = min(count['N'], count['S']) * 2
+        if remaining_changes >= ns_increase:
+            remaining_changes -= ns_increase
+            net_y += ns_increase
+        else:
+            net_y += remaining_changes
+            remaining_changes = 0
+        
+        # Calculate the potential increase in distance by changing 'E' and 'W'
+        ew_increase = min(count['E'], count['W']) * 2
+        if remaining_changes >= ew_increase:
+            remaining_changes -= ew_increase
+            net_x += ew_increase
+        else:
+            net_x += remaining_changes
+            remaining_changes = 0
+        
+        # The maximum Manhattan distance is the sum of the net movements in x and y directions
+        return net_x + net_y
+```

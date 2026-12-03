@@ -1,0 +1,41 @@
+```python
+from typing import List
+
+class Solution:
+    def minimumCost(self, nums: List[int]) -> int:
+        def is_palindrome(x: int) -> bool:
+            s = str(x)
+            return s == s[::-1]
+        
+        def find_closest_palindrome(x: int) -> int:
+            if x < 10:
+                return x
+            s = str(x)
+            n = len(s)
+            half = int(s[:(n + 1) // 2])
+            
+            candidates = set()
+            for h in [half - 1, half, half + 1]:
+                if h == 0:
+                    continue
+                y = int(str(h) + str(h)[-2::-1] if n % 2 else str(h) + str(h)[::-1])
+                candidates.add(y)
+            
+            candidates.discard(x)
+            return min(candidates, key=lambda y: abs(y - x))
+        
+        median = sorted(nums)[len(nums) // 2]
+        closest_palindrome = find_closest_palindrome(median)
+        
+        cost = sum(abs(num - closest_palindrome) for num in nums)
+        
+        # Check if there's a smaller palindrome that gives a lower cost
+        for offset in [-1, 1]:
+            candidate = closest_palindrome + offset
+            while not is_palindrome(candidate):
+                candidate += offset
+            candidate_cost = sum(abs(num - candidate) for num in nums)
+            cost = min(cost, candidate_cost)
+        
+        return cost
+```

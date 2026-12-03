@@ -1,0 +1,44 @@
+```python
+from typing import List
+
+class Solution:
+    def validSequence(self, word1: str, word2: str) -> List[int]:
+        n, m = len(word1), len(word2)
+        dp = [[-1] * (m + 1) for _ in range(n + 1)]
+        
+        # Initialize the dp table
+        for i in range(n + 1):
+            dp[i][0] = i
+        
+        # Fill the dp table
+        for i in range(1, n + 1):
+            for j in range(1, m + 1):
+                if word1[i - 1] == word2[j - 1]:
+                    dp[i][j] = dp[i - 1][j - 1]
+                else:
+                    dp[i][j] = dp[i - 1][j]
+        
+        # Check if we can form word2 from word1 with at most one change
+        if dp[n][m] == -1:
+            return []
+        
+        # Reconstruct the sequence
+        seq = []
+        i, j = n, m
+        changed = False
+        
+        while j > 0:
+            if dp[i][j] == dp[i - 1][j - 1]:
+                seq.append(dp[i][j])
+                i -= 1
+                j -= 1
+            elif not changed and dp[i][j] == dp[i - 1][j]:
+                seq.append(i - 1)
+                changed = True
+                i -= 1
+            else:
+                return []
+        
+        seq.reverse()
+        return seq
+```

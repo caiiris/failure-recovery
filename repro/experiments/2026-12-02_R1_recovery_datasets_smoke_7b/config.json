@@ -1,0 +1,32 @@
+{
+  "id": "R1",
+  "title": "Recovery pipeline smoke on Tara's datasets (fixtures, MBPP) via the adapter, Qwen-7B",
+  "date": "2026-12-02",
+  "owner": "iris",
+  "component": "recovery",
+  "status": "smoke",
+  "question": "Do the dataset choices in the adapter (fixtures, MBPP, LCB) prepare correctly and run through collect and evaluate?",
+  "checks": "Task files pass Tara's validators; LCB prepare output byte-identical to R0's; training tasks graded with 0 errors; eval tasks finish; summarize_real.py runs.",
+  "git": {"commit": "a67f4d4", "branch": "main", "dirty": true, "diff_file": null,
+          "note": "Back-filled 2026-12-02. repro/ untracked at the time."},
+  "command": [
+    "R=repro/experiments/2026-12-02_R1_recovery_datasets_smoke_7b; O='--base-url http://localhost:11434/v1 --model qwen2.5-coder:7b-instruct'",
+    ".venv/bin/python -m repro.adapters.run prepare --dataset fixtures --out $R/fixtures/tasks",
+    ".venv/bin/python -m repro.adapters.run prepare --dataset mbpp --out $R/mbpp/tasks",
+    ".venv/bin/python -m repro.adapters.run prepare --dataset lcb --out $R/lcb/tasks",
+    "for d in fixtures mbpp: .venv/bin/python -m repro.adapters.run collect --tasks-dir $R/$d/tasks --out $R/$d/smoke/training $O --limit 5 --workers 3",
+    "for d in fixtures mbpp: .venv/bin/python -m repro.adapters.run evaluate --tasks-dir $R/$d/tasks --out $R/$d/smoke/eval $O --limit 3 --workers 3 --allow-assumed-priors",
+    ".venv/bin/python src/summarize_real.py $R/mbpp/smoke/eval/<timestamp>"
+  ],
+  "model": {"name": "qwen2.5-coder:7b-instruct", "snapshot": "Ollama Q4_K_M", "serving": "Ollama on a Mac"},
+  "hyperparameters": {"temperature": 0.2, "max_tokens": 1024, "prompts": "Tara's (her datasets)", "max_repairs": 3,
+                      "backend": "harness (AssertSubprocessSandbox: her container runner as a subprocess, 10 s)",
+                      "policies": ["fixed_retry", "one_step_voi", "pomdp"], "priors": "assumed (no fit)"},
+  "data": {"dataset": "fixtures (Tara's 5 smoke tasks); MBPP sanitized, Tara's pinned 20 / 20 subset", "selection": "",
+           "n_problems": null, "split": "Tara's manifests; collect --limit 5, evaluate --limit 3"},
+  "outputs": {"fixtures/": "tasks and smoke collect/eval", "mbpp/": "MBPP source, tasks, smoke collect/eval",
+              "lcb/tasks/": "LCB prepare output, compared byte-for-byte with R0's tasks"},
+  "log_entry": "Thread 4, 2026-12-02 19:55: Dataset choice in the adapter",
+  "supersedes": null,
+  "superseded_by": null
+}

@@ -1,0 +1,40 @@
+```python
+from typing import List
+
+class Solution:
+    def maxRemoval(self, nums: List[int], queries: List[List[int]]) -> int:
+        n = len(nums)
+        # Create a difference array to handle range updates efficiently
+        diff = [0] * (n + 1)
+        
+        # Apply each query to the difference array
+        for l, r in queries:
+            diff[l] += 1
+            diff[r + 1] -= 1
+        
+        # Calculate the prefix sum to get the actual number of decrements at each index
+        current_decrements = 0
+        for i in range(n):
+            current_decrements += diff[i]
+            diff[i] = current_decrements
+        
+        # Count the total number of decrements needed to make nums a zero array
+        total_decrements_needed = sum(nums)
+        
+        # Sort the queries by the number of times they can decrement the array
+        # We want to try removing the least impactful queries first
+        query_impact = sorted([(diff[l], r) for l, r in queries], reverse=True)
+        
+        # Try removing queries to see how many we can remove while still being able to zero out nums
+        for i in range(len(queries)):
+            l, r = queries[i]
+            # Remove the impact of this query
+            total_decrements_needed -= min(diff[l], nums[l])
+            if total_decrements_needed <= 0:
+                return i + 1
+        
+        # If we can't zero out nums even after removing all queries, return -1
+        return -1 if total_decrements_needed > 0 else len(queries)
+```
+
+This solution uses a difference array to efficiently handle range updates and then calculates the minimum number of decrements required to convert `nums` to a zero array. It attempts to remove queries starting from the least impactful ones to maximize the number of removable queries.

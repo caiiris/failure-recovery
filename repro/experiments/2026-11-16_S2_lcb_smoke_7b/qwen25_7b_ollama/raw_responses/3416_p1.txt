@@ -1,0 +1,23 @@
+```python
+class Solution:
+    def sumDigitDifferences(self, nums: List[int]) -> int:
+        n = len(nums)
+        num_str = [str(num).zfill(9) for num in nums]
+        sum_diff = 0
+        
+        for i in range(9):
+            count = [0] * 10
+            for num in num_str:
+                count[int(num[i])] += 1
+            prefix_sum = [0] * 10
+            prefix_sum[0] = count[0]
+            for j in range(1, 10):
+                prefix_sum[j] = prefix_sum[j - 1] + count[j]
+            left = 0
+            right = n - prefix_sum[0]
+            sum_diff += (i + 1) * (left - right)
+            left += prefix_sum[0]
+            right -= prefix_sum[0]
+        
+        return sum_diff
+```

@@ -1,0 +1,36 @@
+```python
+class Solution:
+    def countServers(self, n: int, logs: List[List[int]], x: int, queries: List[int]) -> List[int]:
+        from sortedcontainers import SortedList
+        
+        # Sort logs and queries with their original indices
+        sorted_logs = sorted((time, server_id, i) for i, (server_id, time) in enumerate(logs))
+        sorted_queries = sorted((q, i) for i, q in enumerate(queries))
+        
+        # Initialize variables
+        res = [0] * len(queries)
+        server_count = n
+        log_index = 0
+        active_servers = SortedList()
+        
+        # Process each query
+        for q, q_index in sorted_queries:
+            # Add all logs within the time interval [q - x, q]
+            while log_index < len(sorted_logs) and sorted_logs[log_index][0] <= q:
+                _, server_id, log_index = sorted_logs[log_index]
+                active_servers.add(server_id)
+            
+            # Remove all logs that are outside the time interval [q - x, q]
+            while log_index > 0 and sorted_logs[log_index - 1][0] > q - x:
+                _, server_id, _ = sorted_logs[log_index - 1]
+                active_servers.remove(server_id)
+                log_index -= 1
+            
+            # If no servers are active, all servers have received requests
+            if not active_servers:
+                res[q_index] = server_count
+            else:
+                res[q_index] = server_count - len(active_servers)
+        
+        return res
+```

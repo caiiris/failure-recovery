@@ -1,0 +1,14 @@
+```python
+class Solution:
+    def sumDigitDifferences(self, nums: List[int]) -> int:
+        n = len(nums)
+        num_digits = len(str(nums[0]))
+        digit_sum_diff = [0] * num_digits
+        
+        for num in nums:
+            num_str = str(num).zfill(num_digits)
+            for i in range(num_digits):
+                digit_sum_diff[i] += (2 * num_str.count(str(i)) - num_digits)
+        
+        return sum(abs(diff) for diff in digit_sum_diff)
+```

@@ -1,0 +1,43 @@
+```python
+class Solution:
+    def maxActiveSectionsAfterTrade(self, s: str) -> int:
+        # Augment the string with '1' at both ends
+        t = '1' + s + '1'
+        n = len(t)
+        
+        # Find all segments of '1's and '0's
+        segments = []
+        current_char = t[0]
+        current_length = 1
+        
+        for i in range(1, n):
+            if t[i] == current_char:
+                current_length += 1
+            else:
+                segments.append((current_char, current_length))
+                current_char = t[i]
+                current_length = 1
+        
+        segments.append((current_char, current_length))
+        
+        # Calculate the initial number of active sections
+        initial_active_sections = sum(count for char, count in segments if char == '1')
+        
+        # If there are no '0' segments surrounded by '1's, return the initial count
+        max_active_sections = initial_active_sections
+        
+        # Try each possible trade
+        for i in range(1, len(segments) - 1):
+            if segments[i][0] == '0':
+                # Calculate the change in active sections if we trade this '0' segment
+                left_ones = segments[i-1][1]
+                right_ones = segments[i+1][1]
+                
+                # If trading this '0' segment, we lose the '0' segment itself but gain the '1's on both sides
+                new_active_sections = initial_active_sections - 1 + left_ones + right_ones
+                
+                # Update the maximum active sections
+                max_active_sections = max(max_active_sections, new_active_sections)
+        
+        return max_active_sections
+```

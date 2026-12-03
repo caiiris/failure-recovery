@@ -1,0 +1,25 @@
+```python
+class Solution:
+    def maximumLength(self, s: str) -> int:
+        from collections import defaultdict
+        
+        # Dictionary to store all special substrings
+        substrings = defaultdict(list)
+        
+        n = len(s)
+        
+        # Generate all possible special substrings
+        for i in range(n):
+            for j in range(i, n):
+                substring = s[i:j+1]
+                if len(set(substring)) == 1:
+                    substrings[substring].append(len(substring))
+        
+        # Check for the longest special substring that occurs at least thrice
+        max_length = -1
+        for length in sorted(substrings.values()):
+            if len(length) >= 3:
+                max_length = max(max_length, length[2])
+        
+        return max_length
+```

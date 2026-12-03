@@ -1,0 +1,22 @@
+```python
+from typing import List
+from sortedcontainers import SortedList
+
+class Solution:
+    def continuousSubarrays(self, nums: List[int]) -> int:
+        n = len(nums)
+        window = SortedList()
+        left = 0
+        count = 0
+        
+        for right in range(n):
+            window.add(nums[right])
+            
+            while window and window[-1] - window[0] > 2:
+                window.remove(nums[left])
+                left += 1
+            
+            count += right - left + 1
+        
+        return count
+```

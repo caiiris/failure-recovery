@@ -1,0 +1,26 @@
+```python
+from typing import List
+
+class Solution:
+    def findSafeWalk(self, grid: List[List[int]], health: int) -> bool:
+        m, n = len(grid), len(grid[0])
+        directions = [(0, 1), (1, 0), (0, -1), (-1, 0)]
+        
+        def dfs(x, y, current_health, visited):
+            if x == m - 1 and y == n - 1:
+                return current_health - grid[x][y] >= 1
+            
+            if current_health - grid[x][y] <= 0:
+                return False
+            
+            visited.add((x, y))
+            for dx, dy in directions:
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < m and 0 <= ny < n and (nx, ny) not in visited:
+                    if dfs(nx, ny, current_health - grid[x][y], visited):
+                        return True
+            visited.remove((x, y))
+            return False
+        
+        return dfs(0, 0, health, set())
+```

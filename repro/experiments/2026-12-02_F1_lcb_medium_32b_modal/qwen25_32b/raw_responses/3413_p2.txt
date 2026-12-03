@@ -1,0 +1,26 @@
+```python
+from typing import List
+
+class Solution:
+    def findWinningPlayer(self, skills: List[int], k: int) -> int:
+        n = len(skills)
+        if k >= n - 1:
+            return skills.index(max(skills))
+        
+        queue = list(range(n))
+        current_winner = queue.pop(0)
+        win_count = 0
+        
+        while True:
+            next_player = queue.pop(0)
+            if skills[current_winner] > skills[next_player]:
+                win_count += 1
+                queue.append(next_player)
+            else:
+                win_count = 1
+                queue.append(current_winner)
+                current_winner = next_player
+            
+            if win_count == k:
+                return current_winner
+```

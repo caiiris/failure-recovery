@@ -1,0 +1,39 @@
+{
+  "status": "complete",
+  "call": {
+    "code": "def remove_Occ(s, ch):\n    first_index = s.find(ch)\n    if first_index != -1:\n        s = s[:first_index] + s[first_index + 1:]\n    last_index = s.rfind(ch)\n    if last_index != -1:\n        s = s[:last_index] + s[last_index + 1:]\n    return s\n",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Write a complete Python 3.11 solution with the required function, using only the standard library. Return only Python code, including necessary imports. Do not include tests or call input()."
+      },
+      {
+        "role": "user",
+        "content": "Task: MBPP/11\n\nWrite a python function to remove first and last occurrence of a given character from the string.\n\nRequired function: remove_Occ\n\nVisible tests (these do not cover every case):\nassert remove_Occ(\"hello\",\"l\") == \"heo\""
+      }
+    ],
+    "raw_response": "```python\ndef remove_Occ(s, ch):\n    first_index = s.find(ch)\n    if first_index != -1:\n        s = s[:first_index] + s[first_index + 1:]\n    last_index = s.rfind(ch)\n    if last_index != -1:\n        s = s[:last_index] + s[last_index + 1:]\n    return s\n```",
+    "model": "qwen2.5-coder:7b-instruct",
+    "requested_model": "qwen2.5-coder:7b-instruct",
+    "usage": {
+      "prompt_tokens": 108,
+      "prompt_tokens_details": {
+        "cached_tokens": 51
+      },
+      "completion_tokens": 82,
+      "total_tokens": 190
+    },
+    "latency_seconds": 2.819142125081271,
+    "cost_usd": null,
+    "cost_basis": "unavailable",
+    "decoding": {
+      "temperature": 0.2,
+      "max_tokens": 1024,
+      "seed": 1238
+    },
+    "finish_reason": "stop",
+    "response_id": "chatcmpl-868-50cfc2da2fd7",
+    "system_fingerprint": "fp_ollama",
+    "provider_response_id": "chatcmpl-868"
+  }
+}

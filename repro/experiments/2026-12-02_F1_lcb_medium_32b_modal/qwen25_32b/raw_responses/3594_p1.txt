@@ -1,0 +1,22 @@
+```python
+from typing import List
+
+class Solution:
+    def getLargestOutlier(self, nums: List[int]) -> int:
+        # Sort the array to easily find the largest and second largest elements
+        nums.sort()
+        
+        # The largest element in the sorted array is a candidate for the outlier
+        largest = nums[-1]
+        
+        # Check if the sum of the smallest two elements equals the largest element
+        if nums[0] + nums[1] == largest:
+            return largest
+        
+        # Check if the sum of the second largest and third largest elements equals the largest element
+        if nums[-2] + nums[-3] == largest:
+            return largest
+        
+        # If the largest element is not the outlier, then the second largest element must be the outlier
+        return nums[-2]
+```

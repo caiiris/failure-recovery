@@ -1,0 +1,22 @@
+```python
+class Solution:
+    def longestCommonPrefix(self, arr1: List[int], arr2: List[int]) -> int:
+        max_length = 0
+        
+        for num1 in arr1:
+            for num2 in arr2:
+                common_prefix_length = 0
+                str_num1 = str(num1)
+                str_num2 = str(num2)
+                length = min(len(str_num1), len(str_num2))
+                
+                for i in range(length):
+                    if str_num1[i] == str_num2[i]:
+                        common_prefix_length += 1
+                    else:
+                        break
+                
+                max_length = max(max_length, common_prefix_length)
+        
+        return max_length
+```

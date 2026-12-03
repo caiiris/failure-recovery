@@ -1,0 +1,28 @@
+```python
+from typing import List
+
+class Solution:
+    def numberOfSubmatrices(self, grid: List[List[str]]) -> int:
+        rows, cols = len(grid), len(grid[0])
+        count = 0
+        
+        # Iterate over all possible top-left corners of submatrices
+        for top in range(rows):
+            for left in range(cols):
+                x_count = 0
+                y_count = 0
+                
+                # Iterate over all possible bottom-right corners of submatrices
+                for bottom in range(top, rows):
+                    for right in range(left, cols):
+                        if grid[bottom][right] == 'X':
+                            x_count += 1
+                        elif grid[bottom][right] == 'Y':
+                            y_count += 1
+                        
+                        # Check if the submatrix contains grid[0][0] and has equal X and Y counts
+                        if (top <= 0 and left <= 0) and x_count == y_count and x_count > 0:
+                            count += 1
+        
+        return count
+```

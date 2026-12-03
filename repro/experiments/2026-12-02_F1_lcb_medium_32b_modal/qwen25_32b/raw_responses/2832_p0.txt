@@ -1,0 +1,26 @@
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def longestEqualSubarray(self, nums: List[int], k: int) -> int:
+        # Dictionary to store the indices of each number
+        index_map = defaultdict(list)
+        for i, num in enumerate(nums):
+            index_map[num].append(i)
+        
+        max_length = 0
+        
+        # For each unique number, find the longest subarray
+        for indices in index_map.values():
+            left = 0
+            for right in range(1, len(indices)):
+                # Calculate the number of deletions needed
+                deletions = indices[right] - indices[left] + 1 - (right - left + 1)
+                while deletions > k:
+                    left += 1
+                    deletions = indices[right] - indices[left] + 1 - (right - left + 1)
+                max_length = max(max_length, right - left + 1)
+        
+        return max_length
+```

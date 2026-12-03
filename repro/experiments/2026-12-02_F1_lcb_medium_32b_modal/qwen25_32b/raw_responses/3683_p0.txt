@@ -1,0 +1,16 @@
+```python
+class Solution:
+    def answerString(self, word: str, numFriends: int) -> str:
+        # To maximize the lexicographical order, we should try to keep the largest possible characters
+        # towards the beginning of the splits. The best way to do this is to make the first split
+        # as large as possible while still allowing for the remaining splits to be non-empty.
+        
+        # If numFriends is equal to the length of the word, the only possible split is individual characters.
+        if numFriends == len(word):
+            return word[-1]
+        
+        # Otherwise, we can take the largest possible prefix that leaves enough characters
+        # for the remaining numFriends - 1 splits.
+        max_prefix_length = len(word) - (numFriends - 1)
+        return word[:max_prefix_length]
+```

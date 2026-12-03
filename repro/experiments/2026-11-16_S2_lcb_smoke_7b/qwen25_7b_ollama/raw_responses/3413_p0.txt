@@ -1,0 +1,23 @@
+```python
+class Solution:
+    def findWinningPlayer(self, skills: List[int], k: int) -> int:
+        n = len(skills)
+        players = list(range(n))
+        win_streak = 0
+        winner = 0
+        
+        while True:
+            if skills[players[0]] > skills[players[1]]:
+                winner = players[0]
+                win_streak += 1
+                players.pop(1)
+                players.insert(0, winner)
+            else:
+                winner = players[1]
+                win_streak = 1
+                players.pop(0)
+                players.append(winner)
+            
+            if win_streak == k:
+                return winner
+```

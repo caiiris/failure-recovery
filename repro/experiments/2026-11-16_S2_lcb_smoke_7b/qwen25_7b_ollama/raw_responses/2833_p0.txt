@@ -1,0 +1,43 @@
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def countServers(self, n: int, logs: List[List[int]], x: int, queries: List[int]) -> List[int]:
+        # Create a dictionary to store the number of requests per server
+        request_count = defaultdict(int)
+        
+        # Sort the logs by time
+        logs.sort(key=lambda log: log[1])
+        
+        # Create a list to store the results
+        results = [0] * len(queries)
+        
+        # Create a list to store the query indices
+        query_indices = list(range(len(queries)))
+        
+        # Sort the queries by time
+        query_indices.sort(key=lambda i: queries[i])
+        
+        # Initialize two pointers for the sliding window
+        left = 0
+        right = 0
+        
+        # Iterate over the sorted queries
+        for i in query_indices:
+            query_time = queries[i]
+            # Move the right pointer to the end of the window
+            while right < len(logs) and logs[right][1] <= query_time:
+                request_count[logs[right][0]] += 1
+                right += 1
+            # Move the left pointer to the start of the window
+            while left < right and logs[left][1] < query_time - x:
+                request_count[logs[left][0]] -= 1
+                if request_count[logs[left][0]] == 0:
+                    del request_count[logs[left][0]]
+                left += 1
+            # Store the result for the current query
+            results[i] = n - len(request_count)
+        
+        return results
+```

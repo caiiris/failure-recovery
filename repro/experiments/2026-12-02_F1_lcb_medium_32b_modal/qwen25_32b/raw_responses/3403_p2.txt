@@ -1,0 +1,28 @@
+```python
+class Solution:
+    def minimumSubstringsInPartition(self, s: str) -> int:
+        from collections import Counter
+        
+        def is_balanced(counter):
+            values = list(counter.values())
+            return all(v == values[0] for v in values)
+        
+        n = len(s)
+        min_partitions = float('inf')
+        
+        # Try every possible partition point
+        def dfs(start, current_partition_count):
+            nonlocal min_partitions
+            if start == n:
+                min_partitions = min(min_partitions, current_partition_count)
+                return
+            
+            counter = Counter()
+            for end in range(start, n):
+                counter[s[end]] += 1
+                if is_balanced(counter):
+                    dfs(end + 1, current_partition_count + 1)
+        
+        dfs(0, 0)
+        return min_partitions
+```

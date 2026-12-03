@@ -1,0 +1,114 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "independent",
+  "task_id": "2728",
+  "split": "train",
+  "seed": 238,
+  "problem": {
+    "task_id": "2728",
+    "prompt": "# Problem: sum-in-a-matrix\n\nYou are given a 0-indexed 2D integer array nums. Initially, your score is 0. Perform the following operations until the matrix becomes empty:\n\nFrom each row in the matrix, select the largest number and remove it. In the case of a tie, it does not matter which number is chosen.\nIdentify the highest number amongst all those removed in step 1. Add that number to your score.\n\nReturn the final score.\n \nExample 1:\n\nInput: nums = [[7,2,1],[6,4,2],[6,5,3],[3,2,1]]\nOutput: 15\nExplanation: In the first operation, we remove 7, 6, 6, and 3. We then add 7 to our score. Next, we remove 2, 4, 5, and 2. We add 5 to our score. Lastly, we remove 1, 2, 3, and 1. We add 3 to our score. Thus, our final score is 7 + 5 + 3 = 15.\n\nExample 2:\n\nInput: nums = [[1]]\nOutput: 1\nExplanation: We remove 1 and add it to the answer. We return 1.\n \nConstraints:\n\n1 <= nums.length <= 300\n1 <= nums[i].length <= 500\n0 <= nums[i][j] <= 10^3\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def matrixSum(self, nums: List[List[int]]) -> int:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.",
+    "entry_point": "matrixSum",
+    "visible_tests": [
+      "lcb_test('2728', 'public', 0)",
+      "lcb_test('2728', 'public', 1)"
+    ],
+    "split": "train",
+    "benchmark": "livecodebench_leetcode_medium_v1-v6",
+    "source": "livecodebench/code_generation_lite@0fe84c3912ea0c4d4a78037083943e8f0c4dd505"
+  },
+  "max_repairs": 3,
+  "requested_model": "qwen2.5-coder:7b-instruct",
+  "decoding": {
+    "temperature": 0.7,
+    "max_tokens": 4000
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "class Solution:\n    def matrixSum(self, nums: List[List[int]]) -> int:\n        for row in nums:\n            row.sort(reverse=True)\n        return sum(max(row[i] for row in nums) for i in range(len(nums[0])))",
+      "code_sha256": "2c3eeab7335e85a95da8884d8dcac66cabb9c99ca854a993fb24ac365f00d96c",
+      "parent_version": null,
+      "parent_code_sha256": null,
+      "action": "generate",
+      "seed": 238,
+      "call": {
+        "code": "class Solution:\n    def matrixSum(self, nums: List[List[int]]) -> int:\n        for row in nums:\n            row.sort(reverse=True)\n        return sum(max(row[i] for row in nums) for i in range(len(nums[0])))",
+        "messages": [
+          {
+            "role": "user",
+            "content": "# Problem: sum-in-a-matrix\n\nYou are given a 0-indexed 2D integer array nums. Initially, your score is 0. Perform the following operations until the matrix becomes empty:\n\nFrom each row in the matrix, select the largest number and remove it. In the case of a tie, it does not matter which number is chosen.\nIdentify the highest number amongst all those removed in step 1. Add that number to your score.\n\nReturn the final score.\n \nExample 1:\n\nInput: nums = [[7,2,1],[6,4,2],[6,5,3],[3,2,1]]\nOutput: 15\nExplanation: In the first operation, we remove 7, 6, 6, and 3. We then add 7 to our score. Next, we remove 2, 4, 5, and 2. We add 5 to our score. Lastly, we remove 1, 2, 3, and 1. We add 3 to our score. Thus, our final score is 7 + 5 + 3 = 15.\n\nExample 2:\n\nInput: nums = [[1]]\nOutput: 1\nExplanation: We remove 1 and add it to the answer. We return 1.\n \nConstraints:\n\n1 <= nums.length <= 300\n1 <= nums[i].length <= 500\n0 <= nums[i][j] <= 10^3\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def matrixSum(self, nums: List[List[int]]) -> int:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments."
+          }
+        ],
+        "raw_response": "```python\nclass Solution:\n    def matrixSum(self, nums: List[List[int]]) -> int:\n        for row in nums:\n            row.sort(reverse=True)\n        return sum(max(row[i] for row in nums) for i in range(len(nums[0])))\n```",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 439,
+          "prompt_tokens_details": {
+            "cached_tokens": 438
+          },
+          "completion_tokens": 56,
+          "total_tokens": 495
+        },
+        "latency_seconds": 7.143932541832328,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.7,
+          "max_tokens": 4000,
+          "seed": 238
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-455-03d34e524a3f",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-455"
+      },
+      "repair_context": null,
+      "visible_result": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 2/2 tests.",
+        "candidate_error_type": null,
+        "n_passed": 2,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.08888895902782679
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "generate",
+      "seed": 238,
+      "status": "completed",
+      "version": 0
+    },
+    {
+      "action": "test",
+      "version": 0,
+      "status": "completed",
+      "observation": {
+        "passed": true,
+        "status": "completed",
+        "feedback": "Passed 2/2 tests.",
+        "candidate_error_type": null,
+        "n_passed": 2,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.08888895902782679
+      }
+    }
+  ],
+  "parent_checkpoint": null,
+  "calibration_probe": false,
+  "final_version": 0,
+  "stop_reason": "visible_pass"
+}

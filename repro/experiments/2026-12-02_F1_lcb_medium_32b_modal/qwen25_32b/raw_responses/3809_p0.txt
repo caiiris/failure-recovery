@@ -1,0 +1,37 @@
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def numberOfComponents(self, properties: List[List[int]], k: int) -> int:
+        def intersect(a, b):
+            return len(set(a) & set(b))
+        
+        n = len(properties)
+        graph = defaultdict(list)
+        
+        # Build the graph
+        for i in range(n):
+            for j in range(i + 1, n):
+                if intersect(properties[i], properties[j]) >= k:
+                    graph[i].append(j)
+                    graph[j].append(i)
+        
+        # Find connected components using DFS
+        visited = set()
+        
+        def dfs(node):
+            if node in visited:
+                return
+            visited.add(node)
+            for neighbor in graph[node]:
+                dfs(neighbor)
+        
+        components = 0
+        for i in range(n):
+            if i not in visited:
+                dfs(i)
+                components += 1
+        
+        return components
+```

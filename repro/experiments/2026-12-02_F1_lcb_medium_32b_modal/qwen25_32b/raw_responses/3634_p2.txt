@@ -1,0 +1,19 @@
+```python
+class Solution:
+    def calculateScore(self, s: str) -> int:
+        mirror_map = {chr(i): chr(122 - (i - 97)) for i in range(97, 123)}
+        marked = [False] * len(s)
+        score = 0
+        last_index = {chr(i): -1 for i in range(97, 123)}
+        
+        for i, char in enumerate(s):
+            mirror_char = mirror_map[char]
+            if last_index[mirror_char] != -1 and not marked[last_index[mirror_char]]:
+                j = last_index[mirror_char]
+                score += i - j
+                marked[i] = True
+                marked[j] = True
+            last_index[char] = i
+        
+        return score
+```

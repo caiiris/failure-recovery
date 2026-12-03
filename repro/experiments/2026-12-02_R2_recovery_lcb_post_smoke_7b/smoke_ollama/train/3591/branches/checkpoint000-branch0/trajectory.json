@@ -1,0 +1,157 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "checkpoint_branch",
+  "task_id": "3591",
+  "split": "train",
+  "seed": 1000338,
+  "problem": {
+    "task_id": "3591",
+    "prompt": "# Problem: shift-distance-between-two-strings\n\nYou are given two strings s and t of the same length, and two integer arrays nextCost and previousCost.\nIn one operation, you can pick any index i of s, and perform either one of the following actions:\n\nShift s[i] to the next letter in the alphabet. If s[i] == 'z', you should replace it with 'a'. This operation costs nextCost[j] where j is the index of s[i] in the alphabet.\nShift s[i] to the previous letter in the alphabet. If s[i] == 'a', you should replace it with 'z'. This operation costs previousCost[j] where j is the index of s[i] in the alphabet.\n\nThe shift distance is the minimum total cost of operations required to transform s into t.\nReturn the shift distance from s to t.\n \nExample 1:\n\nInput: s = \"abab\", t = \"baba\", nextCost = [100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], previousCost = [1,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]\nOutput: 2\nExplanation:\n\nWe choose index i = 0 and shift s[0] 25 times to the previous character for a total cost of 1.\nWe choose index i = 1 and shift s[1] 25 times to the next character for a total cost of 0.\nWe choose index i = 2 and shift s[2] 25 times to the previous character for a total cost of 1.\nWe choose index i = 3 and shift s[3] 25 times to the next character for a total cost of 0.\n\n\nExample 2:\n\nInput: s = \"leet\", t = \"code\", nextCost = [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], previousCost = [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]\nOutput: 31\nExplanation:\n\nWe choose index i = 0 and shift s[0] 9 times to the previous character for a total cost of 9.\nWe choose index i = 1 and shift s[1] 10 times to the next character for a total cost of 10.\nWe choose index i = 2 and shift s[2] 1 time to the previous character for a total cost of 1.\nWe choose index i = 3 and shift s[3] 11 times to the next character for a total cost of 11.\n\n\n \nConstraints:\n\n1 <= s.length == t.length <= 10^5\ns and t consist only of lowercase English letters.\nnextCost.length == previousCost.length == 26\n0 <= nextCost[i], previousCost[i] <= 10^9\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def shiftDistance(self, s: str, t: str, nextCost: List[int], previousCost: List[int]) -> int:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.",
+    "entry_point": "shiftDistance",
+    "visible_tests": [
+      "lcb_test('3591', 'public', 0)",
+      "lcb_test('3591', 'public', 1)"
+    ],
+    "split": "train",
+    "benchmark": "livecodebench_leetcode_all_v1-v6_after_2024-11-12",
+    "source": "livecodebench/code_generation_lite@0fe84c3912ea0c4d4a78037083943e8f0c4dd505"
+  },
+  "max_repairs": 1,
+  "requested_model": "qwen2.5-coder:7b-instruct",
+  "decoding": {
+    "temperature": 0.7,
+    "max_tokens": 1500
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "class Solution:\n    def shiftDistance(self, s: str, t: str, nextCost: List[int], previousCost: List[int]) -> int:\n        total_cost = 0\n        alphabet_size = 26\n        for i in range(len(s)):\n            char_s = s[i]\n            char_t = t[i]\n            if char_s == char_t:\n                continue\n            index = ord(char_s) - ord('a')\n            next_shift_cost = nextCost[index]\n            previous_shift_cost = previousCost[index]\n            direct_cost = abs(ord(char_t) - ord(char_s))\n            if direct_cost > alphabet_size // 2:\n                direct_cost = alphabet_size - direct_cost\n            total_cost += min(next_shift_cost, previous_shift_cost, direct_cost)\n        return total_cost",
+      "code_sha256": "c465a42f88dbd04d32fc2f588fd4842b75bffafd5415cccbe96ed653ea6593b9",
+      "parent_version": null,
+      "parent_code_sha256": "c465a42f88dbd04d32fc2f588fd4842b75bffafd5415cccbe96ed653ea6593b9",
+      "action": "restore_checkpoint",
+      "seed": null,
+      "call": null,
+      "repair_context": null,
+      "visible_result": {
+        "passed": false,
+        "status": "completed",
+        "feedback": "Passed 1/2 public tests. First failing test:\ninput:\n\"leet\"\n\"code\"\n[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]\n[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]\nexpected: 31\ngot: 4",
+        "candidate_error_type": "LCBTestFailure",
+        "n_passed": 1,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.14135849988088012
+      }
+    },
+    {
+      "version": 1,
+      "code": "class Solution:\n    def shiftDistance(self, s: str, t: str, nextCost: List[int], previousCost: List[int]) -> int:\n        total_cost = 0\n        for i in range(len(s)):\n            char_s = s[i]\n            char_t = t[i]\n            if char_s == char_t:\n                continue\n            index = ord(char_s) - ord('a')\n            next_shift_cost = nextCost[index]\n            previous_shift_cost = previousCost[index]\n            direct_cost = abs(ord(char_t) - ord(char_s))\n            if direct_cost > 13:\n                direct_cost = 26 - direct_cost\n            total_cost += min(next_shift_cost, previous_shift_cost, direct_cost)\n        return total_cost",
+      "code_sha256": "3d58b305502c893cb205fa606d4ef9c8c588303b30f9a4141ee5063929e60d28",
+      "parent_version": 0,
+      "parent_code_sha256": "c465a42f88dbd04d32fc2f588fd4842b75bffafd5415cccbe96ed653ea6593b9",
+      "action": "debug",
+      "seed": 1000339,
+      "call": {
+        "code": "class Solution:\n    def shiftDistance(self, s: str, t: str, nextCost: List[int], previousCost: List[int]) -> int:\n        total_cost = 0\n        for i in range(len(s)):\n            char_s = s[i]\n            char_t = t[i]\n            if char_s == char_t:\n                continue\n            index = ord(char_s) - ord('a')\n            next_shift_cost = nextCost[index]\n            previous_shift_cost = previousCost[index]\n            direct_cost = abs(ord(char_t) - ord(char_s))\n            if direct_cost > 13:\n                direct_cost = 26 - direct_cost\n            total_cost += min(next_shift_cost, previous_shift_cost, direct_cost)\n        return total_cost",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Your previous attempt at this programming problem failed the public example tests.\n\n## Problem\n# Problem: shift-distance-between-two-strings\n\nYou are given two strings s and t of the same length, and two integer arrays nextCost and previousCost.\nIn one operation, you can pick any index i of s, and perform either one of the following actions:\n\nShift s[i] to the next letter in the alphabet. If s[i] == 'z', you should replace it with 'a'. This operation costs nextCost[j] where j is the index of s[i] in the alphabet.\nShift s[i] to the previous letter in the alphabet. If s[i] == 'a', you should replace it with 'z'. This operation costs previousCost[j] where j is the index of s[i] in the alphabet.\n\nThe shift distance is the minimum total cost of operations required to transform s into t.\nReturn the shift distance from s to t.\n \nExample 1:\n\nInput: s = \"abab\", t = \"baba\", nextCost = [100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], previousCost = [1,100,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]\nOutput: 2\nExplanation:\n\nWe choose index i = 0 and shift s[0] 25 times to the previous character for a total cost of 1.\nWe choose index i = 1 and shift s[1] 25 times to the next character for a total cost of 0.\nWe choose index i = 2 and shift s[2] 25 times to the previous character for a total cost of 1.\nWe choose index i = 3 and shift s[3] 25 times to the next character for a total cost of 0.\n\n\nExample 2:\n\nInput: s = \"leet\", t = \"code\", nextCost = [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1], previousCost = [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]\nOutput: 31\nExplanation:\n\nWe choose index i = 0 and shift s[0] 9 times to the previous character for a total cost of 9.\nWe choose index i = 1 and shift s[1] 10 times to the next character for a total cost of 10.\nWe choose index i = 2 and shift s[2] 1 time to the previous character for a total cost of 1.\nWe choose index i = 3 and shift s[3] 11 times to the next character for a total cost of 11.\n\n\n \nConstraints:\n\n1 <= s.length == t.length <= 10^5\ns and t consist only of lowercase English letters.\nnextCost.length == previousCost.length == 26\n0 <= nextCost[i], previousCost[i] <= 10^9\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def shiftDistance(self, s: str, t: str, nextCost: List[int], previousCost: List[int]) -> int:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.\n\n## Your previous code\n```python\nclass Solution:\n    def shiftDistance(self, s: str, t: str, nextCost: List[int], previousCost: List[int]) -> int:\n        total_cost = 0\n        alphabet_size = 26\n        for i in range(len(s)):\n            char_s = s[i]\n            char_t = t[i]\n            if char_s == char_t:\n                continue\n            index = ord(char_s) - ord('a')\n            next_shift_cost = nextCost[index]\n            previous_shift_cost = previousCost[index]\n            direct_cost = abs(ord(char_t) - ord(char_s))\n            if direct_cost > alphabet_size // 2:\n                direct_cost = alphabet_size - direct_cost\n            total_cost += min(next_shift_cost, previous_shift_cost, direct_cost)\n        return total_cost\n```\n\n## Test feedback\nPassed 1/2 public tests. First failing test:\ninput:\n\"leet\"\n\"code\"\n[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]\n[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]\nexpected: 31\ngot: 4\n\nFix the code. Output ONLY a complete `class Solution:` definition in a single ```python``` code block, with the method exactly as declared in the starter code."
+          }
+        ],
+        "raw_response": "```python\nclass Solution:\n    def shiftDistance(self, s: str, t: str, nextCost: List[int], previousCost: List[int]) -> int:\n        total_cost = 0\n        for i in range(len(s)):\n            char_s = s[i]\n            char_t = t[i]\n            if char_s == char_t:\n                continue\n            index = ord(char_s) - ord('a')\n            next_shift_cost = nextCost[index]\n            previous_shift_cost = previousCost[index]\n            direct_cost = abs(ord(char_t) - ord(char_s))\n            if direct_cost > 13:\n                direct_cost = 26 - direct_cost\n            total_cost += min(next_shift_cost, previous_shift_cost, direct_cost)\n        return total_cost\n```",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 1300,
+          "prompt_tokens_details": {
+            "cached_tokens": 1056
+          },
+          "completion_tokens": 162,
+          "total_tokens": 1462
+        },
+        "latency_seconds": 18.090703332796693,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.7,
+          "max_tokens": 1500,
+          "seed": 1000339
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-255-2c5f3becb943",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-255"
+      },
+      "repair_context": "standard",
+      "visible_result": {
+        "passed": false,
+        "status": "completed",
+        "feedback": "Passed 1/2 public tests. First failing test:\ninput:\n\"leet\"\n\"code\"\n[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]\n[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]\nexpected: 31\ngot: 4",
+        "candidate_error_type": "LCBTestFailure",
+        "n_passed": 1,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.39725825004279613
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "restore_checkpoint",
+      "version": 0,
+      "status": "completed",
+      "parent": {
+        "trajectory": "trajectory000/trajectory.json",
+        "task_id": "3591",
+        "version": 0,
+        "code_sha256": "c465a42f88dbd04d32fc2f588fd4842b75bffafd5415cccbe96ed653ea6593b9"
+      }
+    },
+    {
+      "action": "debug",
+      "parent_version": 0,
+      "parent_code_sha256": "c465a42f88dbd04d32fc2f588fd4842b75bffafd5415cccbe96ed653ea6593b9",
+      "seed": 1000339,
+      "repair_context": "standard",
+      "status": "completed",
+      "version": 1
+    },
+    {
+      "action": "test",
+      "version": 1,
+      "status": "completed",
+      "observation": {
+        "passed": false,
+        "status": "completed",
+        "feedback": "Passed 1/2 public tests. First failing test:\ninput:\n\"leet\"\n\"code\"\n[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]\n[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]\nexpected: 31\ngot: 4",
+        "candidate_error_type": "LCBTestFailure",
+        "n_passed": 1,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.39725825004279613
+      }
+    }
+  ],
+  "parent_checkpoint": {
+    "trajectory": "trajectory000/trajectory.json",
+    "task_id": "3591",
+    "version": 0,
+    "code_sha256": "c465a42f88dbd04d32fc2f588fd4842b75bffafd5415cccbe96ed653ea6593b9"
+  },
+  "calibration_probe": false,
+  "final_version": 1,
+  "stop_reason": "repair_limit"
+}

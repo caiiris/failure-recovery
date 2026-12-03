@@ -1,0 +1,27 @@
+```python
+from typing import List
+
+class Solution:
+    def findMinimumTime(self, strength: List[int], K: int) -> int:
+        def can_break_all_locks(time_limit: int) -> bool:
+            current_energy = 0
+            factor = 1
+            for s in strength:
+                while current_energy < s:
+                    if time_limit == 0:
+                        return False
+                    current_energy += factor
+                    time_limit -= 1
+                current_energy = 0
+                factor += K
+            return True
+        
+        left, right = 0, sum(strength) + len(strength) * K
+        while left < right:
+            mid = (left + right) // 2
+            if can_break_all_locks(mid):
+                right = mid
+            else:
+                left = mid + 1
+        return left
+```

@@ -1,0 +1,109 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "independent",
+  "task_id": "smoke/1",
+  "split": "train",
+  "seed": 338,
+  "problem": {
+    "task_id": "smoke/1",
+    "entry_point": "run_lengths",
+    "prompt": "def run_lengths(text):\n    \"\"\"Return a list of (character, run length) tuples for consecutive equal characters in text. Preserve case. Empty text returns an empty list.\"\"\"",
+    "visible_tests": [
+      "assert run_lengths('aabbba') == [('a', 2), ('b', 3), ('a', 1)]"
+    ],
+    "human_hint": "Count consecutive runs, not total character frequencies.",
+    "distractor_hint": "Combine all occurrences of each character into one count.",
+    "split": "train",
+    "benchmark": "original_smoke_fixture_NOT_HUMANEVAL",
+    "source": "Original project smoke tasks; no benchmark claims."
+  },
+  "max_repairs": 3,
+  "requested_model": "qwen2.5-coder:7b-instruct",
+  "decoding": {
+    "temperature": 0.2,
+    "max_tokens": 1024
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "def run_lengths(text):\n    if not text:\n        return []\n    \n    result = []\n    current_char = text[0]\n    count = 1\n    \n    for char in text[1:]:\n        if char == current_char:\n            count += 1\n        else:\n            result.append((current_char, count))\n            current_char = char\n            count = 1\n    \n    result.append((current_char, count))\n    return result\n",
+      "code_sha256": "153ed2cc14fb2772da90eb223032d6cc4df675dd83be9b6a555d6f45e79d505d",
+      "parent_version": null,
+      "parent_code_sha256": null,
+      "action": "generate",
+      "seed": 338,
+      "call": {
+        "code": "def run_lengths(text):\n    if not text:\n        return []\n    \n    result = []\n    current_char = text[0]\n    count = 1\n    \n    for char in text[1:]:\n        if char == current_char:\n            count += 1\n        else:\n            result.append((current_char, count))\n            current_char = char\n            count = 1\n    \n    result.append((current_char, count))\n    return result\n",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Write a complete Python 3.11 solution with the required function, using only the standard library. Return only Python code, including necessary imports. Do not include tests or call input()."
+          },
+          {
+            "role": "user",
+            "content": "Task: smoke/1\n\ndef run_lengths(text):\n    \"\"\"Return a list of (character, run length) tuples for consecutive equal characters in text. Preserve case. Empty text returns an empty list.\"\"\"\n\nRequired function: run_lengths\n\nVisible tests (these do not cover every case):\nassert run_lengths('aabbba') == [('a', 2), ('b', 3), ('a', 1)]"
+          }
+        ],
+        "raw_response": "```python\ndef run_lengths(text):\n    if not text:\n        return []\n    \n    result = []\n    current_char = text[0]\n    count = 1\n    \n    for char in text[1:]:\n        if char == current_char:\n            count += 1\n        else:\n            result.append((current_char, count))\n            current_char = char\n            count = 1\n    \n    result.append((current_char, count))\n    return result\n```",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 135,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens": 95,
+          "total_tokens": 230
+        },
+        "latency_seconds": 4.431580833159387,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.2,
+          "max_tokens": 1024,
+          "seed": 338
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-949-a0ad0e1c79df",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-949"
+      },
+      "repair_context": null,
+      "visible_result": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.03375987522304058
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "generate",
+      "seed": 338,
+      "status": "completed",
+      "version": 0
+    },
+    {
+      "action": "test",
+      "version": 0,
+      "status": "completed",
+      "observation": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.03375987522304058
+      }
+    }
+  ],
+  "parent_checkpoint": null,
+  "calibration_probe": false,
+  "final_version": 0,
+  "stop_reason": "visible_pass"
+}

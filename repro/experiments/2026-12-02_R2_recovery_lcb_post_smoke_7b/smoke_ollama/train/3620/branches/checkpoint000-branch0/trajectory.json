@@ -1,0 +1,157 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "checkpoint_branch",
+  "task_id": "3620",
+  "split": "train",
+  "seed": 1000538,
+  "problem": {
+    "task_id": "3620",
+    "prompt": "# Problem: maximum-number-of-distinct-elements-after-operations\n\nYou are given an integer array nums and an integer k.\nYou are allowed to perform the following operation on each element of the array at most once:\n\nAdd an integer in the range [-k, k] to the element.\n\nReturn the maximum possible number of distinct elements in nums after performing the operations.\n \nExample 1:\n\nInput: nums = [1,2,2,3,3,4], k = 2\nOutput: 6\nExplanation:\nnums changes to [-1, 0, 1, 2, 3, 4] after performing operations on the first four elements.\n\nExample 2:\n\nInput: nums = [4,4,4,4], k = 1\nOutput: 3\nExplanation:\nBy adding -1 to nums[0] and 1 to nums[1], nums changes to [3, 5, 4, 4].\n\n \nConstraints:\n\n1 <= nums.length <= 10^5\n1 <= nums[i] <= 10^9\n0 <= k <= 10^9\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def maxDistinctElements(self, nums: List[int], k: int) -> int:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.",
+    "entry_point": "maxDistinctElements",
+    "visible_tests": [
+      "lcb_test('3620', 'public', 0)",
+      "lcb_test('3620', 'public', 1)"
+    ],
+    "split": "train",
+    "benchmark": "livecodebench_leetcode_all_v1-v6_after_2024-11-12",
+    "source": "livecodebench/code_generation_lite@0fe84c3912ea0c4d4a78037083943e8f0c4dd505"
+  },
+  "max_repairs": 1,
+  "requested_model": "qwen2.5-coder:7b-instruct",
+  "decoding": {
+    "temperature": 0.7,
+    "max_tokens": 1500
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "class Solution:\n    def maxDistinctElements(self, nums: List[int], k: int) -> int:\n        num_set = set(nums)\n        unique_nums = sorted(num_set)\n        left, right = 0, 0\n        result = 0\n        \n        for num in unique_nums:\n            while right < len(unique_nums) and unique_nums[right] - unique_nums[left] > 2 * k:\n                left += 1\n            result = max(result, right - left + 1)\n            right += 1\n        \n        return result",
+      "code_sha256": "f95e1d0bfa3f5350b5acefb5537da6198bbc7c7af082e7559c934439902b2cae",
+      "parent_version": null,
+      "parent_code_sha256": "f95e1d0bfa3f5350b5acefb5537da6198bbc7c7af082e7559c934439902b2cae",
+      "action": "restore_checkpoint",
+      "seed": null,
+      "call": null,
+      "repair_context": null,
+      "visible_result": {
+        "passed": false,
+        "status": "completed",
+        "feedback": "Passed 0/2 public tests. First failing test:\ninput:\n[1, 2, 2, 3, 3, 4]\n2\nexpected: 6\ngot: 4",
+        "candidate_error_type": "LCBTestFailure",
+        "n_passed": 0,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.22130799992009997
+      }
+    },
+    {
+      "version": 1,
+      "code": "class Solution:\n    def maxDistinctElements(self, nums: List[int], k: int) -> int:\n        num_set = set(nums)\n        unique_nums = sorted(num_set)\n        left, right = 0, 0\n        result = 0\n        \n        for num in unique_nums:\n            while right < len(unique_nums) and unique_nums[right] - unique_nums[left] > 2 * k:\n                left += 1\n            result = max(result, right - left + 1)\n            right += 1\n        \n        return result",
+      "code_sha256": "f95e1d0bfa3f5350b5acefb5537da6198bbc7c7af082e7559c934439902b2cae",
+      "parent_version": 0,
+      "parent_code_sha256": "f95e1d0bfa3f5350b5acefb5537da6198bbc7c7af082e7559c934439902b2cae",
+      "action": "debug",
+      "seed": 1000539,
+      "call": {
+        "code": "class Solution:\n    def maxDistinctElements(self, nums: List[int], k: int) -> int:\n        num_set = set(nums)\n        unique_nums = sorted(num_set)\n        left, right = 0, 0\n        result = 0\n        \n        for num in unique_nums:\n            while right < len(unique_nums) and unique_nums[right] - unique_nums[left] > 2 * k:\n                left += 1\n            result = max(result, right - left + 1)\n            right += 1\n        \n        return result",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Your previous attempt at this programming problem failed the public example tests.\n\n## Problem\n# Problem: maximum-number-of-distinct-elements-after-operations\n\nYou are given an integer array nums and an integer k.\nYou are allowed to perform the following operation on each element of the array at most once:\n\nAdd an integer in the range [-k, k] to the element.\n\nReturn the maximum possible number of distinct elements in nums after performing the operations.\n \nExample 1:\n\nInput: nums = [1,2,2,3,3,4], k = 2\nOutput: 6\nExplanation:\nnums changes to [-1, 0, 1, 2, 3, 4] after performing operations on the first four elements.\n\nExample 2:\n\nInput: nums = [4,4,4,4], k = 1\nOutput: 3\nExplanation:\nBy adding -1 to nums[0] and 1 to nums[1], nums changes to [3, 5, 4, 4].\n\n \nConstraints:\n\n1 <= nums.length <= 10^5\n1 <= nums[i] <= 10^9\n0 <= k <= 10^9\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def maxDistinctElements(self, nums: List[int], k: int) -> int:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.\n\n## Your previous code\n```python\nclass Solution:\n    def maxDistinctElements(self, nums: List[int], k: int) -> int:\n        num_set = set(nums)\n        unique_nums = sorted(num_set)\n        left, right = 0, 0\n        result = 0\n        \n        for num in unique_nums:\n            while right < len(unique_nums) and unique_nums[right] - unique_nums[left] > 2 * k:\n                left += 1\n            result = max(result, right - left + 1)\n            right += 1\n        \n        return result\n```\n\n## Test feedback\nPassed 0/2 public tests. First failing test:\ninput:\n[1, 2, 2, 3, 3, 4]\n2\nexpected: 6\ngot: 4\n\nFix the code. Output ONLY a complete `class Solution:` definition in a single ```python``` code block, with the method exactly as declared in the starter code."
+          }
+        ],
+        "raw_response": "```python\nclass Solution:\n    def maxDistinctElements(self, nums: List[int], k: int) -> int:\n        num_set = set(nums)\n        unique_nums = sorted(num_set)\n        left, right = 0, 0\n        result = 0\n        \n        for num in unique_nums:\n            while right < len(unique_nums) and unique_nums[right] - unique_nums[left] > 2 * k:\n                left += 1\n            result = max(result, right - left + 1)\n            right += 1\n        \n        return result\n```",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 586,
+          "prompt_tokens_details": {
+            "cached_tokens": 439
+          },
+          "completion_tokens": 119,
+          "total_tokens": 705
+        },
+        "latency_seconds": 7.865117250010371,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.7,
+          "max_tokens": 1500,
+          "seed": 1000539
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-125-b06db6095035",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-125"
+      },
+      "repair_context": "standard",
+      "visible_result": {
+        "passed": false,
+        "status": "completed",
+        "feedback": "Passed 0/2 public tests. First failing test:\ninput:\n[1, 2, 2, 3, 3, 4]\n2\nexpected: 6\ngot: 4",
+        "candidate_error_type": "LCBTestFailure",
+        "n_passed": 0,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.3754678750410676
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "restore_checkpoint",
+      "version": 0,
+      "status": "completed",
+      "parent": {
+        "trajectory": "trajectory000/trajectory.json",
+        "task_id": "3620",
+        "version": 0,
+        "code_sha256": "f95e1d0bfa3f5350b5acefb5537da6198bbc7c7af082e7559c934439902b2cae"
+      }
+    },
+    {
+      "action": "debug",
+      "parent_version": 0,
+      "parent_code_sha256": "f95e1d0bfa3f5350b5acefb5537da6198bbc7c7af082e7559c934439902b2cae",
+      "seed": 1000539,
+      "repair_context": "standard",
+      "status": "completed",
+      "version": 1
+    },
+    {
+      "action": "test",
+      "version": 1,
+      "status": "completed",
+      "observation": {
+        "passed": false,
+        "status": "completed",
+        "feedback": "Passed 0/2 public tests. First failing test:\ninput:\n[1, 2, 2, 3, 3, 4]\n2\nexpected: 6\ngot: 4",
+        "candidate_error_type": "LCBTestFailure",
+        "n_passed": 0,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.3754678750410676
+      }
+    }
+  ],
+  "parent_checkpoint": {
+    "trajectory": "trajectory000/trajectory.json",
+    "task_id": "3620",
+    "version": 0,
+    "code_sha256": "f95e1d0bfa3f5350b5acefb5537da6198bbc7c7af082e7559c934439902b2cae"
+  },
+  "calibration_probe": false,
+  "final_version": 1,
+  "stop_reason": "repair_limit"
+}

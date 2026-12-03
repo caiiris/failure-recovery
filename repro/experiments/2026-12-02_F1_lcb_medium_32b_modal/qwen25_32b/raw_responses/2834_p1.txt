@@ -1,0 +1,14 @@
+```python
+from typing import List
+
+class Solution:
+    def relocateMarbles(self, nums: List[int], moveFrom: List[int], moveTo: List[int]) -> List[int]:
+        positions = set(nums)
+        
+        for src, dest in zip(moveFrom, moveTo):
+            if src in positions:
+                positions.remove(src)
+                positions.add(dest)
+        
+        return sorted(positions)
+```

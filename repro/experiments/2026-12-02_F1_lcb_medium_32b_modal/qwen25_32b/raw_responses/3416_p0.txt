@@ -1,0 +1,15 @@
+```python
+from typing import List
+
+class Solution:
+    def sumDigitDifferences(self, nums: List[int]) -> int:
+        total_sum = 0
+        num_length = len(str(nums[0]))
+        
+        for i in range(len(nums)):
+            for j in range(i + 1, len(nums)):
+                digit_difference = sum(1 for d1, d2 in zip(str(nums[i]), str(nums[j])) if d1 != d2)
+                total_sum += digit_difference
+        
+        return total_sum
+```

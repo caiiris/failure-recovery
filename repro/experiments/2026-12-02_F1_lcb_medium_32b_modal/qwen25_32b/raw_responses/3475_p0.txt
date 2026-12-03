@@ -1,0 +1,21 @@
+```python
+from typing import List
+
+class Solution:
+    def minOperations(self, nums: List[int]) -> int:
+        n = len(nums)
+        operations = 0
+        
+        for i in range(n - 2):
+            if nums[i] == 0:
+                # Flip the current and next two elements
+                for j in range(i, i + 3):
+                    nums[j] ^= 1
+                operations += 1
+        
+        # Check if the last two elements are 1
+        if nums[-2:] != [1, 1]:
+            return -1
+        
+        return operations
+```

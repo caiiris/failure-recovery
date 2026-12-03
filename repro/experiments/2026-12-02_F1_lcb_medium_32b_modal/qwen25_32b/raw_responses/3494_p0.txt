@@ -1,0 +1,24 @@
+```python
+from typing import List
+
+class Solution:
+    def minimumCost(self, m: int, n: int, horizontalCut: List[int], verticalCut: List[int]) -> int:
+        # Sort the cuts to process them from smallest to largest
+        horizontalCut.sort()
+        verticalCut.sort()
+        
+        # Calculate the maximum gaps between consecutive horizontal cuts
+        max_h_gap = max(horizontalCut[0], m - horizontalCut[-1])
+        for i in range(1, len(horizontalCut)):
+            max_h_gap = max(max_h_gap, horizontalCut[i] - horizontalCut[i - 1])
+        
+        # Calculate the maximum gaps between consecutive vertical cuts
+        max_v_gap = max(verticalCut[0], n - verticalCut[-1])
+        for i in range(1, len(verticalCut)):
+            max_v_gap = max(max_v_gap, verticalCut[i] - verticalCut[i - 1])
+        
+        # The total cost is the sum of the maximum gaps multiplied by the number of cuts needed
+        return max_h_gap * len(verticalCut) + max_v_gap * len(horizontalCut)
+```
+
+This solution calculates the minimum cost by identifying the largest gaps between consecutive horizontal and vertical cuts. The cost is then determined by multiplying these maximum gaps by the number of cuts needed in the perpendicular direction. This approach ensures that the most costly cuts are made first, minimizing the overall cost.

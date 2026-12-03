@@ -1,0 +1,157 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "checkpoint_branch",
+  "task_id": "2754",
+  "split": "train",
+  "seed": 1000438,
+  "problem": {
+    "task_id": "2754",
+    "prompt": "# Problem: maximum-strength-of-a-group\n\nYou are given a 0-indexed integer array nums representing the score of students in an exam. The teacher would like to form one non-empty group of students with maximal strength, where the strength of a group of students of indices i_0, i_1, i_2, ... , i_k is defined as nums[i_0] * nums[i_1] * nums[i_2] * ... * nums[i_k\u200b].\nReturn the maximum strength of a group the teacher can create.\n \nExample 1:\n\nInput: nums = [3,-1,-5,2,5,-9]\nOutput: 1350\nExplanation: One way to form a group of maximal strength is to group the students at indices [0,2,3,4,5]. Their strength is 3 * (-5) * 2 * 5 * (-9) = 1350, which we can show is optimal.\n\nExample 2:\n\nInput: nums = [-4,-5,-4]\nOutput: 20\nExplanation: Group the students at indices [0, 1] . Then, we\u2019ll have a resulting strength of 20. We cannot achieve greater strength.\n\n \nConstraints:\n\n1 <= nums.length <= 13\n-9 <= nums[i] <= 9\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def maxStrength(self, nums: List[int]) -> int:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.",
+    "entry_point": "maxStrength",
+    "visible_tests": [
+      "lcb_test('2754', 'public', 0)",
+      "lcb_test('2754', 'public', 1)"
+    ],
+    "split": "train",
+    "benchmark": "livecodebench_leetcode_medium_v1-v6",
+    "source": "livecodebench/code_generation_lite@0fe84c3912ea0c4d4a78037083943e8f0c4dd505"
+  },
+  "max_repairs": 1,
+  "requested_model": "qwen2.5-coder:7b-instruct",
+  "decoding": {
+    "temperature": 0.7,
+    "max_tokens": 4000
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "class Solution:\n    def maxStrength(self, nums: List[int]) -> int:\n        if len(nums) == 1:\n            return nums[0]\n        \n        nums.sort()\n        positive = [num for num in nums if num > 0]\n        negative = [num for num in nums if num < 0]\n        \n        if len(negative) % 2 == 0:\n            negative = negative[1:]\n        else:\n            negative = negative[1:-1]\n        \n        if not positive and not negative:\n            return 0\n        \n        return prod(positive + negative)",
+      "code_sha256": "191df1783f0c82ab38c13d30cb5e06cf8515c02203abbbb7c63f39e2bbbfa707",
+      "parent_version": null,
+      "parent_code_sha256": "191df1783f0c82ab38c13d30cb5e06cf8515c02203abbbb7c63f39e2bbbfa707",
+      "action": "restore_checkpoint",
+      "seed": null,
+      "call": null,
+      "repair_context": null,
+      "visible_result": {
+        "passed": false,
+        "status": "completed",
+        "feedback": "Passed 0/2 public tests. First failing test:\ninput:\n[3, -1, -5, 2, 5, -9]\nexpected: 1350\ngot: -150",
+        "candidate_error_type": "LCBTestFailure",
+        "n_passed": 0,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.1593684577383101
+      }
+    },
+    {
+      "version": 1,
+      "code": "class Solution:\n    def maxStrength(self, nums: List[int]) -> int:\n        if len(nums) == 1:\n            return nums[0]\n        \n        nums.sort()\n        positive = [num for num in nums if num > 0]\n        negative = [num for num in nums if num < 0]\n        \n        if len(negative) % 2 == 0:\n            negative = negative[1:]\n        else:\n            if len(negative) > 1:\n                negative = negative[1:-1]\n            else:\n                negative = []\n        \n        if not positive and not negative:\n            return 0\n        \n        return prod(positive + negative)",
+      "code_sha256": "0a7e0e7aa1972631088fb07afaef98ef6e79550b1a74e2b41743da36bd7317a8",
+      "parent_version": 0,
+      "parent_code_sha256": "191df1783f0c82ab38c13d30cb5e06cf8515c02203abbbb7c63f39e2bbbfa707",
+      "action": "debug",
+      "seed": 1000439,
+      "call": {
+        "code": "class Solution:\n    def maxStrength(self, nums: List[int]) -> int:\n        if len(nums) == 1:\n            return nums[0]\n        \n        nums.sort()\n        positive = [num for num in nums if num > 0]\n        negative = [num for num in nums if num < 0]\n        \n        if len(negative) % 2 == 0:\n            negative = negative[1:]\n        else:\n            if len(negative) > 1:\n                negative = negative[1:-1]\n            else:\n                negative = []\n        \n        if not positive and not negative:\n            return 0\n        \n        return prod(positive + negative)",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Your previous attempt at this programming problem failed the public example tests.\n\n## Problem\n# Problem: maximum-strength-of-a-group\n\nYou are given a 0-indexed integer array nums representing the score of students in an exam. The teacher would like to form one non-empty group of students with maximal strength, where the strength of a group of students of indices i_0, i_1, i_2, ... , i_k is defined as nums[i_0] * nums[i_1] * nums[i_2] * ... * nums[i_k\u200b].\nReturn the maximum strength of a group the teacher can create.\n \nExample 1:\n\nInput: nums = [3,-1,-5,2,5,-9]\nOutput: 1350\nExplanation: One way to form a group of maximal strength is to group the students at indices [0,2,3,4,5]. Their strength is 3 * (-5) * 2 * 5 * (-9) = 1350, which we can show is optimal.\n\nExample 2:\n\nInput: nums = [-4,-5,-4]\nOutput: 20\nExplanation: Group the students at indices [0, 1] . Then, we\u2019ll have a resulting strength of 20. We cannot achieve greater strength.\n\n \nConstraints:\n\n1 <= nums.length <= 13\n-9 <= nums[i] <= 9\n\nStarter code (you MUST complete this exact class and method signature):\n```python\nclass Solution:\n    def maxStrength(self, nums: List[int]) -> int:\n        \n```\n\nOutput ONLY a complete `class Solution:` definition in a single ```python``` code block. The class must contain the method exactly as declared in the starter code. Do NOT add a `__main__` block or stdin parsing \u2014 your code will be imported and the method called directly with parsed arguments.\n\n## Your previous code\n```python\nclass Solution:\n    def maxStrength(self, nums: List[int]) -> int:\n        if len(nums) == 1:\n            return nums[0]\n        \n        nums.sort()\n        positive = [num for num in nums if num > 0]\n        negative = [num for num in nums if num < 0]\n        \n        if len(negative) % 2 == 0:\n            negative = negative[1:]\n        else:\n            negative = negative[1:-1]\n        \n        if not positive and not negative:\n            return 0\n        \n        return prod(positive + negative)\n```\n\n## Test feedback\nPassed 0/2 public tests. First failing test:\ninput:\n[3, -1, -5, 2, 5, -9]\nexpected: 1350\ngot: -150\n\nFix the code. Output ONLY a complete `class Solution:` definition in a single ```python``` code block, with the method exactly as declared in the starter code."
+          }
+        ],
+        "raw_response": "```python\nclass Solution:\n    def maxStrength(self, nums: List[int]) -> int:\n        if len(nums) == 1:\n            return nums[0]\n        \n        nums.sort()\n        positive = [num for num in nums if num > 0]\n        negative = [num for num in nums if num < 0]\n        \n        if len(negative) % 2 == 0:\n            negative = negative[1:]\n        else:\n            if len(negative) > 1:\n                negative = negative[1:-1]\n            else:\n                negative = []\n        \n        if not positive and not negative:\n            return 0\n        \n        return prod(positive + negative)\n```",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 638,
+          "prompt_tokens_details": {
+            "cached_tokens": 637
+          },
+          "completion_tokens": 144,
+          "total_tokens": 782
+        },
+        "latency_seconds": 10.222418291959912,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.7,
+          "max_tokens": 4000,
+          "seed": 1000439
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-663-fd354f99103f",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-663"
+      },
+      "repair_context": "standard",
+      "visible_result": {
+        "passed": false,
+        "status": "completed",
+        "feedback": "Passed 0/2 public tests. First failing test:\ninput:\n[3, -1, -5, 2, 5, -9]\nexpected: 1350\ngot: -150",
+        "candidate_error_type": "LCBTestFailure",
+        "n_passed": 0,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.3638013331219554
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "restore_checkpoint",
+      "version": 0,
+      "status": "completed",
+      "parent": {
+        "trajectory": "trajectory000/trajectory.json",
+        "task_id": "2754",
+        "version": 0,
+        "code_sha256": "191df1783f0c82ab38c13d30cb5e06cf8515c02203abbbb7c63f39e2bbbfa707"
+      }
+    },
+    {
+      "action": "debug",
+      "parent_version": 0,
+      "parent_code_sha256": "191df1783f0c82ab38c13d30cb5e06cf8515c02203abbbb7c63f39e2bbbfa707",
+      "seed": 1000439,
+      "repair_context": "standard",
+      "status": "completed",
+      "version": 1
+    },
+    {
+      "action": "test",
+      "version": 1,
+      "status": "completed",
+      "observation": {
+        "passed": false,
+        "status": "completed",
+        "feedback": "Passed 0/2 public tests. First failing test:\ninput:\n[3, -1, -5, 2, 5, -9]\nexpected: 1350\ngot: -150",
+        "candidate_error_type": "LCBTestFailure",
+        "n_passed": 0,
+        "n_total": 2,
+        "test_statuses": [
+          "completed",
+          "completed"
+        ],
+        "seconds": 0.3638013331219554
+      }
+    }
+  ],
+  "parent_checkpoint": {
+    "trajectory": "trajectory000/trajectory.json",
+    "task_id": "2754",
+    "version": 0,
+    "code_sha256": "191df1783f0c82ab38c13d30cb5e06cf8515c02203abbbb7c63f39e2bbbfa707"
+  },
+  "calibration_probe": false,
+  "final_version": 1,
+  "stop_reason": "repair_limit"
+}

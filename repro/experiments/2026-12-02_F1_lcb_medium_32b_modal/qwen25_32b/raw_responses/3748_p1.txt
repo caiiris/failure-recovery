@@ -1,0 +1,24 @@
+```python
+from typing import List
+
+class Solution:
+    def sortMatrix(self, grid: List[List[int]]) -> List[List[int]]:
+        n = len(grid)
+        
+        # Sort diagonals in the bottom-left triangle (including the middle diagonal)
+        for d in range(n):
+            diag = [grid[x][d - x] for x in range(d + 1) if 0 <= d - x < n]
+            diag.sort(reverse=True)
+            for x in range(d + 1):
+                if 0 <= d - x < n:
+                    grid[x][d - x] = diag.pop(0)
+        
+        # Sort diagonals in the top-right triangle
+        for d in range(1, n):
+            diag = [grid[x][d + x] for x in range(n - d)]
+            diag.sort()
+            for x in range(n - d):
+                grid[x][d + x] = diag.pop(0)
+        
+        return grid
+```

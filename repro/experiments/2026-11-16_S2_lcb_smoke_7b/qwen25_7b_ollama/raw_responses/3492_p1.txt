@@ -1,0 +1,20 @@
+```python
+class Solution:
+    def numberOfSubmatrices(self, grid: List[List[str]]) -> int:
+        rows = len(grid)
+        cols = len(grid[0])
+        count = 0
+        
+        for start_col in range(cols):
+            freq = {'X': 0, 'Y': 0}
+            for end_col in range(start_col, cols):
+                for row in range(rows):
+                    if grid[row][end_col] == 'X':
+                        freq['X'] += 1
+                    elif grid[row][end_col] == 'Y':
+                        freq['Y'] += 1
+                if freq['X'] > 0 and freq['X'] == freq['Y']:
+                    count += 1
+        
+        return count
+```

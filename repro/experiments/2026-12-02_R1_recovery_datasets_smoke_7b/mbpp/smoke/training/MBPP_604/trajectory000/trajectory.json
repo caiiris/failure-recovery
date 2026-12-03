@@ -1,0 +1,107 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "independent",
+  "task_id": "MBPP/604",
+  "split": "train",
+  "seed": 438,
+  "problem": {
+    "task_id": "MBPP/604",
+    "prompt": "Write a function to reverse words seperated by spaces in a given string.",
+    "entry_point": "reverse_words",
+    "visible_tests": [
+      "assert reverse_words(\"python program\")==(\"program python\")"
+    ],
+    "split": "train",
+    "benchmark": "MBPP_sanitized_project_withheld_tests",
+    "source": "https://raw.githubusercontent.com/google-research/google-research/f82046ba5aabbbb427dbfd38a254d26bff08b533/mbpp/sanitized-mbpp.json"
+  },
+  "max_repairs": 3,
+  "requested_model": "qwen2.5-coder:7b-instruct",
+  "decoding": {
+    "temperature": 0.2,
+    "max_tokens": 1024
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "def reverse_words(s):\n    return ' '.join(s.split()[::-1])\n",
+      "code_sha256": "0d922106f2e9f6619837395b90a154ee3b26e79e0c08f43c7ae3748498e3bbac",
+      "parent_version": null,
+      "parent_code_sha256": null,
+      "action": "generate",
+      "seed": 438,
+      "call": {
+        "code": "def reverse_words(s):\n    return ' '.join(s.split()[::-1])\n",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Write a complete Python 3.11 solution with the required function, using only the standard library. Return only Python code, including necessary imports. Do not include tests or call input()."
+          },
+          {
+            "role": "user",
+            "content": "Task: MBPP/604\n\nWrite a function to reverse words seperated by spaces in a given string.\n\nRequired function: reverse_words\n\nVisible tests (these do not cover every case):\nassert reverse_words(\"python program\")==(\"program python\")"
+          }
+        ],
+        "raw_response": "```python\ndef reverse_words(s):\n    return ' '.join(s.split()[::-1])\n```",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 102,
+          "prompt_tokens_details": {
+            "cached_tokens": 48
+          },
+          "completion_tokens": 21,
+          "total_tokens": 123
+        },
+        "latency_seconds": 0.5349609167315066,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.2,
+          "max_tokens": 1024,
+          "seed": 438
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-152-d5fec42c799c",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-152"
+      },
+      "repair_context": null,
+      "visible_result": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.09400941710919142
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "generate",
+      "seed": 438,
+      "status": "completed",
+      "version": 0
+    },
+    {
+      "action": "test",
+      "version": 0,
+      "status": "completed",
+      "observation": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.09400941710919142
+      }
+    }
+  ],
+  "parent_checkpoint": null,
+  "calibration_probe": false,
+  "final_version": 0,
+  "stop_reason": "visible_pass"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "S2",
+  "title": "LCB generation smoke, Qwen-7B, 20 problems, import header; heuristics H1 and plots P1",
+  "date": "2026-11-16",
+  "owner": "iris",
+  "component": "baseline",
+  "status": "smoke",
+  "question": "With the import header (D3), does the full baseline path (generation, scoring, heuristics, plots) produce sensible numbers on 20 problems?",
+  "checks": "Rates in a plausible range; heuristics agree with the paper's own policy code on these pools; qualitative regime results match the paper.",
+  "git": {"commit": "7ee4129", "branch": "main", "dirty": true, "diff_file": null,
+          "note": "Back-filled 2026-12-02. Run predates repro/ being in git. Regrades with later code: 0 differences."},
+  "command": [
+    ".venv/bin/python -m repro.lcb.generate --n-instances 20 --out repro/experiments/2026-11-16_S2_lcb_smoke_7b",
+    ".venv/bin/python -m repro.lcb.generate --n-instances 20 --out repro/experiments/2026-11-16_S2_lcb_smoke_7b --regrade",
+    ".venv/bin/python -m repro.baselines.heuristics repro/experiments/2026-11-16_S2_lcb_smoke_7b/qwen25_7b_ollama/critic_results.jsonl",
+    ".venv/bin/python -m repro.analysis.plot_heuristics repro/experiments/2026-11-16_S2_lcb_smoke_7b/qwen25_7b_ollama/critic_results.jsonl --title \"LCB-medium S2, Qwen-7B\""
+  ],
+  "model": {"name": "qwen2.5-coder:7b-instruct", "snapshot": "Ollama Q4_K_M", "serving": "Ollama on a Mac"},
+  "hyperparameters": {"temperature": 0.7, "max_tokens": 4000, "num_ctx": 16384, "candidates_per_problem": 3,
+                      "shuffle_seed": 42, "harness": "lcb_prelude", "test_timeout_s": 5, "max_private_tests": 12,
+                      "label": "hidden", "costs": "fast and slow oracle (paper)", "bootstrap": {"B": 1000, "seed": 42}},
+  "data": {"dataset": "LiveCodeBench code_generation_lite @ 0fe84c39", "selection": "LeetCode medium, v1-v6",
+           "n_problems": 20, "split": "paper_split seed 42, 75% train: 15 / 5 (held-out 2786, 2883, 3141, 3195, 3699)"},
+  "outputs": {"qwen25_7b_ollama/critic_results.jsonl": "candidate records",
+              "qwen25_7b_ollama/critic_results.regraded.jsonl": "regrade (0 differences)",
+              "qwen25_7b_ollama/heuristics.json": "H1: heuristics, all and held-out cohorts, both regimes",
+              "qwen25_7b_ollama/delta.png": "P1: delta vs always_verify",
+              "qwen25_7b_ollama/cver_sweep.png": "P1: utility vs C_ver",
+              "run.log": "generation log"},
+  "log_entry": "Thread 2, 2026-11-16: Run S2; thread 3, Run H1 and Plots P1",
+  "supersedes": "S1",
+  "superseded_by": null
+}

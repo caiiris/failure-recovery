@@ -1,0 +1,107 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING_GRADING_ONLY",
+  "status": "complete",
+  "split": "train",
+  "task_id": "3620",
+  "trajectory_sha256": "618c6b8cee00db2c1652727d48b1265455819636ddf7d134803ccb1c0bf184b4",
+  "label_protocol": "visible_and_withheld_v1",
+  "correctness_definition": "passes_visible_and_withheld_tests",
+  "primary_outcome": "passes_all_available_assertions",
+  "visible_tests_sha256": "3280aa1a61bca71d2e3f19fe80d9d2c284243bea58499bb1197b73920d0c9258",
+  "hidden_tests_sha256": "47922aed20664934d1c3003489e58a3ddc7e99118992253676e1c540ebc816c1",
+  "final_tests_sha256": "f5d500c66217cdd8b939afd12c260318796706d67d50c0fc316b1e2d1310aad3",
+  "versions": [
+    {
+      "version": 0,
+      "code_sha256": "f95e1d0bfa3f5350b5acefb5537da6198bbc7c7af082e7559c934439902b2cae",
+      "result": {
+        "passed": false,
+        "passes_all_available_assertions": false,
+        "status": "completed",
+        "visible_result": {
+          "passed": false,
+          "status": "completed",
+          "feedback": "Passed 0/2 public tests. First failing test:\ninput:\n[1, 2, 2, 3, 3, 4]\n2\nexpected: 6\ngot: 4",
+          "candidate_error_type": "LCBTestFailure",
+          "n_passed": 0,
+          "n_total": 2,
+          "test_statuses": [
+            "completed",
+            "completed"
+          ],
+          "seconds": 0.1134158750064671
+        },
+        "withheld_result": {
+          "passed": false,
+          "status": "completed",
+          "feedback": "Passed 7/12 tests.",
+          "candidate_error_type": "LCBTestFailure",
+          "n_passed": 7,
+          "n_total": 12,
+          "test_statuses": [
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ],
+          "seconds": 0.5244252081029117
+        },
+        "seconds": 0.6378410831093788
+      }
+    },
+    {
+      "version": 1,
+      "code_sha256": "f95e1d0bfa3f5350b5acefb5537da6198bbc7c7af082e7559c934439902b2cae",
+      "result": {
+        "passed": false,
+        "passes_all_available_assertions": false,
+        "status": "completed",
+        "visible_result": {
+          "passed": false,
+          "status": "completed",
+          "feedback": "Passed 0/2 public tests. First failing test:\ninput:\n[1, 2, 2, 3, 3, 4]\n2\nexpected: 6\ngot: 4",
+          "candidate_error_type": "LCBTestFailure",
+          "n_passed": 0,
+          "n_total": 2,
+          "test_statuses": [
+            "completed",
+            "completed"
+          ],
+          "seconds": 0.11474087508395314
+        },
+        "withheld_result": {
+          "passed": false,
+          "status": "completed",
+          "feedback": "Passed 7/12 tests.",
+          "candidate_error_type": "LCBTestFailure",
+          "n_passed": 7,
+          "n_total": 12,
+          "test_statuses": [
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ],
+          "seconds": 0.5274807908572257
+        },
+        "seconds": 0.6422216659411788
+      }
+    }
+  ]
+}

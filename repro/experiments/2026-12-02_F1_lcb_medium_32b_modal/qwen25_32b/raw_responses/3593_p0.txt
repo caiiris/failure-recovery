@@ -1,0 +1,30 @@
+```python
+from math import gcd
+from functools import reduce
+from typing import List
+
+class Solution:
+    def maxScore(self, nums: List[int]) -> int:
+        def lcm(a, b):
+            return abs(a*b) // gcd(a, b)
+        
+        def lcm_of_list(lst):
+            return reduce(lcm, lst, 1)
+        
+        def gcd_of_list(lst):
+            return reduce(gcd, lst, 0)
+        
+        max_score = 0
+        n = len(nums)
+        
+        for i in range(n):
+            if n == 1:
+                return nums[0] * nums[0]
+            remaining = nums[:i] + nums[i+1:]
+            current_gcd = gcd_of_list(remaining)
+            current_lcm = lcm_of_list(remaining)
+            current_score = current_gcd * current_lcm
+            max_score = max(max_score, current_score)
+        
+        return max_score
+```

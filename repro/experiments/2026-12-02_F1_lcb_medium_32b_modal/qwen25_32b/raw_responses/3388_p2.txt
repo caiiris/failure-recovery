@@ -1,0 +1,32 @@
+```python
+from typing import List
+
+class Solution:
+    def numberOfRightTriangles(self, grid: List[List[int]]) -> int:
+        rows = len(grid)
+        cols = len(grid[0])
+        count = 0
+        
+        # Iterate over each cell in the grid
+        for i in range(rows):
+            for j in range(cols):
+                if grid[i][j] == 1:
+                    # Count vertical and horizontal 1s
+                    vertical_ones = 0
+                    horizontal_ones = 0
+                    
+                    # Count 1s in the same column below the current cell
+                    for k in range(i + 1, rows):
+                        if grid[k][j] == 1:
+                            vertical_ones += 1
+                    
+                    # Count 1s in the same row to the right of the current cell
+                    for l in range(j + 1, cols):
+                        if grid[i][l] == 1:
+                            horizontal_ones += 1
+                    
+                    # Each pair of vertical and horizontal 1s forms a right triangle
+                    count += vertical_ones * horizontal_ones
+        
+        return count
+```

@@ -1,0 +1,107 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING_GRADING_ONLY",
+  "status": "complete",
+  "split": "train",
+  "task_id": "3591",
+  "trajectory_sha256": "e7f925d402edf908b318a354cac029748b8fbc72ab03e8b06d48e9b6b5b6efcc",
+  "label_protocol": "visible_and_withheld_v1",
+  "correctness_definition": "passes_visible_and_withheld_tests",
+  "primary_outcome": "passes_all_available_assertions",
+  "visible_tests_sha256": "6253479646c527d271c7757fc6435589be80221e8df07ac45bb0a7d5b357c6d5",
+  "hidden_tests_sha256": "ff09adfecb347f0f87d2c17ce748f1ebf1ca1439376c5b986d90bf03f42994ff",
+  "final_tests_sha256": "cc2786ad0eaae1942c87826692d78134bee2d5995b5e0080b5862f911d3b68fe",
+  "versions": [
+    {
+      "version": 0,
+      "code_sha256": "c465a42f88dbd04d32fc2f588fd4842b75bffafd5415cccbe96ed653ea6593b9",
+      "result": {
+        "passed": false,
+        "passes_all_available_assertions": false,
+        "status": "completed",
+        "visible_result": {
+          "passed": false,
+          "status": "completed",
+          "feedback": "Passed 1/2 public tests. First failing test:\ninput:\n\"leet\"\n\"code\"\n[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]\n[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]\nexpected: 31\ngot: 4",
+          "candidate_error_type": "LCBTestFailure",
+          "n_passed": 1,
+          "n_total": 2,
+          "test_statuses": [
+            "completed",
+            "completed"
+          ],
+          "seconds": 0.11145170778036118
+        },
+        "withheld_result": {
+          "passed": false,
+          "status": "completed",
+          "feedback": "Passed 2/12 tests.",
+          "candidate_error_type": "LCBTestFailure",
+          "n_passed": 2,
+          "n_total": 12,
+          "test_statuses": [
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ],
+          "seconds": 0.5748450001701713
+        },
+        "seconds": 0.6862967079505324
+      }
+    },
+    {
+      "version": 1,
+      "code_sha256": "c465a42f88dbd04d32fc2f588fd4842b75bffafd5415cccbe96ed653ea6593b9",
+      "result": {
+        "passed": false,
+        "passes_all_available_assertions": false,
+        "status": "completed",
+        "visible_result": {
+          "passed": false,
+          "status": "completed",
+          "feedback": "Passed 1/2 public tests. First failing test:\ninput:\n\"leet\"\n\"code\"\n[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]\n[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]\nexpected: 31\ngot: 4",
+          "candidate_error_type": "LCBTestFailure",
+          "n_passed": 1,
+          "n_total": 2,
+          "test_statuses": [
+            "completed",
+            "completed"
+          ],
+          "seconds": 0.11239379225298762
+        },
+        "withheld_result": {
+          "passed": false,
+          "status": "completed",
+          "feedback": "Passed 2/12 tests.",
+          "candidate_error_type": "LCBTestFailure",
+          "n_passed": 2,
+          "n_total": 12,
+          "test_statuses": [
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed",
+            "completed"
+          ],
+          "seconds": 0.5603835419751704
+        },
+        "seconds": 0.672777334228158
+      }
+    }
+  ]
+}

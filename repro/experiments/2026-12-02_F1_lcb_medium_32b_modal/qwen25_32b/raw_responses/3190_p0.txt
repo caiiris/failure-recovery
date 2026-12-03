@@ -1,0 +1,28 @@
+```python
+from typing import List
+
+class Solution:
+    def minOperations(self, nums1: List[int], nums2: List[int]) -> int:
+        n = len(nums1)
+        
+        # Function to calculate the number of swaps needed if we fix nums1[n-1] and nums2[n-1]
+        def calculate_swaps(fixed1, fixed2):
+            swaps = 0
+            for i in range(n - 1):
+                if nums1[i] > fixed1 or nums2[i] > fixed2:
+                    if nums1[i] > fixed2 or nums2[i] > fixed1:
+                        return float('inf')  # Impossible to satisfy the condition
+                    swaps += 1
+            return swaps
+        
+        # Calculate the minimum swaps needed by considering both possibilities:
+        # 1. Fix nums1[n-1] and nums2[n-1] as they are
+        # 2. Swap nums1[n-1] and nums2[n-1] and then calculate swaps
+        result1 = calculate_swaps(nums1[n-1], nums2[n-1])
+        result2 = 1 + calculate_swaps(nums2[n-1], nums1[n-1])
+        
+        # The answer is the minimum of the two possibilities
+        result = min(result1, result2)
+        
+        return result if result != float('inf') else -1
+```

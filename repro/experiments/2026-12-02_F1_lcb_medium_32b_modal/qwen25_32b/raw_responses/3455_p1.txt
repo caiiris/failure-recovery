@@ -1,0 +1,10 @@
+```python
+class Solution:
+    def minimumLength(self, s: str) -> int:
+        # Use a set to track unique characters in the string
+        unique_chars = set(s)
+        # The minimum length of the string after operations is the number of unique characters
+        return len(unique_chars)
+```
+
+This solution leverages the fact that the operations described will eventually reduce the string to only its unique characters, as each operation removes pairs of the same character, leaving at least one instance of each unique character if they exist.

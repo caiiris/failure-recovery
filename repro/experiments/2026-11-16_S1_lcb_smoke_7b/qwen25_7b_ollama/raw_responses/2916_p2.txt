@@ -1,0 +1,25 @@
+```python
+class Solution:
+    def canSplitArray(self, nums: List[int], m: int) -> bool:
+        n = len(nums)
+        if n <= 2:
+            return True
+        
+        dp = [[False] * n for _ in range(n)]
+        
+        for i in range(n):
+            dp[i][i] = True
+        
+        for length in range(2, n + 1):
+            for i in range(n - length + 1):
+                j = i + length - 1
+                if length == 2:
+                    dp[i][j] = nums[i] + nums[j] >= m
+                else:
+                    for k in range(i, j):
+                        if (dp[i][k] and (k + 1 == j or dp[k + 1][j])) or (dp[i][k] and dp[k + 1][j] and nums[k + 1] + nums[k + 2] >= m):
+                            dp[i][j] = True
+                            break
+        
+        return dp[0][n - 1]
+```

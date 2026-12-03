@@ -1,0 +1,47 @@
+```python
+from typing import List
+import heapq
+
+class Solution:
+    def minMaxWeight(self, n: int, edges: List[List[int]], threshold: int) -> int:
+        def can_reach_with_max_weight(max_weight):
+            # Create adjacency list with edges having weight <= max_weight
+            adj_list = [[] for _ in range(n)]
+            for u, v, w in edges:
+                if w <= max_weight:
+                    adj_list[u].append((v, w))
+            
+            # Use Dijkstra's algorithm to check if all nodes can reach node 0
+            # We will do a reverse traversal from node 0
+            pq = [(0, 0)]  # (distance, node)
+            visited = set()
+            count = 0
+            
+            while pq:
+                dist, node = heapq.heappop(pq)
+                if node in visited:
+                    continue
+                visited.add(node)
+                count += 1
+                if count == n:
+                    return True
+                for neighbor, weight in adj_list[node]:
+                    if neighbor not in visited and len(adj_list[node]) <= threshold:
+                        heapq.heappush(pq, (dist + weight, neighbor))
+            
+            return False
+        
+        # Binary search for the minimum possible maximum edge weight
+        left, right = 1, 10**6
+        result = -1
+        
+        while left <= right:
+            mid = (left + right) // 2
+            if can_reach_with_max_weight(mid):
+                result = mid
+                right = mid - 1
+            else:
+                left = mid + 1
+        
+        return result
+```

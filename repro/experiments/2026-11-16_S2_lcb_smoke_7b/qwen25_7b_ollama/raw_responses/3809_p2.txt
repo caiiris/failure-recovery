@@ -1,0 +1,39 @@
+```python
+class Solution:
+    def numberOfComponents(self, properties: List[List[int]], k: int) -> int:
+        from collections import defaultdict, deque
+        
+        n = len(properties)
+        graph = defaultdict(list)
+        
+        # Create the graph
+        for i in range(n):
+            for j in range(i + 1, n):
+                if intersect(properties[i], properties[j]) >= k:
+                    graph[i].append(j)
+                    graph[j].append(i)
+        
+        # Function to count connected components using BFS
+        def bfs(start):
+            visited.add(start)
+            queue = deque([start])
+            while queue:
+                node = queue.popleft()
+                for neighbor in graph[node]:
+                    if neighbor not in visited:
+                        visited.add(neighbor)
+                        queue.append(neighbor)
+        
+        # Count the number of connected components
+        visited = set()
+        components = 0
+        for i in range(n):
+            if i not in visited:
+                bfs(i)
+                components += 1
+        
+        return components
+
+def intersect(a, b):
+    return len(set(a) & set(b))
+```

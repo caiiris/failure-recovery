@@ -1,0 +1,143 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING_COLLECTION",
+  "schema_version": 1,
+  "label_protocol": "visible_and_withheld_v1",
+  "primary_outcome": "passes_all_available_assertions",
+  "status": "graded",
+  "collection_status": "complete",
+  "split": "train",
+  "task_ids": [
+    "MBPP/603"
+  ],
+  "primary_target_count": 1,
+  "completed_primary_count": 1,
+  "split_manifest": {
+    "benchmark": "MBPP_sanitized_project_withheld_tests",
+    "source": "https://raw.githubusercontent.com/google-research/google-research/f82046ba5aabbbb427dbfd38a254d26bff08b533/mbpp/sanitized-mbpp.json",
+    "license": "Apache-2.0",
+    "repository": "https://github.com/google-research/google-research",
+    "revision": "f82046ba5aabbbb427dbfd38a254d26bff08b533",
+    "input_sha256": "ca95deaa9a01ef0a6f439f88bcf0dd3db3563d22f22aad6cae04ebb9a8d8c8e9",
+    "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "train_task_ids": [
+      "MBPP/602",
+      "MBPP/603",
+      "MBPP/604",
+      "MBPP/605",
+      "MBPP/606",
+      "MBPP/607",
+      "MBPP/608",
+      "MBPP/610",
+      "MBPP/611",
+      "MBPP/612",
+      "MBPP/614",
+      "MBPP/615",
+      "MBPP/616",
+      "MBPP/617",
+      "MBPP/618",
+      "MBPP/619",
+      "MBPP/620",
+      "MBPP/622",
+      "MBPP/623",
+      "MBPP/624"
+    ],
+    "eval_task_ids": [
+      "MBPP/11",
+      "MBPP/12",
+      "MBPP/14",
+      "MBPP/16",
+      "MBPP/17",
+      "MBPP/18",
+      "MBPP/19",
+      "MBPP/20",
+      "MBPP/56",
+      "MBPP/57",
+      "MBPP/58",
+      "MBPP/59",
+      "MBPP/61",
+      "MBPP/62",
+      "MBPP/63",
+      "MBPP/64",
+      "MBPP/65",
+      "MBPP/66",
+      "MBPP/67",
+      "MBPP/68"
+    ],
+    "upstream_splits": "Pinned upstream README: evaluation IDs 11-510; training/prompting IDs 1-10 and 511-1000. Project training subrange 601-974; IDs 1-10 and 511-600 excluded.",
+    "selection": "First eligible IDs in increasing order in project training subrange 601-974 and upstream evaluation range 11-510; no model outcomes used.",
+    "eligibility": "At least two assertions, no test imports/helper globals, one entry point inferred from first visible test; reference imports limited to standard library by AST inspection.",
+    "visible_protocol": "Only the first upstream assertion is visible; all remaining upstream assertions grade after stopping.",
+    "grading_limitations": "These project-withheld tests are publicly available upstream and may occur in model pretraining; this is not official MBPP scoring or contamination-free evaluation.",
+    "reference_solution_handling": "Reference AST inspected only to validate entry point and dependencies; no reference code executed or included in public/hidden derived task files.",
+    "hints": "No hints supplied; ASK policies require separately authored public-spec hints.",
+    "public_sha256": "05924612a633856d7d07bb5b037e2df21c2665780ca786b636990be9f09a9c2b",
+    "hidden_sha256": "475eda09dadd0bc80eb03a9506d4f86b1f5eb3078c2d9ae0a22f2594261e70de"
+  },
+  "requested_model": "qwen2.5-coder:7b-instruct",
+  "decoding": {
+    "temperature": 0.2,
+    "max_tokens": 1024
+  },
+  "seed": 338,
+  "max_repairs": 3,
+  "branch_checkpoints": 1,
+  "branch_selection": "all",
+  "branch_continuations": 2,
+  "branch_repairs": 1,
+  "checkpoint_selection": "first saved eligible version per task, then remaining versions in file order",
+  "selected_checkpoints": [
+    {
+      "trajectory": "trajectory000/trajectory.json",
+      "task_id": "MBPP/603",
+      "version": 0,
+      "code_sha256": "e2285c731d8157f0282b8943c6f3da7aef12757a40b3cd711c170dbfc6ecdf9d",
+      "visible_result": {
+        "runner_protocol": 2,
+        "passed": false,
+        "feedback": "Traceback (most recent call last):\n  File \"<string>\", line 25, in <module>\n  File \"tests.py\", line 1, in <module>\nAssertionError\n",
+        "candidate_error_type": "AssertionError",
+        "status": "completed",
+        "seconds": 0.04943916667252779
+      }
+    }
+  ],
+  "trajectory_paths": [
+    "trajectory000/trajectory.json",
+    "branches/checkpoint000-branch0/trajectory.json",
+    "branches/checkpoint000-branch1/trajectory.json"
+  ],
+  "metadata": {
+    "tasks_sha256": "05924612a633856d7d07bb5b037e2df21c2665780ca786b636990be9f09a9c2b",
+    "sandbox": {
+      "backend": "assert_subprocess",
+      "runner_protocol": 2,
+      "timeout_s": 10,
+      "python": "3.11.16"
+    },
+    "python_version": "3.11.16",
+    "source_sha256": {
+      "src/collect_training.py": "682ea105dbf96523c20c425f5aa82d5ad8f41b4ff22edcf7e79d3af169c0f895",
+      "src/run_real.py": "26e3714c54c2984f642d57d4c81566abcd344e7545220742462c0d03d0a53114",
+      "src/real_policies.py": "d18ccfb6e541da0ecdb6fd2eceebac0feef39206a1e99f26baa958f1017747c8",
+      "src/benchmark.py": "a7288b67c2505eaa6cfdd5d4bbf5f7e9ec93b97ed5d1992a57e073d815b9e827",
+      "src/qwen_agent.py": "bdbdf0ef71c7fb8e65e1c4c67eec3a0a2dace1106d2d8672e19ffe366f4b2de7",
+      "src/fit_real_model.py": "00118e88c6e3433e3ebdede00cf8dc350a933da77329bd40e3099eaa40e73d74",
+      "repro/adapters/__init__.py": "8f8ff1c9a4e6bd0b64a0b8678162da408c05e80e26c88df1a6eb5319ab7552b9",
+      "repro/adapters/agent.py": "d6f74d6dbfd826b1415d41f5f271abbe3745a360f31a1878c86fe77273a9d5f9",
+      "repro/adapters/lcb_tasks.py": "5a56dee5d71a4d0b65fa0a7faf76df180e688ae514bd79e8130bcb32a3414862",
+      "repro/adapters/run.py": "ec39ef89a7644d7ac5a1a96daaf98cf391ecb3df797d54827e329be0115161d3",
+      "repro/adapters/sandboxes.py": "dd14865fb943d9f188fe12a8c897eaf732b262ac3de2b9061af199f6e7c415a5"
+    },
+    "adapter": "repro.adapters.run collect"
+  },
+  "notes": [
+    "No deliberately injected bugs or hidden-feedback decisions.",
+    "Main retries repair visible failures only; visible-pass probes are labeled calibration probes.",
+    "Every branch repair is a fresh call from the saved parent, not replayed counterfactual data.",
+    "Hosted endpoints may not honor deterministic seeds.",
+    "All offline labels are collected only after every generation/repair call has stopped."
+  ],
+  "grading_status": "complete",
+  "correctness_definition": "passes_visible_and_withheld_tests",
+  "hidden_file_sha256": "475eda09dadd0bc80eb03a9506d4f86b1f5eb3078c2d9ae0a22f2594261e70de"
+}

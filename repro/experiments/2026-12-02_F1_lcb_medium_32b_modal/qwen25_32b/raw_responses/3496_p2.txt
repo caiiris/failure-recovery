@@ -1,0 +1,16 @@
+```python
+from typing import List
+
+class Solution:
+    def minNumberOfSeconds(self, mountainHeight: int, workerTimes: List[int]) -> int:
+        workerTimes.sort()
+        total_time = 0
+        
+        # Distribute the work among workers
+        for i in range(mountainHeight):
+            worker_index = i % len(workerTimes)
+            time_taken = workerTimes[worker_index] * (i + 1)
+            total_time = max(total_time, time_taken)
+        
+        return total_time
+```

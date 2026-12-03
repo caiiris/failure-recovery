@@ -1,0 +1,29 @@
+```python
+from typing import List
+
+class Solution:
+    def maxSum(self, grid: List[List[int]], limits: List[int], k: int) -> int:
+        # Sort each row in descending order to facilitate picking the largest elements
+        for row in grid:
+            row.sort(reverse=True)
+        
+        # Create a list to store the best sums for each prefix of elements up to the limit for each row
+        prefix_sums = []
+        for row, limit in zip(grid, limits):
+            prefix_sum = [0]
+            current_sum = 0
+            for i in range(min(len(row), limit)):
+                current_sum += row[i]
+                prefix_sum.append(current_sum)
+            prefix_sums.append(prefix_sum)
+        
+        # Use dynamic programming to find the maximum sum of at most k elements
+        dp = [[0] * (k + 1) for _ in range(len(grid) + 1)]
+        
+        for i in range(1, len(grid) + 1):
+            for j in range(k + 1):
+                for l in range(min(j, limits[i - 1]) + 1):
+                    dp[i][j] = max(dp[i][j], dp[i - 1][j - l] + prefix_sums[i - 1][l])
+        
+        return dp[len(grid)][k]
+```

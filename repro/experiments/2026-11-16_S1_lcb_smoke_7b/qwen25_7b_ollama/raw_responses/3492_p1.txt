@@ -1,0 +1,29 @@
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def numberOfSubmatrices(self, grid: List[List[str]]) -> int:
+        rows, cols = len(grid), len(grid[0])
+        result = 0
+        
+        # Iterate over each row as the top row of the submatrix
+        for top in range(rows):
+            freq = defaultdict(int)
+            freq[0] = 1  # To handle submatrices with exactly one 'X'
+            count_x = count_y = 0
+            
+            # Iterate over each column as the right column of the submatrix
+            for right in range(cols):
+                for row in range(top, rows):
+                    if grid[row][right] == 'X':
+                        count_x += 1
+                    elif grid[row][right] == 'Y':
+                        count_y += 1
+                    freq[count_x - count_y] += 1
+                
+                # Add the number of valid submatrices with equal frequency of 'X' and 'Y'
+                result += freq[0]
+        
+        return result
+```

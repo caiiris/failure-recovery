@@ -1,0 +1,28 @@
+```python
+from typing import List
+
+class Solution:
+    def maximumTotalSum(self, maximumHeight: List[int]) -> int:
+        # Sort the maximum heights in descending order
+        maximumHeight.sort(reverse=True)
+        
+        # Use a set to keep track of used heights
+        used_heights = set()
+        total_sum = 0
+        
+        for max_height in maximumHeight:
+            # Find the largest available height less than or equal to max_height
+            current_height = max_height
+            while current_height in used_heights:
+                current_height -= 1
+            
+            # If we can't find a valid height, return -1
+            if current_height <= 0:
+                return -1
+            
+            # Assign the current height to the tower
+            used_heights.add(current_height)
+            total_sum += current_height
+        
+        return total_sum
+```

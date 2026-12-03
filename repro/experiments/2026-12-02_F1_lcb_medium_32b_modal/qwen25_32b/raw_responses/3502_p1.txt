@@ -1,0 +1,34 @@
+```python
+class Solution:
+    def numberOfSubstrings(self, s: str, k: int) -> int:
+        from collections import Counter
+        
+        def is_valid(counter):
+            for count in counter.values():
+                if count >= k:
+                    return True
+            return False
+        
+        n = len(s)
+        total_valid_substrings = 0
+        
+        for start in range(n):
+            counter = Counter()
+            for end in range(start, n):
+                counter[s[end]] += 1
+                if is_valid(counter):
+                    total_valid_substrings += (n - end)
+                    break
+        
+        # Generate all substrings and check validity
+        for length in range(1, n + 1):
+            for start in range(n - length + 1):
+                substring = s[start:start + length]
+                counter = Counter(substring)
+                if is_valid(counter):
+                    total_valid_substrings += 1
+        
+        return total_valid_substrings
+```
+
+This solution iterates over all possible substrings of the input string `s` and uses a `Counter` to keep track of the frequency of characters in each substring. It checks if any character in the substring appears at least `k` times and counts such substrings. The approach ensures that all valid substrings are counted correctly.

@@ -1,0 +1,39 @@
+{
+  "status": "complete",
+  "call": {
+    "code": "def prefix_minima(values):\n    \"\"\"Return a list where element i is the minimum of values[0:i+1]. values is a list of integers. Empty input returns an empty list. Do not mutate values.\"\"\"\n    if not values:\n        return []\n    minima = []\n    current_min = float('inf')\n    for value in values:\n        if value < current_min:\n            current_min = value\n        minima.append(current_min)\n    return minima\n",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Write a complete Python 3.11 solution with the required function, using only the standard library. Return only Python code, including necessary imports. Do not include tests or call input()."
+      },
+      {
+        "role": "user",
+        "content": "Task: smoke/3\n\ndef prefix_minima(values):\n    \"\"\"Return a list where element i is the minimum of values[0:i+1]. values is a list of integers. Empty input returns an empty list. Do not mutate values.\"\"\"\n\nRequired function: prefix_minima\n\nVisible tests (these do not cover every case):\nassert prefix_minima([4, 2, 5]) == [4, 2, 2]"
+      }
+    ],
+    "raw_response": "```python\ndef prefix_minima(values):\n    \"\"\"Return a list where element i is the minimum of values[0:i+1]. values is a list of integers. Empty input returns an empty list. Do not mutate values.\"\"\"\n    if not values:\n        return []\n    minima = []\n    current_min = float('inf')\n    for value in values:\n        if value < current_min:\n            current_min = value\n        minima.append(current_min)\n    return minima\n```",
+    "model": "qwen2.5-coder:7b-instruct",
+    "requested_model": "qwen2.5-coder:7b-instruct",
+    "usage": {
+      "prompt_tokens": 141,
+      "prompt_tokens_details": {
+        "cached_tokens": 50
+      },
+      "completion_tokens": 101,
+      "total_tokens": 242
+    },
+    "latency_seconds": 4.141716124955565,
+    "cost_usd": null,
+    "cost_basis": "unavailable",
+    "decoding": {
+      "temperature": 0.2,
+      "max_tokens": 1024,
+      "seed": 11238
+    },
+    "finish_reason": "stop",
+    "response_id": "chatcmpl-393-0ddd77f4200a",
+    "system_fingerprint": "fp_ollama",
+    "provider_response_id": "chatcmpl-393"
+  }
+}

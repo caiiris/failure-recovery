@@ -1,0 +1,403 @@
+{
+  "records": "repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/qwen25_32b/critic_results.jsonl",
+  "reference": "always_verify",
+  "label": "hidden",
+  "released_after": "2024-11-12",
+  "split": {
+    "train_frac": 0.75,
+    "split_seed": 42,
+    "train_ids": [
+      "3591",
+      "3613",
+      "3620",
+      "3634",
+      "3654",
+      "3655",
+      "3657",
+      "3659",
+      "3677",
+      "3686",
+      "3714",
+      "3715",
+      "3716",
+      "3720",
+      "3721",
+      "3722",
+      "3737",
+      "3743",
+      "3748",
+      "3751",
+      "3754",
+      "3759",
+      "3760",
+      "3763",
+      "3764",
+      "3776",
+      "3779",
+      "3785",
+      "3786",
+      "3791",
+      "3794",
+      "3795",
+      "3805",
+      "3809"
+    ],
+    "test_ids": [
+      "3594",
+      "3639",
+      "3647",
+      "3649",
+      "3653",
+      "3681",
+      "3683",
+      "3699",
+      "3750",
+      "3771",
+      "3793"
+    ]
+  },
+  "cohorts": {
+    "all": {
+      "n_problems": 45,
+      "calibration": {
+        "n_candidates": 135,
+        "n_problems": 45,
+        "n_Y1": 10,
+        "prior": 0.08029197080291971,
+        "L0_syntax": {
+          "P_pass_Y1": 0.9166666666666666,
+          "P_pass_Y0": 0.9921259842519685,
+          "gamma": -0.07545931758530189
+        },
+        "L2_public_tests": {
+          "P_pass_Y1": 0.6666666666666666,
+          "P_pass_Y0": 0.1732283464566929,
+          "gamma": 0.4934383202099737
+        }
+      },
+      "regimes": {
+        "fast_oracle": {
+          "costs": {
+            "c_gen": 10,
+            "c_syn": 1,
+            "c_test": 1,
+            "c_ver": 5,
+            "reward": 100.0
+          },
+          "policies": {
+            "always_verify": {
+              "mean_utility": 1.6666666666666667,
+              "solve_rate": 0.06666666666666667,
+              "mean_cost": 5.0,
+              "delta_vs_ref": 0.0,
+              "ci95_lo": 0.0,
+              "ci95_hi": 0.0
+            },
+            "always_verify_retry": {
+              "mean_utility": -19.0,
+              "solve_rate": 0.13333333333333333,
+              "mean_cost": 32.333333333333336,
+              "delta_vs_ref": -20.666666666666668,
+              "ci95_lo": -28.0,
+              "ci95_hi": -10.777777777777779
+            },
+            "best_of_3": {
+              "mean_utility": -21.666666666666668,
+              "solve_rate": 0.13333333333333333,
+              "mean_cost": 35.0,
+              "delta_vs_ref": -23.333333333333332,
+              "ci95_lo": -30.0,
+              "ci95_hi": -14.444444444444445
+            },
+            "best_of_3_repo": {
+              "mean_utility": -20.555555555555557,
+              "solve_rate": 0.044444444444444446,
+              "mean_cost": 25.0,
+              "delta_vs_ref": -22.22222222222222,
+              "ci95_lo": -31.11111111111111,
+              "ci95_hi": -15.555555555555555
+            },
+            "gate_syn": {
+              "mean_utility": 0.6666666666666666,
+              "solve_rate": 0.06666666666666667,
+              "mean_cost": 6.0,
+              "delta_vs_ref": -1.0,
+              "ci95_lo": -1.0,
+              "ci95_hi": -1.0
+            },
+            "gate_test": {
+              "mean_utility": -13.355555555555556,
+              "solve_rate": 0.06666666666666667,
+              "mean_cost": 20.022222222222222,
+              "delta_vs_ref": -15.022222222222222,
+              "ci95_lo": -21.781666666666666,
+              "ci95_hi": -8.999444444444444
+            },
+            "gate_test_repo": {
+              "mean_utility": -13.355555555555556,
+              "solve_rate": 0.06666666666666667,
+              "mean_cost": 20.022222222222222,
+              "delta_vs_ref": -15.022222222222222,
+              "ci95_lo": -21.781666666666666,
+              "ci95_hi": -8.999444444444444
+            },
+            "fixed_pipeline": {
+              "mean_utility": -15.933333333333334,
+              "solve_rate": 0.06666666666666667,
+              "mean_cost": 22.6,
+              "delta_vs_ref": -17.6,
+              "ci95_lo": -24.424999999999997,
+              "ci95_hi": -11.577777777777778
+            }
+          }
+        },
+        "slow_oracle": {
+          "costs": {
+            "c_gen": 10,
+            "c_syn": 1,
+            "c_test": 2,
+            "c_ver": 90,
+            "reward": 100.0
+          },
+          "policies": {
+            "always_verify": {
+              "mean_utility": -83.33333333333333,
+              "solve_rate": 0.06666666666666667,
+              "mean_cost": 90.0,
+              "delta_vs_ref": 0.0,
+              "ci95_lo": 0.0,
+              "ci95_hi": 0.0
+            },
+            "always_verify_retry": {
+              "mean_utility": -258.8888888888889,
+              "solve_rate": 0.13333333333333333,
+              "mean_cost": 272.22222222222223,
+              "delta_vs_ref": -175.55555555555554,
+              "ci95_lo": -193.33333333333334,
+              "ci95_hi": -153.33333333333334
+            },
+            "best_of_3": {
+              "mean_utility": -276.6666666666667,
+              "solve_rate": 0.13333333333333333,
+              "mean_cost": 290.0,
+              "delta_vs_ref": -193.33333333333334,
+              "ci95_lo": -200.0,
+              "ci95_hi": -184.44444444444446
+            },
+            "best_of_3_repo": {
+              "mean_utility": -105.55555555555556,
+              "solve_rate": 0.044444444444444446,
+              "mean_cost": 110.0,
+              "delta_vs_ref": -22.22222222222222,
+              "ci95_lo": -31.11111111111111,
+              "ci95_hi": -15.555555555555555
+            },
+            "gate_syn": {
+              "mean_utility": -84.33333333333333,
+              "solve_rate": 0.06666666666666667,
+              "mean_cost": 91.0,
+              "delta_vs_ref": -1.0,
+              "ci95_lo": -1.0,
+              "ci95_hi": -1.0
+            },
+            "gate_test": {
+              "mean_utility": -44.266666666666666,
+              "solve_rate": 0.06666666666666667,
+              "mean_cost": 50.93333333333333,
+              "delta_vs_ref": 39.06666666666667,
+              "ci95_lo": 25.775555555555556,
+              "ci95_hi": 50.13444444444444
+            },
+            "gate_test_repo": {
+              "mean_utility": -41.68888888888889,
+              "solve_rate": 0.06666666666666667,
+              "mean_cost": 48.355555555555554,
+              "delta_vs_ref": 41.644444444444446,
+              "ci95_lo": 28.31,
+              "ci95_hi": 52.867222222222225
+            },
+            "fixed_pipeline": {
+              "mean_utility": -46.84444444444444,
+              "solve_rate": 0.06666666666666667,
+              "mean_cost": 53.51111111111111,
+              "delta_vs_ref": 36.48888888888889,
+              "ci95_lo": 23.221666666666668,
+              "ci95_hi": 47.33722222222222
+            }
+          }
+        }
+      }
+    },
+    "heldout": {
+      "n_problems": 11,
+      "calibration": {
+        "n_candidates": 102,
+        "n_problems": 34,
+        "n_Y1": 7,
+        "prior": 0.07692307692307693,
+        "L0_syntax": {
+          "P_pass_Y1": 0.8888888888888888,
+          "P_pass_Y0": 0.9896907216494846,
+          "gamma": -0.10080183276059573
+        },
+        "L2_public_tests": {
+          "P_pass_Y1": 0.8888888888888888,
+          "P_pass_Y0": 0.16494845360824742,
+          "gamma": 0.7239404352806414
+        }
+      },
+      "regimes": {
+        "fast_oracle": {
+          "costs": {
+            "c_gen": 10,
+            "c_syn": 1,
+            "c_test": 1,
+            "c_ver": 5,
+            "reward": 100.0
+          },
+          "policies": {
+            "always_verify": {
+              "mean_utility": 4.090909090909091,
+              "solve_rate": 0.09090909090909091,
+              "mean_cost": 5.0,
+              "delta_vs_ref": 0.0,
+              "ci95_lo": 0.0,
+              "ci95_hi": 0.0
+            },
+            "always_verify_retry": {
+              "mean_utility": -12.727272727272727,
+              "solve_rate": 0.18181818181818182,
+              "mean_cost": 30.90909090909091,
+              "delta_vs_ref": -16.818181818181817,
+              "ci95_lo": -30.0,
+              "ci95_hi": 6.818181818181818
+            },
+            "best_of_3": {
+              "mean_utility": -16.818181818181817,
+              "solve_rate": 0.18181818181818182,
+              "mean_cost": 35.0,
+              "delta_vs_ref": -20.90909090909091,
+              "ci95_lo": -30.0,
+              "ci95_hi": -2.727272727272727
+            },
+            "best_of_3_repo": {
+              "mean_utility": -25.0,
+              "solve_rate": 0.0,
+              "mean_cost": 25.0,
+              "delta_vs_ref": -29.09090909090909,
+              "ci95_lo": -47.27272727272727,
+              "ci95_hi": -20.0
+            },
+            "gate_syn": {
+              "mean_utility": 3.090909090909091,
+              "solve_rate": 0.09090909090909091,
+              "mean_cost": 6.0,
+              "delta_vs_ref": -1.0,
+              "ci95_lo": -1.0,
+              "ci95_hi": -1.0
+            },
+            "gate_test": {
+              "mean_utility": -22.272727272727273,
+              "solve_rate": 0.0,
+              "mean_cost": 22.272727272727273,
+              "delta_vs_ref": -26.363636363636363,
+              "ci95_lo": -46.90909090909091,
+              "ci95_hi": -13.818181818181818
+            },
+            "gate_test_repo": {
+              "mean_utility": -22.272727272727273,
+              "solve_rate": 0.0,
+              "mean_cost": 22.272727272727273,
+              "delta_vs_ref": -26.363636363636363,
+              "ci95_lo": -46.90909090909091,
+              "ci95_hi": -13.818181818181818
+            },
+            "fixed_pipeline": {
+              "mean_utility": -25.0,
+              "solve_rate": 0.0,
+              "mean_cost": 25.0,
+              "delta_vs_ref": -29.09090909090909,
+              "ci95_lo": -49.72727272727273,
+              "ci95_hi": -16.272727272727273
+            }
+          }
+        },
+        "slow_oracle": {
+          "costs": {
+            "c_gen": 10,
+            "c_syn": 1,
+            "c_test": 2,
+            "c_ver": 90,
+            "reward": 100.0
+          },
+          "policies": {
+            "always_verify": {
+              "mean_utility": -80.9090909090909,
+              "solve_rate": 0.09090909090909091,
+              "mean_cost": 90.0,
+              "delta_vs_ref": 0.0,
+              "ci95_lo": 0.0,
+              "ci95_hi": 0.0
+            },
+            "always_verify_retry": {
+              "mean_utility": -244.54545454545453,
+              "solve_rate": 0.18181818181818182,
+              "mean_cost": 262.72727272727275,
+              "delta_vs_ref": -163.63636363636363,
+              "ci95_lo": -200.0,
+              "ci95_hi": -109.0909090909091
+            },
+            "best_of_3": {
+              "mean_utility": -271.8181818181818,
+              "solve_rate": 0.18181818181818182,
+              "mean_cost": 290.0,
+              "delta_vs_ref": -190.9090909090909,
+              "ci95_lo": -200.0,
+              "ci95_hi": -172.72727272727272
+            },
+            "best_of_3_repo": {
+              "mean_utility": -110.0,
+              "solve_rate": 0.0,
+              "mean_cost": 110.0,
+              "delta_vs_ref": -29.09090909090909,
+              "ci95_lo": -47.27272727272727,
+              "ci95_hi": -20.0
+            },
+            "gate_syn": {
+              "mean_utility": -81.9090909090909,
+              "solve_rate": 0.09090909090909091,
+              "mean_cost": 91.0,
+              "delta_vs_ref": -1.0,
+              "ci95_lo": -1.0,
+              "ci95_hi": -1.0
+            },
+            "gate_test": {
+              "mean_utility": -63.63636363636363,
+              "solve_rate": 0.0,
+              "mean_cost": 63.63636363636363,
+              "delta_vs_ref": 17.272727272727273,
+              "ci95_lo": -19.65,
+              "ci95_hi": 49.84545454545452
+            },
+            "gate_test_repo": {
+              "mean_utility": -60.90909090909091,
+              "solve_rate": 0.0,
+              "mean_cost": 60.90909090909091,
+              "delta_vs_ref": 20.0,
+              "ci95_lo": -16.65681818181818,
+              "ci95_hi": 52.66136363636361
+            },
+            "fixed_pipeline": {
+              "mean_utility": -66.36363636363636,
+              "solve_rate": 0.0,
+              "mean_cost": 66.36363636363636,
+              "delta_vs_ref": 14.545454545454545,
+              "ci95_lo": -22.547727272727276,
+              "ci95_hi": 47.02954545454543
+            }
+          }
+        }
+      }
+    }
+  }
+}

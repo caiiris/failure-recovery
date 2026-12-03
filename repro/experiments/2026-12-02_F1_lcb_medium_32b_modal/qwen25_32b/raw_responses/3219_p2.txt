@@ -1,0 +1,37 @@
+```python
+from typing import List
+
+class Solution:
+    def lexicographicallySmallestArray(self, nums: List[int], limit: int) -> List[int]:
+        # Create a list of tuples (value, index)
+        indexed_nums = [(num, idx) for idx, num in enumerate(nums)]
+        # Sort the list by the values
+        indexed_nums.sort()
+        
+        n = len(nums)
+        result = [0] * n
+        i = 0
+        
+        while i < n:
+            # Start of a new group
+            start = i
+            # Increment i until we find the end of the current group
+            while i + 1 < n and indexed_nums[i + 1][0] - indexed_nums[i][0] <= limit:
+                i += 1
+            
+            # Extract the indices and values of the current group
+            group_indices = [indexed_nums[j][1] for j in range(start, i + 1)]
+            group_values = [indexed_nums[j][0] for j in range(start, i + 1)]
+            
+            # Sort the indices to place the smallest values in the correct positions
+            group_indices.sort()
+            
+            # Place the sorted values back into their respective positions
+            for idx, val in zip(group_indices, group_values):
+                result[idx] = val
+            
+            # Move to the next group
+            i += 1
+        
+        return result
+```

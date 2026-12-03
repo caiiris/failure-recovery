@@ -1,0 +1,24 @@
+```python
+from typing import List
+
+class Solution:
+    def shiftDistance(self, s: str, t: str, nextCost: List[int], previousCost: List[int]) -> int:
+        total_cost = 0
+        for i in range(len(s)):
+            start = ord(s[i]) - ord('a')
+            end = ord(t[i]) - ord('a')
+            
+            if start == end:
+                continue
+            
+            if start < end:
+                forward_cost = sum(nextCost[start:end])
+                backward_cost = sum(previousCost[end+1:]) + sum(previousCost[:start+1])
+            else:
+                forward_cost = sum(nextCost[start+1:]) + sum(nextCost[:end])
+                backward_cost = sum(previousCost[end:start])
+            
+            total_cost += min(forward_cost, backward_cost)
+        
+        return total_cost
+```

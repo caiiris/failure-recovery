@@ -1,0 +1,20 @@
+```python
+from typing import List
+
+class Solution:
+    def minimumLevels(self, possible: List[int]) -> int:
+        total_points = sum(1 if x == 1 else -1 for x in possible)
+        alice_points = 0
+        
+        for i in range(len(possible) - 1):
+            if possible[i] == 1:
+                alice_points += 1
+            else:
+                alice_points -= 1
+            
+            bob_points = total_points - alice_points
+            if alice_points > bob_points:
+                return i + 1
+        
+        return -1
+```

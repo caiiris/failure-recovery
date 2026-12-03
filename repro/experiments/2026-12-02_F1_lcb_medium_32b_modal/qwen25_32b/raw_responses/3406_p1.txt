@@ -1,0 +1,31 @@
+```python
+class Solution:
+    def numberOfStableArrays(self, zero: int, one: int, limit: int) -> int:
+        MOD = 10**9 + 7
+        
+        # dp[i][j] will store the number of ways to arrange i zeros and j ones
+        # such that no subarray of length > limit has all same elements
+        dp = [[0] * (one + 1) for _ in range(zero + 1)]
+        dp[0][0] = 1
+        
+        for i in range(zero + 1):
+            for j in range(one + 1):
+                if i > 0:
+                    # Place a 0
+                    dp[i][j] += dp[i - 1][j]
+                    dp[i][j] %= MOD
+                    if j > 0 and i <= limit:
+                        # If we place a 0 after a 1, we need to ensure no subarray of length > limit has all same elements
+                        dp[i][j] += dp[i - 1][j - 1]
+                        dp[i][j] %= MOD
+                if j > 0:
+                    # Place a 1
+                    dp[i][j] += dp[i][j - 1]
+                    dp[i][j] %= MOD
+                    if i > 0 and j <= limit:
+                        # If we place a 1 after a 0, we need to ensure no subarray of length > limit has all same elements
+                        dp[i][j] += dp[i - 1][j - 1]
+                        dp[i][j] %= MOD
+        
+        return dp[zero][one]
+```

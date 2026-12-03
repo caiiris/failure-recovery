@@ -1,0 +1,16 @@
+```python
+from typing import List
+
+class Solution:
+    def assignElements(self, groups: List[int], elements: List[int]) -> List[int]:
+        assigned = [-1] * len(groups)
+        elements.sort()
+        
+        for i, group_size in enumerate(groups):
+            for j, element in enumerate(elements):
+                if group_size % element == 0:
+                    assigned[i] = j
+                    break
+        
+        return assigned
+```

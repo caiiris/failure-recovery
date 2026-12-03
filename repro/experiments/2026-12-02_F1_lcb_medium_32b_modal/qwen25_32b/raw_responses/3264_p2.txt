@@ -1,0 +1,55 @@
+```python
+from typing import List
+
+class Solution:
+    def maximumPoints(self, enemyEnergies: List[int], currentEnergy: int) -> int:
+        # Sort the enemy energies to handle the smallest ones first
+        enemyEnergies.sort()
+        points = 0
+        max_heap = []
+        
+        for energy in enemyEnergies:
+            # While we have enough energy to fight the current enemy
+            while currentEnergy >= energy:
+                points += 1
+                currentEnergy -= energy
+                # Push the negative of the energy to simulate a max heap using min heap
+                max_heap.append(-energy)
+            
+            # If we have points and the max heap is not empty, we can regain energy
+            if points > 0 and max_heap:
+                # Pop the largest energy we can regain
+                currentEnergy -= max_heap.pop(0)  # This is O(n) but we can use a heap for better performance
+                # To use a heap, we would need to import heapq and use heapq.heappop(max_heap)
+        
+        return points
+```
+
+Note: The above solution uses a list to simulate a max heap. For better performance, especially with larger inputs, you should use the `heapq` module to maintain a max heap efficiently. Here is the corrected version using `heapq`:
+
+```python
+from typing import List
+import heapq
+
+class Solution:
+    def maximumPoints(self, enemyEnergies: List[int], currentEnergy: int) -> int:
+        # Sort the enemy energies to handle the smallest ones first
+        enemyEnergies.sort()
+        points = 0
+        max_heap = []
+        
+        for energy in enemyEnergies:
+            # While we have enough energy to fight the current enemy
+            while currentEnergy >= energy:
+                points += 1
+                currentEnergy -= energy
+                # Push the negative of the energy to simulate a max heap using min heap
+                heapq.heappush(max_heap, -energy)
+            
+            # If we have points and the max heap is not empty, we can regain energy
+            if points > 0 and max_heap:
+                # Pop the largest energy we can regain
+                currentEnergy -= heapq.heappop(max_heap)  # This is O(log n)
+        
+        return points
+```

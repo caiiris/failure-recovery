@@ -1,0 +1,13 @@
+```python
+from typing import List
+
+class Solution:
+    def doesValidArrayExist(self, derived: List[int]) -> bool:
+        # Calculate the XOR of all elements in derived
+        total_xor = 0
+        for num in derived:
+            total_xor ^= num
+        
+        # If the total XOR is 0, a valid original array exists
+        return total_xor == 0
+```

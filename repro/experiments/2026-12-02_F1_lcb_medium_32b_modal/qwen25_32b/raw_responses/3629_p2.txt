@@ -1,0 +1,27 @@
+```python
+class Solution:
+    def lengthAfterTransformations(self, s: str, t: int) -> int:
+        MOD = 10**9 + 7
+        
+        # Count the number of 'z's in the string
+        z_count = s.count('z')
+        
+        # Calculate the initial length of the string after transformations
+        length = len(s) + z_count * max(0, t - 1)
+        
+        # For each transformation, 'z' turns into "ab" increasing the length by 1
+        for _ in range(t):
+            new_z_count = 0
+            for char in s:
+                if char == 'z':
+                    new_z_count += 1
+                else:
+                    new_z_count += 1 if ord(char) + 1 == ord('z') + 1 else 0
+            length += new_z_count - z_count
+            z_count = new_z_count
+            length %= MOD
+        
+        return length % MOD
+```
+
+This solution iteratively calculates the length of the string after each transformation, taking into account the replacement of 'z' with "ab". It uses modular arithmetic to ensure the result does not overflow.

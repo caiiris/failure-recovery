@@ -1,0 +1,25 @@
+```python
+from typing import List
+
+class Solution:
+    def minOperationsToMakeMedianK(self, nums: List[int], k: int) -> int:
+        nums.sort()
+        n = len(nums)
+        median_index = n // 2
+        current_median = nums[median_index]
+        
+        if current_median == k:
+            return 0
+        
+        operations = 0
+        if current_median < k:
+            while nums[median_index] < k:
+                operations += k - nums[median_index]
+                nums[median_index] = k
+        else:
+            while nums[median_index] > k:
+                operations += nums[median_index] - k
+                nums[median_index] = k
+        
+        return operations
+```

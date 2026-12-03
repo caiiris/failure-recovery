@@ -1,0 +1,25 @@
+```python
+from typing import List
+
+class Solution:
+    def minCost(self, nums: List[int]) -> int:
+        n = len(nums)
+        if n == 1:
+            return nums[0]
+        elif n == 2:
+            return max(nums[0], nums[1])
+        
+        # Sort the first three elements to make decisions easier
+        nums[:3].sort()
+        
+        # Option 1: Remove the first two elements
+        cost1 = nums[1] + self.minCost(nums[2:])
+        
+        # Option 2: Remove the first and third elements
+        cost2 = nums[2] + self.minCost([nums[0]] + nums[2:])
+        
+        # Option 3: Remove the second and third elements
+        cost3 = nums[2] + self.minCost(nums[:1] + nums[2:])
+        
+        return min(cost1, cost2, cost3)
+```

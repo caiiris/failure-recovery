@@ -1,0 +1,23 @@
+```python
+from typing import List
+
+class Solution:
+    def maxRemovals(self, source: str, pattern: str, targetIndices: List[int]) -> int:
+        def is_subsequence(s, p):
+            it = iter(s)
+            return all(char in it for char in p)
+        
+        max_removals = 0
+        n = len(targetIndices)
+        
+        # Try to remove each index in targetIndices and check if pattern is still a subsequence
+        for i in range(n):
+            new_source = source[:targetIndices[i]] + source[targetIndices[i]+1:]
+            if is_subsequence(new_source, pattern):
+                max_removals += 1
+                # Update targetIndices to reflect the new indices after removal
+                targetIndices = [idx - 1 if idx > targetIndices[i] else idx for idx in targetIndices[i+1:]]
+                n -= 1
+        
+        return max_removals
+```

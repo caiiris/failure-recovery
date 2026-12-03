@@ -1,0 +1,17 @@
+```python
+from typing import List
+
+class Solution:
+    def minOperations(self, nums: List[int], k: int) -> int:
+        # Calculate the current XOR of all elements in nums
+        current_xor = 0
+        for num in nums:
+            current_xor ^= num
+        
+        # Calculate the XOR difference between current_xor and k
+        xor_difference = current_xor ^ k
+        
+        # Count the number of set bits in xor_difference
+        # Each set bit represents a bit that needs to be flipped
+        return bin(xor_difference).count('1')
+```

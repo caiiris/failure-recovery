@@ -1,0 +1,19 @@
+```python
+class Solution:
+    def lengthAfterTransformations(self, s: str, t: int) -> int:
+        MOD = 10**9 + 7
+        
+        # Count the number of 'z's in the initial string
+        z_count = s.count('z')
+        
+        # Calculate the initial length of the string
+        current_length = len(s)
+        
+        for _ in range(t):
+            # Each 'z' will be replaced by "ab", increasing the length by 1
+            new_z_count = current_length - z_count
+            current_length += new_z_count - z_count
+            z_count = new_z_count
+        
+        return current_length % MOD
+```

@@ -1,0 +1,36 @@
+```python
+from typing import List
+from collections import defaultdict, deque
+
+class Solution:
+    def countServers(self, n: int, logs: List[List[int]], x: int, queries: List[int]) -> List[int]:
+        # Sort logs by time
+        logs.sort(key=lambda x: x[1])
+        # Sort queries with original indices
+        q = [(queries[i], i) for i in range(len(queries))]
+        q.sort()
+        
+        # Dictionary to store count of requests for each server
+        request_count = defaultdict(int)
+        # Deque to store the logs within the current window
+        window = deque()
+        result = [0] * len(queries)
+        
+        # Process each query
+        for time, idx in q:
+            # Add logs to the window that fall within the current time interval
+            while logs and logs[0][1] <= time:
+                server_id, log_time = logs.pop(0)
+                request_count[server_id] += 1
+                window.append((server_id, log_time))
+            
+            # Remove logs from the window that fall outside the current time interval
+            while window and window[0][1] < time - x + 1:
+                server_id, log_time = window.popleft()
+                request_count[server_id] -= 1
+            
+            # Calculate the number of servers that did not receive any requests
+            result[idx] = n - len(request_count)
+        
+        return result
+```

@@ -1,0 +1,38 @@
+```python
+class Solution:
+    def numberOfComponents(self, properties: List[List[int]], k: int) -> int:
+        from collections import defaultdict, deque
+        from typing import List
+        
+        def intersect(a, b) -> int:
+            return len(set(a) & set(b))
+        
+        n = len(properties)
+        graph = defaultdict(list)
+        
+        # Build the graph
+        for i in range(n):
+            for j in range(i + 1, n):
+                if intersect(properties[i], properties[j]) >= k:
+                    graph[i].append(j)
+                    graph[j].append(i)
+        
+        # BFS to find connected components
+        visited = [False] * n
+        components = 0
+        
+        for i in range(n):
+            if not visited[i]:
+                components += 1
+                queue = deque([i])
+                visited[i] = True
+                
+                while queue:
+                    node = queue.popleft()
+                    for neighbor in graph[node]:
+                        if not visited[neighbor]:
+                            visited[neighbor] = True
+                            queue.append(neighbor)
+        
+        return components
+```

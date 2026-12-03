@@ -1,0 +1,32 @@
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def maximumCoins(self, coins: List[List[int]], k: int) -> int:
+        # Create a dictionary to store the coin values at each position
+        coin_map = defaultdict(int)
+        
+        # Populate the coin map with the given segments
+        for l_i, r_i, c_i in coins:
+            for i in range(l_i, r_i + 1):
+                coin_map[i] += c_i
+        
+        # Convert the coin map to a list of coin values
+        positions = sorted(coin_map.keys())
+        n = len(positions)
+        if n < k:
+            return 0
+        
+        # Create a prefix sum array for the coin values
+        prefix_sum = [0] * (n + 1)
+        for i in range(n):
+            prefix_sum[i + 1] = prefix_sum[i] + coin_map[positions[i]]
+        
+        # Use sliding window to find the maximum coins from k consecutive bags
+        max_coins = 0
+        for i in range(n - k + 1):
+            max_coins = max(max_coins, prefix_sum[i + k] - prefix_sum[i])
+        
+        return max_coins
+```

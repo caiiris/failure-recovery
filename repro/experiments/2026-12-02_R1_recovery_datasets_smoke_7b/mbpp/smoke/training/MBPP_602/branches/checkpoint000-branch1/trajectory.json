@@ -1,0 +1,145 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "checkpoint_branch",
+  "task_id": "MBPP/602",
+  "split": "train",
+  "seed": 1000338,
+  "problem": {
+    "task_id": "MBPP/602",
+    "prompt": "Write a python function to find the first repeated character in a given string.",
+    "entry_point": "first_repeated_char",
+    "visible_tests": [
+      "assert first_repeated_char(\"abcabc\") == \"a\""
+    ],
+    "split": "train",
+    "benchmark": "MBPP_sanitized_project_withheld_tests",
+    "source": "https://raw.githubusercontent.com/google-research/google-research/f82046ba5aabbbb427dbfd38a254d26bff08b533/mbpp/sanitized-mbpp.json"
+  },
+  "max_repairs": 1,
+  "requested_model": "qwen2.5-coder:7b-instruct",
+  "decoding": {
+    "temperature": 0.2,
+    "max_tokens": 1024
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "def first_repeated_char(s):\n    seen = set()\n    for char in s:\n        if char in seen:\n            return char\n        seen.add(char)\n    return None\n",
+      "code_sha256": "57ce72fd0ce4acccd1473cb0c1c4fb0d98a7065d0ac73ca5e8a805ecaa1c2a41",
+      "parent_version": null,
+      "parent_code_sha256": "57ce72fd0ce4acccd1473cb0c1c4fb0d98a7065d0ac73ca5e8a805ecaa1c2a41",
+      "action": "restore_checkpoint",
+      "seed": null,
+      "call": null,
+      "repair_context": null,
+      "visible_result": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.06865604221820831
+      }
+    },
+    {
+      "version": 1,
+      "code": "def first_repeated_char(s):\n    seen = set()\n    for char in s:\n        if char in seen:\n            return char\n        seen.add(char)\n    return None\n",
+      "code_sha256": "57ce72fd0ce4acccd1473cb0c1c4fb0d98a7065d0ac73ca5e8a805ecaa1c2a41",
+      "parent_version": 0,
+      "parent_code_sha256": "57ce72fd0ce4acccd1473cb0c1c4fb0d98a7065d0ac73ca5e8a805ecaa1c2a41",
+      "action": "debug",
+      "seed": 1000339,
+      "call": {
+        "code": "def first_repeated_char(s):\n    seen = set()\n    for char in s:\n        if char in seen:\n            return char\n        seen.add(char)\n    return None\n",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair the Python 3.11 solution using only the problem and visible feedback. Use only the standard library. Return the complete corrected Python file, including imports. Do not include tests or call input()."
+          },
+          {
+            "role": "user",
+            "content": "Task: MBPP/602\n\nWrite a python function to find the first repeated character in a given string.\n\nRequired function: first_repeated_char\n\nVisible tests (these do not cover every case):\nassert first_repeated_char(\"abcabc\") == \"a\"\n\nCurrent code:\ndef first_repeated_char(s):\n    seen = set()\n    for char in s:\n        if char in seen:\n            return char\n        seen.add(char)\n    return None\n\n\nVisible feedback:\n{\"visible_test_result\": {\"runner_protocol\": 2, \"passed\": true, \"feedback\": \"\", \"candidate_error_type\": null, \"status\": \"completed\", \"seconds\": 0.06865604221820831}, \"simulated_human_hint\": \"\"}"
+          }
+        ],
+        "raw_response": "```python\ndef first_repeated_char(s):\n    seen = set()\n    for char in s:\n        if char in seen:\n            return char\n        seen.add(char)\n    return None\n```",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 217
+          },
+          "completion_tokens": 42,
+          "total_tokens": 260
+        },
+        "latency_seconds": 5.901351458858699,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.2,
+          "max_tokens": 1024,
+          "seed": 1000339
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-442-d166d0ac8014",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-442"
+      },
+      "repair_context": "standard",
+      "visible_result": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.057867290917783976
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "restore_checkpoint",
+      "version": 0,
+      "status": "completed",
+      "parent": {
+        "trajectory": "trajectory000/trajectory.json",
+        "task_id": "MBPP/602",
+        "version": 0,
+        "code_sha256": "57ce72fd0ce4acccd1473cb0c1c4fb0d98a7065d0ac73ca5e8a805ecaa1c2a41"
+      }
+    },
+    {
+      "action": "debug",
+      "parent_version": 0,
+      "parent_code_sha256": "57ce72fd0ce4acccd1473cb0c1c4fb0d98a7065d0ac73ca5e8a805ecaa1c2a41",
+      "seed": 1000339,
+      "repair_context": "standard",
+      "status": "completed",
+      "version": 1
+    },
+    {
+      "action": "test",
+      "version": 1,
+      "status": "completed",
+      "observation": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.057867290917783976
+      }
+    }
+  ],
+  "parent_checkpoint": {
+    "trajectory": "trajectory000/trajectory.json",
+    "task_id": "MBPP/602",
+    "version": 0,
+    "code_sha256": "57ce72fd0ce4acccd1473cb0c1c4fb0d98a7065d0ac73ca5e8a805ecaa1c2a41"
+  },
+  "calibration_probe": true,
+  "final_version": 1,
+  "stop_reason": "visible_pass"
+}

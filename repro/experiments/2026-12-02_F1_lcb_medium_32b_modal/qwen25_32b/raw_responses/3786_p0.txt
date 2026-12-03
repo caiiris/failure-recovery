@@ -1,0 +1,23 @@
+```python
+class Solution:
+    def longestPalindromicSubsequence(self, s: str, k: int) -> int:
+        def cost(c1, c2):
+            return min(abs(ord(c1) - ord(c2)), 26 - abs(ord(c1) - ord(c2)))
+
+        n = len(s)
+        dp = [[0] * n for _ in range(n)]
+
+        for i in range(n):
+            dp[i][i] = 1
+
+        for length in range(2, n + 1):
+            for i in range(n - length + 1):
+                j = i + length - 1
+                if cost(s[i], s[j]) <= k:
+                    dp[i][j] = dp[i + 1][j - 1] + 2
+                    k -= cost(s[i], s[j])
+                else:
+                    dp[i][j] = max(dp[i + 1][j], dp[i][j - 1])
+
+        return dp[0][n - 1]
+```

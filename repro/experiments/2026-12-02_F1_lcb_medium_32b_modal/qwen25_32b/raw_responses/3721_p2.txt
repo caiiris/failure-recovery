@@ -1,0 +1,40 @@
+```python
+from typing import List
+
+class Solution:
+    def countMentions(self, numberOfUsers: int, events: List[List[str]]) -> List[int]:
+        mentions = [0] * numberOfUsers
+        online_status = [True] * numberOfUsers
+        offline_events = {}
+
+        # Process events in chronological order
+        for event in sorted(events, key=lambda x: int(x[1])):
+            event_type, timestamp, data = event
+            timestamp = int(timestamp)
+
+            # Handle offline events that have expired
+            for user_id, offline_time in list(offline_events.items()):
+                if offline_time <= timestamp:
+                    online_status[user_id] = True
+                    del offline_events[user_id]
+
+            if event_type == "MESSAGE":
+                if data == "ALL":
+                    for i in range(numberOfUsers):
+                        mentions[i] += 1
+                elif data == "HERE":
+                    for i in range(numberOfUsers):
+                        if online_status[i]:
+                            mentions[i] += 1
+                else:
+                    user_ids = map(int, data.split())
+                    for user_id in user_ids:
+                        mentions[user_id] += 1
+
+            elif event_type == "OFFLINE":
+                user_id = int(data)
+                online_status[user_id] = False
+                offline_events[user_id] = timestamp + 60
+
+        return mentions
+```

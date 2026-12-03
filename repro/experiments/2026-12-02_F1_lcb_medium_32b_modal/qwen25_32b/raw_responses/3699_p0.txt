@@ -1,0 +1,38 @@
+```python
+from typing import List
+
+class Solution:
+    def numberOfSubsequences(self, nums: List[int]) -> int:
+        n = len(nums)
+        count = 0
+        
+        # Dictionary to store pairs (nums[q], nums[s]) and their counts
+        pair_count = {}
+        
+        # Iterate over all possible pairs (q, s) with s > r > q
+        for s in range(n-1, 2, -1):
+            for q in range(s-3, -1, -1):
+                product = nums[q] * nums[s]
+                if product in pair_count:
+                    count += pair_count[product]
+                
+                # Dictionary to store pairs (nums[p], nums[r]) and their counts
+                inner_pair_count = {}
+                for r in range(q+2, s):
+                    for p in range(q-1, -1, -1):
+                        inner_product = nums[p] * nums[r]
+                        if inner_product == product:
+                            if inner_product in inner_pair_count:
+                                inner_pair_count[inner_product] += 1
+                            else:
+                                inner_pair_count[inner_product] = 1
+                
+                # Update the outer pair count dictionary
+                for key, value in inner_pair_count.items():
+                    if key in pair_count:
+                        pair_count[key] += value
+                    else:
+                        pair_count[key] = value
+        
+        return count
+```

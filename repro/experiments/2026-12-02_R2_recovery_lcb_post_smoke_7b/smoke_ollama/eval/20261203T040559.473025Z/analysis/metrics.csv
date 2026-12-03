@@ -1,0 +1,5 @@
+task_id,policy,split,seed,model,all_call_models,benchmark,correct,withheld_only_correct_secondary,initially_incorrect,recovered,cost_units,actions,tests,repairs,repair_call_cap,attributed_api_calls,rollbacks,simulated_human_requests,prompt_tokens,completion_tokens,api_seconds,estimated_usd
+3613,fixed_retry,eval,1238,qwen2.5-coder:7b-instruct,qwen2.5-coder:7b-instruct,livecodebench_leetcode_all_v1-v6_after_2024-11-12,0,0,1,0,3.9,6,3,3,3,4,0,0,4970,1037,77.63271220680326,
+3613,pomdp,eval,1238,qwen2.5-coder:7b-instruct,qwen2.5-coder:7b-instruct,livecodebench_leetcode_all_v1-v6_after_2024-11-12,0,0,1,0,3.9,6,3,3,3,4,0,0,4970,1037,78.26158920768648,
+3616,fixed_retry,eval,11238,qwen2.5-coder:7b-instruct,qwen2.5-coder:7b-instruct,livecodebench_leetcode_all_v1-v6_after_2024-11-12,0,0,1,0,4.3,7,4,3,3,4,0,0,4328,904,65.9859865824692,
+3616,pomdp,eval,11238,qwen2.5-coder:7b-instruct,qwen2.5-coder:7b-instruct,livecodebench_leetcode_all_v1-v6_after_2024-11-12,0,0,1,0,3.9,6,3,3,3,4,0,0,4328,904,69.0596855408512,

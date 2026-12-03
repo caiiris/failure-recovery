@@ -1,0 +1,41 @@
+```python
+from typing import List
+import heapq
+
+class Solution:
+    def findMaxSum(self, nums1: List[int], nums2: List[int], k: int) -> List[int]:
+        n = len(nums1)
+        answer = [0] * n
+        # Create a list of tuples (nums1[i], nums2[i], i)
+        pairs = [(nums1[i], nums2[i], i) for i in range(n)]
+        # Sort pairs based on nums1 values
+        pairs.sort()
+        
+        # Min-heap to keep track of the k largest nums2 values
+        min_heap = []
+        # Dictionary to store the sum of the k largest nums2 values for each nums1 value
+        prefix_sum = {}
+        
+        for num1, num2, index in reversed(pairs):
+            if len(min_heap) < k:
+                heapq.heappush(min_heap, num2)
+            elif num2 > min_heap[0]:
+                heapq.heappop(min_heap)
+                heapq.heappush(min_heap, num2)
+            
+            # Calculate the sum of the current heap
+            current_sum = sum(min_heap)
+            # Store the sum for the current nums1 value
+            prefix_sum[num1] = current_sum
+            
+            # Find the maximum sum for indices j where nums1[j] < nums1[index]
+            max_sum = 0
+            for key in sorted(prefix_sum.keys()):
+                if key >= num1:
+                    break
+                max_sum = prefix_sum[key]
+            
+            answer[index] = max_sum
+        
+        return answer
+```

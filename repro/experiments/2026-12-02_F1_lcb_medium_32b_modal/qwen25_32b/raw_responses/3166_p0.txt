@@ -1,0 +1,27 @@
+```python
+from collections import Counter
+from typing import List
+
+class Solution:
+    def minGroupsForValidAssignment(self, nums: List[int]) -> int:
+        count = Counter(nums)
+        freqs = sorted(count.values())
+        min_size = min(freqs)
+        
+        # Start checking from the smallest possible group size
+        for group_size in range(min_size, 0, -1):
+            total_groups = 0
+            valid = True
+            for freq in freqs:
+                full_groups = freq // (group_size + 1)
+                remaining = freq % (group_size + 1)
+                if remaining > group_size:
+                    valid = False
+                    break
+                total_groups += full_groups + (1 if remaining > 0 else 0)
+            
+            if valid:
+                return total_groups
+        
+        return len(nums)
+```

@@ -1,0 +1,28 @@
+```python
+class Solution:
+    def minTime(self, skill: List[int], mana: List[int]) -> int:
+        n, m = len(skill), len(mana)
+        time = [[0] * m for _ in range(n)]
+        
+        # Calculate time taken by each wizard on each potion
+        for i in range(n):
+            for j in range(m):
+                time[i][j] = skill[i] * mana[j]
+        
+        # Sort wizards by their skill in ascending order
+        skill_sorted = sorted([(skill[i], i) for i in range(n)])
+        # Sort potions by their mana in ascending order
+        mana_sorted = sorted([(mana[j], j) for j in range(m)])
+        
+        # Initialize the start time for the first potion
+        start_time = 0
+        result = 0
+        
+        # Assign each potion to the next available wizard
+        for i in range(m):
+            j = mana_sorted[i][1]
+            start_time = max(start_time + time[j][i], time[j][i])
+            result = max(result, start_time)
+        
+        return result
+```

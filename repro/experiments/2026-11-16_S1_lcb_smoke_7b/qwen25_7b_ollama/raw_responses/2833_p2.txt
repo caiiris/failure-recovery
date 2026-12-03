@@ -1,0 +1,26 @@
+```python
+class Solution:
+    def countServers(self, n: int, logs: List[List[int]], x: int, queries: List[int]) -> List[int]:
+        from sortedcontainers import SortedList
+        
+        logs.sort(key=lambda log: log[1])
+        queries = sorted([(q, i) for i, q in enumerate(queries)])
+        
+        ans = [0] * len(queries)
+        server_count = n
+        log_index = 0
+        server_set = SortedList()
+        
+        for q, i in queries:
+            left = q - x
+            while log_index < len(logs) and logs[log_index][1] < left:
+                server_set.remove(logs[log_index][0])
+                log_index += 1
+            if len(server_set) == server_count:
+                ans[i] = 0
+            else:
+                ans[i] = server_count - len(server_set)
+            server_set.add(logs[log_index][0])
+        
+        return ans
+```

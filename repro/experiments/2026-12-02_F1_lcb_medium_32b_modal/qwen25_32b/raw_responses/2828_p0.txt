@@ -1,0 +1,23 @@
+```python
+class Solution:
+    def smallestString(self, s: str) -> str:
+        n = len(s)
+        # Find the first non-'a' character
+        i = 0
+        while i < n and s[i] == 'a':
+            i += 1
+        
+        # If the entire string is 'a's, change the last character to 'z'
+        if i == n:
+            return s[:-1] + 'z'
+        
+        # Replace the substring from the first non-'a' character to the first 'a' after it (or end of string)
+        j = i
+        while j < n and s[j] != 'a':
+            j += 1
+        
+        # Create the new string with the transformation
+        new_s = s[:i] + ''.join(chr(ord(c) - 1) for c in s[i:j]) + s[j:]
+        
+        return new_s
+```

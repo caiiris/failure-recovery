@@ -1,0 +1,25 @@
+```python
+class Solution:
+    def findWinningPlayer(self, skills: List[int], k: int) -> int:
+        n = len(skills)
+        queue = list(range(n))
+        consecutive_wins = 0
+        current_winner = queue[0]
+        
+        while consecutive_wins < k:
+            next_player = queue[1]
+            if skills[current_winner] > skills[next_player]:
+                queue.pop(1)
+                queue.append(next_player)
+            else:
+                queue.pop(0)
+                queue.append(current_winner)
+                consecutive_wins = 1
+                current_winner = queue[0]
+            if queue[0] == current_winner:
+                consecutive_wins += 1
+            else:
+                consecutive_wins = 0
+        
+        return current_winner
+```

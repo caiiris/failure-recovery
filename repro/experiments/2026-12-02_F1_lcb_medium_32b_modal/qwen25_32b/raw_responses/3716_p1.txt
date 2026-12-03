@@ -1,0 +1,23 @@
+```python
+from typing import List
+
+class Solution:
+    def longestSubsequence(self, nums: List[int]) -> int:
+        n = len(nums)
+        if n == 1:
+            return 1
+        
+        # dp[i][d] will store the length of the longest subsequence ending at index i with the last difference d
+        dp = [[1] * 301 for _ in range(n)]
+        max_length = 1
+        
+        for i in range(1, n):
+            for j in range(i):
+                diff = abs(nums[i] - nums[j])
+                dp[i][diff] = max(dp[i][diff], dp[j][diff] + 1)
+                for d in range(diff + 1, 301):
+                    dp[i][d] = max(dp[i][d], dp[j][d] + 1)
+                max_length = max(max_length, dp[i][diff])
+        
+        return max_length
+```

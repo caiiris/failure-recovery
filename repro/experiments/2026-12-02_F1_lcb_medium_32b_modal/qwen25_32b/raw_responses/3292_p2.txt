@@ -1,0 +1,41 @@
+```python
+from typing import List
+
+class Solution:
+    def earliestSecondToMarkIndices(self, nums: List[int], changeIndices: List[int]) -> int:
+        def can_mark_all_indices(seconds):
+            # Track the last occurrence of each index in the given seconds
+            last_occurrence = [-1] * len(nums)
+            for s in range(seconds):
+                last_occurrence[changeIndices[s] - 1] = s
+            
+            # If any index never gets a chance to be marked, return False
+            if -1 in last_occurrence:
+                return False
+            
+            # Track the number of operations we can use before each last occurrence
+            operations_before_last = [0] * len(nums)
+            operations_count = 0
+            
+            for s in range(seconds):
+                operations_count += 1
+                if s == last_occurrence[changeIndices[s] - 1]:
+                    # We need to mark this index, so we subtract the cost of making it zero
+                    operations_before_last[changeIndices[s] - 1] = operations_count - nums[changeIndices[s] - 1] - 1
+                    if operations_before_last[changeIndices[s] - 1] < 0:
+                        return False
+                    operations_count = 0
+            
+            return True
+        
+        # Binary search to find the earliest second
+        left, right = 0, len(changeIndices) + 1
+        while left < right:
+            mid = (left + right) // 2
+            if can_mark_all_indices(mid):
+                right = mid
+            else:
+                left = mid + 1
+        
+        return left if left <= len(changeIndices) else -1
+```

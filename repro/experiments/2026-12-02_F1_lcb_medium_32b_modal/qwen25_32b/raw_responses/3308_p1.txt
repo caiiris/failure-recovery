@@ -1,0 +1,25 @@
+```python
+class Solution:
+    def lastNonEmptyString(self, s: str) -> str:
+        from collections import Counter
+        
+        # Count the frequency of each character in the string
+        freq = Counter(s)
+        
+        # Find the maximum frequency
+        max_freq = max(freq.values())
+        
+        # Create a dictionary to store the last occurrence of each character with max frequency
+        last_occurrence = {}
+        for i, char in enumerate(s):
+            if freq[char] == max_freq:
+                last_occurrence[char] = i
+        
+        # Sort the characters by their last occurrence index
+        result_chars = sorted(last_occurrence.items(), key=lambda x: x[1])
+        
+        # Extract the characters in the order of their last occurrence
+        result = ''.join(char for char, _ in result_chars)
+        
+        return result
+```

@@ -1,0 +1,41 @@
+```python
+class Solution:
+    def numberOfComponents(self, properties: List[List[int]], k: int) -> int:
+        from collections import defaultdict
+        from itertools import combinations
+        
+        # Helper function to find the number of distinct integers common to both arrays
+        def intersect(a, b):
+            return len(set(a) & set(b))
+        
+        # Create a dictionary to store the graph
+        graph = defaultdict(list)
+        
+        # Create edges based on the intersect function
+        for i in range(len(properties)):
+            for j in range(i + 1, len(properties)):
+                if intersect(properties[i], properties[j]) >= k:
+                    graph[i].append(j)
+                    graph[j].append(i)
+        
+        # Depth-first search to find connected components
+        visited = [False] * len(properties)
+        
+        def dfs(node):
+            stack = [node]
+            while stack:
+                current = stack.pop()
+                if not visited[current]:
+                    visited[current] = True
+                    for neighbor in graph[current]:
+                        stack.append(neighbor)
+        
+        # Count the number of connected components
+        components = 0
+        for i in range(len(properties)):
+            if not visited[i]:
+                dfs(i)
+                components += 1
+        
+        return components
+```

@@ -1,0 +1,42 @@
+{
+  "created": "20261203T034943.986505Z",
+  "tasks_dir": "repro/experiments/2026-12-02_R1_recovery_datasets_smoke_7b/fixtures/tasks",
+  "requested_model": "qwen2.5-coder:7b-instruct",
+  "decoding": {
+    "temperature": 0.2,
+    "max_tokens": 1024
+  },
+  "sandbox": {
+    "backend": "assert_subprocess",
+    "runner_protocol": 2,
+    "timeout_s": 10,
+    "python": "3.11.16"
+  },
+  "settings": {
+    "cmd": "collect",
+    "tasks_dir": "repro/experiments/2026-12-02_R1_recovery_datasets_smoke_7b/fixtures/tasks",
+    "out": "repro/experiments/2026-12-02_R1_recovery_datasets_smoke_7b/fixtures/smoke/training",
+    "base_url": "http://localhost:11434/v1",
+    "model": "qwen2.5-coder:7b-instruct",
+    "temperature": null,
+    "max_tokens": null,
+    "timeout": 300,
+    "limit": 5,
+    "max_repairs": 3,
+    "backend": "harness",
+    "harness": "lcb_prelude",
+    "image": "cs238-python-sandbox:1",
+    "workers": 3,
+    "seed": 238,
+    "branch_checkpoints": 1,
+    "branch_selection": "all",
+    "branch_continuations": 2,
+    "branch_repairs": 1
+  },
+  "task_status": {
+    "smoke/0": "graded",
+    "smoke/1": "graded"
+  },
+  "collect_errors": {},
+  "grade_errors": {}
+}

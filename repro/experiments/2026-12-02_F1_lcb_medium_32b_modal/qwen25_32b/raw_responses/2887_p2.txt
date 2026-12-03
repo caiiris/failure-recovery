@@ -1,0 +1,16 @@
+```python
+class Solution:
+    def sortVowels(self, s: str) -> str:
+        vowels = 'aeiouAEIOU'
+        s_list = list(s)
+        extracted_vowels = [char for char in s if char in vowels]
+        extracted_vowels.sort()
+        
+        vowel_index = 0
+        for i in range(len(s_list)):
+            if s_list[i] in vowels:
+                s_list[i] = extracted_vowels[vowel_index]
+                vowel_index += 1
+        
+        return ''.join(s_list)
+```

@@ -1,0 +1,29 @@
+```python
+from typing import List
+
+class Solution:
+    def maxScore(self, n: int, k: int, stayScore: List[List[int]], travelScore: List[List[int]]) -> int:
+        # Initialize a DP table where dp[i][j] represents the maximum score on day i in city j
+        dp = [[0] * n for _ in range(k)]
+        
+        # Base case: On the first day, the score is simply the stay score of each city
+        for j in range(n):
+            dp[0][j] = stayScore[0][j]
+        
+        # Fill the DP table for each subsequent day
+        for i in range(1, k):
+            for j in range(n):
+                # Option 1: Stay in the same city
+                max_score = dp[i-1][j] + stayScore[i][j]
+                
+                # Option 2: Travel from another city to the current city
+                for prev_city in range(n):
+                    if prev_city != j:
+                        max_score = max(max_score, dp[i-1][prev_city] + travelScore[prev_city][j] + stayScore[i][j])
+                
+                # Update the dp table with the maximum score for this city on this day
+                dp[i][j] = max_score
+        
+        # The result is the maximum score across all cities on the last day
+        return max(dp[k-1])
+```

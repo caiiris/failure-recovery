@@ -1,0 +1,145 @@
+{
+  "experiment_type": "REAL_QWEN_TRAINING",
+  "schema_version": 1,
+  "status": "collected",
+  "trajectory_kind": "checkpoint_branch",
+  "task_id": "MBPP/606",
+  "split": "train",
+  "seed": 1000738,
+  "problem": {
+    "task_id": "MBPP/606",
+    "prompt": "Write a function to convert degrees to radians.",
+    "entry_point": "radian_degree",
+    "visible_tests": [
+      "assert radian_degree(90)==1.5707963267948966"
+    ],
+    "split": "train",
+    "benchmark": "MBPP_sanitized_project_withheld_tests",
+    "source": "https://raw.githubusercontent.com/google-research/google-research/f82046ba5aabbbb427dbfd38a254d26bff08b533/mbpp/sanitized-mbpp.json"
+  },
+  "max_repairs": 1,
+  "requested_model": "qwen2.5-coder:7b-instruct",
+  "decoding": {
+    "temperature": 0.2,
+    "max_tokens": 1024
+  },
+  "versions": [
+    {
+      "version": 0,
+      "code": "import math\n\ndef radian_degree(degrees):\n    return degrees * (math.pi / 180)\n",
+      "code_sha256": "84ea5a14abc3a5aa0eac4ca922b6937c9b19959b847218e26000ce46f41a10cd",
+      "parent_version": null,
+      "parent_code_sha256": "84ea5a14abc3a5aa0eac4ca922b6937c9b19959b847218e26000ce46f41a10cd",
+      "action": "restore_checkpoint",
+      "seed": null,
+      "call": null,
+      "repair_context": null,
+      "visible_result": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.048985791858285666
+      }
+    },
+    {
+      "version": 1,
+      "code": "import math\n\ndef radian_degree(degrees):\n    return degrees * (math.pi / 180)\n",
+      "code_sha256": "84ea5a14abc3a5aa0eac4ca922b6937c9b19959b847218e26000ce46f41a10cd",
+      "parent_version": 0,
+      "parent_code_sha256": "84ea5a14abc3a5aa0eac4ca922b6937c9b19959b847218e26000ce46f41a10cd",
+      "action": "debug",
+      "seed": 1000739,
+      "call": {
+        "code": "import math\n\ndef radian_degree(degrees):\n    return degrees * (math.pi / 180)\n",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Repair the Python 3.11 solution using only the problem and visible feedback. Use only the standard library. Return the complete corrected Python file, including imports. Do not include tests or call input()."
+          },
+          {
+            "role": "user",
+            "content": "Task: MBPP/606\n\nWrite a function to convert degrees to radians.\n\nRequired function: radian_degree\n\nVisible tests (these do not cover every case):\nassert radian_degree(90)==1.5707963267948966\n\nCurrent code:\nimport math\n\ndef radian_degree(degrees):\n    return degrees * (math.pi / 180)\n\n\nVisible feedback:\n{\"visible_test_result\": {\"runner_protocol\": 2, \"passed\": true, \"feedback\": \"\", \"candidate_error_type\": null, \"status\": \"completed\", \"seconds\": 0.048985791858285666}, \"simulated_human_hint\": \"\"}"
+          }
+        ],
+        "raw_response": "```python\nimport math\n\ndef radian_degree(degrees):\n    return degrees * (math.pi / 180)\n```",
+        "model": "qwen2.5-coder:7b-instruct",
+        "requested_model": "qwen2.5-coder:7b-instruct",
+        "usage": {
+          "prompt_tokens": 212,
+          "prompt_tokens_details": {
+            "cached_tokens": 211
+          },
+          "completion_tokens": 28,
+          "total_tokens": 240
+        },
+        "latency_seconds": 8.317749583162367,
+        "cost_usd": null,
+        "cost_basis": "unavailable",
+        "decoding": {
+          "temperature": 0.2,
+          "max_tokens": 1024,
+          "seed": 1000739
+        },
+        "finish_reason": "stop",
+        "response_id": "chatcmpl-296-8ee34ca5c8eb",
+        "system_fingerprint": "fp_ollama",
+        "provider_response_id": "chatcmpl-296"
+      },
+      "repair_context": "standard",
+      "visible_result": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.04792295815423131
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": "restore_checkpoint",
+      "version": 0,
+      "status": "completed",
+      "parent": {
+        "trajectory": "trajectory000/trajectory.json",
+        "task_id": "MBPP/606",
+        "version": 0,
+        "code_sha256": "84ea5a14abc3a5aa0eac4ca922b6937c9b19959b847218e26000ce46f41a10cd"
+      }
+    },
+    {
+      "action": "debug",
+      "parent_version": 0,
+      "parent_code_sha256": "84ea5a14abc3a5aa0eac4ca922b6937c9b19959b847218e26000ce46f41a10cd",
+      "seed": 1000739,
+      "repair_context": "standard",
+      "status": "completed",
+      "version": 1
+    },
+    {
+      "action": "test",
+      "version": 1,
+      "status": "completed",
+      "observation": {
+        "runner_protocol": 2,
+        "passed": true,
+        "feedback": "",
+        "candidate_error_type": null,
+        "status": "completed",
+        "seconds": 0.04792295815423131
+      }
+    }
+  ],
+  "parent_checkpoint": {
+    "trajectory": "trajectory000/trajectory.json",
+    "task_id": "MBPP/606",
+    "version": 0,
+    "code_sha256": "84ea5a14abc3a5aa0eac4ca922b6937c9b19959b847218e26000ce46f41a10cd"
+  },
+  "calibration_probe": true,
+  "final_version": 1,
+  "stop_reason": "visible_pass"
+}

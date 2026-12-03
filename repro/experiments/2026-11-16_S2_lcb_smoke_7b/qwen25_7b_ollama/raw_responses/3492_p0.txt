@@ -1,0 +1,25 @@
+```python
+class Solution:
+    def numberOfSubmatrices(self, grid: List[List[str]]) -> int:
+        from collections import defaultdict
+        from itertools import product
+        
+        rows, cols = len(grid), len(grid[0])
+        result = 0
+        
+        # Iterate over all possible submatrices
+        for r1, c1 in product(range(rows), range(cols)):
+            x_count = y_count = 0
+            valid = False
+            for r2, c2 in product(range(r1, rows), range(c1, cols)):
+                if grid[r2][c2] == 'X':
+                    x_count += 1
+                elif grid[r2][c2] == 'Y':
+                    y_count += 1
+                
+                if x_count == y_count > 0:
+                    valid = True
+                    result += 1
+        
+        return result
+```

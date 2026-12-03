@@ -1,0 +1,13 @@
+```python
+class Solution:
+    def doesAliceWin(self, s: str) -> bool:
+        vowels = set('aeiou')
+        odd_vowel_count = 0
+        
+        for char in s:
+            if char in vowels:
+                odd_vowel_count += 1
+        
+        # If the number of vowels is odd, Alice wins; otherwise, Bob wins.
+        return odd_vowel_count % 2 == 1
+```

@@ -1,0 +1,23 @@
+```python
+class Solution:
+    def minimumBeautifulSubstrings(self, s: str) -> int:
+        # Precompute powers of 5 up to the maximum possible value within the constraints
+        powers_of_5 = set()
+        power = 1
+        while power <= 2**15:  # 2^15 is greater than the maximum possible value for a binary string of length 15
+            powers_of_5.add(bin(power)[2:])  # Store the binary representation without '0b' prefix
+            power *= 5
+        
+        n = len(s)
+        dp = [float('inf')] * (n + 1)
+        dp[0] = 0  # Base case: 0 ways to partition an empty string
+        
+        for i in range(1, n + 1):
+            if s[i - 1] == '0':  # Skip strings starting with '0'
+                continue
+            for j in range(i, 0, -1):
+                if s[j - 1:i] in powers_of_5:
+                    dp[i] = min(dp[i], dp[j - 1] + 1)
+        
+        return dp[n] if dp[n] != float('inf') else -1
+```

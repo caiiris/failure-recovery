@@ -1,0 +1,16 @@
+```python
+class Solution:
+    def minimumSteps(self, s: str) -> int:
+        n = len(s)
+        black_count = s.count('1')
+        white_count = n - black_count
+        steps = 0
+        black_position = 0
+        
+        for i in range(n):
+            if s[i] == '1':
+                steps += i - black_position
+                black_position += 1
+        
+        return steps
+```

@@ -1,0 +1,20 @@
+```python
+from typing import List
+import collections
+
+class Solution:
+    def minOperations(self, nums: List[int]) -> int:
+        count = collections.Counter(nums)
+        operations = 0
+        
+        for freq in count.values():
+            if freq == 1:
+                return -1
+            # Use as many 3-element operations as possible
+            operations += freq // 3
+            # If there's a remainder, we need one more operation
+            if freq % 3 != 0:
+                operations += 1
+        
+        return operations
+```
