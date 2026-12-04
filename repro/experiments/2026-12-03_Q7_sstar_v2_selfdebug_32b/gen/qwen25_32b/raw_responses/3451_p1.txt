@@ -1,0 +1,17 @@
+```python
+class Solution:
+    def compressedString(self, word: str) -> str:
+        comp = []
+        i = 0
+        while i < len(word):
+            c = word[i]
+            count = 0
+            while i < len(word) and word[i] == c:
+                count += 1
+                i += 1
+            while count > 0:
+                chunk_size = min(count, 9)
+                comp.append(f"{chunk_size}{c}")
+                count -= chunk_size
+        return ''.join(comp)
+```

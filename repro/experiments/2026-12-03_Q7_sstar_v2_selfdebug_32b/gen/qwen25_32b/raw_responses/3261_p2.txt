@@ -1,0 +1,29 @@
+```python
+from typing import List
+
+class Solution:
+    def minOrAfterOperations(self, nums: List[int], k: int) -> int:
+        def canAchieve(target):
+            count = 0
+            current_and = (1 << 30) - 1
+            for num in nums:
+                current_and &= num
+                if current_and & target != current_and:
+                    count += 1
+                    current_and = (1 << 30) - 1
+                    current_and &= num
+                if count > k:
+                    return False
+            return True
+        
+        low, high = 0, (1 << 30) - 1
+        result = high
+        while low <= high:
+            mid = (low + high) // 2
+            if canAchieve(mid):
+                result = mid
+                high = mid - 1
+            else:
+                low = mid + 1
+        return result
+```

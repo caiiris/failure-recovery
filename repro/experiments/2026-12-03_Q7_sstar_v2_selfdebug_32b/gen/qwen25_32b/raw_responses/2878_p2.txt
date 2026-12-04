@@ -1,0 +1,25 @@
+```python
+from typing import List
+
+class Solution:
+    def checkArray(self, nums: List[int], k: int) -> bool:
+        n = len(nums)
+        prefix_sum = [0] * (n + 1)
+        
+        for i in range(n):
+            prefix_sum[i + 1] = prefix_sum[i]
+            if i >= k - 1:
+                prefix_sum[i + 1] -= prefix_sum[i + 1 - k]
+            
+            current_value = nums[i] + prefix_sum[i + 1]
+            if current_value < 0:
+                return False
+            
+            if current_value > 0:
+                if i + k > n:
+                    return False
+                prefix_sum[i + 1] += current_value
+                prefix_sum[i + k] -= current_value
+        
+        return True
+```

@@ -1,0 +1,15 @@
+```python
+class Solution:
+    def minimumSum(self, n: int, k: int) -> int:
+        avoid_set = set()
+        result = []
+        num = 1
+        
+        while len(result) < n:
+            if k - num not in avoid_set:
+                result.append(num)
+                avoid_set.add(k - num)
+            num += 1
+        
+        return sum(result)
+```

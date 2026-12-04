@@ -1,0 +1,22 @@
+```python
+from typing import List
+
+class Solution:
+    def sumOfPower(self, nums: List[int]) -> int:
+        MOD = 10**9 + 7
+        nums.sort()
+        n = len(nums)
+        total_power = 0
+        prefix_sum = 0
+        
+        for i in range(n):
+            # For each number nums[i], it can be the maximum in 2^i subsets
+            # The contribution of nums[i] as the maximum is nums[i]^2 * sum of all subsets where nums[i] is the max
+            # The sum of all such subsets is nums[i] * (sum of all subsets of the previous elements)
+            # prefix_sum keeps track of the sum of all valid subsets of previous elements
+            total_power = (total_power + pow(nums[i], 2, MOD) * nums[i] * (1 + prefix_sum)) % MOD
+            # Update prefix_sum to include all subsets ending with nums[i]
+            prefix_sum = (2 * prefix_sum + nums[i]) % MOD
+        
+        return total_power
+```

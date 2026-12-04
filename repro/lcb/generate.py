@@ -49,8 +49,19 @@ import requests
 
 from repro.lcb.grader import GRADER, check_tests
 from repro.paper_code.lcb_harness import (
-    MAX_PRIVATE_TESTS, build_prompt, critic_L0_syntax, decode_private_tests, extract_code, load_lcb,
+    CACHED_LCB, MAX_PRIVATE_TESTS, build_prompt, critic_L0_syntax, decode_private_tests, extract_code, load_lcb,
 )
+
+# cumulative releases the paper's loader has no option for (it knows v1 and all)
+LCB_RELEASE_FILES = {"v2": ["test.jsonl", "test2.jsonl"]}
+
+
+def load_lcb_release(difficulty: str, platform: str, lcb_version: str) -> list[dict]:
+    if lcb_version not in LCB_RELEASE_FILES:
+        return load_lcb(difficulty, platform, lcb_version)
+    ids = {json.loads(line)["question_id"] for f in LCB_RELEASE_FILES[lcb_version]
+           for line in open(CACHED_LCB.parent / f)}
+    return [p for p in load_lcb(difficulty, platform, "all") if p["question_id"] in ids]
 
 GENERATION_FIELDS = ("gen_seconds", "prompt_tokens", "completion_tokens", "finish_reason", "request_seed")
 
@@ -60,7 +71,7 @@ LCB_PRELUDE = "from string import *\nfrom re import *\nfrom datetime import *\nf
 
 def select_problems(difficulty: str, lcb_version: str, n_instances: int, seed: int,
                     released_after: str | None = None) -> list[dict]:
-    problems = load_lcb(difficulty, "leetcode", lcb_version)
+    problems = load_lcb_release(difficulty, "leetcode", lcb_version)
     if released_after:
         problems = [p for p in problems if p["contest_date"][:10] > released_after]
     random.seed(seed)
@@ -140,7 +151,7 @@ def main() -> None:
     p.add_argument("--n-instances", type=int, default=5)
     p.add_argument("--n-patches", type=int, default=3)
     p.add_argument("--difficulty", default="medium")
-    p.add_argument("--lcb-version", default="all")
+    p.add_argument("--lcb-version", default="all", choices=["v1", "v2", "all"])
     p.add_argument("--released-after", default=None, help="keep problems with contest date after YYYY-MM-DD")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--temperature", type=float, default=0.7)

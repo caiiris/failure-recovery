@@ -1,0 +1,10 @@
+```python
+class Solution:
+    def longestString(self, x: int, y: int, z: int) -> int:
+        # The maximum number of "AA" and "BB" pairs we can use without creating "AAA" or "BBB"
+        max_pairs = min(x, y)
+        # We can always use all "AB" strings
+        # The total length is 2 * (number of "AA" + number of "BB" + number of "AB")
+        # If x != y, we can use one more "AA" or "BB" at the end
+        return 2 * (max_pairs * 2 + z + (1 if x != y else 0))
+```

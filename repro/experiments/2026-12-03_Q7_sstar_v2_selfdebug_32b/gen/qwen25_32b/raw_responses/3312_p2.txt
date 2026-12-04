@@ -1,0 +1,14 @@
+```python
+class Solution:
+    def countKeyChanges(self, s: str) -> int:
+        # Convert the string to lowercase to ignore case differences
+        s = s.lower()
+        # Initialize the count of key changes
+        key_changes = 0
+        # Iterate through the string starting from the second character
+        for i in range(1, len(s)):
+            # If the current character is different from the previous one, increment the count
+            if s[i] != s[i - 1]:
+                key_changes += 1
+        return key_changes
+```

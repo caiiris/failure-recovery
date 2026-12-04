@@ -1,0 +1,41 @@
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def medianOfUniquenessArray(self, nums: List[int]) -> int:
+        n = len(nums)
+        total_subarrays = n * (n + 1) // 2
+        target_rank = (total_subarrays + 1) // 2
+        
+        def countLessOrEqual(k: int) -> int:
+            count = 0
+            freq = defaultdict(int)
+            left = 0
+            unique_count = 0
+            
+            for right in range(n):
+                if freq[nums[right]] == 0:
+                    unique_count += 1
+                freq[nums[right]] += 1
+                
+                while unique_count > k:
+                    freq[nums[left]] -= 1
+                    if freq[nums[left]] == 0:
+                        unique_count -= 1
+                    left += 1
+                
+                count += right - left + 1
+            
+            return count
+        
+        low, high = 1, n
+        while low < high:
+            mid = (low + high) // 2
+            if countLessOrEqual(mid) < target_rank:
+                low = mid + 1
+            else:
+                high = mid
+        
+        return low
+```

@@ -1,0 +1,32 @@
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def lexicographicallySmallestArray(self, nums: List[int], limit: int) -> List[int]:
+        # Sort the numbers along with their original indices
+        indexed_nums = sorted((num, idx) for idx, num in enumerate(nums))
+        
+        # Initialize variables to keep track of current group
+        current_group = []
+        current_min = float('inf')
+        result = [0] * len(nums)
+        
+        for num, idx in indexed_nums:
+            if not current_group or num - current_group[-1][0] <= limit:
+                # If the current number can be part of the current group, add it
+                current_group.append((num, idx))
+                current_min = min(current_min, num)
+            else:
+                # Otherwise, process the current group and start a new one
+                for _, original_idx in current_group:
+                    result[original_idx] = current_min
+                current_group = [(num, idx)]
+                current_min = num
+        
+        # Process the last group
+        for _, original_idx in current_group:
+            result[original_idx] = current_min
+        
+        return result
+```

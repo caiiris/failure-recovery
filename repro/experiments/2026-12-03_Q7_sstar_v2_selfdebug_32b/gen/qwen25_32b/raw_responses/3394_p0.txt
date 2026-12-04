@@ -1,0 +1,41 @@
+```python
+class Solution:
+    def minEnd(self, n: int, x: int) -> int:
+        # If x is 0, it's impossible to satisfy the condition since all numbers are positive
+        if x == 0:
+            return -1
+        
+        # Initialize the result with x
+        result = x
+        
+        # We need to ensure that the bitwise AND of all elements is x
+        # This means that all bits set in x must be set in all elements
+        # We also need to make sure that we can form a strictly increasing sequence
+        
+        # Calculate the number of bits in x
+        bits = x.bit_length()
+        
+        # We need to add at least n-1 to the last number to ensure the sequence is strictly increasing
+        # However, we also need to ensure that the bitwise AND condition is satisfied
+        # We do this by setting the necessary bits in the result
+        
+        # Start from the highest bit and go downwards
+        for i in range(bits):
+            if x & (1 << i):
+                continue
+            # If the bit is not set in x, we need to set it in the result
+            # We do this by adding 2^i to the result
+            # But we need to ensure that the result is still the smallest possible
+            # We can do this by checking if adding 2^i will still allow us to form a valid sequence
+            if (result + (1 << i)) // x >= n:
+                result += (1 << i)
+        
+        # Now we need to ensure that the sequence can be formed
+        # We do this by adding the minimum possible value to the result
+        # The minimum possible value is (n-1) because we need to form a strictly increasing sequence
+        result += n - 1
+        
+        return result
+```
+
+This solution ensures that the bitwise AND of all elements in the array is `x` and that the array is strictly increasing. The approach involves setting the necessary bits in the result to satisfy the bitwise AND condition and then ensuring that the sequence can be formed by adding the minimum possible value to the result.

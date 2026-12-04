@@ -1,0 +1,23 @@
+```python
+class Solution:
+    def minEnd(self, n: int, x: int) -> int:
+        # If x is 0, it's impossible to have a bitwise AND result of 0 with positive integers
+        if x == 0:
+            return 0
+        
+        # Start with the smallest number that has all bits set as in x
+        result = x
+        bit_position = 0
+        
+        # We need to ensure that we can form a sequence of n numbers
+        # where each number is greater than the previous one and the bitwise AND is x
+        while n > 1:
+            # Check if the current bit position is not set in x
+            if (x >> bit_position) & 1 == 0:
+                # Set this bit in result to try and form the sequence
+                result |= (1 << bit_position)
+                n -= 1
+            bit_position += 1
+        
+        return result
+```

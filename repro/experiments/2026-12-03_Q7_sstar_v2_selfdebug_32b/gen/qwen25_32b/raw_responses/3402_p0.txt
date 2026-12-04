@@ -1,0 +1,35 @@
+```python
+from typing import List
+
+class Solution:
+    def minCostToEqualizeArray(self, nums: List[int], cost1: int, cost2: int) -> int:
+        MOD = 10**9 + 7
+        
+        # Find the median of the array
+        nums.sort()
+        n = len(nums)
+        target = nums[n // 2]
+        
+        # Calculate the cost to make all elements equal to the median
+        total_cost = 0
+        pairs = 0
+        singles = 0
+        
+        for num in nums:
+            diff = target - num
+            pairs += diff // 2
+            singles += diff % 2
+        
+        # Use cost2 for pairs and cost1 for singles
+        total_cost = (pairs * cost2 + singles * cost1) % MOD
+        
+        # Check if we can reduce the cost by using cost2 more effectively
+        if cost2 < 2 * cost1:
+            # Try to use cost2 for one more pair if possible
+            if singles >= 2:
+                total_cost = min(total_cost, (pairs + 1) * cost2) % MOD
+            elif singles == 1 and pairs > 0:
+                total_cost = min(total_cost, (pairs - 1) * cost2 + cost1) % MOD
+        
+        return total_cost
+```

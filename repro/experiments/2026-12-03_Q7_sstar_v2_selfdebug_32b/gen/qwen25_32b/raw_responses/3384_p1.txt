@@ -1,0 +1,18 @@
+```python
+class Solution:
+    def minimumOperationsToMakeKPeriodic(self, word: str, k: int) -> int:
+        from collections import Counter
+        
+        # Split the word into chunks of length k
+        chunks = [word[i:i+k] for i in range(0, len(word), k)]
+        
+        # Count the frequency of each chunk
+        chunk_count = Counter(chunks)
+        
+        # Find the maximum frequency of any chunk
+        max_freq = max(chunk_count.values())
+        
+        # The minimum number of operations needed is the total number of chunks
+        # minus the number of chunks that are already the most frequent
+        return len(chunks) - max_freq
+```

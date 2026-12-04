@@ -1,0 +1,18 @@
+```python
+from typing import List
+
+class Solution:
+    def countCompleteSubarrays(self, nums: List[int]) -> int:
+        total_distinct = len(set(nums))
+        count = 0
+        n = len(nums)
+        
+        for start in range(n):
+            current_elements = set()
+            for end in range(start, n):
+                current_elements.add(nums[end])
+                if len(current_elements) == total_distinct:
+                    count += 1
+        
+        return count
+```

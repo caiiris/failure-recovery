@@ -1,0 +1,41 @@
+```python
+from typing import List
+
+class Solution:
+    def minimumDistance(self, points: List[List[int]]) -> int:
+        def manhattan_distance(p1, p2):
+            return abs(p1[0] - p2[0]) + abs(p1[1] - p2[1])
+        
+        # Transform coordinates to simplify calculations
+        x_plus_y = []
+        x_minus_y = []
+        
+        for x, y in points:
+            x_plus_y.append(x + y)
+            x_minus_y.append(x - y)
+        
+        # Find the maximum and minimum values for x+y and x-y
+        max_x_plus_y = max(x_plus_y)
+        min_x_plus_y = min(x_plus_y)
+        max_x_minus_y = max(x_minus_y)
+        min_x_minus_y = min(x_minus_y)
+        
+        # Calculate the initial maximum Manhattan distance
+        initial_max_dist = max(max_x_plus_y - min_x_plus_y, max_x_minus_y - min_x_minus_y)
+        
+        # Function to calculate max distance excluding a point
+        def max_dist_excluding(index):
+            x, y = points[index]
+            new_max_x_plus_y = max(x_plus_y[:index] + x_plus_y[index+1:])
+            new_min_x_plus_y = min(x_plus_y[:index] + x_plus_y[index+1:])
+            new_max_x_minus_y = max(x_minus_y[:index] + x_minus_y[index+1:])
+            new_min_x_minus_y = min(x_minus_y[:index] + x_minus_y[index+1:])
+            return max(new_max_x_plus_y - new_min_x_plus_y, new_max_x_minus_y - new_min_x_minus_y)
+        
+        # Find the minimum possible maximum distance after removing one point
+        min_max_dist = float('inf')
+        for i in range(len(points)):
+            min_max_dist = min(min_max_dist, max_dist_excluding(i))
+        
+        return min_max_dist
+```

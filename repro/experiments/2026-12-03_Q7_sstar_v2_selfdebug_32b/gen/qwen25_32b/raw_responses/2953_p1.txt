@@ -1,0 +1,17 @@
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def countPairs(self, coordinates: List[List[int]], k: int) -> int:
+        count = 0
+        coord_map = defaultdict(int)
+        
+        for x, y in coordinates:
+            for i in range(k + 1):
+                x1, y1 = x ^ i, y ^ (k - i)
+                count += coord_map[(x1, y1)]
+            coord_map[(x, y)] += 1
+        
+        return count
+```

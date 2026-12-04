@@ -1,0 +1,37 @@
+```python
+from typing import List
+from collections import Counter
+
+class Solution:
+    def minOperations(self, nums: List[int], target: int) -> int:
+        if sum(nums) < target:
+            return -1
+        
+        # Count the frequency of each power of 2 in nums
+        count = Counter(nums)
+        operations = 0
+        
+        # Iterate over each bit position from 0 to 30 (since 2^30 is the largest possible value in nums)
+        for i in range(31):
+            # Check if the i-th bit is set in the target
+            if target & (1 << i):
+                if count[1 << i] > 0:
+                    count[1 << i] -= 1
+                else:
+                    # Find the smallest j > i such that count[1 << j] > 0
+                    j = i
+                    while j < 31 and count[1 << j] == 0:
+                        j += 1
+                    if j == 31:
+                        return -1
+                    # Perform the necessary operations to get 1 << i
+                    operations += (j - i)
+                    count[1 << j] -= 1
+                    for k in range(i, j):
+                        count[1 << k] += 1
+            
+            # Combine pairs of 1 << i to form 1 << (i + 1)
+            count[1 << (i + 1)] += count[1 << i] // 2
+        
+        return operations
+```

@@ -17,7 +17,8 @@ GPU_UTIL=${GPU_UTIL:-0.90}
 DIFFICULTY=${DIFFICULTY:-medium}            # medium = the paper's LCB-medium (207); all = easy+medium+hard
 RELEASED_AFTER=${RELEASED_AFTER:-}          # e.g. 2024-11-12: only problems dated after Qwen2.5-Coder-32B's release
 POST_RELEASE=${POST_RELEASE:-2024-11-12}    # extra heuristics reports on this post-release subset
-SEL=(--difficulty "$DIFFICULTY")
+LCB_VERSION=${LCB_VERSION:-all}             # v2 = S*'s LiveCodeBench release (2023-05..2024-05)
+SEL=(--difficulty "$DIFFICULTY" --lcb-version "$LCB_VERSION")
 if [ -n "$RELEASED_AFTER" ]; then SEL+=(--released-after "$RELEASED_AFTER"); fi
 if [ -n "${WANDB_PROJECT:-}" ]; then
   export WANDB_RUN_ID=${WANDB_RUN_ID:-${KEY}-n${N}-$(date +%Y%m%d-%H%M%S)} WANDB_NAME=${WANDB_NAME:-$KEY-n$N}

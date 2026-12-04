@@ -1,0 +1,32 @@
+```python
+from typing import List
+
+class Solution:
+    def maximumSumSubsequence(self, nums: List[int], queries: List[List[int]]) -> int:
+        MOD = 10**9 + 7
+        
+        def max_sum_non_adjacent(arr):
+            if not arr:
+                return 0
+            if len(arr) == 1:
+                return max(0, arr[0])
+            
+            include = max(0, arr[0])
+            exclude = 0
+            
+            for i in range(1, len(arr)):
+                new_exclude = max(include, exclude)
+                include = exclude + max(0, arr[i])
+                exclude = new_exclude
+            
+            return max(include, exclude)
+        
+        total_sum = 0
+        
+        for pos, x in queries:
+            nums[pos] = x
+            current_max_sum = max_sum_non_adjacent(nums)
+            total_sum = (total_sum + current_max_sum) % MOD
+        
+        return total_sum
+```

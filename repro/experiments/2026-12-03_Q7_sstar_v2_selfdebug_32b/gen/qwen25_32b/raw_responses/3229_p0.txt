@@ -1,0 +1,45 @@
+```python
+from typing import List
+
+class Solution:
+    def minimumCost(self, nums: List[int]) -> int:
+        def is_palindrome(x: int) -> bool:
+            s = str(x)
+            return s == s[::-1]
+        
+        def find_closest_palindrome(x: int) -> List[int]:
+            # Generate candidates for closest palindromes
+            length = len(str(x))
+            candidates = set()
+            
+            # Boundary cases: 10...01, 9...9, 1...1
+            candidates.add(10**length + 1)
+            candidates.add(10**(length - 1) - 1)
+            if length > 1:
+                candidates.add(10**(length - 1) + 1)
+            
+            # Mirror the first half to generate palindromes around x
+            prefix = str(x)[:length // 2]
+            for i in range(-1, 2):  # Check x-1, x, x+1
+                p = int(prefix) + i
+                if length % 2 == 0:
+                    candidate = int(str(p) + str(p)[::-1])
+                else:
+                    candidate = int(str(p) + str(p)[-2::-1])
+                candidates.add(candidate)
+            
+            return sorted(candidates)
+        
+        median = sorted(nums)[len(nums) // 2]
+        closest_palindromes = find_closest_palindrome(median)
+        
+        def calculate_cost(y: int) -> int:
+            return sum(abs(num - y) for num in nums)
+        
+        min_cost = float('inf')
+        for palindrome in closest_palindromes:
+            if is_palindrome(palindrome):
+                min_cost = min(min_cost, calculate_cost(palindrome))
+        
+        return min_cost
+```

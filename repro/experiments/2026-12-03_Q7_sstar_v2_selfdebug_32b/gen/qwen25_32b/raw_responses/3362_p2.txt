@@ -1,0 +1,59 @@
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def medianOfUniquenessArray(self, nums: List[int]) -> int:
+        n = len(nums)
+        count = [0] * (n + 1)
+        
+        # Function to update the count array
+        def update(index, value):
+            while index <= n:
+                count[index] += value
+                index += index & -index
+        
+        # Function to get the prefix sum up to index
+        def prefix_sum(index):
+            result = 0
+            while index > 0:
+                result += count[index]
+                index -= index & -index
+            return result
+        
+        # Function to get the k-th smallest element
+        def kth_smallest(k):
+            low, high = 0, n
+            while low < high:
+                mid = (low + high) // 2
+                if prefix_sum(mid) < k:
+                    low = mid + 1
+                else:
+                    high = mid
+            return low
+        
+        # Calculate the number of distinct elements for each subarray
+        last_occurrence = defaultdict(int)
+        current_distinct = 0
+        
+        for end in range(n):
+            if last_occurrence[nums[end]] > 0:
+                update(current_distinct, -1)
+            current_distinct += 1
+            update(current_distinct, 1)
+            last_occurrence[nums[end]] = end + 1
+            
+            for start in range(last_occurrence[nums[end]] - 1, 0, -1):
+                update(current_distinct, -1)
+                current_distinct -= 1
+                if last_occurrence[nums[start - 1]] == start:
+                    break
+                update(current_distinct, 1)
+                last_occurrence[nums[start - 1]] = end + 1
+        
+        total_subarrays = n * (n + 1) // 2
+        if total_subarrays % 2 == 1:
+            return kth_smallest(total_subarrays // 2 + 1)
+        else:
+            return min(kth_smallest(total_subarrays // 2), kth_smallest(total_subarrays // 2 + 1))
+```

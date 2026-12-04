@@ -1,0 +1,27 @@
+```python
+from typing import List
+
+class Solution:
+    def minimumSum(self, nums: List[int]) -> int:
+        n = len(nums)
+        min_sum = float('inf')
+        found = False
+        
+        for j in range(1, n - 1):
+            min_i = float('inf')
+            min_k = float('inf')
+            
+            for i in range(j):
+                if nums[i] < nums[j]:
+                    min_i = min(min_i, nums[i])
+            
+            for k in range(j + 1, n):
+                if nums[k] < nums[j]:
+                    min_k = min(min_k, nums[k])
+            
+            if min_i != float('inf') and min_k != float('inf'):
+                found = True
+                min_sum = min(min_sum, min_i + nums[j] + min_k)
+        
+        return min_sum if found else -1
+```

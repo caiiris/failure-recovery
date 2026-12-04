@@ -1,0 +1,22 @@
+```python
+class Solution:
+    def count(self, num1: str, num2: str, min_sum: int, max_sum: int) -> int:
+        MOD = 10**9 + 7
+        
+        def count_with_limit(limit: str, min_sum: int, max_sum: int) -> int:
+            @lru_cache(None)
+            def dp(pos: int, tight: bool, current_sum: int) -> int:
+                if pos == len(limit):
+                    return min_sum <= current_sum <= max_sum
+                end_digit = int(limit[pos]) if tight else 9
+                total = 0
+                for d in range(end_digit + 1):
+                    new_tight = tight and d == end_digit
+                    total += dp(pos + 1, new_tight, current_sum + d)
+                return total % MOD
+            
+            return dp(0, True, 0)
+        
+        # Count numbers up to num2 and subtract those up to num1-1
+        return (count_with_limit(num2, min_sum, max_sum) - count_with_limit(str(int(num1) - 1), min_sum, max_sum) + MOD) % MOD
+```

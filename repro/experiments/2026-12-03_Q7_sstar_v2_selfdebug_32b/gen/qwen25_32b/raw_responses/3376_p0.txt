@@ -1,0 +1,38 @@
+```python
+from typing import List
+
+class Solution:
+    def stringIndices(self, wordsContainer: List[str], wordsQuery: List[str]) -> List[int]:
+        # Create a list of tuples (reversed_word, original_index, length) for sorting
+        sorted_words = [(word[::-1], i, len(word)) for i, word in enumerate(wordsContainer)]
+        # Sort by reversed word, then by length, then by original index
+        sorted_words.sort(key=lambda x: (x[0], x[2], x[1]))
+        
+        # Function to find the best match for a query
+        def find_best_match(query_reversed):
+            left, right = 0, len(sorted_words) - 1
+            best_match_index = None
+            while left <= right:
+                mid = (left + right) // 2
+                if sorted_words[mid][0].startswith(query_reversed):
+                    best_match_index = mid
+                    right = mid - 1
+                else:
+                    left = mid + 1
+            return best_match_index
+        
+        result = []
+        for query in wordsQuery:
+            query_reversed = query[::-1]
+            match_index = find_best_match(query_reversed)
+            if match_index is not None:
+                # Find the leftmost match
+                while match_index > 0 and sorted_words[match_index - 1][0].startswith(query_reversed):
+                    match_index -= 1
+                result.append(sorted_words[match_index][1])
+            else:
+                # If no match found, choose the smallest length and earliest index word
+                result.append(sorted_words[0][1])
+        
+        return result
+```

@@ -1,0 +1,28 @@
+```python
+from typing import List
+import heapq
+
+class Solution:
+    def unmarkedSumArray(self, nums: List[int], queries: List[List[int]]) -> List[int]:
+        total_sum = sum(nums)
+        min_heap = [(value, index) for index, value in enumerate(nums)]
+        heapq.heapify(min_heap)
+        marked = set()
+        result = []
+        
+        for index_i, k_i in queries:
+            if index_i not in marked:
+                marked.add(index_i)
+                total_sum -= nums[index_i]
+            
+            while k_i > 0 and min_heap:
+                value, index = heapq.heappop(min_heap)
+                if index not in marked:
+                    marked.add(index)
+                    total_sum -= nums[index]
+                    k_i -= 1
+            
+            result.append(total_sum)
+        
+        return result
+```

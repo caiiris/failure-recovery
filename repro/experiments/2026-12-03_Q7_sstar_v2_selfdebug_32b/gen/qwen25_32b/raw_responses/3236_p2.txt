@@ -1,0 +1,20 @@
+```python
+from typing import List
+
+class Solution:
+    def missingInteger(self, nums: List[int]) -> int:
+        # Find the longest sequential prefix
+        longest_sequential_sum = nums[0]
+        for i in range(1, len(nums)):
+            if nums[i] == nums[i - 1] + 1:
+                longest_sequential_sum += nums[i]
+            else:
+                break
+        
+        # Find the smallest missing integer greater than or equal to the sum
+        current = longest_sequential_sum
+        while True:
+            if current not in nums:
+                return current
+            current += 1
+```

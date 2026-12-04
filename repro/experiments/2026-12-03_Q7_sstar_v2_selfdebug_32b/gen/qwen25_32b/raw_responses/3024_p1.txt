@@ -1,0 +1,77 @@
+```python
+class Solution:
+    def numberOfWays(self, s: str, t: str, k: int) -> int:
+        MOD = 10**9 + 7
+        n = len(s)
+        
+        # Check if t is a rotation of s
+        if t not in (s + s):
+            return 0
+        
+        # Find all valid rotations that transform s to t
+        valid_rotations = [i for i in range(1, n) if s[i:] + s[:i] == t]
+        
+        # If no valid rotations, return 0
+        if not valid_rotations:
+            return 0
+        
+        m = len(valid_rotations)
+        
+        # If k is 0, check if s is already t
+        if k == 0:
+            return 1 if s == t else 0
+        
+        # Use matrix exponentiation to find the number of ways
+        # Transition matrix: A[i][j] = 1 if (valid_rotations[j] - valid_rotations[i]) % n is a valid rotation
+        A = [[0] * m for _ in range(m)]
+        
+        for i in range(m):
+            for j in range(m):
+                if (valid_rotations[j] - valid_rotations[i]) % n in valid_rotations:
+                    A[i][j] = 1
+        
+        # Function to multiply two matrices
+        def matrix_mult(X, Y):
+            result = [[0] * m for _ in range(m)]
+            for i in range(m):
+                for j in range(m):
+                    for l in range(m):
+                        result[i][j] = (result[i][j] + X[i][l] * Y[l][j]) % MOD
+            return result
+        
+        # Function to perform matrix exponentiation
+        def matrix_pow(matrix, power):
+            result = [[1 if i == j else 0 for j in range(m)] for i in range(m)]
+            base = matrix
+            while power:
+                if power % 2 == 1:
+                    result = matrix_mult(result, base)
+                base = matrix_mult(base, base)
+                power //= 2
+            return result
+        
+        # Calculate A^k
+        A_k = matrix_pow(A, k)
+        
+        # Sum up all possible ways to reach any valid rotation from any valid rotation
+        total_ways = sum(A_k[i][j] for i in range(m) for j in range(m)) % MOD
+        
+        # Find the starting index of t in s + s
+        start_index = (s + s).find(t)
+        
+        # Find the index of this starting index in valid_rotations
+        start_rotation_index = None
+        for i, r in enumerate(valid_rotations):
+            if (start_index % n) == r:
+                start_rotation_index = i
+                break
+        
+        # If start_rotation_index is None, it means there's no way to start from s and reach t in k operations
+        if start_rotation_index is None:
+            return 0
+        
+        # Sum up all ways to reach any valid rotation from the starting rotation
+        result = sum(A_k[start_rotation_index][j] for j in range(m)) % MOD
+        
+        return result
+```

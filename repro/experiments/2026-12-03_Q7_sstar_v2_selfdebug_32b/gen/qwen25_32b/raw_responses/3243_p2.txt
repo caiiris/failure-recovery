@@ -1,0 +1,46 @@
+```python
+class Solution:
+    def numberOfPowerfulInt(self, start: int, finish: int, limit: int, s: str) -> int:
+        def count_up_to(n: int, suffix: str, limit: int) -> int:
+            n_str = str(n)
+            suffix_len = len(suffix)
+            
+            if len(n_str) < suffix_len:
+                return 0
+            
+            # Check if the last part of n matches the suffix
+            if n_str[-suffix_len:] < suffix:
+                return 0
+            
+            # Calculate the number of valid prefixes
+            prefix_count = len(n_str) - suffix_len
+            if prefix_count == 0:
+                return 1
+            
+            # Calculate the number of valid numbers with the given prefix length
+            count = 0
+            if n_str[:prefix_count] == '0' * prefix_count:
+                count += 1
+            
+            if n_str[:prefix_count] > str(limit) * prefix_count:
+                count += (limit + 1) ** prefix_count
+            else:
+                count += self.count_up_to_helper(n_str[:prefix_count], limit)
+            
+            return count
+        
+        def count_up_to_helper(prefix: str, limit: int) -> int:
+            count = 1
+            for i, char in enumerate(prefix):
+                digit = int(char)
+                if digit > limit:
+                    count += limit * (limit + 1) ** (len(prefix) - i - 1)
+                    break
+                elif digit < limit:
+                    count += digit * (limit + 1) ** (len(prefix) - i - 1)
+                if i == len(prefix) - 1:
+                    count += 1
+            return count
+        
+        return count_up_to(finish, s, limit) - count_up_to(start - 1, s, limit)
+```

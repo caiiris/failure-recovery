@@ -1,0 +1,32 @@
+```python
+from typing import List
+
+class Solution:
+    def sumImbalanceNumbers(self, nums: List[int]) -> int:
+        def imbalance_number(arr):
+            sarr = sorted(arr)
+            count = 0
+            for i in range(len(sarr) - 1):
+                if sarr[i + 1] - sarr[i] > 1:
+                    count += 1
+            return count
+        
+        total_imbalance = 0
+        n = len(nums)
+        
+        for start in range(n):
+            unique_elements = set()
+            current_imbalance = 0
+            for end in range(start, n):
+                if nums[end] not in unique_elements:
+                    unique_elements.add(nums[end])
+                    sorted_unique = sorted(unique_elements)
+                    if len(sorted_unique) > 1:
+                        for i in range(len(sorted_unique) - 1):
+                            if sorted_unique[i + 1] - sorted_unique[i] > 1:
+                                current_imbalance += 1
+                                break
+                total_imbalance += current_imbalance
+        
+        return total_imbalance
+```

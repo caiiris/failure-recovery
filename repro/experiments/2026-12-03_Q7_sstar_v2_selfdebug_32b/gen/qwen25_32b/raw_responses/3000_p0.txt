@@ -1,0 +1,22 @@
+```python
+from sortedcontainers import SortedSet
+from typing import List
+
+class Solution:
+    def minAbsoluteDifference(self, nums: List[int], x: int) -> int:
+        n = len(nums)
+        min_diff = float('inf')
+        sorted_set = SortedSet()
+        
+        for i in range(x, n):
+            sorted_set.add(nums[i - x])
+            # Find the smallest number >= nums[i]
+            idx = sorted_set.bisect_left(nums[i])
+            if idx < len(sorted_set):
+                min_diff = min(min_diff, sorted_set[idx] - nums[i])
+            # Find the largest number < nums[i]
+            if idx > 0:
+                min_diff = min(min_diff, nums[i] - sorted_set[idx - 1])
+        
+        return min_diff
+```

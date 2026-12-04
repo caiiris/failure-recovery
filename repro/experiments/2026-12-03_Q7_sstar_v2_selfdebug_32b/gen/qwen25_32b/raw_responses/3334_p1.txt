@@ -1,0 +1,17 @@
+```python
+from typing import List
+
+class Solution:
+    def minimumBoxes(self, apple: List[int], capacity: List[int]) -> int:
+        total_apples = sum(apple)
+        capacity.sort(reverse=True)
+        
+        used_boxes = 0
+        for box_capacity in capacity:
+            if total_apples <= 0:
+                break
+            total_apples -= box_capacity
+            used_boxes += 1
+        
+        return used_boxes
+```

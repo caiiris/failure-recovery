@@ -1,0 +1,184 @@
+diff --git a/repro/adapters/run.py b/repro/adapters/run.py
+index 2e29b5e..27156f3 100644
+--- a/repro/adapters/run.py
++++ b/repro/adapters/run.py
+@@ -8,6 +8,8 @@ Datasets (`prepare --dataset`; later steps detect the dataset from the task file
+   mbpp      Tara's frozen sanitized-MBPP subset, 20 train / 20 eval (her scripts/prepare_mbpp.py;
+             downloads the pinned upstream file)
+   fixtures  Tara's 5 smoke tasks (data/fixtures), 2 train / 3 eval
++  humanevalplus, mbppplus  EvalPlus: original tests visible, EvalPlus suite hidden, split 75/25
++            (repro/adapters/evalplus_tasks.py; old public benchmarks, likely contaminated)
+   HumanEval needs researcher-written visible tests; prepare it with her
+             scripts/prepare_humaneval.py and pass that directory as --tasks-dir.
+ 
+@@ -52,6 +54,7 @@ from pathlib import Path
+ 
+ from repro.adapters import SRC
+ from repro.adapters.agent import LCBAgent, LocalQwenAgent
++from repro.adapters.evalplus_tasks import DATASETS as EVALPLUS, write_task_files as write_evalplus
+ from repro.adapters.lcb_tasks import (
+     HIDDEN_FILE, MANIFEST_FILE, PUBLIC_FILE, SELECTIONS, LCBTests, ref_line, sha256_file, write_task_files,
+ )
+@@ -162,6 +165,8 @@ def cmd_prepare(args):
+                         "--output-dir", str(args.out)], check=True)
+     elif args.dataset == "fixtures":
+         shutil.copytree(SRC.parent / "data/fixtures", args.out)
++    elif args.dataset in EVALPLUS:
++        write_evalplus(args.out, args.dataset)
+     manifest = json.loads((args.out / MANIFEST_FILE).read_text())
+     print(f"{len(manifest['train_task_ids'])} train / {len(manifest['eval_task_ids'])} eval tasks -> {args.out}")
+ 
+@@ -381,7 +386,7 @@ def main():
+         runner_args(s)
+ 
+     s = sub.add_parser("prepare")
+-    s.add_argument("--dataset", choices=["lcb", "lcb_post", "mbpp", "fixtures"], default="lcb_post")
++    s.add_argument("--dataset", choices=["lcb", "lcb_post", "mbpp", "fixtures", *EVALPLUS], default="lcb_post")
+     s.add_argument("--out", type=Path, required=True)
+     s.set_defaults(func=cmd_prepare)
+ 
+diff --git a/repro/ask/hint_pilot.py b/repro/ask/hint_pilot.py
+index f37ace5..35a0326 100644
+--- a/repro/ask/hint_pilot.py
++++ b/repro/ask/hint_pilot.py
+@@ -161,8 +161,8 @@ The user answered:
+ # ---------------------------------------------------------------- pool
+ 
+ def load_problems(released_after: str | None = QWEN25_CODER_32B_RELEASE,
+-                  released_until: str | None = None) -> tuple[dict, LCBTests]:
+-    problems = select_problems("medium", released_after)
++                  released_until: str | None = None, difficulty: str = "medium") -> tuple[dict, LCBTests]:
++    problems = select_problems(difficulty, released_after)
+     if released_until:
+         problems = [p for p in problems if p["contest_date"][:10] <= released_until]
+     return {str(p["question_id"]): p for p in problems}, LCBTests(problems)
+@@ -180,8 +180,8 @@ def pick_hint_test(hidden: list[dict], hidden_ok: list[bool]) -> int | None:
+ 
+ 
+ def build_pool(gen_dir: Path, released_after: str | None = QWEN25_CODER_32B_RELEASE,
+-               workers: int = 6, released_until: str | None = None) -> list[dict]:
+-    by_id, tests = load_problems(released_after, released_until)
++               workers: int = 6, released_until: str | None = None, difficulty: str = "medium") -> list[dict]:
++    by_id, tests = load_problems(released_after, released_until, difficulty)
+     records = [json.loads(l) for l in (gen_dir / "critic_results.jsonl").read_text().splitlines() if l.strip()]
+     if any(r.get("grader") != GRADER for r in records):
+         raise SystemExit(f"{gen_dir}: records not graded with {GRADER}; regrade first (AGENTS.md)")
+@@ -412,7 +412,7 @@ def run(args) -> None:
+         chosen = sorted(by_problem)
+         rng.shuffle(chosen)
+         pool = [by_problem[q][0] for q in chosen[:args.limit]]  # one attempt per problem
+-    by_id, tests = load_problems(None)
++    by_id, tests = load_problems(None, difficulty="all")
+     agent = LCBAgent(args.base_url, args.model, args.api_key, temperature=args.temperature,
+                      max_tokens=args.max_tokens, timeout=args.timeout)
+     user = LCBAgent(args.user_base_url or args.base_url, args.user_model or args.model, args.api_key,
+@@ -531,6 +531,7 @@ def main() -> None:
+     s.add_argument("--out", type=Path, required=True)
+     s.add_argument("--released-after", default=QWEN25_CODER_32B_RELEASE, help="'' for no lower bound")
+     s.add_argument("--released-until", default=None, help="keep problems dated on or before this date")
++    s.add_argument("--difficulty", default="medium", choices=["easy", "medium", "hard", "all"])
+     s.add_argument("--workers", type=int, default=6)
+     s = sub.add_parser("run")
+     s.add_argument("--pool", type=Path, required=True)
+@@ -556,7 +557,7 @@ def main() -> None:
+     s.add_argument("--out", type=Path, required=True)
+     args = p.parse_args()
+     if args.cmd == "pool":
+-        rows = build_pool(args.gen_dir, args.released_after or None, args.workers, args.released_until)
++        rows = build_pool(args.gen_dir, args.released_after or None, args.workers, args.released_until, args.difficulty)
+         args.out.parent.mkdir(parents=True, exist_ok=True)
+         args.out.write_text("".join(json.dumps(r) + "\n" for r in rows))
+         print(f"{len(rows)} attempts from {len({r['instance_id'] for r in rows})} problems -> {args.out}")
+diff --git a/repro/lcb/generate.py b/repro/lcb/generate.py
+index 2ee4d46..e2dcb89 100644
+--- a/repro/lcb/generate.py
++++ b/repro/lcb/generate.py
+@@ -49,9 +49,20 @@ import requests
+ 
+ from repro.lcb.grader import GRADER, check_tests
+ from repro.paper_code.lcb_harness import (
+-    MAX_PRIVATE_TESTS, build_prompt, critic_L0_syntax, decode_private_tests, extract_code, load_lcb,
++    CACHED_LCB, MAX_PRIVATE_TESTS, build_prompt, critic_L0_syntax, decode_private_tests, extract_code, load_lcb,
+ )
+ 
++# cumulative releases the paper's loader has no option for (it knows v1 and all)
++LCB_RELEASE_FILES = {"v2": ["test.jsonl", "test2.jsonl"]}
++
++
++def load_lcb_release(difficulty: str, platform: str, lcb_version: str) -> list[dict]:
++    if lcb_version not in LCB_RELEASE_FILES:
++        return load_lcb(difficulty, platform, lcb_version)
++    ids = {json.loads(line)["question_id"] for f in LCB_RELEASE_FILES[lcb_version]
++           for line in open(CACHED_LCB.parent / f)}
++    return [p for p in load_lcb(difficulty, platform, "all") if p["question_id"] in ids]
++
+ GENERATION_FIELDS = ("gen_seconds", "prompt_tokens", "completion_tokens", "finish_reason", "request_seed")
+ 
+ # `import_string` from LiveCodeBench lcb_runner/evaluation/testing_util.py @ 28fef95.
+@@ -60,7 +71,7 @@ LCB_PRELUDE = "from string import *\nfrom re import *\nfrom datetime import *\nf
+ 
+ def select_problems(difficulty: str, lcb_version: str, n_instances: int, seed: int,
+                     released_after: str | None = None) -> list[dict]:
+-    problems = load_lcb(difficulty, "leetcode", lcb_version)
++    problems = load_lcb_release(difficulty, "leetcode", lcb_version)
+     if released_after:
+         problems = [p for p in problems if p["contest_date"][:10] > released_after]
+     random.seed(seed)
+@@ -140,7 +151,7 @@ def main() -> None:
+     p.add_argument("--n-instances", type=int, default=5)
+     p.add_argument("--n-patches", type=int, default=3)
+     p.add_argument("--difficulty", default="medium")
+-    p.add_argument("--lcb-version", default="all")
++    p.add_argument("--lcb-version", default="all", choices=["v1", "v2", "all"])
+     p.add_argument("--released-after", default=None, help="keep problems with contest date after YYYY-MM-DD")
+     p.add_argument("--seed", type=int, default=42)
+     p.add_argument("--temperature", type=float, default=0.7)
+diff --git a/repro/modal/lcb_baseline.py b/repro/modal/lcb_baseline.py
+index 6d2a31a..2de297f 100644
+--- a/repro/modal/lcb_baseline.py
++++ b/repro/modal/lcb_baseline.py
+@@ -8,6 +8,8 @@ If a Modal secret named `wandb` (WANDB_API_KEY) exists, the run logs to wandb pr
+   modal run --detach repro/modal/lcb_baseline.py::run      # 1x A100-80GB, 207 problems
+   modal run --detach repro/modal/lcb_baseline.py::run --n 103 --difficulty all \
+       --released-after 2024-11-12 --out /results/lcb_post_32b_modal   # post-release LeetCode set
++  modal run --detach repro/modal/lcb_baseline.py::run --n 235 --difficulty all \
++      --lcb-version v2 --out /results/lcb_v2_32b_modal   # S*'s LCB v2, LeetCode only
+   modal volume get fr-results lcb_medium_32b_modal repro/experiments/YYYY-MM-DD_<name>/   # see repro/AGENTS.md
+ """
+ import os
+@@ -61,10 +63,10 @@ def download():
+               volumes={"/hf": hf_vol, "/results": res_vol},
+               secrets=wandb_secrets())
+ def run(n: int = 207, key: str = "qwen25_32b", out: str = "/results/lcb_medium_32b_modal",
+-        difficulty: str = "medium", released_after: str = ""):
++        difficulty: str = "medium", released_after: str = "", lcb_version: str = "all"):
+     env = {**os.environ, "MODEL": MODEL, "KEY": key, "N": str(n), "TP": "1", "OUT": out,
+            "PORT": "8000", "HF_HUB_OFFLINE": "1", "WORKERS": "16", "GPU_UTIL": "0.95",
+-           "DIFFICULTY": difficulty, "RELEASED_AFTER": released_after}
++           "DIFFICULTY": difficulty, "RELEASED_AFTER": released_after, "LCB_VERSION": lcb_version}
+     if os.environ.get("WANDB_API_KEY"):
+         env.update(WANDB_PROJECT="failure-recovery", WANDB_NAME=f"{key}-n{n}-modal-a100")
+     else:
+diff --git a/repro/run/lcb_pipeline.sh b/repro/run/lcb_pipeline.sh
+index 0a6a0f8..1ac391a 100644
+--- a/repro/run/lcb_pipeline.sh
++++ b/repro/run/lcb_pipeline.sh
+@@ -17,7 +17,8 @@ GPU_UTIL=${GPU_UTIL:-0.90}
+ DIFFICULTY=${DIFFICULTY:-medium}            # medium = the paper's LCB-medium (207); all = easy+medium+hard
+ RELEASED_AFTER=${RELEASED_AFTER:-}          # e.g. 2024-11-12: only problems dated after Qwen2.5-Coder-32B's release
+ POST_RELEASE=${POST_RELEASE:-2024-11-12}    # extra heuristics reports on this post-release subset
+-SEL=(--difficulty "$DIFFICULTY")
++LCB_VERSION=${LCB_VERSION:-all}             # v2 = S*'s LiveCodeBench release (2023-05..2024-05)
++SEL=(--difficulty "$DIFFICULTY" --lcb-version "$LCB_VERSION")
+ if [ -n "$RELEASED_AFTER" ]; then SEL+=(--released-after "$RELEASED_AFTER"); fi
+ if [ -n "${WANDB_PROJECT:-}" ]; then
+   export WANDB_RUN_ID=${WANDB_RUN_ID:-${KEY}-n${N}-$(date +%Y%m%d-%H%M%S)} WANDB_NAME=${WANDB_NAME:-$KEY-n$N}
+
+# untracked files:
+repro/adapters/evalplus_tasks.py
+repro/ask/compare_pools.py
+repro/experiments/2026-12-03_Q6_repair_seen_32b/code.diff
+repro/experiments/2026-12-03_Q6_repair_seen_32b/config.json
+repro/experiments/2026-12-03_Q6_repair_seen_32b/eval/pool.jsonl
+repro/experiments/2026-12-03_Q6_repair_seen_32b/results.md
+repro/tests/test_evalplus_tasks.py

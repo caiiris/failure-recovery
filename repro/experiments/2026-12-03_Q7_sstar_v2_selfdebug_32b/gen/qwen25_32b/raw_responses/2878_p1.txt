@@ -1,0 +1,29 @@
+```python
+from typing import List
+
+class Solution:
+    def checkArray(self, nums: List[int], k: int) -> bool:
+        n = len(nums)
+        if k == 1:
+            return True
+        
+        # Create a difference array to keep track of the operations
+        diff = [0] * (n + 1)
+        
+        current_sum = 0
+        for i in range(n):
+            current_sum += diff[i]
+            nums[i] += current_sum
+            
+            if nums[i] < 0:
+                return False
+            
+            if nums[i] > 0:
+                if i + k > n:
+                    return False
+                diff[i + 1] += nums[i]
+                diff[i + k] -= nums[i]
+                current_sum += nums[i]
+        
+        return True
+```

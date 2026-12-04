@@ -1,0 +1,11 @@
+```python
+class Solution:
+    def canBeEqual(self, s1: str, s2: str) -> bool:
+        # Check if characters at even indices and odd indices can be matched
+        even_indices_s1 = sorted(s1[0::2])
+        even_indices_s2 = sorted(s2[0::2])
+        odd_indices_s1 = sorted(s1[1::2])
+        odd_indices_s2 = sorted(s2[1::2])
+        
+        return even_indices_s1 == even_indices_s2 and odd_indices_s1 == odd_indices_s2
+```

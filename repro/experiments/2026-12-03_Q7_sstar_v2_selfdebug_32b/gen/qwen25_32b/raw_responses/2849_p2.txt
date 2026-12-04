@@ -1,0 +1,35 @@
+```python
+from typing import List
+
+class Solution:
+    def sumImbalanceNumbers(self, nums: List[int]) -> int:
+        def calculate_imbalance(subarr):
+            sorted_subarr = sorted(subarr)
+            imbalance = 0
+            for i in range(len(sorted_subarr) - 1):
+                if sorted_subarr[i + 1] - sorted_subarr[i] > 1:
+                    imbalance += 1
+            return imbalance
+        
+        total_imbalance = 0
+        n = len(nums)
+        
+        for start in range(n):
+            unique_elements = set()
+            current_imbalance = 0
+            for end in range(start, n):
+                if nums[end] not in unique_elements:
+                    unique_elements.add(nums[end])
+                    sorted_unique = sorted(unique_elements)
+                    new_imbalance = 0
+                    for i in range(len(sorted_unique) - 1):
+                        if sorted_unique[i + 1] - sorted_unique[i] > 1:
+                            new_imbalance += 1
+                    if end > start:
+                        new_imbalance -= (nums[end] in unique_elements and 
+                                         ((nums[end] + 1 in unique_elements) or (nums[end] - 1 in unique_elements)))
+                    current_imbalance = new_imbalance
+                total_imbalance += current_imbalance
+        
+        return total_imbalance
+```

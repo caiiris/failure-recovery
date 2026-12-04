@@ -1,0 +1,29 @@
+```python
+class Solution:
+    def numberOfBeautifulIntegers(self, low: int, high: int, k: int) -> int:
+        def count_beautiful_integers(n: int, k: int) -> int:
+            from functools import cache
+            
+            @cache
+            def dp(pos: int, tight: bool, balance: int, mod: int, leading_zeroes: bool) -> int:
+                if pos == len(digits):
+                    return balance == 0 and mod == 0 and not leading_zeroes
+                
+                limit = 9 if not tight else digits[pos]
+                total = 0
+                
+                for d in range(limit + 1):
+                    new_tight = tight and d == limit
+                    new_balance = balance + (1 if d % 2 == 0 else -1)
+                    new_mod = (mod * 10 + d) % k
+                    new_leading_zeroes = leading_zeroes and d == 0
+                    
+                    total += dp(pos + 1, new_tight, new_balance, new_mod, new_leading_zeroes)
+                
+                return total
+            
+            digits = list(map(int, str(n)))
+            return dp(0, True, 0, 0, True)
+        
+        return count_beautiful_integers(high, k) - count_beautiful_integers(low - 1, k)
+```

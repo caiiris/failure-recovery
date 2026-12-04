@@ -1,0 +1,13 @@
+```python
+class Solution:
+    def maximumOddBinaryNumber(self, s: str) -> str:
+        # Count the number of '1's in the string
+        count_ones = s.count('1')
+        
+        # If there is only one '1', it must be at the end
+        if count_ones == 1:
+            return '0' * (len(s) - 1) + '1'
+        
+        # Otherwise, place all but one '1' at the beginning, followed by all '0's, and end with one '1'
+        return '1' * (count_ones - 1) + '0' * (len(s) - count_ones) + '1'
+```

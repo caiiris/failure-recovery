@@ -1,0 +1,21 @@
+```python
+class Solution:
+    def minimumSubstringsInPartition(self, s: str) -> int:
+        from collections import Counter
+        
+        def is_balanced(count, length):
+            freq = list(count.values())
+            return all(f == 0 or f == freq[0] for f in freq)
+        
+        n = len(s)
+        count = Counter()
+        partitions = 0
+        
+        for char in s:
+            count[char] += 1
+            if is_balanced(count, len(count)):
+                partitions += 1
+                count.clear()
+        
+        return partitions
+```

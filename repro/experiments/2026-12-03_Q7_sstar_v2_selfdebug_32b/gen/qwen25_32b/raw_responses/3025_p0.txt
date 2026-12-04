@@ -1,0 +1,30 @@
+```python
+from typing import List
+from collections import Counter
+
+class Solution:
+    def minOperations(self, nums: List[int], target: int) -> int:
+        if sum(nums) < target:
+            return -1
+        
+        count = Counter(nums)
+        operations = 0
+        power = 0
+        
+        while target > 0:
+            if (target & 1) == 1:
+                if count[power] > 0:
+                    count[power] -= 1
+                else:
+                    while power < 31 and count[power] == 0:
+                        power += 1
+                        operations += 1
+                    count[power] -= 1
+                    continue
+            
+            count[power + 1] += count[power] // 2
+            power += 1
+            target >>= 1
+        
+        return operations
+```

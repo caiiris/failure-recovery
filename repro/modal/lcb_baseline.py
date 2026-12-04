@@ -8,6 +8,8 @@ If a Modal secret named `wandb` (WANDB_API_KEY) exists, the run logs to wandb pr
   modal run --detach repro/modal/lcb_baseline.py::run      # 1x A100-80GB, 207 problems
   modal run --detach repro/modal/lcb_baseline.py::run --n 103 --difficulty all \
       --released-after 2024-11-12 --out /results/lcb_post_32b_modal   # post-release LeetCode set
+  modal run --detach repro/modal/lcb_baseline.py::run --n 235 --difficulty all \
+      --lcb-version v2 --out /results/lcb_v2_32b_modal   # S*'s LCB v2, LeetCode only
   modal volume get fr-results lcb_medium_32b_modal repro/experiments/YYYY-MM-DD_<name>/   # see repro/AGENTS.md
 """
 import os
@@ -61,10 +63,10 @@ def download():
               volumes={"/hf": hf_vol, "/results": res_vol},
               secrets=wandb_secrets())
 def run(n: int = 207, key: str = "qwen25_32b", out: str = "/results/lcb_medium_32b_modal",
-        difficulty: str = "medium", released_after: str = ""):
+        difficulty: str = "medium", released_after: str = "", lcb_version: str = "all"):
     env = {**os.environ, "MODEL": MODEL, "KEY": key, "N": str(n), "TP": "1", "OUT": out,
            "PORT": "8000", "HF_HUB_OFFLINE": "1", "WORKERS": "16", "GPU_UTIL": "0.95",
-           "DIFFICULTY": difficulty, "RELEASED_AFTER": released_after}
+           "DIFFICULTY": difficulty, "RELEASED_AFTER": released_after, "LCB_VERSION": lcb_version}
     if os.environ.get("WANDB_API_KEY"):
         env.update(WANDB_PROJECT="failure-recovery", WANDB_NAME=f"{key}-n{n}-modal-a100")
     else:

@@ -1,0 +1,34 @@
+```python
+from typing import List
+
+class Solution:
+    def stringIndices(self, wordsContainer: List[str], wordsQuery: List[str]) -> List[int]:
+        # Create a dictionary to store the best match for each suffix length
+        suffix_map = {}
+        
+        # Initialize the best candidate with the first word in wordsContainer
+        best_candidate = (len(wordsContainer[0]), 0)
+        
+        # Populate the suffix map with the best candidate for each suffix
+        for index, word in enumerate(wordsContainer):
+            current_candidate = (len(word), index)
+            if current_candidate < best_candidate:
+                best_candidate = current_candidate
+            
+            for i in range(len(word)):
+                suffix = word[i:]
+                if suffix not in suffix_map or current_candidate < suffix_map[suffix]:
+                    suffix_map[suffix] = current_candidate
+        
+        # Process each query to find the best matching suffix
+        result = []
+        for query in wordsQuery:
+            current_best = best_candidate
+            for i in range(len(query)):
+                suffix = query[i:]
+                if suffix in suffix_map:
+                    current_best = min(current_best, suffix_map[suffix])
+            result.append(current_best[1])
+        
+        return result
+```

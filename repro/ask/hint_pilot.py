@@ -161,8 +161,8 @@ The user answered:
 # ---------------------------------------------------------------- pool
 
 def load_problems(released_after: str | None = QWEN25_CODER_32B_RELEASE,
-                  released_until: str | None = None) -> tuple[dict, LCBTests]:
-    problems = select_problems("medium", released_after)
+                  released_until: str | None = None, difficulty: str = "medium") -> tuple[dict, LCBTests]:
+    problems = select_problems(difficulty, released_after)
     if released_until:
         problems = [p for p in problems if p["contest_date"][:10] <= released_until]
     return {str(p["question_id"]): p for p in problems}, LCBTests(problems)
@@ -180,8 +180,8 @@ def pick_hint_test(hidden: list[dict], hidden_ok: list[bool]) -> int | None:
 
 
 def build_pool(gen_dir: Path, released_after: str | None = QWEN25_CODER_32B_RELEASE,
-               workers: int = 6, released_until: str | None = None) -> list[dict]:
-    by_id, tests = load_problems(released_after, released_until)
+               workers: int = 6, released_until: str | None = None, difficulty: str = "medium") -> list[dict]:
+    by_id, tests = load_problems(released_after, released_until, difficulty)
     records = [json.loads(l) for l in (gen_dir / "critic_results.jsonl").read_text().splitlines() if l.strip()]
     if any(r.get("grader") != GRADER for r in records):
         raise SystemExit(f"{gen_dir}: records not graded with {GRADER}; regrade first (AGENTS.md)")
@@ -412,7 +412,7 @@ def run(args) -> None:
         chosen = sorted(by_problem)
         rng.shuffle(chosen)
         pool = [by_problem[q][0] for q in chosen[:args.limit]]  # one attempt per problem
-    by_id, tests = load_problems(None)
+    by_id, tests = load_problems(None, difficulty="all")
     agent = LCBAgent(args.base_url, args.model, args.api_key, temperature=args.temperature,
                      max_tokens=args.max_tokens, timeout=args.timeout)
     user = LCBAgent(args.user_base_url or args.base_url, args.user_model or args.model, args.api_key,
@@ -531,6 +531,7 @@ def main() -> None:
     s.add_argument("--out", type=Path, required=True)
     s.add_argument("--released-after", default=QWEN25_CODER_32B_RELEASE, help="'' for no lower bound")
     s.add_argument("--released-until", default=None, help="keep problems dated on or before this date")
+    s.add_argument("--difficulty", default="medium", choices=["easy", "medium", "hard", "all"])
     s.add_argument("--workers", type=int, default=6)
     s = sub.add_parser("run")
     s.add_argument("--pool", type=Path, required=True)
@@ -556,7 +557,7 @@ def main() -> None:
     s.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
     if args.cmd == "pool":
-        rows = build_pool(args.gen_dir, args.released_after or None, args.workers, args.released_until)
+        rows = build_pool(args.gen_dir, args.released_after or None, args.workers, args.released_until, args.difficulty)
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text("".join(json.dumps(r) + "\n" for r in rows))
         print(f"{len(rows)} attempts from {len({r['instance_id'] for r in rows})} problems -> {args.out}")

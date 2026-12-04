@@ -1,0 +1,16 @@
+```python
+from typing import List
+
+class Solution:
+    def canSplitArray(self, nums: List[int], m: int) -> bool:
+        # If the array length is 1 or 2, we can always split it into n arrays
+        if len(nums) <= 2:
+            return True
+        
+        # Check if there exists any pair of consecutive elements whose sum is >= m
+        for i in range(len(nums) - 1):
+            if nums[i] + nums[i + 1] >= m:
+                return True
+        
+        return False
+```

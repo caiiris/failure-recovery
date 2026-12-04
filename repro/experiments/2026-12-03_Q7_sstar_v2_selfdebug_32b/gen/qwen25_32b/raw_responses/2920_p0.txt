@@ -1,0 +1,35 @@
+```python
+from typing import List
+
+class Solution:
+    def minimumSeconds(self, nums: List[int]) -> int:
+        from collections import defaultdict
+        
+        # Dictionary to store the indices of each unique number
+        index_map = defaultdict(list)
+        n = len(nums)
+        
+        # Populate the dictionary with indices
+        for i, num in enumerate(nums):
+            index_map[num].append(i)
+        
+        # Initialize the result with a large number
+        result = float('inf')
+        
+        # Iterate over each unique number and its indices
+        for indices in index_map.values():
+            max_distance = 0
+            m = len(indices)
+            
+            # Calculate the maximum distance between consecutive indices
+            for i in range(m):
+                next_index = indices[(i + 1) % m]
+                distance = (next_index - indices[i] + n) % n
+                max_distance = max(max_distance, distance)
+            
+            # The time to equalize for this number is half the max distance
+            time_to_equalize = (max_distance + 1) // 2
+            result = min(result, time_to_equalize)
+        
+        return result
+```

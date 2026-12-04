@@ -1,0 +1,43 @@
+```python
+from typing import List
+import heapq
+
+class Solution:
+    def minimumCost(self, source: str, target: str, original: List[str], changed: List[str], cost: List[int]) -> int:
+        # Create a graph representation
+        graph = {chr(i): {} for i in range(ord('a'), ord('z') + 1)}
+        for src, dst, cst in zip(original, changed, cost):
+            if dst not in graph[src] or cst < graph[src][dst]:
+                graph[src][dst] = cst
+        
+        # Function to compute the shortest path from a given source using Dijkstra's algorithm
+        def dijkstra(start):
+            dist = {chr(i): float('inf') for i in range(ord('a'), ord('z') + 1)}
+            dist[start] = 0
+            pq = [(0, start)]
+            while pq:
+                current_dist, u = heapq.heappop(pq)
+                if current_dist > dist[u]:
+                    continue
+                for v in graph[u]:
+                    distance = current_dist + graph[u][v]
+                    if distance < dist[v]:
+                        dist[v] = distance
+                        heapq.heappush(pq, (distance, v))
+            return dist
+        
+        # Precompute shortest paths between all pairs of characters
+        shortest_paths = {}
+        for char in graph:
+            shortest_paths[char] = dijkstra(char)
+        
+        # Calculate the total cost to convert source to target
+        total_cost = 0
+        for s, t in zip(source, target):
+            if s != t:
+                if shortest_paths[s][t] == float('inf'):
+                    return -1
+                total_cost += shortest_paths[s][t]
+        
+        return total_cost
+```

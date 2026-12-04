@@ -1,0 +1,31 @@
+```python
+from typing import List
+
+class Solution:
+    def colorTheArray(self, n: int, queries: List[List[int]]) -> List[int]:
+        nums = [0] * n
+        adjacent_count = 0
+        result = []
+
+        for index, color in queries:
+            if nums[index] != 0:
+                # Check left neighbor
+                if index > 0 and nums[index] == nums[index - 1]:
+                    adjacent_count -= 1
+                # Check right neighbor
+                if index < n - 1 and nums[index] == nums[index + 1]:
+                    adjacent_count -= 1
+
+            nums[index] = color
+
+            # Check left neighbor again
+            if index > 0 and nums[index] == nums[index - 1]:
+                adjacent_count += 1
+            # Check right neighbor again
+            if index < n - 1 and nums[index] == nums[index + 1]:
+                adjacent_count += 1
+
+            result.append(adjacent_count)
+
+        return result
+```

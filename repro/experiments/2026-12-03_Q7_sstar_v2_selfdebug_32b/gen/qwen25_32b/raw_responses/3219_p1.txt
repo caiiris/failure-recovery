@@ -1,0 +1,32 @@
+```python
+from typing import List
+from collections import deque
+
+class Solution:
+    def lexicographicallySmallestArray(self, nums: List[int], limit: int) -> List[int]:
+        n = len(nums)
+        indexed_nums = sorted((num, idx) for idx, num in enumerate(nums))
+        result = [0] * n
+        i = 0
+        
+        while i < n:
+            start_num, start_idx = indexed_nums[i]
+            group_indices = deque([start_idx])
+            group_values = [start_num]
+            
+            j = i + 1
+            while j < n and indexed_nums[j][0] - start_num <= limit:
+                group_indices.append(indexed_nums[j][1])
+                group_values.append(indexed_nums[j][0])
+                j += 1
+            
+            group_indices = deque(sorted(group_indices))
+            group_values.sort()
+            
+            while group_indices:
+                result[group_indices.popleft()] = group_values.pop(0)
+            
+            i = j
+        
+        return result
+```

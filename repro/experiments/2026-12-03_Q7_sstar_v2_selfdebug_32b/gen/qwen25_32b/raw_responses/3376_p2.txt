@@ -1,0 +1,37 @@
+```python
+from typing import List
+
+class Solution:
+    def stringIndices(self, wordsContainer: List[str], wordsQuery: List[str]) -> List[int]:
+        # Create a list of tuples (reversed_word, original_index, length)
+        reversed_words = [(word[::-1], i, len(word)) for i, word in enumerate(wordsContainer)]
+        
+        # Sort by reversed_word, then by length, then by original_index
+        reversed_words.sort(key=lambda x: (x[0], x[2], x[1]))
+        
+        # Function to find the longest common suffix
+        def find_longest_common_suffix(query):
+            reversed_query = query[::-1]
+            left, right = 0, len(reversed_words) - 1
+            best_match = (-1, float('inf'), float('inf'))  # (index, length, original_index)
+            
+            while left <= right:
+                mid = (left + right) // 2
+                word, original_index, length = reversed_words[mid]
+                
+                if word.startswith(reversed_query):
+                    # This is a valid match, check if it's the best one
+                    if length < best_match[1] or (length == best_match[1] and original_index < best_match[2]):
+                        best_match = (mid, length, original_index)
+                    # Try to find a longer match in the right half
+                    left = mid + 1
+                else:
+                    # Try to find a match in the left half
+                    right = mid - 1
+            
+            return reversed_words[best_match[0]][1] if best_match[0] != -1 else min(reversed_words, key=lambda x: (x[2], x[1]))[1]
+        
+        # Process each query
+        result = [find_longest_common_suffix(query) for query in wordsQuery]
+        return result
+```

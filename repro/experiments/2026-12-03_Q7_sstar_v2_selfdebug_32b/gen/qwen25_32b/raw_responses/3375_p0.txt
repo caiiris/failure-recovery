@@ -1,0 +1,24 @@
+```python
+from typing import List
+import heapq
+
+class Solution:
+    def findKthSmallest(self, coins: List[int], k: int) -> int:
+        min_heap = []
+        seen = set()
+        
+        for coin in coins:
+            heapq.heappush(min_heap, coin)
+            seen.add(coin)
+        
+        current = 0
+        for _ in range(k):
+            current = heapq.heappop(min_heap)
+            for coin in coins:
+                new_amount = current + coin
+                if new_amount not in seen:
+                    seen.add(new_amount)
+                    heapq.heappush(min_heap, new_amount)
+        
+        return current
+```

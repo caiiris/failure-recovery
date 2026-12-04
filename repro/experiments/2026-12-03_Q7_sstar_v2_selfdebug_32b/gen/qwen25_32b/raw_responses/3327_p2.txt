@@ -1,0 +1,70 @@
+```python
+from typing import List
+
+class Solution:
+    def minimumMoves(self, nums: List[int], k: int, maxChanges: int) -> int:
+        # Find all the indices of the ones in the array
+        one_indices = [i for i, num in enumerate(nums) if num == 1]
+        
+        # If there are enough ones already, no changes are needed
+        if len(one_indices) >= k:
+            return self.min_cost_to_pick_k_ones(one_indices, k)
+        
+        # Otherwise, we need to use maxChanges to create more ones
+        # Calculate the minimum moves required
+        min_moves = float('inf')
+        
+        # Try all possible positions for aliceIndex
+        for aliceIndex in range(len(nums)):
+            # Create a copy of one_indices
+            current_ones = one_indices[:]
+            current_moves = 0
+            
+            # Use maxChanges to create new ones if necessary
+            changes_used = 0
+            while len(current_ones) < k and changes_used < maxChanges:
+                # Find the closest position to aliceIndex to place a new one
+                left = bisect.bisect_left(current_ones, aliceIndex)
+                right = left
+                
+                if left > 0 and (left == len(current_ones) or aliceIndex - current_ones[left - 1] <= current_ones[right] - aliceIndex):
+                    insert_index = left - 1
+                else:
+                    insert_index = right
+                
+                # Insert the new one at the closest position
+                current_ones.insert(insert_index + 1, aliceIndex)
+                current_moves += 1
+                changes_used += 1
+                aliceIndex += 1  # Move aliceIndex to the right to try placing the next one optimally
+            
+            # Calculate the cost to pick k ones from the current configuration
+            if len(current_ones) >= k:
+                min_moves = min(min_moves, current_moves + self.min_cost_to_pick_k_ones(current_ones, k))
+        
+        return min_moves
+    
+    def min_cost_to_pick_k_ones(self, one_indices: List[int], k: int) -> int:
+        # Use a sliding window to find the minimum cost to pick k ones
+        min_cost = float('inf')
+        n = len(one_indices)
+        
+        # Calculate prefix sums for the gaps between ones
+        prefix_sum = [0] * (n + 1)
+        for i in range(n):
+            prefix_sum[i + 1] = prefix_sum[i] + (one_indices[i] - one_indices[i // 2] if i % 2 == 1 else 0)
+        
+        for i in range(n - k + 1):
+            median_index = i + k // 2
+            median = one_indices[median_index]
+            
+            # Calculate the cost to move all ones to the median
+            cost = (median_index - i) * median - (prefix_sum[median_index] - prefix_sum[i])
+            cost += prefix_sum[i + k] - prefix_sum[median_index + 1] - (n - (median_index + k)) * median
+            
+            min_cost = min(min_cost, cost)
+        
+        return min_cost
+```
+
+This solution involves finding the optimal way to pick `k` ones from the array `nums` using the minimum number of moves, considering both the existing ones and the ones that can be created using `maxChanges`. The `min_cost_to_pick_k_ones` function helps in calculating the minimum cost to pick `k` ones from a list of indices using a sliding window approach.

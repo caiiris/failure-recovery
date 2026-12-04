@@ -1,0 +1,28 @@
+```python
+class Solution:
+    def count(self, num1: str, num2: str, min_sum: int, max_sum: int) -> int:
+        MOD = 10**9 + 7
+        
+        def count_with_limit(limit: str, min_sum: int, max_sum: int) -> int:
+            @lru_cache(None)
+            def dp(pos: int, tight: bool, current_sum: int) -> int:
+                if pos == len(limit):
+                    return min_sum <= current_sum <= max_sum
+                result = 0
+                upper_bound = int(limit[pos]) if tight else 9
+                for digit in range(upper_bound + 1):
+                    new_tight = tight and digit == upper_bound
+                    new_sum = current_sum + digit
+                    if new_sum > max_sum:
+                        break
+                    result = (result + dp(pos + 1, new_tight, new_sum)) % MOD
+                return result
+            
+            return dp(0, True, 0)
+        
+        # Count numbers up to num2 and subtract those up to num1-1
+        count_up_to_num2 = count_with_limit(num2, min_sum, max_sum)
+        count_up_to_num1_minus_1 = count_with_limit(str(int(num1) - 1), min_sum, max_sum)
+        
+        return (count_up_to_num2 - count_up_to_num1_minus_1) % MOD
+```

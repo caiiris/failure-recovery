@@ -1,0 +1,24 @@
+```python
+from typing import List
+
+class Solution:
+    def canSortArray(self, nums: List[int]) -> bool:
+        def count_set_bits(x):
+            return bin(x).count('1')
+        
+        n = len(nums)
+        for i in range(n):
+            for j in range(i + 1, n):
+                if nums[i] > nums[j]:
+                    # Check if we can swap nums[i] and nums[j]
+                    k = i
+                    while k < j:
+                        if count_set_bits(nums[k]) != count_set_bits(nums[k + 1]):
+                            break
+                        k += 1
+                    else:
+                        # We can swap nums[i] and nums[j]
+                        nums[i], nums[j] = nums[j], nums[i]
+        
+        return nums == sorted(nums)
+```

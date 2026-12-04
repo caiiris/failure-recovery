@@ -1,0 +1,26 @@
+```python
+class Solution:
+    def minOperations(self, s1: str, s2: str, x: int) -> int:
+        n = len(s1)
+        # Create a list of indices where s1 and s2 differ
+        diff_indices = [i for i in range(n) if s1[i] != s2[i]]
+        
+        # If the number of differing positions is odd, it's impossible to make them equal
+        if len(diff_indices) % 2 != 0:
+            return -1
+        
+        # Initialize dp array
+        dp = [float('inf')] * (len(diff_indices) + 1)
+        dp[0] = 0
+        
+        # Iterate over pairs of differing positions
+        for i in range(0, len(diff_indices), 2):
+            for j in range(i + 2, len(diff_indices) + 1, 2):
+                # Cost using the second operation (adjacent flips)
+                cost_adjacent = dp[j - 2] + diff_indices[j - 1] - diff_indices[j - 2]
+                # Cost using the first operation (arbitrary flips)
+                cost_arbitrary = dp[j - 2] + x
+                dp[j] = min(dp[j], cost_adjacent, cost_arbitrary)
+        
+        return dp[len(diff_indices)]
+```

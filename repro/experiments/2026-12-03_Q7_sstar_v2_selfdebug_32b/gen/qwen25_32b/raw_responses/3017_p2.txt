@@ -1,0 +1,25 @@
+```python
+class Solution:
+    def numberOfBeautifulIntegers(self, low: int, high: int, k: int) -> int:
+        def count_beautiful_integers(n: int, k: int) -> int:
+            def dfs(pos: int, tight: bool, non_zero_start: bool, balance: int, mod: int) -> int:
+                if pos == len(digits):
+                    return int(non_zero_start and balance == 0 and mod == 0)
+                
+                limit = digits[pos] if tight else '9'
+                total = 0
+                
+                for d in range(0, int(limit) + 1):
+                    if not non_zero_start and d == 0:
+                        total += dfs(pos + 1, False, False, balance, mod)
+                    else:
+                        new_balance = balance + (1 if d % 2 == 1 else -1)
+                        total += dfs(pos + 1, tight and d == int(limit), True, new_balance, (mod * 10 + d) % k)
+                
+                return total
+            
+            digits = str(n)
+            return dfs(0, True, False, 0, 0)
+        
+        return count_beautiful_integers(high, k) - count_beautiful_integers(low - 1, k)
+```

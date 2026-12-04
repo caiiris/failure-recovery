@@ -1,0 +1,31 @@
+```python
+from typing import List
+
+class Solution:
+    def incremovableSubarrayCount(self, nums: List[int]) -> int:
+        n = len(nums)
+        total_subarrays = n * (n + 1) // 2
+        
+        # Check for the longest increasing prefix
+        left = 0
+        while left < n - 1 and nums[left] < nums[left + 1]:
+            left += 1
+        
+        # If the entire array is strictly increasing
+        if left == n - 1:
+            return total_subarrays
+        
+        # Check for the longest increasing suffix
+        right = n - 1
+        while right > 0 and nums[right - 1] < nums[right]:
+            right -= 1
+        
+        # Count valid subarrays
+        count = right  # All subarrays ending at or after right are valid
+        for i in range(left + 1):
+            while right < n and nums[i] >= nums[right]:
+                right += 1
+            count += n - right
+        
+        return count
+```

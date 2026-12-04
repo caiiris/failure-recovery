@@ -1,0 +1,20 @@
+```python
+from typing import List
+
+class Solution:
+    def maximumEnergy(self, energy: List[int], k: int) -> int:
+        n = len(energy)
+        dp = [float('-inf')] * n
+        
+        for start in range(n):
+            current_energy = 0
+            i = start
+            while i < n:
+                current_energy += energy[i]
+                dp[i] = max(dp[i], current_energy)
+                if i + k < n:
+                    dp[i + k] = max(dp[i + k], dp[i])
+                i += k
+        
+        return max(dp)
+```

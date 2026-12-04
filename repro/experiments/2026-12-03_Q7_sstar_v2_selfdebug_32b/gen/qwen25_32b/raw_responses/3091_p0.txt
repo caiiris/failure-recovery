@@ -1,0 +1,36 @@
+```python
+from typing import List
+from collections import Counter
+
+class Solution:
+    def countSubMultisets(self, nums: List[int], l: int, r: int) -> int:
+        MOD = 10**9 + 7
+        
+        # Count the frequency of each number in nums
+        count = Counter(nums)
+        unique_nums = sorted(count.keys())
+        
+        # Initialize dp array where dp[j] is the number of ways to make sum j
+        dp = [0] * (r + 1)
+        dp[0] = 1  # There's one way to make sum 0: using the empty set
+        
+        for num in unique_nums:
+            if num == 0:
+                # Special case: if num is 0, we can take 0 to count[0] zeros
+                # This adds count[0] + 1 ways to all sums (including 0)
+                for j in range(r + 1):
+                    dp[j] = (dp[j] * (count[num] + 1)) % MOD
+            else:
+                # Use a temporary array to store the new dp values
+                new_dp = dp[:]
+                for j in range(num, r + 1):
+                    # We can add num, 2*num, ..., up to max_occurrences * num to j - num
+                    max_occurrences = min(count[num], j // num)
+                    for k in range(1, max_occurrences + 1):
+                        new_dp[j] = (new_dp[j] + dp[j - k * num]) % MOD
+                dp = new_dp
+        
+        # Sum up the ways to make sums in the range [l, r]
+        result = sum(dp[l:r+1]) % MOD
+        return result
+```

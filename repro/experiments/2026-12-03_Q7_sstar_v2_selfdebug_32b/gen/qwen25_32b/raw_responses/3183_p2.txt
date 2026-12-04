@@ -1,0 +1,15 @@
+```python
+from typing import List
+
+class Solution:
+    def findKOr(self, nums: List[int], k: int) -> int:
+        result = 0
+        for i in range(32):  # Since nums[i] < 2^31, we only need to check up to 31st bit
+            count = 0
+            for num in nums:
+                if (num >> i) & 1:
+                    count += 1
+            if count >= k:
+                result |= (1 << i)
+        return result
+```

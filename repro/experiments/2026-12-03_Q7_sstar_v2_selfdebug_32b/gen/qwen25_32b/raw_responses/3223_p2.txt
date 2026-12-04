@@ -1,0 +1,28 @@
+```python
+class Solution:
+    def countCompleteSubstrings(self, word: str, k: int) -> int:
+        def is_valid(s, k):
+            from collections import Counter
+            count = Counter(s)
+            return all(v == k for v in count.values())
+        
+        def count_for_length(n, k):
+            count = 0
+            for i in range(len(word) - n + 1):
+                substring = word[i:i+n]
+                valid = True
+                for j in range(1, len(substring)):
+                    if abs(ord(substring[j]) - ord(substring[j-1])) > 2:
+                        valid = False
+                        break
+                if valid and is_valid(substring, k):
+                    count += 1
+            return count
+        
+        total_count = 0
+        for unique_chars in range(1, 27):
+            n = unique_chars * k
+            total_count += count_for_length(n, k)
+        
+        return total_count
+```

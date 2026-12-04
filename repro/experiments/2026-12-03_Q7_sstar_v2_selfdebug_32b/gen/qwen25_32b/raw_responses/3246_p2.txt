@@ -1,0 +1,10 @@
+```python
+from typing import List
+
+class Solution:
+    def hasTrailingZeros(self, nums: List[int]) -> bool:
+        # Count how many numbers have at least one trailing zero in their binary representation
+        count_even = sum(1 for num in nums if num % 2 == 0)
+        # If there are at least two such numbers, their bitwise OR will also have a trailing zero
+        return count_even >= 2
+```

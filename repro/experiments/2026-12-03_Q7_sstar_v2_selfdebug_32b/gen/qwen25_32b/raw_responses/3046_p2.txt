@@ -1,0 +1,33 @@
+```python
+class Solution:
+    def minimumOperations(self, num: str) -> int:
+        n = len(num)
+        # Check for the last two digits that make the number divisible by 25
+        def find_last_two(target):
+            first, second = -1, -1
+            for i in range(n - 1, -1, -1):
+                if second == -1 and num[i] == target[-1]:
+                    second = i
+                elif first == -1 and num[i] == target[-2]:
+                    first = i
+                if first != -1 and second != -1:
+                    return first, second
+            return first, second
+        
+        # Possible endings for numbers divisible by 25
+        endings = ["00", "25", "50", "75"]
+        min_operations = n
+        
+        for ending in endings:
+            first, second = find_last_two(ending)
+            if first != -1 and second != -1:
+                # Calculate the number of deletions needed
+                operations = n - (second + 1)
+                min_operations = min(min_operations, operations)
+        
+        # If there's at least one '0', we can make the number "0"
+        if '0' in num:
+            min_operations = min(min_operations, n - 1)
+        
+        return min_operations
+```

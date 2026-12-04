@@ -1,0 +1,29 @@
+```python
+class Solution:
+    def minimumDeletions(self, word: str, k: int) -> int:
+        from collections import Counter
+        
+        # Count the frequency of each character in the word
+        freq = Counter(word)
+        # Extract the frequencies into a sorted list
+        freq_values = sorted(freq.values())
+        
+        n = len(freq_values)
+        min_deletions = float('inf')
+        
+        # Try making each frequency the target frequency
+        for i in range(n):
+            target = freq_values[i]
+            deletions = 0
+            for j in range(n):
+                if j < i:
+                    # If the frequency is less than the target, we need to delete to match the target
+                    deletions += freq_values[j]
+                else:
+                    # If the frequency is more than the target + k, we need to delete to match target + k
+                    if freq_values[j] > target + k:
+                        deletions += freq_values[j] - (target + k)
+            min_deletions = min(min_deletions, deletions)
+        
+        return min_deletions
+```

@@ -1,0 +1,40 @@
+```python
+from typing import List
+
+class Solution:
+    def minCostToEqualizeArray(self, nums: List[int], cost1: int, cost2: int) -> int:
+        MOD = 10**9 + 7
+        n = len(nums)
+        if n == 1:
+            return 0
+        
+        # Sort the numbers to consider the smallest and largest elements first
+        nums.sort()
+        
+        # Calculate the total cost to make all elements equal to the median
+        # If the number of elements is odd, we can choose the middle element
+        # If even, we need to consider both middle elements
+        median1 = nums[n // 2]
+        median2 = nums[(n - 1) // 2]
+        
+        def calculate_cost(target):
+            total_cost = 0
+            count1 = 0
+            count2 = 0
+            
+            for num in nums:
+                diff = target - num
+                count1 += diff
+                count2 += diff // 2
+            
+            # We can use cost2 operations to cover pairs of increments
+            # Any remaining single increment will use cost1
+            total_cost = (count2 * cost2) + ((count1 - 2 * count2) * cost1)
+            return total_cost % MOD
+        
+        # Calculate the cost for both medians and take the minimum
+        cost_median1 = calculate_cost(median1)
+        cost_median2 = calculate_cost(median2)
+        
+        return min(cost_median1, cost_median2)
+```

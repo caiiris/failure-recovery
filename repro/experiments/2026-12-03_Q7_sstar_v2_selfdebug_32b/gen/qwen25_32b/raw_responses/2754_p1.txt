@@ -1,0 +1,28 @@
+```python
+from typing import List
+
+class Solution:
+    def maxStrength(self, nums: List[int]) -> int:
+        if not nums:
+            return 0
+        
+        positive_nums = [num for num in nums if num > 0]
+        negative_nums = [num for num in nums if num < 0]
+        
+        # Sort negative numbers to potentially remove the smallest (least negative)
+        negative_nums.sort()
+        
+        # If there's an odd number of negative numbers, remove the smallest one
+        if len(negative_nums) % 2 != 0:
+            negative_nums.pop(0)
+        
+        # If there are no positive or negative numbers left, return the largest number
+        if not positive_nums and not negative_nums:
+            return max(nums)
+        
+        max_strength = 1
+        for num in positive_nums + negative_nums:
+            max_strength *= num
+        
+        return max_strength
+```

@@ -1,0 +1,58 @@
+```python
+from typing import List
+
+class Solution:
+    def canMakePalindromeQueries(self, s: str, queries: List[List[int]]) -> List[bool]:
+        n = len(s)
+        half_n = n // 2
+        
+        # Function to check if a substring can be rearranged to form a palindrome
+        def can_form_palindrome(counts):
+            odd_count = sum(1 for count in counts if count % 2 != 0)
+            return odd_count <= 1
+        
+        # Prefix sum array to store character counts
+        prefix_counts = [[0] * 26 for _ in range(half_n + 1)]
+        
+        for i in range(half_n):
+            for j in range(26):
+                prefix_counts[i + 1][j] = prefix_counts[i][j]
+            prefix_counts[i + 1][ord(s[i]) - ord('a')] += 1
+        
+        def get_range_counts(l, r):
+            counts = [0] * 26
+            for i in range(26):
+                counts[i] = prefix_counts[r + 1][i] - prefix_counts[l][i]
+            return counts
+        
+        def is_palindrome_possible(a, b, c, d):
+            # Check if the ranges cover the entire half
+            if (a == 0 and b >= half_n - 1) and (c == half_n and d == n - 1):
+                return True
+            
+            # Check if the ranges are disjoint and cover the entire half
+            if b < c - 1:
+                left_counts = get_range_counts(a, b)
+                right_counts = get_range_counts(c, d)
+                middle_counts = [prefix_counts[half_n][i] - prefix_counts[b + 1][i] - (prefix_counts[d + 1][i] - prefix_counts[c][i]) for i in range(26)]
+                
+                # Check if we can rearrange the left and right parts to form a palindrome
+                combined_counts = [left_counts[i] + right_counts[i] for i in range(26)]
+                if not can_form_palindrome(combined_counts):
+                    return False
+                
+                # Check if the middle part is already a palindrome
+                for i in range(26):
+                    if middle_counts[i] % 2 != 0:
+                        return False
+                
+                return True
+            
+            return False
+        
+        result = []
+        for a, b, c, d in queries:
+            result.append(is_palindrome_possible(a, b, c, d))
+        
+        return result
+```

@@ -1,0 +1,22 @@
+```python
+from typing import List
+
+class Solution:
+    def findMissingAndRepeatedValues(self, grid: List[List[int]]) -> List[int]:
+        n = len(grid)
+        num_set = set()
+        repeated = -1
+        total_sum = n * n * (n * n + 1) // 2
+        
+        current_sum = 0
+        for row in grid:
+            for num in row:
+                if num in num_set:
+                    repeated = num
+                else:
+                    num_set.add(num)
+                    current_sum += num
+        
+        missing = total_sum - current_sum
+        return [repeated, missing]
+```

@@ -1,0 +1,21 @@
+```python
+class Solution:
+    def getSmallestString(self, s: str, k: int) -> str:
+        result = []
+        for char in s:
+            if k == 0:
+                result.append(char)
+                continue
+            # Calculate the minimum distance to 'a'
+            dist_to_a = min(ord(char) - ord('a'), ord('z') - ord(char) + 1)
+            if dist_to_a <= k:
+                result.append('a')
+                k -= dist_to_a
+            else:
+                new_char = chr(ord(char) - k)
+                if new_char < 'a':
+                    new_char = chr(ord('z') - (k - (ord(char) - ord('a')) - 1))
+                result.append(new_char)
+                k = 0
+        return ''.join(result)
+```

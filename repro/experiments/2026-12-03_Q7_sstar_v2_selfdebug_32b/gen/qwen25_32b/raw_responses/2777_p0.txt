@@ -1,0 +1,17 @@
+```python
+from typing import List
+
+class Solution:
+    def distinctDifferenceArray(self, nums: List[int]) -> List[int]:
+        n = len(nums)
+        diff = []
+        prefix_set = set()
+        suffix_set = set(nums)
+        
+        for i in range(n):
+            prefix_set.add(nums[i])
+            suffix_set.discard(nums[i])
+            diff.append(len(prefix_set) - len(suffix_set))
+        
+        return diff
+```

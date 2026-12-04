@@ -1,0 +1,33 @@
+```python
+class Solution:
+    def numberOfPowerfulInt(self, start: int, finish: int, limit: int, s: str) -> int:
+        def count_up_to(n: int) -> int:
+            n_str = str(n)
+            s_len = len(s)
+            if len(n_str) < s_len:
+                return 0
+            
+            # If the last part of n does not end with s, adjust n_str
+            if n_str[-s_len:] >= s:
+                prefix = n_str[:-s_len]
+            else:
+                prefix = str(int(n_str[:-s_len]) - 1)
+            
+            count = 0
+            for i in range(len(prefix)):
+                digit = int(prefix[i])
+                if i == 0 and prefix[0] == '0':
+                    start_digit = 1
+                else:
+                    start_digit = 0
+                for d in range(start_digit, min(digit, limit) + 1):
+                    count += (limit + 1) ** (len(prefix) - i - 1)
+                if digit > limit:
+                    break
+            else:
+                count += 1  # Include the number itself if all digits are within limit
+            
+            return count
+        
+        return count_up_to(finish) - count_up_to(start - 1)
+```

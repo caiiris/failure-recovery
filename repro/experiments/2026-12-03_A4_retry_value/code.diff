@@ -1,0 +1,962 @@
+diff --git a/repro/EXPERIMENT_LOG.md b/repro/EXPERIMENT_LOG.md
+index ce3bccc..175d72d 100644
+--- a/repro/EXPERIMENT_LOG.md
++++ b/repro/EXPERIMENT_LOG.md
+@@ -418,7 +418,17 @@ Scope: tables and figures that combine runs from several threads (e.g. the joint
+ of Papamarkou heuristics, Bayesian controllers and Tara's controllers on the same 26
+ held-out problems). Run IDs `A<n>`; each `config.json` lists its input run IDs.
+ 
+-(No entries yet.)
++**2026-12-03 21:05: When is another attempt worth it? (analysis of Q2, Q5, Q6, F1; no new runs)**
++- Question: after Qwen2.5-Coder-32B's first answer fails the public tests, does trying again pay off under the controller's own costs? Break-even: a repair (debug cost 0.9) is worth it if it raises the chance of success by more than 0.9 / 20 = 4.5 points, since the reward is +10 if correct and -10 if not (`src/real_policies.py` `Priors`, `src/recovery.py`). Asking (cost 1.3) needs a gain of more than 6.5 points over a plain repair. These are simulator defaults in arbitrary units; the conclusions below move with them.
++- Post-release LCB medium (39 problems, Q2/Q5), success among attempts still failing, 95% CIs over problems:
++  - first repair: 4.3% [0.9, 8.8] (`multi_none`), 5.8% [1.4, 11.6] (`multi_reason_history`); straddles the 4.5% break-even.
++  - second repair: 1.0% [0.0, 3.2] (`multi_none`), 3.6% [1.0, 7.0] (`multi_reason_history`); both CIs sit below 4.5% or barely reach it.
++  - third repair: 0.5% [0.0, 1.7] and 0.0%.
++  - a fresh attempt instead of a repair: 2.9% (thread 7, 21:02 correction); hints and clarifying questions: at most about +2 points over a plain repair, below the 6.5 needed (Q2, Q4).
++- Pre-release LCB medium (68 problems, Q6, `multi_none`): first repair 15.8% [9.2, 24.3], second 4.9% [2.3, 8.2], third 1.2% [0.0, 2.7]. Here the first repair clearly pays, the second is about break-even, the third does not.
++- Mechanism, partly: many later repairs return the same code (Q5 `multi_none` 118/563, Q6 259/801), and on both pools a repair does about as well as a fresh attempt (Q6 entry, 20:50), so extra attempts mostly re-draw from the same distribution rather than fix the bug.
++- Interpretation: on problems this model mostly cannot solve, further attempts after the first failure have little value under these costs: at most one repair is near break-even, and further repairs, fresh attempts and asking are below it. This is a statement about the problem pool relative to the model, not a general claim that retrying does not work: on older problems, where more of the failures are within reach, the first repair pays. Stopping is the right default when the problem looks out of reach, and how well the controller can tell the two cases apart decides how much it gains.
++- Limits: one model, 39 and 68 problems, code-only and reason-then-code repair prompts at temperature 0.7, a simulated user for hints, success graded on hidden tests minus the hint test. Round 2 and 3 rates are conditional on rounds 1-2 failing, approximated over all attempts not yet successful. Next: sweep `repair_success` in the simulator (e.g. 0.03, 0.05, 0.15, 0.40) and report where the best policy changes.
+ 
+ ---
+ 
+@@ -494,3 +504,26 @@ fitting hint dynamics, and later the C_human sweeps. Code in `repro/ask/`, run I
+ - Conditions, 2 samples each, Qwen2.5-Coder-32B only, same prompts, seeds and grading as Q2/Q5: `none` (one code-only repair) and `multi_none` (up to 3 memoryless code-only repairs). `multi_reason_history` left out to keep cost near $3; the run is resumable if we want it.
+ - Read before results: primary comparison is Q6 `none` vs Q2 `none` (4.8%), secondary Q6 `multi_none` vs Q5 `multi_none` (5.8%). Different problem sets, so the difference gets an unpaired bootstrap over problems (each pool resampled separately, B = 1000). "Seen problems repair better" counts only if the 95% CI excludes 0. Even then, release date is not proof of contamination: older problems may be easier within the medium label, and the pool keeps only the seen problems the model still got wrong.
+ - Code: `repro/ask/hint_pilot.py` `pool --released-after "" --released-until 2024-11-12`. Run folder `repro/experiments/2026-12-03_Q6_repair_seen_32b/`; Modal call `fc-01M8ZJFYQY94FMFSFJA61SXWGQ`, launched 19:45.
++- Token limit check: most truncations in Q2/Q5 are the model repeating itself, not long reasoning (`none` 9 of 9 truncated calls, `multi_none` 16 of 16, `multi_reason_history` 65 of 74), and no truncated repair succeeded. A higher limit would not help; a repetition penalty might lift `multi_reason_history` toward its untruncated rate (12.3%, 19/154). S* used a lower limit than us: its self-hosted models run through `dspy.LM` with no `max_tokens`, so DSPy 2.6.2's default of 1,000 tokens applies (SkyThought `test-time-scaling/evaluate_multiprocess.py`).
++
++**2026-12-03 19:57: Q7, S*'s self-debugging setting on LCB v2 (launched)**
++- Why: Q6 holds difficulty fixed; Q7 copies S*'s problem set, so we can check whether we reproduce their 23% of failures fixed at all. If we do, the gap with Q2/Q5 comes from the problems, not our pipeline.
++- Data: LCB v2 = `test.jsonl` + `test2.jsonl` (2023-05-07 to 2024-05-25). Our pipeline is LeetCode-only, so 235 of S*'s 511 problems (79 easy, 113 medium, 43 hard). New option `generate.py --lcb-version v2` selects by release file; a date cutoff would add one problem from a later release.
++- Step 1 (running): first attempts with F1's prompt and decoding, 3 per problem, `modal run --detach repro/modal/lcb_baseline.py::run --n 235 --difficulty all --lcb-version v2 --out /results/lcb_v2_32b_modal`, app `ap-uw9jbS4AFAzcXWp3BtMYLG`, launched 19:57.
++- Step 2 (after step 1): pool of attempts that fail a public test (`hint_pilot pool --difficulty all --released-after ""`), repaired with `multi_reason_history` (closest to S*: full history, asked to reason why the code fails, stop on public pass) and `multi_none`, 1 sample each. Our rounds go up to 3; we report round 2 for S*.
++- Read before results: the main number is accuracy over all attempts after 2 rounds, (correct first attempts + repaired) / attempts, against S*'s 47.4 → 59.5 (23% of failures fixed), with 95% CIs over problems, overall and per difficulty. Reproduced if S*'s 23% lies inside our CI for the fraction of failures fixed. Differences from S*: LeetCode only, our prompts instead of DSPy's, 4,000 tokens instead of 1,000, success graded on hidden tests minus the hint test.
++- Run folder `repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/`.
++
++**2026-12-03 20:46: Q6, results**
++- Done by 20:41; 632 rows, no failed requests. Details: Q6 `results.md`.
++- Repair success on pre-release medium problems (316 repairs each, 68 problems): `none` 15.5% [8.9, 23.5] vs Q2's 4.8%, difference +10.7 [+2.4, +19.7]; `multi_none` 20.9% [13.3, 30.1] vs Q5's 5.8%, difference +15.1 [+6.1, +24.3]. Both CIs exclude 0, so by the rule written at launch, repair works better on problems released before the model. Extra memoryless rounds also help here (+5.4 [+2.3, +9.4] over `none`), unlike post-release (+1.0 [-1.0, +3.4]).
++- Most of the gap is which problems end up in the pool. 27 of the 68 pre-release problems are ones F1 solved in another of its 3 attempts, against 4 of 39 post-release; repairs on those succeed about 40% of the time (33/84 for `none`). On problems F1 never solved, pre-release is still higher (`none` 16/232 vs 7/196) but on small counts. This does not separate "seen" from "easier".
++- For the POMDP: repair success depends on whether the problem is within the model's reach, and F1's other attempts give a cheap signal for that. A single repair rate per benchmark hides a split between about 40% and about 5%.
++- 20:50, fresh-attempt baseline from F1's other 2 attempts on the same problems (strict label, corrected 21:02): 15.5% on the pre-release pool, 2.9% on the post-release pool. So on both pools a single repair does about as well as simply sampling again (15.5% vs 15.5%; 4.8% vs 2.9%). "Repair works better on pre-release problems" means these problems are more solvable, not that the model debugs better on them. Not yet tested: repair vs resampling at equal numbers of calls, with CIs.
++
++**2026-12-03 20:46: Q7, step 1 done, step 2 launched**
++- First attempts: 705 records, 235 problems, no failed or truncated requests. Correct: 71.8% overall; easy 96.6% (237), medium 70.5% (339), hard 29.5% (129). Well above S*'s 47.4, which includes 276 AtCoder and Codeforces problems we leave out, so the starting points are not comparable; the fraction of failures fixed is the number to compare.
++- Pool: 148 attempts from 72 problems (`hint_pilot pool --difficulty all --released-after ""`). Repairs launched 20:45: `multi_reason_history` and `multi_none`, 1 sample each, Modal call `fc-01M8ZNYNHWZSBW1619KAEG26JN`, out `/results/ask_q7_v2_32b`.
++
++**2026-12-03 21:02: Correction, fresh-attempt rate on the post-release pool**
++- The 1.9% [0.0, 4.6] quoted at thread 4 (Q2 entry), 16:25 (Q5) and 19:28 averaged all 3 F1 attempts per pool attempt, including the failed attempt itself, which is wrong by construction. Using only the other 2 attempts: 2.9% (strict label), as Megha found; 3.8% on hidden tests only. Repair without help (4.8%) is still not distinguishable from a fresh attempt. The conclusions of those entries do not change; "regenerating is worse than repairing" (Q2 entry) was never resolved and should read "about the same".
+diff --git a/repro/adapters/run.py b/repro/adapters/run.py
+index 2e29b5e..27156f3 100644
+--- a/repro/adapters/run.py
++++ b/repro/adapters/run.py
+@@ -8,6 +8,8 @@ Datasets (`prepare --dataset`; later steps detect the dataset from the task file
+   mbpp      Tara's frozen sanitized-MBPP subset, 20 train / 20 eval (her scripts/prepare_mbpp.py;
+             downloads the pinned upstream file)
+   fixtures  Tara's 5 smoke tasks (data/fixtures), 2 train / 3 eval
++  humanevalplus, mbppplus  EvalPlus: original tests visible, EvalPlus suite hidden, split 75/25
++            (repro/adapters/evalplus_tasks.py; old public benchmarks, likely contaminated)
+   HumanEval needs researcher-written visible tests; prepare it with her
+             scripts/prepare_humaneval.py and pass that directory as --tasks-dir.
+ 
+@@ -52,6 +54,7 @@ from pathlib import Path
+ 
+ from repro.adapters import SRC
+ from repro.adapters.agent import LCBAgent, LocalQwenAgent
++from repro.adapters.evalplus_tasks import DATASETS as EVALPLUS, write_task_files as write_evalplus
+ from repro.adapters.lcb_tasks import (
+     HIDDEN_FILE, MANIFEST_FILE, PUBLIC_FILE, SELECTIONS, LCBTests, ref_line, sha256_file, write_task_files,
+ )
+@@ -162,6 +165,8 @@ def cmd_prepare(args):
+                         "--output-dir", str(args.out)], check=True)
+     elif args.dataset == "fixtures":
+         shutil.copytree(SRC.parent / "data/fixtures", args.out)
++    elif args.dataset in EVALPLUS:
++        write_evalplus(args.out, args.dataset)
+     manifest = json.loads((args.out / MANIFEST_FILE).read_text())
+     print(f"{len(manifest['train_task_ids'])} train / {len(manifest['eval_task_ids'])} eval tasks -> {args.out}")
+ 
+@@ -381,7 +386,7 @@ def main():
+         runner_args(s)
+ 
+     s = sub.add_parser("prepare")
+-    s.add_argument("--dataset", choices=["lcb", "lcb_post", "mbpp", "fixtures"], default="lcb_post")
++    s.add_argument("--dataset", choices=["lcb", "lcb_post", "mbpp", "fixtures", *EVALPLUS], default="lcb_post")
+     s.add_argument("--out", type=Path, required=True)
+     s.set_defaults(func=cmd_prepare)
+ 
+diff --git a/repro/ask/hint_pilot.py b/repro/ask/hint_pilot.py
+index f37ace5..35a0326 100644
+--- a/repro/ask/hint_pilot.py
++++ b/repro/ask/hint_pilot.py
+@@ -161,8 +161,8 @@ The user answered:
+ # ---------------------------------------------------------------- pool
+ 
+ def load_problems(released_after: str | None = QWEN25_CODER_32B_RELEASE,
+-                  released_until: str | None = None) -> tuple[dict, LCBTests]:
+-    problems = select_problems("medium", released_after)
++                  released_until: str | None = None, difficulty: str = "medium") -> tuple[dict, LCBTests]:
++    problems = select_problems(difficulty, released_after)
+     if released_until:
+         problems = [p for p in problems if p["contest_date"][:10] <= released_until]
+     return {str(p["question_id"]): p for p in problems}, LCBTests(problems)
+@@ -180,8 +180,8 @@ def pick_hint_test(hidden: list[dict], hidden_ok: list[bool]) -> int | None:
+ 
+ 
+ def build_pool(gen_dir: Path, released_after: str | None = QWEN25_CODER_32B_RELEASE,
+-               workers: int = 6, released_until: str | None = None) -> list[dict]:
+-    by_id, tests = load_problems(released_after, released_until)
++               workers: int = 6, released_until: str | None = None, difficulty: str = "medium") -> list[dict]:
++    by_id, tests = load_problems(released_after, released_until, difficulty)
+     records = [json.loads(l) for l in (gen_dir / "critic_results.jsonl").read_text().splitlines() if l.strip()]
+     if any(r.get("grader") != GRADER for r in records):
+         raise SystemExit(f"{gen_dir}: records not graded with {GRADER}; regrade first (AGENTS.md)")
+@@ -412,7 +412,7 @@ def run(args) -> None:
+         chosen = sorted(by_problem)
+         rng.shuffle(chosen)
+         pool = [by_problem[q][0] for q in chosen[:args.limit]]  # one attempt per problem
+-    by_id, tests = load_problems(None)
++    by_id, tests = load_problems(None, difficulty="all")
+     agent = LCBAgent(args.base_url, args.model, args.api_key, temperature=args.temperature,
+                      max_tokens=args.max_tokens, timeout=args.timeout)
+     user = LCBAgent(args.user_base_url or args.base_url, args.user_model or args.model, args.api_key,
+@@ -531,6 +531,7 @@ def main() -> None:
+     s.add_argument("--out", type=Path, required=True)
+     s.add_argument("--released-after", default=QWEN25_CODER_32B_RELEASE, help="'' for no lower bound")
+     s.add_argument("--released-until", default=None, help="keep problems dated on or before this date")
++    s.add_argument("--difficulty", default="medium", choices=["easy", "medium", "hard", "all"])
+     s.add_argument("--workers", type=int, default=6)
+     s = sub.add_parser("run")
+     s.add_argument("--pool", type=Path, required=True)
+@@ -556,7 +557,7 @@ def main() -> None:
+     s.add_argument("--out", type=Path, required=True)
+     args = p.parse_args()
+     if args.cmd == "pool":
+-        rows = build_pool(args.gen_dir, args.released_after or None, args.workers, args.released_until)
++        rows = build_pool(args.gen_dir, args.released_after or None, args.workers, args.released_until, args.difficulty)
+         args.out.parent.mkdir(parents=True, exist_ok=True)
+         args.out.write_text("".join(json.dumps(r) + "\n" for r in rows))
+         print(f"{len(rows)} attempts from {len({r['instance_id'] for r in rows})} problems -> {args.out}")
+diff --git a/repro/lcb/generate.py b/repro/lcb/generate.py
+index 2ee4d46..e2dcb89 100644
+--- a/repro/lcb/generate.py
++++ b/repro/lcb/generate.py
+@@ -49,9 +49,20 @@ import requests
+ 
+ from repro.lcb.grader import GRADER, check_tests
+ from repro.paper_code.lcb_harness import (
+-    MAX_PRIVATE_TESTS, build_prompt, critic_L0_syntax, decode_private_tests, extract_code, load_lcb,
++    CACHED_LCB, MAX_PRIVATE_TESTS, build_prompt, critic_L0_syntax, decode_private_tests, extract_code, load_lcb,
+ )
+ 
++# cumulative releases the paper's loader has no option for (it knows v1 and all)
++LCB_RELEASE_FILES = {"v2": ["test.jsonl", "test2.jsonl"]}
++
++
++def load_lcb_release(difficulty: str, platform: str, lcb_version: str) -> list[dict]:
++    if lcb_version not in LCB_RELEASE_FILES:
++        return load_lcb(difficulty, platform, lcb_version)
++    ids = {json.loads(line)["question_id"] for f in LCB_RELEASE_FILES[lcb_version]
++           for line in open(CACHED_LCB.parent / f)}
++    return [p for p in load_lcb(difficulty, platform, "all") if p["question_id"] in ids]
++
+ GENERATION_FIELDS = ("gen_seconds", "prompt_tokens", "completion_tokens", "finish_reason", "request_seed")
+ 
+ # `import_string` from LiveCodeBench lcb_runner/evaluation/testing_util.py @ 28fef95.
+@@ -60,7 +71,7 @@ LCB_PRELUDE = "from string import *\nfrom re import *\nfrom datetime import *\nf
+ 
+ def select_problems(difficulty: str, lcb_version: str, n_instances: int, seed: int,
+                     released_after: str | None = None) -> list[dict]:
+-    problems = load_lcb(difficulty, "leetcode", lcb_version)
++    problems = load_lcb_release(difficulty, "leetcode", lcb_version)
+     if released_after:
+         problems = [p for p in problems if p["contest_date"][:10] > released_after]
+     random.seed(seed)
+@@ -140,7 +151,7 @@ def main() -> None:
+     p.add_argument("--n-instances", type=int, default=5)
+     p.add_argument("--n-patches", type=int, default=3)
+     p.add_argument("--difficulty", default="medium")
+-    p.add_argument("--lcb-version", default="all")
++    p.add_argument("--lcb-version", default="all", choices=["v1", "v2", "all"])
+     p.add_argument("--released-after", default=None, help="keep problems with contest date after YYYY-MM-DD")
+     p.add_argument("--seed", type=int, default=42)
+     p.add_argument("--temperature", type=float, default=0.7)
+diff --git a/repro/modal/lcb_baseline.py b/repro/modal/lcb_baseline.py
+index 6d2a31a..2de297f 100644
+--- a/repro/modal/lcb_baseline.py
++++ b/repro/modal/lcb_baseline.py
+@@ -8,6 +8,8 @@ If a Modal secret named `wandb` (WANDB_API_KEY) exists, the run logs to wandb pr
+   modal run --detach repro/modal/lcb_baseline.py::run      # 1x A100-80GB, 207 problems
+   modal run --detach repro/modal/lcb_baseline.py::run --n 103 --difficulty all \
+       --released-after 2024-11-12 --out /results/lcb_post_32b_modal   # post-release LeetCode set
++  modal run --detach repro/modal/lcb_baseline.py::run --n 235 --difficulty all \
++      --lcb-version v2 --out /results/lcb_v2_32b_modal   # S*'s LCB v2, LeetCode only
+   modal volume get fr-results lcb_medium_32b_modal repro/experiments/YYYY-MM-DD_<name>/   # see repro/AGENTS.md
+ """
+ import os
+@@ -61,10 +63,10 @@ def download():
+               volumes={"/hf": hf_vol, "/results": res_vol},
+               secrets=wandb_secrets())
+ def run(n: int = 207, key: str = "qwen25_32b", out: str = "/results/lcb_medium_32b_modal",
+-        difficulty: str = "medium", released_after: str = ""):
++        difficulty: str = "medium", released_after: str = "", lcb_version: str = "all"):
+     env = {**os.environ, "MODEL": MODEL, "KEY": key, "N": str(n), "TP": "1", "OUT": out,
+            "PORT": "8000", "HF_HUB_OFFLINE": "1", "WORKERS": "16", "GPU_UTIL": "0.95",
+-           "DIFFICULTY": difficulty, "RELEASED_AFTER": released_after}
++           "DIFFICULTY": difficulty, "RELEASED_AFTER": released_after, "LCB_VERSION": lcb_version}
+     if os.environ.get("WANDB_API_KEY"):
+         env.update(WANDB_PROJECT="failure-recovery", WANDB_NAME=f"{key}-n{n}-modal-a100")
+     else:
+diff --git a/repro/run/lcb_pipeline.sh b/repro/run/lcb_pipeline.sh
+index 0a6a0f8..1ac391a 100644
+--- a/repro/run/lcb_pipeline.sh
++++ b/repro/run/lcb_pipeline.sh
+@@ -17,7 +17,8 @@ GPU_UTIL=${GPU_UTIL:-0.90}
+ DIFFICULTY=${DIFFICULTY:-medium}            # medium = the paper's LCB-medium (207); all = easy+medium+hard
+ RELEASED_AFTER=${RELEASED_AFTER:-}          # e.g. 2024-11-12: only problems dated after Qwen2.5-Coder-32B's release
+ POST_RELEASE=${POST_RELEASE:-2024-11-12}    # extra heuristics reports on this post-release subset
+-SEL=(--difficulty "$DIFFICULTY")
++LCB_VERSION=${LCB_VERSION:-all}             # v2 = S*'s LiveCodeBench release (2023-05..2024-05)
++SEL=(--difficulty "$DIFFICULTY" --lcb-version "$LCB_VERSION")
+ if [ -n "$RELEASED_AFTER" ]; then SEL+=(--released-after "$RELEASED_AFTER"); fi
+ if [ -n "${WANDB_PROJECT:-}" ]; then
+   export WANDB_RUN_ID=${WANDB_RUN_ID:-${KEY}-n${N}-$(date +%Y%m%d-%H%M%S)} WANDB_NAME=${WANDB_NAME:-$KEY-n$N}
+
+# untracked files:
+repro/adapters/evalplus_tasks.py
+repro/ask/compare_pools.py
+repro/experiments/2026-12-03_Q6_repair_seen_32b/code.diff
+repro/experiments/2026-12-03_Q6_repair_seen_32b/config.json
+repro/experiments/2026-12-03_Q6_repair_seen_32b/eval/compare_multi_none_vs_q5.json
+repro/experiments/2026-12-03_Q6_repair_seen_32b/eval/compare_none_vs_q2.json
+repro/experiments/2026-12-03_Q6_repair_seen_32b/eval/pool.jsonl
+repro/experiments/2026-12-03_Q6_repair_seen_32b/eval/summary.json
+repro/experiments/2026-12-03_Q6_repair_seen_32b/eval/trajectories.jsonl
+repro/experiments/2026-12-03_Q6_repair_seen_32b/logs/vllm.log
+repro/experiments/2026-12-03_Q6_repair_seen_32b/results.md
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/code.diff
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/config.json
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/eval/pool.jsonl
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/critic_results.jsonl
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/critic_results.regraded.jsonl
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/critic_results.repo_harness.jsonl
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/cver_sweep.png
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/delta.png
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/heuristics.json
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/heuristics_post_release_hidden.log
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/heuristics_post_release_strict.log
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/heuristics_repo_harness.json
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/heuristics_strict.json
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2727_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2727_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2727_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2728_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2728_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2728_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2730_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2730_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2730_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2754_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2754_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2754_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2755_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2755_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2755_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2756_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2756_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2756_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2757_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2757_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2757_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2777_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2777_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2777_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2779_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2779_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2779_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2784_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2784_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2784_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2785_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2785_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2785_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2786_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2786_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2786_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2791_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2791_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2791_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2792_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2792_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2792_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2800_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2800_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2800_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2802_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2802_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2802_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2808_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2808_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2808_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2810_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2810_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2810_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2811_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2811_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2811_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2812_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2812_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2812_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2816_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2816_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2816_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2817_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2817_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2817_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2819_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2819_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2819_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2824_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2824_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2824_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2825_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2825_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2825_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2827_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2827_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2827_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2828_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2828_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2828_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2831_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2831_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2831_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2832_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2832_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2832_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2833_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2833_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2833_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2834_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2834_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2834_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2837_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2837_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2837_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2839_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2839_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2839_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2844_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2844_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2844_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2845_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2845_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2845_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2847_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2847_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2847_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2848_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2848_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2848_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2849_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2849_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2849_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2850_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2850_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2850_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2854_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2854_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2854_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2855_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2855_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2855_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2856_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2856_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2856_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2857_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2857_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2857_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2866_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2866_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2866_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2867_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2867_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2867_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2868_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2868_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2868_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2869_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2869_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2869_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2870_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2870_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2870_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2872_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2872_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2872_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2873_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2873_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2873_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2876_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2876_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2876_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2877_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2877_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2877_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2878_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2878_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2878_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2879_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2879_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2879_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2881_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2881_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2881_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2882_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2882_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2882_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2883_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2883_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2883_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2884_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2884_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2884_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2886_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2886_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2886_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2887_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2887_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2887_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2888_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2888_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2888_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2891_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2891_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2891_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2892_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2892_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2892_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2893_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2893_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2893_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2902_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2902_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2902_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2915_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2915_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2915_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2916_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2916_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2916_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2917_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2917_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2917_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2919_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2919_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2919_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2920_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2920_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2920_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2921_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2921_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2921_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2952_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2952_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2952_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2953_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2953_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2953_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2954_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2954_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2954_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2955_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2955_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2955_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2977_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2977_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2977_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2979_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2979_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2979_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2998_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2998_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2998_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2999_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2999_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/2999_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3000_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3000_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3000_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3017_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3017_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3017_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3018_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3018_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3018_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3019_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3019_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3019_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3024_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3024_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3024_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3025_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3025_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3025_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3031_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3031_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3031_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3032_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3032_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3032_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3033_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3033_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3033_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3034_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3034_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3034_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3044_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3044_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3044_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3045_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3045_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3045_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3046_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3046_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3046_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3047_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3047_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3047_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3055_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3055_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3055_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3080_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3080_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3080_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3081_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3081_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3081_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3091_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3091_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3091_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3093_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3093_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3093_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3094_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3094_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3094_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3104_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3104_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3104_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3106_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3106_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3106_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3114_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3114_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3114_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3141_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3141_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3141_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3150_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3150_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3150_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3151_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3151_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3151_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3153_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3153_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3153_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3154_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3154_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3154_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3163_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3163_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3163_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3164_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3164_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3164_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3166_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3166_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3166_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3171_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3171_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3171_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3172_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3172_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3172_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3174_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3174_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3174_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3176_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3176_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3176_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3183_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3183_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3183_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3184_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3184_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3184_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3188_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3188_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3188_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3190_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3190_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3190_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3192_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3192_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3192_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3193_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3193_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3193_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3194_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3194_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3194_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3195_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3195_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3195_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3196_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3196_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3196_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3199_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3199_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3199_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3200_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3200_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3200_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3203_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3203_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3203_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3206_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3206_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3206_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3207_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3207_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3207_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3209_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3209_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3209_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3210_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3210_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3210_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3211_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3211_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3211_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3212_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3212_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3212_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3213_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3213_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3213_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3219_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3219_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3219_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3220_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3220_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3220_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3221_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3221_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3221_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3223_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3223_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3223_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3224_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3224_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3224_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3225_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3225_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3225_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3226_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3226_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3226_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3227_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3227_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3227_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3228_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3228_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3228_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3229_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3229_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3229_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3230_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3230_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3230_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3231_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3231_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3231_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3233_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3233_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3233_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3234_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3234_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3234_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3235_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3235_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3235_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3236_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3236_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3236_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3239_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3239_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3239_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3240_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3240_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3240_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3242_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3242_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3242_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3243_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3243_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3243_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3244_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3244_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3244_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3245_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3245_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3245_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3246_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3246_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3246_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3249_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3249_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3249_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3251_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3251_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3251_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3252_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3252_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3252_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3261_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3261_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3261_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3262_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3262_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3262_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3263_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3263_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3263_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3265_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3265_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3265_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3267_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3267_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3267_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3269_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3269_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3269_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3279_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3279_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3279_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3291_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3291_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3291_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3292_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3292_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3292_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3297_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3297_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3297_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3298_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3298_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3298_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3299_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3299_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3299_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3306_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3306_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3306_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3308_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3308_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3308_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3309_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3309_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3309_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3311_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3311_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3311_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3312_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3312_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3312_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3313_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3313_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3313_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3316_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3316_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3316_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3317_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3317_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3317_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3320_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3320_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3320_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3324_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3324_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3324_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3327_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3327_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3327_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3328_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3328_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3328_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3329_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3329_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3329_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3331_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3331_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3331_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3334_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3334_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3334_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3337_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3337_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3337_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3344_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3344_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3344_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3345_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3345_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3345_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3346_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3346_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3346_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3347_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3347_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3347_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3349_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3349_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3349_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3351_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3351_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3351_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3353_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3353_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3353_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3354_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3354_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3354_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3355_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3355_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3355_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3356_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3356_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3356_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3360_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3360_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3360_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3361_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3361_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3361_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3362_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3362_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3362_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3363_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3363_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3363_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3364_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3364_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3364_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3367_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3367_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3367_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3371_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3371_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3371_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3372_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3372_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3372_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3373_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3373_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3373_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3374_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3374_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3374_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3375_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3375_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3375_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3376_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3376_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3376_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3379_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3379_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3379_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3381_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3381_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3381_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3382_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3382_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3382_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3383_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3383_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3383_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3384_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3384_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3384_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3387_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3387_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3387_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3388_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3388_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3388_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3394_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3394_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3394_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3395_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3395_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3395_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3396_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3396_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3396_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3397_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3397_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3397_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3398_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3398_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3398_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3402_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3402_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3402_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3403_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3403_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3403_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3406_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3406_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3406_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3408_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3408_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3408_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3411_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3411_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3411_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3412_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3412_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3412_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3414_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3414_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3414_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3416_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3416_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3416_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3420_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3420_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3420_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3423_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3423_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3423_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3428_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3428_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3428_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3429_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3429_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3429_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3446_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3446_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3446_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3451_p0.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3451_p1.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b/raw_responses/3451_p2.txt
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/regrade.log
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/regrade_repo_harness.log
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/run.log
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/vllm.log
+repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/results.md
+repro/tests/test_evalplus_tasks.py

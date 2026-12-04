@@ -1,0 +1,44 @@
+```python
+from typing import List
+
+class Solution:
+    def beautifulIndices(self, s: str, a: str, b: str, k: int) -> List[int]:
+        n = len(s)
+        a_indices = []
+        b_indices = []
+        
+        # Find all starting indices of substring a in s
+        for i in range(n - len(a) + 1):
+            if s[i:i + len(a)] == a:
+                a_indices.append(i)
+        
+        # Find all starting indices of substring b in s
+        for i in range(n - len(b) + 1):
+            if s[i:i + len(b)] == b:
+                b_indices.append(i)
+        
+        beautiful_indices = []
+        
+        # Check each a_index to see if there's a corresponding b_index within distance k
+        for a_index in a_indices:
+            left_bound = max(0, a_index - k)
+            right_bound = min(n - len(b), a_index + k)
+            
+            # Use binary search to find if there's any b_index in the range [left_bound, right_bound]
+            left = 0
+            right = len(b_indices) - 1
+            
+            while left <= right:
+                mid = (left + right) // 2
+                b_index = b_indices[mid]
+                
+                if left_bound <= b_index <= right_bound:
+                    beautiful_indices.append(a_index)
+                    break
+                elif b_index < left_bound:
+                    left = mid + 1
+                else:
+                    right = mid - 1
+        
+        return beautiful_indices
+```

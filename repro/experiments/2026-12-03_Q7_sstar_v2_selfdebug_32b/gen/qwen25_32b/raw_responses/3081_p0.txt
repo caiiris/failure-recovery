@@ -1,0 +1,19 @@
+```python
+from typing import List
+import collections
+
+class Solution:
+    def minLengthAfterRemovals(self, nums: List[int]) -> int:
+        # Count the frequency of each number in the sorted array
+        count = collections.Counter(nums)
+        
+        # Find the maximum frequency of any single element
+        max_freq = max(count.values())
+        
+        # Calculate the minimum length after removals
+        n = len(nums)
+        if max_freq > (n + 1) // 2:
+            return 2 * max_freq - n
+        else:
+            return n % 2
+```

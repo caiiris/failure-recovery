@@ -1,0 +1,38 @@
+```python
+from typing import List
+import bisect
+
+class Solution:
+    def maximumSumQueries(self, nums1: List[int], nums2: List[int], queries: List[List[int]]) -> List[int]:
+        # Combine nums1 and nums2 into pairs and sort by nums1 in descending order
+        pairs = sorted(zip(nums1, nums2), reverse=True)
+        # Sort queries by x in descending order and keep track of original indices
+        sorted_queries = sorted(enumerate(queries), key=lambda q: -q[1][0])
+        
+        # This will store the best sums for different values of nums2
+        best_sums = []
+        
+        result = [-1] * len(queries)
+        pair_index = 0
+        
+        for query_index, (x, y) in sorted_queries:
+            # Process pairs that have nums1 >= x
+            while pair_index < len(pairs) and pairs[pair_index][0] >= x:
+                num1, num2 = pairs[pair_index]
+                current_sum = num1 + num2
+                # Maintain best_sums in decreasing order of sums for increasing nums2
+                # Remove elements from best_sums that are worse than the current sum
+                while best_sums and best_sums[-1][0] <= current_sum:
+                    best_sums.pop()
+                # If best_sums is empty or the last element has a smaller nums2, add the current pair
+                if not best_sums or best_sums[-1][1] < num2:
+                    best_sums.append((current_sum, num2))
+                pair_index += 1
+            
+            # Find the best sum for nums2 >= y using binary search
+            pos = bisect.bisect_left(best_sums, y, key=lambda p: p[1])
+            if pos < len(best_sums):
+                result[query_index] = best_sums[pos][0]
+        
+        return result
+```

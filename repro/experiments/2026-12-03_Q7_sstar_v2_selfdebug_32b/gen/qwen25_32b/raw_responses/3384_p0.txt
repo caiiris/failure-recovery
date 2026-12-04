@@ -1,0 +1,17 @@
+```python
+class Solution:
+    def minimumOperationsToMakeKPeriodic(self, word: str, k: int) -> int:
+        from collections import Counter
+        
+        # Split the word into substrings of length k
+        substrings = [word[i:i+k] for i in range(0, len(word), k)]
+        
+        # Count the frequency of each substring
+        substring_count = Counter(substrings)
+        
+        # The maximum frequency of any substring
+        max_freq = max(substring_count.values())
+        
+        # The minimum number of operations is the total number of substrings minus the most frequent one
+        return len(substrings) - max_freq
+```

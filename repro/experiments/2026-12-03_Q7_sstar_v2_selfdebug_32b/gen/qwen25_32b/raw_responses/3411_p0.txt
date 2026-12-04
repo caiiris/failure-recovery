@@ -1,0 +1,44 @@
+```python
+from typing import List
+from itertools import accumulate
+import bisect
+
+class Solution:
+    def findProductsOfElements(self, queries: List[List[int]]) -> List[int]:
+        # Precompute the powerful arrays for the first few numbers
+        powerful_arrays = []
+        num = 1
+        while len(powerful_arrays) < 60:  # Arbitrary limit to cover large ranges
+            powerful_array = []
+            temp = num
+            power = 1
+            while temp > 0:
+                if temp & 1:
+                    powerful_array.append(power)
+                temp >>= 1
+                power <<= 1
+            powerful_arrays.append(sorted(powerful_array))
+            num += 1
+        
+        # Flatten the powerful arrays into big_nums
+        big_nums = []
+        for pa in powerful_arrays:
+            big_nums.extend(pa)
+        
+        # Precompute prefix products modulo each possible mod value
+        max_mod = max(mod for _, _, mod in queries)
+        prefix_products = [list(accumulate(big_nums, lambda x, y: (x * y) % mod)) for mod in range(1, max_mod + 1)]
+        
+        # Process each query
+        results = []
+        for from_i, to_i, mod_i in queries:
+            if from_i == to_i:
+                result = big_nums[from_i] % mod_i
+            else:
+                result = (prefix_products[mod_i - 1][to_i] * pow(prefix_products[mod_i - 1][from_i], -1, mod_i)) % mod_i
+            results.append(result)
+        
+        return results
+```
+
+This solution precomputes the powerful arrays for the first few numbers and flattens them into `big_nums`. It then precomputes prefix products for each possible modulus value up to the maximum modulus in the queries. Each query is processed by using these precomputed values to efficiently calculate the product modulo the given modulus. Note that the code assumes the use of Python's built-in `pow` function for modular inverse calculation, which is efficient and handles large numbers well.

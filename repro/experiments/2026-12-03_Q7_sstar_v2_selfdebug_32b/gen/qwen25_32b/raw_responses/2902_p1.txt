@@ -1,0 +1,21 @@
+```python
+from typing import List
+
+class Solution:
+    def maxSum(self, nums: List[int]) -> int:
+        def max_digit(n: int) -> int:
+            return max(int(digit) for digit in str(n))
+        
+        max_sum = -1
+        max_digit_pairs = {}
+        
+        for num in nums:
+            md = max_digit(num)
+            if md in max_digit_pairs:
+                max_sum = max(max_sum, max_digit_pairs[md] + num)
+                max_digit_pairs[md] = max(max_digit_pairs[md], num)
+            else:
+                max_digit_pairs[md] = num
+        
+        return max_sum
+```

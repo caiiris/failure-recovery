@@ -1,0 +1,31 @@
+```python
+class Solution:
+    def waysToReachStair(self, k: int) -> int:
+        if k == 0:
+            return 2
+        if k == 1:
+            return 4
+        
+        # Dynamic programming array to store the number of ways to reach each stair
+        dp = [0] * (k + 2)
+        dp[0] = 1  # One way to be at stair 0 (by going down from stair 1)
+        dp[1] = 1  # One way to be at stair 1 (starting point)
+        
+        # Precompute powers of 2 up to the maximum possible jump
+        powers_of_2 = []
+        power = 1
+        while power <= k:
+            powers_of_2.append(power)
+            power *= 2
+        
+        # Fill the dp array
+        for i in range(2, k + 2):
+            dp[i] = dp[i - 1]  # Option to go down from stair i-1 to i-2
+            for power in powers_of_2:
+                if i - power >= 0:
+                    dp[i] += dp[i - power]
+                else:
+                    break
+        
+        return dp[k] * 2  # Multiply by 2 to account for the two ways to reach stair 0
+```

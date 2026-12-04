@@ -1,0 +1,13 @@
+```python
+class Solution:
+    def furthestDistanceFromOrigin(self, moves: str) -> int:
+        left_count = moves.count('L')
+        right_count = moves.count('R')
+        underscore_count = moves.count('_')
+        
+        # If there are more 'L's, use '_' to go left, otherwise go right
+        if left_count >= right_count:
+            return underscore_count + left_count - right_count
+        else:
+            return underscore_count + right_count - left_count
+```

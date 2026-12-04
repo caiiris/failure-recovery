@@ -1,0 +1,8 @@
+```python
+class Solution:
+    def accountBalanceAfterPurchase(self, purchaseAmount: int) -> int:
+        # Calculate the rounded amount to the nearest multiple of 10
+        roundedAmount = (purchaseAmount + 5) // 10 * 10
+        # Return the remaining balance after the purchase
+        return 100 - roundedAmount
+```

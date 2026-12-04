@@ -1,0 +1,35 @@
+```python
+from typing import List
+
+class Solution:
+    def sumOfPower(self, nums: List[int], k: int) -> int:
+        MOD = 10**9 + 7
+        
+        def countSubsequencesWithSum(nums, target):
+            dp = [0] * (target + 1)
+            dp[0] = 1
+            
+            for num in nums:
+                for t in range(target, num - 1, -1):
+                    dp[t] = (dp[t] + dp[t - num]) % MOD
+            
+            return dp[target]
+        
+        total_power = 0
+        n = len(nums)
+        
+        # Generate all subsequences
+        for i in range(1, 1 << n):
+            subsequence_sum = 0
+            for j in range(n):
+                if i & (1 << j):
+                    subsequence_sum += nums[j]
+            if subsequence_sum == k:
+                # Count all subsequences of this subsequence that sum to k
+                count = countSubsequencesWithSum([nums[j] for j in range(n) if i & (1 << j)], k)
+                total_power = (total_power + count) % MOD
+        
+        return total_power
+```
+
+This solution iterates over all possible subsequences of the input list `nums` and checks if their sum equals `k`. For each valid subsequence, it counts all subsequences within that subsequence that also sum to `k` using dynamic programming. The result is accumulated and returned modulo \(10^9 + 7\).

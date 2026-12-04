@@ -1,0 +1,22 @@
+```python
+class Solution:
+    def minimumBeautifulSubstrings(self, s: str) -> int:
+        # Precompute powers of 5 in binary up to the maximum possible length
+        powers_of_5 = set()
+        power = 1
+        while power <= int('1' * 15, 2):  # 15 ones in binary
+            powers_of_5.add(bin(power)[2:])
+            power *= 5
+        
+        # Dynamic programming to find the minimum number of beautiful substrings
+        n = len(s)
+        dp = [float('inf')] * (n + 1)
+        dp[0] = 0
+        
+        for i in range(1, n + 1):
+            for j in range(i):
+                if s[j:i] in powers_of_5:
+                    dp[i] = min(dp[i], dp[j] + 1)
+        
+        return dp[n] if dp[n] != float('inf') else -1
+```

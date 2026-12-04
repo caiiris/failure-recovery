@@ -1,0 +1,89 @@
+```python
+from typing import List
+import bisect
+
+class Solution:
+    def maxBalancedSubsequenceSum(self, nums: List[int]) -> int:
+        # Transform the problem by defining a new array
+        transformed = [nums[i] - i for i in range(len(nums))]
+        
+        # This will store the best sum ending at a certain value in the transformed array
+        best_sums = []
+        # This will store the corresponding values of the transformed array
+        values = []
+        
+        max_sum = float('-inf')
+        
+        for num in nums:
+            # Calculate the transformed value
+            t_value = num - (transformed.index(num) if num in transformed else len(transformed))
+            
+            # Find the position to insert the current transformed value
+            idx = bisect.bisect_left(values, t_value)
+            
+            # Calculate the best sum ending at the current number
+            if idx > 0:
+                current_best = num + best_sums[idx - 1]
+            else:
+                current_best = num
+            
+            # Update the maximum sum found so far
+            max_sum = max(max_sum, current_best)
+            
+            # If the current transformed value already exists, update the best sum
+            if idx < len(values) and values[idx] == t_value:
+                best_sums[idx] = max(best_sums[idx], current_best)
+            else:
+                # Otherwise, insert the new value and best sum
+                best_sums.insert(idx, current_best)
+                values.insert(idx, t_value)
+        
+        return max_sum
+```
+
+This solution uses a combination of transformation and binary search to efficiently find the maximum balanced subsequence sum. However, there was an error in the initial implementation regarding the handling of the transformed values and their indices. Here's a corrected version:
+
+```python
+from typing import List
+import bisect
+
+class Solution:
+    def maxBalancedSubsequenceSum(self, nums: List[int]) -> int:
+        # Transform the problem by defining a new array
+        transformed = [(nums[i] - i, i) for i in range(len(nums))]
+        
+        # Sort the transformed array by the first element (nums[i] - i)
+        transformed.sort()
+        
+        # This will store the best sum ending at a certain value in the transformed array
+        best_sums = []
+        # This will store the corresponding values of the transformed array
+        values = []
+        
+        max_sum = float('-inf')
+        
+        for value, index in transformed:
+            # Find the position to insert the current transformed value
+            idx = bisect.bisect_left(values, value)
+            
+            # Calculate the best sum ending at the current number
+            if idx > 0:
+                current_best = nums[index] + best_sums[idx - 1]
+            else:
+                current_best = nums[index]
+            
+            # Update the maximum sum found so far
+            max_sum = max(max_sum, current_best)
+            
+            # If the current transformed value already exists, update the best sum
+            if idx < len(values) and values[idx] == value:
+                best_sums[idx] = max(best_sums[idx], current_best)
+            else:
+                # Otherwise, insert the new value and best sum
+                best_sums.insert(idx, current_best)
+                values.insert(idx, value)
+        
+        return max_sum
+```
+
+This corrected version ensures that we correctly handle the transformed values and their indices, and efficiently compute the maximum balanced subsequence sum using binary search and dynamic programming principles.

@@ -1,0 +1,21 @@
+```python
+from typing import List
+
+class Solution:
+    def minimumCost(self, nums: List[int]) -> int:
+        # The first element of the array is always part of the cost
+        first_element_cost = nums[0]
+        
+        # We need to find the two smallest elements after the first element
+        # These two smallest elements will be the start of the second and third subarrays
+        min1, min2 = float('inf'), float('inf')
+        
+        for num in nums[1:]:
+            if num < min1:
+                min2 = min1
+                min1 = num
+            elif num < min2:
+                min2 = num
+        
+        return first_element_cost + min1 + min2
+```

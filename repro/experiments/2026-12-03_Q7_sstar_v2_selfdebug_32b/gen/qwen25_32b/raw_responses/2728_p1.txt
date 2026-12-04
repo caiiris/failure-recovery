@@ -1,0 +1,21 @@
+```python
+from typing import List
+
+class Solution:
+    def matrixSum(self, nums: List[List[int]]) -> int:
+        # Sort each row in descending order
+        for row in nums:
+            row.sort(reverse=True)
+        
+        score = 0
+        # Iterate over each column
+        for col in range(len(nums[0])):
+            max_in_column = 0
+            # Find the maximum in the current column
+            for row in range(len(nums)):
+                max_in_column = max(max_in_column, nums[row][col])
+            # Add the maximum to the score
+            score += max_in_column
+        
+        return score
+```

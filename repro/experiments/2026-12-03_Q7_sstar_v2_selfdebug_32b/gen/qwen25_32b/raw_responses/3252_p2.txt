@@ -1,0 +1,36 @@
+```python
+from typing import List
+
+class Solution:
+    def incremovableSubarrayCount(self, nums: List[int]) -> int:
+        n = len(nums)
+        total_subarrays = n * (n + 1) // 2
+        
+        # Find the longest increasing prefix
+        left = 0
+        while left < n - 1 and nums[left] < nums[left + 1]:
+            left += 1
+        
+        # If the entire array is strictly increasing
+        if left == n - 1:
+            return total_subarrays
+        
+        # Find the longest increasing suffix
+        right = n - 1
+        while right > 0 and nums[right - 1] < nums[right]:
+            right -= 1
+        
+        # Count valid subarrays
+        count = left + 1 + (n - right) + 1
+        
+        # Check for valid subarrays between the prefix and suffix
+        i, j = 0, right
+        while i <= left and j < n:
+            if nums[i] < nums[j]:
+                count += (n - j)
+                i += 1
+            else:
+                j += 1
+        
+        return total_subarrays - count
+```

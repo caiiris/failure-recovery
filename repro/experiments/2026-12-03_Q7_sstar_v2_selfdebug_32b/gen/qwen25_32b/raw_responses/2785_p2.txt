@@ -1,0 +1,16 @@
+```python
+from typing import List
+
+class Solution:
+    def semiOrderedPermutation(self, nums: List[int]) -> int:
+        n = len(nums)
+        index_of_1 = nums.index(1)
+        index_of_n = nums.index(n)
+        
+        # Calculate the number of swaps needed
+        if index_of_1 < index_of_n:
+            return index_of_1 + (n - 1 - index_of_n)
+        else:
+            # If 1 is after n, we need to subtract one swap because moving 1 will push n one step closer
+            return index_of_1 + (n - 1 - index_of_n) - 1
+```

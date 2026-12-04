@@ -1,0 +1,27 @@
+```python
+from typing import List
+
+class Solution:
+    def numberOfSubarrays(self, nums: List[int]) -> int:
+        from collections import defaultdict
+        
+        max_indices = defaultdict(list)
+        max_value = float('-inf')
+        
+        # Find all indices for each unique maximum value in the array
+        for i, num in enumerate(nums):
+            if num > max_value:
+                max_value = num
+                max_indices[max_value] = [i]
+            elif num == max_value:
+                max_indices[max_value].append(i)
+        
+        total_subarrays = 0
+        
+        # Calculate the number of valid subarrays for each maximum value
+        for indices in max_indices.values():
+            n = len(indices)
+            total_subarrays += n * (n + 1) // 2
+        
+        return total_subarrays
+```

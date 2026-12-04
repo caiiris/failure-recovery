@@ -1,0 +1,36 @@
+{
+  "a": {
+    "n_problems": 68,
+    "n": 316,
+    "successes": 49,
+    "problems_solved": 21,
+    "rate": 0.155,
+    "ci95": [
+      0.088,
+      0.236
+    ],
+    "source": "repro/experiments/2026-12-03_Q6_repair_seen_32b/eval/trajectories.jsonl:none"
+  },
+  "b": {
+    "n_problems": 39,
+    "n": 208,
+    "successes": 10,
+    "problems_solved": 6,
+    "rate": 0.048,
+    "ci95": [
+      0.014,
+      0.095
+    ],
+    "source": "repro/experiments/2026-12-02_Q2_hint_pilot_32b/eval/trajectories.jsonl:none"
+  },
+  "diff_a_minus_b": 0.107,
+  "diff_ci95": [
+    0.024,
+    0.197
+  ],
+  "bootstrap": {
+    "B": 1000,
+    "seed": 42,
+    "over": "problems, unpaired"
+  }
+}

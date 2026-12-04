@@ -1,0 +1,47 @@
+```python
+from typing import List
+
+class Solution:
+    def minimumMoves(self, nums: List[int], k: int, maxChanges: int) -> int:
+        # Find all the indices of the ones in the array
+        one_indices = [i for i, num in enumerate(nums) if num == 1]
+        
+        # If there are enough ones already, no changes are needed
+        if len(one_indices) >= k:
+            return self.min_swaps_to_pick_k_ones(one_indices, k)
+        
+        # Calculate the minimum moves needed with the help of maxChanges
+        min_moves = float('inf')
+        for i in range(len(one_indices) + 1):
+            # Try to use maxChanges to create additional ones
+            changes_used = min(maxChanges, k - len(one_indices))
+            new_ones_count = len(one_indices) + changes_used
+            
+            # If we can create enough ones, calculate the moves
+            if new_ones_count >= k:
+                # Create a hypothetical list of one indices with the new ones
+                new_one_indices = one_indices[:i] + [one_indices[-1] + j + 1 for j in range(changes_used)]
+                min_moves = min(min_moves, self.min_swaps_to_pick_k_ones(new_one_indices, k))
+        
+        return min_moves
+    
+    def min_swaps_to_pick_k_ones(self, one_indices: List[int], k: int) -> int:
+        # Use a sliding window to find the minimum swaps needed to pick k ones
+        min_swaps = float('inf')
+        n = len(one_indices)
+        
+        # Calculate the prefix sums of distances between consecutive ones
+        prefix_sum = [0] * (n + 1)
+        for i in range(n):
+            prefix_sum[i + 1] = prefix_sum[i] + one_indices[i]
+        
+        # Sliding window to find the minimum swaps
+        for i in range(k, n + 1):
+            median_index = one_indices[i - k // 2 - 1]
+            left_cost = (k // 2) * median_index - (prefix_sum[i - k // 2] - prefix_sum[i - k])
+            right_cost = prefix_sum[i] - prefix_sum[i - k // 2 - 1] - (k // 2 + 1) * median_index
+            total_cost = left_cost + right_cost
+            min_swaps = min(min_swaps, total_cost)
+        
+        return min_swaps
+```

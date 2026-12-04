@@ -1,0 +1,40 @@
+```python
+from typing import List
+
+class Solution:
+    def minOperations(self, nums: List[int], target: int) -> int:
+        from collections import Counter
+        
+        # Count the frequency of each power of 2 in nums
+        count = Counter(nums)
+        
+        # Initialize the number of operations
+        operations = 0
+        
+        # Iterate over each bit position from 0 to 30 (since nums[i] <= 2^30)
+        for i in range(31):
+            # Check if the i-th bit is set in the target
+            if target & (1 << i):
+                # If we have at least one 2^i, use it
+                if count[1 << i] > 0:
+                    count[1 << i] -= 1
+                else:
+                    # Otherwise, try to form 2^i by combining smaller powers of 2
+                    j = i
+                    while j < 30 and count[1 << j] == 0:
+                        j += 1
+                        operations += 1
+                    # If we found a larger power of 2, break it down
+                    if j < 30:
+                        count[1 << j] -= 1
+                        for k in range(i, j):
+                            count[1 << k] += 1
+                    else:
+                        # If no larger power of 2 is available, it's impossible
+                        return -1
+            
+            # Combine pairs of 2^i to form 2^(i+1)
+            count[1 << (i + 1)] += count[1 << i] // 2
+        
+        return operations
+```

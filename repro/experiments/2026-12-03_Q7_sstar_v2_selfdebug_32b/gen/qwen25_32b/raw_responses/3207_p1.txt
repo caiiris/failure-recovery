@@ -1,0 +1,23 @@
+```python
+class Solution:
+    def findMinimumOperations(self, s1: str, s2: str, s3: str) -> int:
+        # Find the minimum length among the three strings
+        min_length = min(len(s1), len(s2), len(s3))
+        
+        # Find the longest common prefix among the three strings
+        common_length = 0
+        for i in range(min_length):
+            if s1[i] == s2[i] == s3[i]:
+                common_length += 1
+            else:
+                break
+        
+        # If there is no common prefix, return -1
+        if common_length == 0:
+            return -1
+        
+        # Calculate the total number of characters to remove
+        total_length = len(s1) + len(s2) + len(s3)
+        common_prefix_length = 3 * common_length
+        return total_length - common_prefix_length
+```

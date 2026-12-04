@@ -1,0 +1,373 @@
+diff --git a/repro/EXPERIMENT_LOG.md b/repro/EXPERIMENT_LOG.md
+index 6dee270..6c28e19 100644
+--- a/repro/EXPERIMENT_LOG.md
++++ b/repro/EXPERIMENT_LOG.md
+@@ -384,6 +384,21 @@ Scope: `always_verify`, `best_of_3`, `gate(syntax)`, `gate(public tests)`, `fixe
+ - Checked that the low repair rate is not a pipeline bug: repairs are non-empty model output (29/30 stop, 1 length), the prompt contains the problem and the failing test. 3 of 12 failing problems reach a full public pass after one repair but only 2 repairs in 58 are correct on hidden tests; 10/30 repairs return the code unchanged.
+ - If repair success stays this low on the full 77, debugging rarely pays in any cost column and E1 is mostly about when to test, submit or give up. E3 (repair success by attempt) asks the same question.
+ 
++**2026-12-03 16:30: Why repair and ask barely help: offline checks on Q2/Q4 and F1 (no runs)**
++- Recomputed Q2 and Q4 from `eval/trajectories.jsonl`: success counts, ask counts and unchanged-code counts match both `results.md` files; paired differences vs `none` agree within 0.4 points on the CI ends (different bootstrap code). All 1,664 rows use the shared grader.
++- Closeness does not help: over all 8 conditions, repair success is 5.6% for attempts passing under half the hidden tests and 5.4% for 50–90% (1.2% for 0%).
++- Regenerating is worse than repairing on the same problems: a fresh F1 sample (strict label) is correct 1.9% [0.0, 4.6] of the time on the 39 pool problems (pool-weighted, bootstrap over problems), and only 3 of 39 have any correct sample out of 3. Repair without help is 4.8% [1.4, 9.4].
++- Reading: on these problems the 32B mostly lacks the algorithm, and neither a failing test nor answers about requirements supply it. Untested levers: reasoning before code (every repair prompt so far says "output ONLY code"), the history of earlier attempts, a user who gives a diagnosis rather than a test (Olausson et al.), and problems where information is actually missing (Q3's sets).
++- Consequence for E1/E7: with repair at ~5% and ask at ~0 extra, every sensible controller ends up near "test, submit or give up", and POMDP vs PPO would compare policies that barely differ. The setting has to be chosen before any controller results are seen, and the intact-LCB result reported too.
++
++**2026-12-03 16:35: EvalPlus datasets in the adapter (no GPU)**
++- Why: course staff suggested a benchmark with hidden tests, split into visible and hidden, using the model's own failed first attempts. We already do this on LCB, but there the 32B mostly cannot solve the problems (thread 4, 16:30), so repair has nothing to work with. HumanEval-style problems are within its reach (87% pass@1 on HumanEval in Q3), so failures there are more likely near misses.
++- `repro/adapters/evalplus_tasks.py`, `prepare --dataset humanevalplus|mbppplus`: Tara's assert-style task files. HumanEval+: visible = the first 3 EvalPlus inputs (the original HumanEval inputs) as asserts with EvalPlus's expected outputs; hidden = the full EvalPlus suite. MBPP+: visible = the original 3 MBPP asserts; hidden = the full suite. Expected outputs are precomputed in the EvalPlus files (HF `evalplus/humanevalplus@d32357cf`, `evalplus/mbppplus@b2d74c91`, Apache-2.0), so building tasks runs no reference code. Split: `paper_split` (seed 42, 75/25).
++- Validation: each reference solution graded once with Tara's runner (10 s) on visible + hidden; dropped if it fails or needs more than 2.5 s. HumanEval+ 156/164 kept (117 train / 39 eval): 7 suites compute outputs with an embedded reference or custom check, 1 slow reference. MBPP+ 370/378 kept (278 / 92): 6 slow or failing references (Mbpp/590 fails its own original asserts, Mbpp/599 times out), 1 entry-point mismatch. All listed in the manifest's `dropped`.
++- Feedback fix: Tara's runner reports a failing assert only as `tests.py, line 3 ... AssertionError`, with no input or values. Each visible `assert X == Y` now carries the message "X returned <actual>, expected Y" (`with_message`), which gives the repair prompt what the LCB feedback gives. Her MBPP subset still has the bare form.
++- Local smoke, 7B Ollama, 2 HumanEval+ train tasks: collected and graded with 0 errors; feedback reads e.g. "make_palindrome('xyz') returned 'xyzzy', expected 'xyzyx'". `pytest repro/tests`: 90 pass.
++- Before a Modal run: the image sets `HF_HUB_OFFLINE=1`, so the EvalPlus files must be cached on `fr-hf-cache` or the task files built locally and uploaded. Contamination: HumanEval and MBPP (2021) predate Qwen2.5-Coder; report LCB-post as the clean setting and EvalPlus as the one where repair has room. Decoding for assert datasets is Tara's (T 0.2, 1024 tokens), not the paper's.
++
+ ---
+ 
+ ## Thread 5: POMDP controllers, simulator and fitter (Tara, `src/`)
+@@ -448,3 +463,27 @@ fitting hint dynamics, and later the C_human sweeps. Code in `repro/ask/`, run I
+ - Asking still does not help: `okanagan` 4.3% vs `none` 4.8% (−0.5 [−2.9, +2.0]); answers contained the expected output in 11/90.
+ - The "deeper problems" paragraph helps a little at most: `deeper` +1.4 [−2.4, +5.7] vs `none`; `test_hint_deeper` +3.4 [+0.5, +6.5] vs `test_hint` but +1.9 [−0.5, +4.8] vs `none` (it mostly cancels the test hint's −1.4; one interval excluding 0 among seven comparisons is weak evidence). Unchanged-code repairs fall from 26 to 11.
+ - Conclusion for E6: no wording tried raises repair success by more than about 2 points; Tara's assumed +14 remains far outside every CI. Asking can be elicited with a dedicated question step, but on intact LCB it does not pay.
++
++**2026-12-03 16:25: Q5, reasoning and memory in repair (launched)**
++- Why: every repair prompt in R3, Q2 and Q4 says "output ONLY code" and shows only the latest code; Q2/Q4 never tested reasoning or memory. If debugging cannot be made to work, E1/E7 compare policies that barely differ (thread 4, 16:30). Megha's finding that a fresh try after a wrong one rarely works agrees with F1: 1.9% on these 39 problems.
++- Design: Q2's 104 attempts × 2 samples. `reason` (one repair, explain why the code fails, then code) vs Q2's `none`; `multi_none` (up to 3 code-only, memoryless repairs, stop on public pass: Tara's loop) vs `none`; `multi_reason_history` (the same 3 rounds as one chat with reasoning) vs `multi_none`. Round 1 shares Q2's seeds. Success graded as in Q2 (hint test excluded). Code: `repro/ask/hint_pilot.py` (`run_rounds`), tests in `repro/tests/test_ask_pilot.py` (84 pass).
++- Read before results: an improvement counts if its 95% CI over problems excludes 0. Three new comparisons, so one excluding 0 by a small margin is weak evidence.
++- Run folder `repro/experiments/2026-12-03_Q5_debug_reasoning_32b/`; Modal call `fc-01M8Z6T15EPQ2KCW3811XKN2AJ`, launched 16:21.
++
++**2026-12-03 19:25: Q5, results**
++- Finished 18:02 (1 h 41 min on one A100). 624 rows, no failed requests, pool identical to Q2's. Details: Q5 `results.md`.
++- Repair success (208 repairs each, CIs over 39 problems): `none` (Q2) 4.8% [1.4, 9.4]; `reason` 4.3% (−0.5 [−4.3, +3.3] vs `none`); `multi_none` 5.8% (+1.0 [−1.0, +3.4]); `multi_reason_history` 9.1% [3.8, 15.4] (+3.4 [−1.8, +9.2] vs `multi_none`, +4.3 [−0.9, +10.1] vs `none`; 10 problems solved vs 6).
++- By the rule written at launch, nothing is resolved. Reasoning alone does nothing; extra memoryless rounds mostly repeat themselves (118/563 unchanged); reasoning with memory is the best condition in Q2–Q5, with its gain in round 2, but its CIs include 0.
++- 14% of `multi_reason_history` repairs hit the 4,000-token limit (vs 2–3% elsewhere), which works against it.
++- Consequence: on post-release LCB, repair stays at 5–9% under every prompt tried, far from the controller's assumed 0.40. If the team adopts a repair prompt for E1, `multi_reason_history` is the candidate (it does no harm and may help), but the larger gain should come from problems within the model's reach (EvalPlus, thread 4 16:35), not the wording.
++
++**2026-12-03 19:28: Prior work on repair with Qwen-class 32B models (no runs)**
++- "On the Limits of Execution Traces for Repairing Assertion Failures in LLM-Generated Code" (arXiv 2611.09212), Qwen2.5-Instruct 7B–72B, 175 LCB problems: after a 5-repair loop fails, 6 fresh samples fix 6.5% of the remaining tasks, execution-trace repair 4.9%, all-trace 4.5%; the 32B repairs 8 of 109. Even judged on public tests only, traces give no gain on LCB (28.5% vs 27.8%). Their reading: LCB failures are wrong algorithms or misread constraints, not implementation slips; with hidden-test failures a repair loop should resample. On HumanEval the same loop fixes about half of the residual failures. Unchanged resubmissions 23–28% without traces. This matches R3/Q2/Q4/Q5 (repair 4–9%, 12–21% unchanged).
++- "How Many Tries Does It Take?" (arXiv 2604.10508): on HumanEval/MBPP, prompt-only self-repair adds +5 to +30 points (Qwen3-32B +4.9 HumanEval, +17.5 MBPP), most of it in the first two rounds; chain-of-thought repair adds up to +5.5 points for capable models; logic (assertion) errors are the hardest to fix (~45%). On 50 LCB problems, Qwen3-32B goes 8% to 10%.
++- Debugging Decay Index (Sci. Rep. 2025): repair effectiveness decays roughly exponentially per attempt; a fresh start (clear the history, restart from the problem) at the predicted point beats continued repair for all six models tested. So the "fresh try after a wrong one does not work" premise is not general: on our pool, a fresh sample is 1.9% [0.0, 4.6] vs repair 4.8% [1.4, 9.4], not resolved.
++- Reasoning-tuned 32B models on LCB: DeepSeek-R1-Distill-Qwen-32B 57.2% pass@1 and QwQ-32B 63.4% vs Qwen2.5-Coder-32B-Instruct 31.4% (model cards; different LCB windows). They emit long chains of thought (R1 evaluated at 32k tokens), and switching the model breaks the paper replication, which uses Qwen2.5-Coder-32B.
++
++**2026-12-03 19:40: Model ladder; prior work on QwQ repairing itself (no runs)**
++- Stronger open model with an early cutoff: QwQ-32B-Preview (released 2024-11-28, Apache 2.0, base Qwen2.5-32B): 50.0% on LCB 2024-08..11 vs about 31% for Qwen2.5-Coder-32B (Qwen blog; Qwen2.5-Max blog). 10 of our 103 post-release problems (2024-11-16 and 11-23) predate it; dropping them leaves 93 problems released after both. Not worth it: Qwen2.5-72B 31.1, Llama-3.1-405B 30.2, DeepSeek-V2.5 29.2 on that window. Coder-7B/14B dropped (Iris): on post-release LCB they would only add zeros.
++- QwQ self-repair, prior work is thin: S* (arXiv 2502.14382), LCB v4 medium (2024-08..11, before QwQ-Preview's release), best of 8 with oracle selection: 72.6 to 74.2 after 2 rounds of public-test debugging. In their main table the repairs for reasoning models were written by GPT-4o-mini, not by the model itself, so that table is not self-repair. "Think Twice" (arXiv 2503.19855): QwQ-32B (final) re-answering with its previous answer, no test feedback: LCB 63.0, 64.7, 65.2, 66.0 over 4 rounds, about 8% of its failures fixed over 3 extra rounds. Reasoning models gain a few points from repair; their gain is in the first attempt.
++- Same paper (S*), Qwen2.5-Coder-32B with 2 rounds of self-debugging on LCB v2 (2023-05..2024-05, before its release): 47.4 to 59.5, so about 23% of failures fixed, against ~5% on our post-release pool. Either repair works much better on problems the model may have seen, or the difficulty mix differs (v2 includes easy). Testable with a Q2-style repair pilot on F1's failed attempts on the 162 pre-release problems.
+diff --git a/repro/adapters/run.py b/repro/adapters/run.py
+index 2e29b5e..27156f3 100644
+--- a/repro/adapters/run.py
++++ b/repro/adapters/run.py
+@@ -8,6 +8,8 @@ Datasets (`prepare --dataset`; later steps detect the dataset from the task file
+   mbpp      Tara's frozen sanitized-MBPP subset, 20 train / 20 eval (her scripts/prepare_mbpp.py;
+             downloads the pinned upstream file)
+   fixtures  Tara's 5 smoke tasks (data/fixtures), 2 train / 3 eval
++  humanevalplus, mbppplus  EvalPlus: original tests visible, EvalPlus suite hidden, split 75/25
++            (repro/adapters/evalplus_tasks.py; old public benchmarks, likely contaminated)
+   HumanEval needs researcher-written visible tests; prepare it with her
+             scripts/prepare_humaneval.py and pass that directory as --tasks-dir.
+ 
+@@ -52,6 +54,7 @@ from pathlib import Path
+ 
+ from repro.adapters import SRC
+ from repro.adapters.agent import LCBAgent, LocalQwenAgent
++from repro.adapters.evalplus_tasks import DATASETS as EVALPLUS, write_task_files as write_evalplus
+ from repro.adapters.lcb_tasks import (
+     HIDDEN_FILE, MANIFEST_FILE, PUBLIC_FILE, SELECTIONS, LCBTests, ref_line, sha256_file, write_task_files,
+ )
+@@ -162,6 +165,8 @@ def cmd_prepare(args):
+                         "--output-dir", str(args.out)], check=True)
+     elif args.dataset == "fixtures":
+         shutil.copytree(SRC.parent / "data/fixtures", args.out)
++    elif args.dataset in EVALPLUS:
++        write_evalplus(args.out, args.dataset)
+     manifest = json.loads((args.out / MANIFEST_FILE).read_text())
+     print(f"{len(manifest['train_task_ids'])} train / {len(manifest['eval_task_ids'])} eval tasks -> {args.out}")
+ 
+@@ -381,7 +386,7 @@ def main():
+         runner_args(s)
+ 
+     s = sub.add_parser("prepare")
+-    s.add_argument("--dataset", choices=["lcb", "lcb_post", "mbpp", "fixtures"], default="lcb_post")
++    s.add_argument("--dataset", choices=["lcb", "lcb_post", "mbpp", "fixtures", *EVALPLUS], default="lcb_post")
+     s.add_argument("--out", type=Path, required=True)
+     s.set_defaults(func=cmd_prepare)
+ 
+diff --git a/repro/ask/hint_pilot.py b/repro/ask/hint_pilot.py
+index 1f80f47..f37ace5 100644
+--- a/repro/ask/hint_pilot.py
++++ b/repro/ask/hint_pilot.py
+@@ -26,6 +26,15 @@ Spec and design reasons: the Q1 run folder's results.md. Three stages:
+                okanagan          Okanagan's separate question step (OK_PROMPT_CLARIFY_Q, NO_QUESTIONS
+                                  allowed) on the repair context; questions go to the user and
+                                  into the repair's hint slot, as in `clarify`
++  Follow-ups (Q5): does debugging improve with reasoning and memory?
++               reason                `none` with REASON instead of the code-only instruction: explain
++                                     why the code fails, then give the code (last code block)
++               multi_none            up to MULTI_ROUNDS repairs with the adapter's prompt, each a fresh
++                                     single message with only the latest code and its public-test
++                                     feedback (Tara's collection loop); stops when public tests pass
++               multi_reason_history  the same rounds as one chat: REASON in round 1, then FOLLOW_UP with
++                                     the new feedback, so the model sees its reasoning and earlier code
++             Round 1 uses the same seed as `none`, so every condition pairs with Q2's rows.
+              The simulated user is HumanEvalComm's evaluator (prompt, temperature 1.0,
+              parsing), with the problem as the "modified description" and the problem plus
+              the hint test as the "original description". Responses are routed to the
+@@ -64,8 +73,11 @@ from repro.paper_code.lcb_harness import build_prompt, extract_code
+ 
+ DEFAULT_CONDITIONS = ("none", "test_hint", "clarify", "clarify_hec")
+ WORDING_CONDITIONS = ("deeper", "test_hint_deeper", "clarify_hec_user", "okanagan")
+-CONDITIONS = DEFAULT_CONDITIONS + WORDING_CONDITIONS
++DEBUG_CONDITIONS = ("reason", "multi_none", "multi_reason_history")
++CONDITIONS = DEFAULT_CONDITIONS + WORDING_CONDITIONS + DEBUG_CONDITIONS
+ DIALOGUE_CONDITIONS = ("clarify", "clarify_hec", "clarify_hec_user", "okanagan")
++BASELINES = {"test_hint_deeper": "test_hint", "multi_reason_history": "multi_none"}
++MULTI_ROUNDS = 3
+ PILOT_VERSION = "hint_pilot_v2"
+ 
+ TEST_HINT = """\
+@@ -104,6 +116,20 @@ approach is correct for the whole problem; if it is not, write a new solution wi
+ correct approach.
+ """
+ 
++REASON = """\
++Before writing code, explain step by step what your code does on the failing test and \
++why the result is wrong. Then give the complete corrected `class Solution:` definition, \
++with the method exactly as declared in the starter code, in a single ```python``` code \
++block at the end of your answer."""
++
++FOLLOW_UP = """\
++Your new code still fails the public example tests.
++
++## Test feedback
++{feedback}
++
++"""
++
+ USER_AVAILABLE = """
+ 
+ A user who knows exactly how the solution must behave, including on tests you cannot \
+@@ -134,8 +160,11 @@ The user answered:
+ 
+ # ---------------------------------------------------------------- pool
+ 
+-def load_problems(released_after: str | None = QWEN25_CODER_32B_RELEASE) -> tuple[dict, LCBTests]:
++def load_problems(released_after: str | None = QWEN25_CODER_32B_RELEASE,
++                  released_until: str | None = None) -> tuple[dict, LCBTests]:
+     problems = select_problems("medium", released_after)
++    if released_until:
++        problems = [p for p in problems if p["contest_date"][:10] <= released_until]
+     return {str(p["question_id"]): p for p in problems}, LCBTests(problems)
+ 
+ 
+@@ -151,8 +180,8 @@ def pick_hint_test(hidden: list[dict], hidden_ok: list[bool]) -> int | None:
+ 
+ 
+ def build_pool(gen_dir: Path, released_after: str | None = QWEN25_CODER_32B_RELEASE,
+-               workers: int = 6) -> list[dict]:
+-    by_id, tests = load_problems(released_after)
++               workers: int = 6, released_until: str | None = None) -> list[dict]:
++    by_id, tests = load_problems(released_after, released_until)
+     records = [json.loads(l) for l in (gen_dir / "critic_results.jsonl").read_text().splitlines() if l.strip()]
+     if any(r.get("grader") != GRADER for r in records):
+         raise SystemExit(f"{gen_dir}: records not graded with {GRADER}; regrade first (AGENTS.md)")
+@@ -231,6 +260,67 @@ def repair_deeper(agent, problem: dict, code: str, feedback: dict, seed: int) ->
+                           seed=seed)
+ 
+ 
++def final_code(response: str) -> str:
++    """Last code block with the class (a reasoning answer may quote snippets before it)."""
++    blocks = re.findall(r"```(?:python)?\s*\n([\s\S]+?)```", response or "")
++    with_class = [b for b in blocks if "class Solution" in b]
++    return (with_class or blocks or [response or ""])[-1].strip()
++
++
++def public_feedback(code: str, case: dict) -> tuple[list[bool], str | None]:
++    """Public-test results and the feedback the adapter would show (None when all pass)."""
++    public_ok = grade(code, case["public"], case["starter_code"])
++    if all(public_ok):
++        return public_ok, None
++    first = public_ok.index(False)
++    outcome = LCBHarnessSandbox.diagnose(LCB_PRELUDE + code, case["public"][first], case["starter_code"])
++    return public_ok, failure_feedback(sum(public_ok), len(public_ok), case["public"][first], outcome)
++
++
++def reason_prompt(problem: dict, code: str, feedback: str) -> str:
++    from repro.adapters.agent import REPAIR_PROMPT
++    prompt = REPAIR_PROMPT.format(problem=problem["prompt"], code=code, feedback=feedback, hint="")
++    return prompt[:prompt.index("Fix the code.")] + REASON
++
++
++def run_rounds(out: dict, agent, problem: dict, item: dict, case: dict, seed: int, reason: bool,
++               history: bool, rounds: int) -> str:
++    """Repair until the public tests pass or `rounds` repairs are used; returns the final code."""
++    code, feedback, messages, log = item["code"], item["feedback"], [], []
++    h = item["hint_test_index"]
++    for k in range(rounds):
++        s = seed + 10 * k  # round 1 shares `none`'s seed
++        if reason:
++            turn = FOLLOW_UP.format(feedback=feedback) + REASON if history and messages else \
++                reason_prompt(problem, code, feedback)
++            sent = (messages if history else []) + [{"role": "user", "content": turn}]
++            try:
++                call = agent.complete(sent, seed=s)
++            except Exception as error:
++                if k and history and re.search(r"context length|maximum context", str(error), re.IGNORECASE):
++                    out["stopped"] = "context_length"
++                    break
++                raise
++            new = final_code(call["raw_response"])
++            messages = sent + [{"role": "assistant", "content": call["raw_response"]}]
++        else:
++            call = agent.repair_solution(problem, code, {"visible_test_result": {"feedback": feedback},
++                                                         "simulated_human_hint": ""}, seed=s)
++            new = call["code"]
++        public_ok, feedback = public_feedback(new, case)
++        hidden_ok = grade(new, case["private"], case["starter_code"])
++        log.append({"repair_call": call_record(call), "code": new, "public_ok": public_ok,
++                    "unchanged": new.strip() == code.strip(),
++                    "success": all(public_ok) and all(ok for i, ok in enumerate(hidden_ok) if i != h)})
++        code = new
++        if feedback is None:
++            break
++    out["rounds"] = log
++    out["repair_call"] = log[-1]["repair_call"] if log else None
++    out["hint"] = ""
++    return code
++
++
+ def run_hec(out: dict, agent, user, problem: dict, item: dict, case: dict, seed: int, context: dict,
+             extra: str = "") -> str:
+     """repro/ask/humanevalcomm.run_item with the repair context as the problem description."""
+@@ -260,7 +350,11 @@ def run_one(item: dict, condition: str, sample: int, agent, user, problem: dict,
+     out = {"key": item["key"], "instance_id": item["instance_id"], "patch_id": item["patch_id"],
+            "condition": condition, "sample": sample, "seed": seed, "pilot": PILOT_VERSION}
+     context = dict(problem=problem["prompt"], code=item["code"], feedback=item["feedback"])
+-    if condition in ("clarify_hec", "clarify_hec_user"):
++    if condition in DEBUG_CONDITIONS:
++        code = run_rounds(out, agent, problem, item, case, seed, reason=condition != "multi_none",
++                          history=condition == "multi_reason_history",
++                          rounds=1 if condition == "reason" else MULTI_ROUNDS)
++    elif condition in ("clarify_hec", "clarify_hec_user"):
+         code = run_hec(out, agent, user, problem, item, case, seed, context,
+                        USER_AVAILABLE if condition == "clarify_hec_user" else "")
+     else:
+@@ -395,10 +489,20 @@ def summarize(rows: list[dict], boot: int = 1000, seed: int = 42) -> dict:
+             "hint_test_fixed": round(sum(r["hint_test_ok"] for r in rs) / len(rs), 3),
+             "truncated": sum((r.get("repair_call") or {}).get("finish_reason") == "length" for r in rs),
+         }
+-        base = "test_hint" if c == "test_hint_deeper" else "none"
+-        if c != base and base in conditions:
++        bases = [b for b in dict.fromkeys([BASELINES.get(c, "none"), "none"]) if b != c and b in conditions]
++        for i, base in enumerate(bases):
+             out["conditions"][c][f"delta_vs_{base}"] = round(rate(c, problems) - rate(base, problems), 3)
+-            out["conditions"][c]["delta_ci95"] = ci(lambda qs: rate(c, qs) - rate(base, qs))
++            out["conditions"][c]["delta_ci95" if i == 0 else f"delta_vs_{base}_ci95"] = \
++                ci(lambda qs, base=base: rate(c, qs) - rate(base, qs))
++        if c in DEBUG_CONDITIONS:
++            out["conditions"][c]["rounds"] = {
++                "success_after_round": [round(sum(r["rounds"][min(k, len(r["rounds"])) - 1]["success"]
++                                                  for r in rs if r["rounds"]) / len(rs), 3)
++                                        for k in range(1, MULTI_ROUNDS + 1)],
++                "repairs": sum(len(r["rounds"]) for r in rs),
++                "unchanged_repairs": sum(x["unchanged"] for r in rs for x in r["rounds"]),
++                "stopped_context_length": sum(r.get("stopped") == "context_length" for r in rs),
++            }
+     for c in DIALOGUE_CONDITIONS:
+         cl = [r for r in rows if r["condition"] == c]
+         if not cl:
+@@ -425,7 +529,8 @@ def main() -> None:
+     s = sub.add_parser("pool")
+     s.add_argument("--gen-dir", type=Path, required=True, help="baseline generation dir with critic_results.jsonl")
+     s.add_argument("--out", type=Path, required=True)
+-    s.add_argument("--released-after", default=QWEN25_CODER_32B_RELEASE)
++    s.add_argument("--released-after", default=QWEN25_CODER_32B_RELEASE, help="'' for no lower bound")
++    s.add_argument("--released-until", default=None, help="keep problems dated on or before this date")
+     s.add_argument("--workers", type=int, default=6)
+     s = sub.add_parser("run")
+     s.add_argument("--pool", type=Path, required=True)
+@@ -451,7 +556,7 @@ def main() -> None:
+     s.add_argument("--out", type=Path, required=True)
+     args = p.parse_args()
+     if args.cmd == "pool":
+-        rows = build_pool(args.gen_dir, args.released_after, args.workers)
++        rows = build_pool(args.gen_dir, args.released_after or None, args.workers, args.released_until)
+         args.out.parent.mkdir(parents=True, exist_ok=True)
+         args.out.write_text("".join(json.dumps(r) + "\n" for r in rows))
+         print(f"{len(rows)} attempts from {len({r['instance_id'] for r in rows})} problems -> {args.out}")
+diff --git a/repro/tests/test_ask_pilot.py b/repro/tests/test_ask_pilot.py
+index 562bad4..5c23ac5 100644
+--- a/repro/tests/test_ask_pilot.py
++++ b/repro/tests/test_ask_pilot.py
+@@ -153,6 +153,61 @@ def test_okanagan_questions_reach_the_repair():
+     assert "Negative inputs are doubled too." in agent.calls[-1][1]
+ 
+ 
++WRONG = "class Solution:\n    def double(self, x: int) -> int:\n        return x\n"
++
++
++def test_final_code_takes_the_last_class_block():
++    reply = f"Snippet:\n```python\nreturn x\n```\nFixed:\n```python\n{GOOD}```"
++    assert hp.final_code(reply) == GOOD.strip()
++    assert hp.final_code("no code") == "no code"
++
++
++def test_reason_is_one_round_with_reasoning_prompt():
++    agent = FakeAgent(replies=[f"The code returns x.\n```python\n{GOOD}```"])
++    row, agent, _ = run("reason", agent=agent)
++    prompt = agent.calls[0][1][0]["content"]
++    assert prompt.endswith(hp.REASON) and "Output ONLY" not in prompt and "## Your previous code" in prompt
++    assert row["success"] and len(row["rounds"]) == 1 and len(agent.calls) == 1
++
++
++def test_multi_none_is_memoryless_and_stops_on_public_pass():
++    agent = FakeAgent()
++    codes = iter([WRONG, GOOD, WRONG])
++    seen = []
++    agent.repair_solution = lambda problem, code, fb, seed=None: (
++        seen.append((code, fb["visible_test_result"]["feedback"], seed))
++        or {"code": next(codes), "raw_response": "", "usage": {}, "finish_reason": "stop"})
++    row, _, _ = run("multi_none", agent=agent)
++    assert len(row["rounds"]) == 2 and row["success"] and row["rounds"][0]["unchanged"] is False
++    assert seen[1][0] == WRONG and "Passed 0/1 public tests" in seen[1][1]  # latest code, new feedback
++    assert seen[1][2] == seen[0][2] + 10
++
++
++def test_multi_reason_history_continues_the_chat():
++    agent = FakeAgent(replies=[f"Hmm.\n```python\n{WRONG}```", f"Now:\n```python\n{WRONG}```",
++                               f"Rethink:\n```python\n{GOOD}```"])
++    row, agent, _ = run("multi_reason_history", agent=agent)
++    assert len(row["rounds"]) == 3 and row["success"] and row["rounds"][2]["success"]
++    assert [r["unchanged"] for r in row["rounds"]] == [False, True, False]
++    third = agent.calls[2][1]
++    assert [m["role"] for m in third] == ["user", "assistant", "user", "assistant", "user"]
++    assert third[2]["content"].startswith("Your new code still fails") and third[2]["content"].endswith(hp.REASON)
++
++
++def test_debug_round_one_shares_the_none_seed():
++    seeds = {}
++    for c in ("none", "reason", "multi_none"):
++        agent = FakeAgent()
++        agent.complete = lambda messages, seed=None, max_tokens=None, c=c: (
++            seeds.setdefault(c, seed) and None or {"raw_response": f"```python\n{GOOD}```", "usage": {},
++                                                   "finish_reason": "stop"})
++        agent.repair_solution = lambda problem, code, fb, seed=None, c=c: (
++            seeds.setdefault(c, seed) and None or {"raw_response": GOOD, "code": GOOD, "usage": {},
++                                                   "finish_reason": "stop"})
++        run(c, agent=agent)
++    assert seeds["none"] == seeds["reason"] == seeds["multi_none"]
++
++
+ def test_summarize_pairs_conditions():
+     rows = []
+     for q, (none_ok, hint_ok) in {"a": (0, 1), "b": (0, 1), "c": (1, 1)}.items():
+
+# untracked files:
+repro/adapters/evalplus_tasks.py
+repro/experiments/2026-12-03_Q5_debug_reasoning_32b/code.diff
+repro/experiments/2026-12-03_Q5_debug_reasoning_32b/config.json
+repro/experiments/2026-12-03_Q5_debug_reasoning_32b/eval/pool.jsonl
+repro/experiments/2026-12-03_Q5_debug_reasoning_32b/eval/summary.json
+repro/experiments/2026-12-03_Q5_debug_reasoning_32b/eval/summary_with_q2.json
+repro/experiments/2026-12-03_Q5_debug_reasoning_32b/eval/trajectories.jsonl
+repro/experiments/2026-12-03_Q5_debug_reasoning_32b/logs/vllm.log
+repro/experiments/2026-12-03_Q5_debug_reasoning_32b/results.md
+repro/tests/test_evalplus_tasks.py

@@ -1,0 +1,32 @@
+```python
+from typing import List
+
+class Solution:
+    def maximumSetSize(self, nums1: List[int], nums2: List[int]) -> int:
+        n = len(nums1)
+        half_n = n // 2
+        
+        # Convert lists to sets to find unique elements
+        set1 = set(nums1)
+        set2 = set(nums2)
+        
+        # Find common elements
+        common = set1.intersection(set2)
+        
+        # Unique elements in each set
+        unique1 = set1 - common
+        unique2 = set2 - common
+        
+        # Calculate the maximum possible size of the set s
+        take_from_unique1 = min(half_n, len(unique1))
+        take_from_unique2 = min(half_n, len(unique2))
+        
+        # Remaining spots after taking unique elements
+        remaining_spots = n - take_from_unique1 - take_from_unique2
+        
+        # Take from common elements if there are remaining spots
+        take_from_common = min(remaining_spots, len(common))
+        
+        # Total size of the set s
+        return take_from_unique1 + take_from_unique2 + take_from_common
+```

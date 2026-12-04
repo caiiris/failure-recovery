@@ -8,6 +8,8 @@ Datasets (`prepare --dataset`; later steps detect the dataset from the task file
   mbpp      Tara's frozen sanitized-MBPP subset, 20 train / 20 eval (her scripts/prepare_mbpp.py;
             downloads the pinned upstream file)
   fixtures  Tara's 5 smoke tasks (data/fixtures), 2 train / 3 eval
+  humanevalplus, mbppplus  EvalPlus: original tests visible, EvalPlus suite hidden, split 75/25
+            (repro/adapters/evalplus_tasks.py; old public benchmarks, likely contaminated)
   HumanEval needs researcher-written visible tests; prepare it with her
             scripts/prepare_humaneval.py and pass that directory as --tasks-dir.
 
@@ -52,6 +54,7 @@ from pathlib import Path
 
 from repro.adapters import SRC
 from repro.adapters.agent import LCBAgent, LocalQwenAgent
+from repro.adapters.evalplus_tasks import DATASETS as EVALPLUS, write_task_files as write_evalplus
 from repro.adapters.lcb_tasks import (
     HIDDEN_FILE, MANIFEST_FILE, PUBLIC_FILE, SELECTIONS, LCBTests, ref_line, sha256_file, write_task_files,
 )
@@ -162,6 +165,8 @@ def cmd_prepare(args):
                         "--output-dir", str(args.out)], check=True)
     elif args.dataset == "fixtures":
         shutil.copytree(SRC.parent / "data/fixtures", args.out)
+    elif args.dataset in EVALPLUS:
+        write_evalplus(args.out, args.dataset)
     manifest = json.loads((args.out / MANIFEST_FILE).read_text())
     print(f"{len(manifest['train_task_ids'])} train / {len(manifest['eval_task_ids'])} eval tasks -> {args.out}")
 
@@ -381,7 +386,7 @@ def main():
         runner_args(s)
 
     s = sub.add_parser("prepare")
-    s.add_argument("--dataset", choices=["lcb", "lcb_post", "mbpp", "fixtures"], default="lcb_post")
+    s.add_argument("--dataset", choices=["lcb", "lcb_post", "mbpp", "fixtures", *EVALPLUS], default="lcb_post")
     s.add_argument("--out", type=Path, required=True)
     s.set_defaults(func=cmd_prepare)
 

@@ -1,0 +1,101 @@
+```python
+from typing import List
+
+class Solution:
+    def canMakePalindromeQueries(self, s: str, queries: List[List[int]]) -> List[bool]:
+        n = len(s)
+        half = n // 2
+        
+        # Count frequency of each character in the first and second halves
+        freq_first_half = [0] * 26
+        freq_second_half = [0] * 26
+        
+        for i in range(half):
+            freq_first_half[ord(s[i]) - ord('a')] += 1
+            freq_second_half[ord(s[n - i - 1]) - ord('a')] += 1
+        
+        # Prefix sums for frequency arrays
+        prefix_first_half = [freq_first_half[:]]
+        prefix_second_half = [freq_second_half[:]]
+        
+        for i in range(1, half):
+            new_prefix_first = prefix_first_half[-1][:]
+            new_prefix_second = prefix_second_half[-1][:]
+            for j in range(26):
+                new_prefix_first[j] += freq_first_half[j]
+                new_prefix_second[j] += freq_second_half[j]
+            prefix_first_half.append(new_prefix_first)
+            prefix_second_half.append(new_prefix_second)
+        
+        def get_range_freq(prefix, left, right):
+            if left == 0:
+                return prefix[right]
+            return [prefix[right][i] - prefix[left - 1][i] for i in range(26)]
+        
+        def can_form_palindrome(query):
+            a, b, c, d = query
+            c, d = n - d - 1, n - c - 1
+            
+            # Check if the ranges cover the entire half
+            if a == 0 and b == half - 1 and c == 0 and d == half - 1:
+                return True
+            
+            # Check if the ranges overlap in such a way that they can form a palindrome
+            if b < c:
+                # No overlap, check if the remaining parts can be rearranged to form a palindrome
+                left_part = get_range_freq(prefix_first_half, b + 1, c - 1)
+                right_part = get_range_freq(prefix_second_half, b + 1, c - 1)
+                if left_part != right_part:
+                    return False
+                
+                # Check if the queried parts can form a palindrome
+                left_queried = get_range_freq(prefix_first_half, a, b)
+                right_queried = get_range_freq(prefix_second_half, d, c)
+                return left_queried == right_queried
+            
+            elif d < a:
+                # No overlap, check if the remaining parts can be rearranged to form a palindrome
+                left_part = get_range_freq(prefix_first_half, d + 1, a - 1)
+                right_part = get_range_freq(prefix_second_half, d + 1, a - 1)
+                if left_part != right_part:
+                    return False
+                
+                # Check if the queried parts can form a palindrome
+                left_queried = get_range_freq(prefix_first_half, b, a)
+                right_queried = get_range_freq(prefix_second_half, c, d)
+                return left_queried == right_queried
+            
+            else:
+                # Overlapping case
+                # Check if the overlapping part can be rearranged to form a palindrome
+                overlap_part_first = get_range_freq(prefix_first_half, max(a, c), min(b, d))
+                overlap_part_second = get_range_freq(prefix_second_half, max(a, c), min(b, d))
+                if overlap_part_first != overlap_part_second:
+                    return False
+                
+                # Check the non-overlapping parts
+                if a < c:
+                    left_part = get_range_freq(prefix_first_half, b + 1, c - 1)
+                    right_part = get_range_freq(prefix_second_half, b + 1, c - 1)
+                    if left_part != right_part:
+                        return False
+                    
+                    left_queried = get_range_freq(prefix_first_half, a, b)
+                    right_queried = get_range_freq(prefix_second_half, d, c)
+                    if left_queried != right_queried:
+                        return False
+                elif c < a:
+                    left_part = get_range_freq(prefix_first_half, d + 1, a - 1)
+                    right_part = get_range_freq(prefix_second_half, d + 1, a - 1)
+                    if left_part != right_part:
+                        return False
+                    
+                    left_queried = get_range_freq(prefix_first_half, b, a)
+                    right_queried = get_range_freq(prefix_second_half, c, d)
+                    if left_queried != right_queried:
+                        return False
+                
+                return True
+        
+        return [can_form_palindrome(query) for query in queries]
+```

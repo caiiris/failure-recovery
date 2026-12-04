@@ -1,0 +1,28 @@
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def maxSum(self, nums: List[int], m: int, k: int) -> int:
+        max_sum = 0
+        current_sum = 0
+        frequency = defaultdict(int)
+        
+        for i in range(len(nums)):
+            # Add the current element to the window
+            current_sum += nums[i]
+            frequency[nums[i]] += 1
+            
+            # Remove the element that is left out of the window
+            if i >= k:
+                current_sum -= nums[i - k]
+                frequency[nums[i - k]] -= 1
+                if frequency[nums[i - k]] == 0:
+                    del frequency[nums[i - k]]
+            
+            # Check if the current window has at least m distinct elements
+            if len(frequency) >= m:
+                max_sum = max(max_sum, current_sum)
+        
+        return max_sum
+```

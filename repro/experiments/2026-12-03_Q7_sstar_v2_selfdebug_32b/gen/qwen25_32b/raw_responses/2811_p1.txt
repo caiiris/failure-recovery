@@ -1,0 +1,15 @@
+```python
+class Solution:
+    def minimumSum(self, n: int, k: int) -> int:
+        avoided_pairs = set()
+        result = []
+        num = 1
+        
+        while len(result) < n:
+            if k - num not in avoided_pairs:
+                result.append(num)
+                avoided_pairs.add(k - num)
+            num += 1
+        
+        return sum(result)
+```

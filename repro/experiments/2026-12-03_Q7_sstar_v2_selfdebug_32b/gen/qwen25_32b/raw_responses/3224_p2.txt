@@ -1,0 +1,27 @@
+```python
+from typing import List
+from math import comb
+
+class Solution:
+    def numberOfSequence(self, n: int, sick: List[int]) -> int:
+        MOD = 10**9 + 7
+        k = len(sick)
+        total_sequences = 1
+        
+        # Calculate the gaps between sick children
+        gaps = [sick[0], n - 1 - sick[-1]]
+        for i in range(1, k):
+            gaps.append(sick[i] - sick[i - 1] - 1)
+        
+        # Calculate the number of ways to interleave the gaps
+        total_uninfected = n - k
+        current_position = 0
+        
+        for gap in gaps:
+            if gap > 0:
+                total_sequences *= comb(total_uninfected, gap)
+                total_sequences %= MOD
+                total_uninfected -= gap
+        
+        return total_sequences % MOD
+```

@@ -1,0 +1,48 @@
+```python
+from typing import List
+
+class Solution:
+    def minimumCost(self, nums: List[int]) -> int:
+        def is_palindrome(x: int) -> bool:
+            s = str(x)
+            return s == s[::-1]
+        
+        def find_closest_palindrome(x: int) -> int:
+            if x < 10:
+                return x
+            s = str(x)
+            n = len(s)
+            candidates = set()
+            
+            # Middle digit(s) changed to 9
+            candidates.add(int('9' * (n - 1)))
+            
+            # Increment/decrement the middle part
+            prefix = int(s[:(n + 1) // 2])
+            for i in range(prefix - 1, prefix + 2):
+                p = str(i)
+                if n % 2 == 0:
+                    candidate = int(p + p[::-1])
+                else:
+                    candidate = int(p + p[-2::-1])
+                candidates.add(candidate)
+            
+            # Remove the original number if it's a palindrome
+            candidates.discard(x)
+            
+            # Find the closest palindrome
+            closest = min(candidates, key=lambda c: abs(c - x))
+            return closest
+        
+        median = sorted(nums)[len(nums) // 2]
+        closest_palindrome1 = find_closest_palindrome(median)
+        closest_palindrome2 = find_closest_palindrome(median - 1)
+        closest_palindrome3 = find_closest_palindrome(median + 1)
+        
+        def calculate_cost(target: int) -> int:
+            return sum(abs(num - target) for num in nums)
+        
+        return min(calculate_cost(closest_palindrome1), 
+                   calculate_cost(closest_palindrome2), 
+                   calculate_cost(closest_palindrome3))
+```

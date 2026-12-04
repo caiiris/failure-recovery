@@ -1,0 +1,33 @@
+```python
+from typing import List
+
+class Solution:
+    def minimumDistance(self, points: List[List[int]]) -> int:
+        def manhattan_distance(p1, p2):
+            return abs(p1[0] - p2[0]) + abs(p1[1] - p2[1])
+        
+        n = len(points)
+        if n <= 3:
+            return 0
+        
+        # Calculate the maximum Manhattan distance without removing any point
+        max_dist = 0
+        for i in range(n):
+            for j in range(i + 1, n):
+                max_dist = max(max_dist, manhattan_distance(points[i], points[j]))
+        
+        # Try removing each point and calculate the new maximum distance
+        min_max_dist = float('inf')
+        for i in range(n):
+            current_max_dist = 0
+            for j in range(n):
+                if i != j:
+                    for k in range(j + 1, n):
+                        if k != i:
+                            current_max_dist = max(current_max_dist, manhattan_distance(points[j], points[k]))
+            min_max_dist = min(min_max_dist, current_max_dist)
+        
+        return min_max_dist
+```
+
+This solution iterates over each point, removes it, and then calculates the maximum Manhattan distance between the remaining points. It keeps track of the minimum of these maximum distances to find the optimal point to remove. However, this approach has a time complexity of O(n^3), which may not be efficient enough for the upper constraint of n = 10^5. A more optimized approach would be needed for large inputs.

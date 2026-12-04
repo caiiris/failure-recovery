@@ -1,0 +1,31 @@
+```python
+from typing import List
+
+class Solution:
+    def minimumTime(self, nums1: List[int], nums2: List[int], x: int) -> int:
+        n = len(nums1)
+        # Create a list of tuples (nums2[i], nums1[i]) and sort it by nums2[i]
+        pairs = sorted(zip(nums2, nums1))
+        
+        # dp[k] will store the maximum reduction in sum we can achieve in k seconds
+        dp = [0] * (n + 1)
+        
+        # Iterate over each pair
+        for i in range(n):
+            # Traverse the dp array backwards
+            for k in range(n, 0, -1):
+                # If we choose to reset the i-th element at some point in the past k seconds
+                dp[k] = max(dp[k], dp[k - 1] + pairs[i][0] * k + pairs[i][1])
+        
+        # Calculate the initial sum of nums1
+        total_sum = sum(nums1)
+        # Calculate the total increment in sum due to nums2
+        total_increment = sum(nums2)
+        
+        # Check the minimum time required to make the sum <= x
+        for k in range(n + 1):
+            if total_sum + total_increment * k - dp[k] <= x:
+                return k
+        
+        return -1
+```

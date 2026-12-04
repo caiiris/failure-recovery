@@ -1,0 +1,32 @@
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def shortestSubstrings(self, arr: List[str]) -> List[str]:
+        # Dictionary to store all substrings and their counts
+        substring_count = defaultdict(int)
+        # Dictionary to store substrings for each string in arr
+        substrings_of_string = defaultdict(set)
+        
+        # Generate all substrings for each string in arr
+        for s in arr:
+            length = len(s)
+            for i in range(length):
+                for j in range(i + 1, length + 1):
+                    substring = s[i:j]
+                    substring_count[substring] += 1
+                    substrings_of_string[s].add(substring)
+        
+        # Find the shortest uncommon substring for each string
+        result = []
+        for s in arr:
+            shortest_uncommon = ""
+            for substring in substrings_of_string[s]:
+                if substring_count[substring] == 1:
+                    if shortest_uncommon == "" or len(substring) < len(shortest_uncommon) or (len(substring) == len(shortest_uncommon) and substring < shortest_uncommon):
+                        shortest_uncommon = substring
+            result.append(shortest_uncommon)
+        
+        return result
+```

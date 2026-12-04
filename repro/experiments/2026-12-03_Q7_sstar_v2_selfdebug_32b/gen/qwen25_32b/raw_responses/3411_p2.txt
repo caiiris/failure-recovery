@@ -1,0 +1,37 @@
+```python
+from typing import List
+from itertools import accumulate
+from bisect import bisect_right
+
+class Solution:
+    def findProductsOfElements(self, queries: List[List[int]]) -> List[int]:
+        # Precompute the prefix sums of lengths of powerful arrays
+        lengths = []
+        current_length = 0
+        for i in range(1, 60):  # 2^59 > 10^15, so we only need to consider up to 59
+            current_length += len(bin(i)[2:])  # Number of 1s in binary representation
+            lengths.append(current_length)
+        
+        # Precompute the powerful arrays up to a certain point
+        powerful_array = []
+        for i in range(1, 60):
+            for power in bin(i)[2:][::-1]:
+                if power == '1':
+                    powerful_array.append(1 << (len(powerful_array) - bisect_right(lengths, len(powerful_array))))
+        
+        # Precompute the prefix products modulo each possible mod value up to 10^5
+        max_mod = 100000
+        prefix_products = [[1] * (len(powerful_array) + 1) for _ in range(max_mod + 1)]
+        for mod in range(1, max_mod + 1):
+            for i in range(1, len(powerful_array) + 1):
+                prefix_products[mod][i] = (prefix_products[mod][i - 1] * powerful_array[i - 1]) % mod
+        
+        # Answer each query using the precomputed prefix products
+        answer = []
+        for from_i, to_i, mod_i in queries:
+            answer.append((prefix_products[mod_i][to_i + 1] * pow(prefix_products[mod_i][from_i], -1, mod_i)) % mod_i)
+        
+        return answer
+```
+
+This solution precomputes the powerful arrays and their prefix products modulo each possible mod value up to 100,000. It then uses these precomputed values to efficiently answer each query. Note that the modular inverse is used to handle division in modular arithmetic.

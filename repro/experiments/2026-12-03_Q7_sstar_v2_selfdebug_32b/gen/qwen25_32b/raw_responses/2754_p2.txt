@@ -1,0 +1,32 @@
+```python
+from typing import List
+
+class Solution:
+    def maxStrength(self, nums: List[int]) -> int:
+        if not nums:
+            return 0
+        
+        positive_nums = [num for num in nums if num > 0]
+        negative_nums = [num for num in nums if num < 0]
+        
+        # If there are no positive numbers and at most one negative number, return the largest number
+        if not positive_nums and len(negative_nums) <= 1:
+            return max(nums)
+        
+        # Sort negative numbers to take the largest (least negative) products
+        negative_nums.sort()
+        
+        # Take all positive numbers and the largest even count of negative numbers
+        max_strength = 1
+        used = False
+        
+        for num in positive_nums:
+            max_strength *= num
+            used = True
+        
+        for i in range(0, len(negative_nums) - 1, 2):
+            max_strength *= negative_nums[i] * negative_nums[i + 1]
+            used = True
+        
+        return max_strength if used else max(nums)
+```

@@ -1,0 +1,40 @@
+```python
+from typing import List
+import bisect
+
+class Solution:
+    def maximumSumQueries(self, nums1: List[int], nums2: List[int], queries: List[List[int]]) -> List[int]:
+        # Combine nums1 and nums2 into pairs and sort by nums1 in descending order
+        pairs = sorted(zip(nums1, nums2), reverse=True)
+        n = len(pairs)
+        
+        # Sort queries by x in descending order and keep track of original indices
+        sorted_queries = sorted(enumerate(queries), key=lambda x: (-x[1][0], -x[1][1]))
+        
+        # This will store the current best sums for nums2 values
+        current_sums = []
+        
+        result = [-1] * len(queries)
+        
+        # Index to traverse the pairs
+        pair_index = 0
+        
+        for query_index, (x, y) in sorted_queries:
+            # Add pairs to current_sums that satisfy nums1 >= x
+            while pair_index < n and pairs[pair_index][0] >= x:
+                num1, num2 = pairs[pair_index]
+                # Maintain current_sums in decreasing order of sums
+                # Remove elements that have smaller or equal nums2 and smaller or equal sums
+                while current_sums and current_sums[-1][0] <= num2 and current_sums[-1][1] <= num1 + num2:
+                    current_sums.pop()
+                if not current_sums or current_sums[-1][0] != num2 or current_sums[-1][1] < num1 + num2:
+                    current_sums.append((num2, num1 + num2))
+                pair_index += 1
+            
+            # Binary search to find the first element in current_sums with nums2 >= y
+            index = bisect.bisect_left(current_sums, y, key=lambda x: x[0])
+            if index < len(current_sums):
+                result[query_index] = current_sums[index][1]
+        
+        return result
+```

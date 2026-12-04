@@ -1,0 +1,27 @@
+```python
+class Solution:
+    def numberOfBeautifulIntegers(self, low: int, high: int, k: int) -> int:
+        def count_beautiful_integers(n: int, k: int) -> int:
+            from functools import lru_cache
+
+            @lru_cache(None)
+            def dp(pos: int, tight: bool, rem: int, balance: int, leading_zeroes: bool, num_str: str) -> int:
+                if pos == len(num_str):
+                    return int(rem == 0 and balance == 0 and not leading_zeroes)
+
+                limit = int(num_str[pos]) if tight else 9
+                total = 0
+
+                for d in range(limit + 1):
+                    new_tight = tight and d == limit
+                    new_rem = (rem * 10 + d) % k
+                    new_balance = balance + (1 if d % 2 == 0 else -1) if d != 0 or not leading_zeroes else balance
+                    new_leading_zeroes = leading_zeroes and d == 0
+                    total += dp(pos + 1, new_tight, new_rem, new_balance, new_leading_zeroes, num_str)
+
+                return total
+
+            return dp(0, True, 0, 0, True, str(n))
+
+        return count_beautiful_integers(high, k) - count_beautiful_integers(low - 1, k)
+```

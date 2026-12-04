@@ -1,0 +1,30 @@
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def minimumSeconds(self, nums: List[int]) -> int:
+        n = len(nums)
+        positions = defaultdict(list)
+        
+        # Record the positions of each unique number
+        for i, num in enumerate(nums):
+            positions[num].append(i)
+        
+        min_seconds = float('inf')
+        
+        # Calculate the minimum seconds needed for each unique number to equalize the array
+        for indices in positions.values():
+            max_dist = 0
+            for i in range(len(indices)):
+                # Calculate the distance to the next occurrence, considering the circular nature
+                next_index = indices[(i + 1) % len(indices)]
+                if next_index > indices[i]:
+                    dist = (next_index - indices[i]) // 2
+                else:
+                    dist = (n - indices[i] + next_index) // 2
+                max_dist = max(max_dist, dist)
+            min_seconds = min(min_seconds, max_dist)
+        
+        return min_seconds
+```

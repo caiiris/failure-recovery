@@ -1,0 +1,19 @@
+```python
+from typing import List
+
+class Solution:
+    def longestValidSubstring(self, word: str, forbidden: List[str]) -> int:
+        forbidden_set = set(forbidden)
+        n = len(word)
+        max_length = 0
+        
+        for i in range(n):
+            current_substring = ""
+            for j in range(i, min(i + 10, n)):  # No need to check beyond length 10
+                current_substring += word[j]
+                if current_substring in forbidden_set:
+                    break
+            max_length = max(max_length, j - i + 1)
+        
+        return max_length
+```

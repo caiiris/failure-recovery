@@ -1,0 +1,16 @@
+```python
+class Solution:
+    def compressedString(self, word: str) -> str:
+        comp = ""
+        i = 0
+        while i < len(word):
+            c = word[i]
+            count = 0
+            while i < len(word) and word[i] == c:
+                count += 1
+                i += 1
+                if count == 9:
+                    break
+            comp += str(count) + c
+        return comp
+```

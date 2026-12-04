@@ -1,0 +1,48 @@
+{
+  "id": "Q6",
+  "title": "Q6: Does Qwen2.5-Coder-32B repair better on problems released before it (possibly seen)?",
+  "date": "2026-12-03",
+  "owner": "iris",
+  "component": "ask",
+  "status": "running",
+  "question": "On F1's failed first attempts on the 162 LCB-medium problems dated on or before 2024-11-12, is repair success higher than on the post-release pool (Q2/Q5), under the same prompts?",
+  "checks": "",
+  "git": {
+    "commit": "561868d",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [],
+  "model": {
+    "name": "",
+    "snapshot": "",
+    "serving": ""
+  },
+  "hyperparameters": {},
+  "data": {
+    "dataset": "",
+    "selection": "",
+    "n_problems": null,
+    "split": "",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {},
+  "compute": {
+    "where": "",
+    "hardware": "",
+    "host": "mac.lan"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "",
+  "supersedes": null,
+  "superseded_by": null
+}

@@ -1,0 +1,20 @@
+```python
+class Solution:
+    def getSmallestString(self, s: str, k: int) -> str:
+        result = []
+        for char in s:
+            if k == 0:
+                result.append(char)
+                continue
+            current_distance = ord(char) - ord('a')
+            # Calculate the minimum distance to 'a'
+            min_distance_to_a = min(current_distance, 26 - current_distance)
+            if min_distance_to_a <= k:
+                result.append('a')
+                k -= min_distance_to_a
+            else:
+                new_char = chr(ord(char) - k)
+                result.append(new_char)
+                k = 0
+        return ''.join(result)
+```

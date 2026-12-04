@@ -1,0 +1,36 @@
+```python
+from collections import Counter
+from typing import List
+
+class Solution:
+    def maximumLength(self, nums: List[int]) -> int:
+        count = Counter(nums)
+        visited = set()
+        max_length = 1
+        
+        for num in nums:
+            if num in visited:
+                continue
+            
+            # Special case for 1
+            if num == 1:
+                max_length = max(max_length, count[num] - (1 - count[num] % 2))
+                visited.add(num)
+                continue
+            
+            current_num = num
+            length = 1
+            visited.add(current_num)
+            
+            # Check for the pattern x, x^2, x^4, ...
+            while current_num * current_num in count:
+                current_num *= current_num
+                if current_num in visited:
+                    break
+                visited.add(current_num)
+                length += 2
+            
+            max_length = max(max_length, length)
+        
+        return max_length
+```

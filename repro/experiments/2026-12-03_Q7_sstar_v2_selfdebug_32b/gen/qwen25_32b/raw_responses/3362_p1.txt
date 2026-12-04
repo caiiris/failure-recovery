@@ -1,0 +1,30 @@
+```python
+from typing import List
+from collections import defaultdict
+
+class Solution:
+    def medianOfUniquenessArray(self, nums: List[int]) -> int:
+        n = len(nums)
+        count = defaultdict(int)
+        distinct_count = []
+        
+        # Calculate the number of distinct elements for each subarray
+        for start in range(n):
+            count.clear()
+            unique_elements = 0
+            for end in range(start, n):
+                if count[nums[end]] == 0:
+                    unique_elements += 1
+                count[nums[end]] += 1
+                distinct_count.append(unique_elements)
+        
+        # Sort the distinct count array
+        distinct_count.sort()
+        
+        # Find the median
+        m = len(distinct_count)
+        if m % 2 == 1:
+            return distinct_count[m // 2]
+        else:
+            return distinct_count[m // 2 - 1]
+```

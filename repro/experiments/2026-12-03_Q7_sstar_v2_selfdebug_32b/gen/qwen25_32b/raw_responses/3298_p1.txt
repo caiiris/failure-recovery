@@ -1,0 +1,34 @@
+```python
+from typing import List
+
+class Solution:
+    def maxSelectedElements(self, nums: List[int]) -> int:
+        from collections import Counter
+        
+        count = Counter(nums)
+        max_consecutive = 0
+        
+        for num in count:
+            # Check the longest consecutive sequence starting with num
+            current_max = count[num]
+            if count[num + 1] > 0:
+                current_max += count[num + 1]
+                next_num = num + 2
+                while count[next_num] > 0:
+                    current_max += count[next_num]
+                    next_num += 1
+            
+            # Check the longest consecutive sequence starting with num-1 if possible
+            if count[num - 1] == 0:
+                current_max = count[num]
+                if count[num + 1] > 0:
+                    current_max += 1
+                    next_num = num + 2
+                    while count[next_num] > 0:
+                        current_max += count[next_num]
+                        next_num += 1
+            
+            max_consecutive = max(max_consecutive, current_max)
+        
+        return max_consecutive
+```

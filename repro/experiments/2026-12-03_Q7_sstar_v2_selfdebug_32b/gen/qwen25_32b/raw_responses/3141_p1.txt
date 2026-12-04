@@ -1,0 +1,30 @@
+```python
+from typing import List
+
+class Solution:
+    def minSizeSubarray(self, nums: List[int], target: int) -> int:
+        total_sum = sum(nums)
+        n = len(nums)
+        full_repeats = target // total_sum
+        remaining_target = target % total_sum
+        
+        if remaining_target == 0:
+            return full_repeats * n
+        
+        nums_extended = nums + nums
+        min_length = float('inf')
+        current_sum = 0
+        left = 0
+        
+        for right in range(2 * n):
+            current_sum += nums_extended[right]
+            
+            while current_sum > remaining_target:
+                current_sum -= nums_extended[left]
+                left += 1
+            
+            if current_sum == remaining_target:
+                min_length = min(min_length, right - left + 1)
+        
+        return full_repeats * n + min_length if min_length != float('inf') else -1
+```

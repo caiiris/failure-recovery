@@ -1,0 +1,35 @@
+```python
+from typing import List
+import bisect
+
+class Solution:
+    def maxBalancedSubsequenceSum(self, nums: List[int]) -> int:
+        # Transform the problem by defining a new array
+        transformed = [nums[i] - i for i in range(len(nums))]
+        
+        # This will store the maximum sum of balanced subsequences ending at each value in transformed
+        max_sum = [-float('inf')] * len(nums)
+        
+        # This will store the sorted values of transformed and their corresponding max sums
+        sorted_vals = []
+        sorted_max_sums = []
+        
+        for i in range(len(nums)):
+            # Find the position to insert the current transformed value
+            pos = bisect.bisect_right(sorted_vals, transformed[i])
+            
+            # Calculate the maximum sum for the current element
+            if pos == 0:
+                max_sum[i] = nums[i]
+            else:
+                max_sum[i] = max(sorted_max_sums[pos - 1] + nums[i], nums[i])
+            
+            # Update the sorted lists
+            if pos == len(sorted_vals):
+                sorted_vals.append(transformed[i])
+                sorted_max_sums.append(max_sum[i])
+            else:
+                sorted_max_sums[pos] = max(sorted_max_sums[pos], max_sum[i])
+        
+        return max(max_sum)
+```

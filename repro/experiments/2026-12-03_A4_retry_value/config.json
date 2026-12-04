@@ -1,0 +1,48 @@
+{
+  "id": "A4",
+  "title": "A4: Is another attempt worth it after a failed first answer?",
+  "date": "2026-12-03",
+  "owner": "iris",
+  "component": "analysis",
+  "status": "running",
+  "question": "Under the controller's reward (+10/-10) and action costs, what is the net value of repairing, re-sampling or asking after Qwen2.5-Coder-32B's first answer fails the public tests, on post- and pre-release LCB medium?",
+  "checks": "",
+  "git": {
+    "commit": "0531116",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [],
+  "model": {
+    "name": "",
+    "snapshot": "",
+    "serving": ""
+  },
+  "hyperparameters": {},
+  "data": {
+    "dataset": "",
+    "selection": "",
+    "n_problems": null,
+    "split": "",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {},
+  "compute": {
+    "where": "",
+    "hardware": "",
+    "host": "mac.lan"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "",
+  "supersedes": null,
+  "superseded_by": null
+}

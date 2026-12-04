@@ -1,0 +1,32 @@
+```python
+from typing import List
+
+class Solution:
+    def minimumSeconds(self, nums: List[int]) -> int:
+        from collections import defaultdict
+        
+        # Dictionary to store the indices of each unique number
+        index_map = defaultdict(list)
+        n = len(nums)
+        
+        # Populate the dictionary with indices
+        for i, num in enumerate(nums):
+            index_map[num].append(i)
+        
+        # Initialize the result with a large number
+        result = float('inf')
+        
+        # Iterate over each unique number and its indices
+        for indices in index_map.values():
+            max_dist = 0
+            # Calculate the maximum distance between consecutive occurrences
+            for i in range(len(indices)):
+                next_index = indices[(i + 1) % len(indices)]
+                # Distance considering the circular nature of the array
+                dist = (next_index - indices[i] - 1 + n) % n
+                max_dist = max(max_dist, dist)
+            # The time to equalize for this number is half the maximum distance
+            result = min(result, (max_dist + 1) // 2)
+        
+        return result
+```

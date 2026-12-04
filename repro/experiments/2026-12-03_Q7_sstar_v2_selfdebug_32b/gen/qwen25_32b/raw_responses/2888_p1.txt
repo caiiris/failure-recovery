@@ -1,0 +1,31 @@
+```python
+from typing import List
+from collections import Counter
+
+class Solution:
+    def minimumIndex(self, nums: List[int]) -> int:
+        # Find the dominant element in the entire array
+        total_count = Counter(nums)
+        n = len(nums)
+        dominant_element = None
+        for num, count in total_count.items():
+            if count * 2 > n:
+                dominant_element = num
+                break
+        
+        if dominant_element is None:
+            return -1
+        
+        # Count the occurrences of the dominant element from the start
+        left_count = 0
+        for i in range(n):
+            if nums[i] == dominant_element:
+                left_count += 1
+                right_count = total_count[dominant_element] - left_count
+                left_length = i + 1
+                right_length = n - left_length
+                if left_count * 2 > left_length and right_count * 2 > right_length:
+                    return i
+        
+        return -1
+```

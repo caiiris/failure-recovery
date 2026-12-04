@@ -1,0 +1,63 @@
+```python
+class Solution:
+    def countSteppingNumbers(self, low: str, high: str) -> int:
+        MOD = 10**9 + 7
+        
+        def count_up_to(num: str) -> int:
+            n = len(num)
+            dp = [[0] * 10 for _ in range(n + 1)]
+            dp[0][0] = 1
+            
+            for i in range(1, n + 1):
+                for d in range(10):
+                    if i == 1 or d != 0:
+                        if d > 0:
+                            dp[i][d] += dp[i - 1][d - 1]
+                        if d < 9:
+                            dp[i][d] += dp[i - 1][d + 1]
+                        dp[i][d] %= MOD
+            
+            count = 0
+            for d in range(1, 10):
+                count += dp[n][d]
+            
+            for i in range(1, n):
+                for d in range(10):
+                    count += dp[i][d]
+                    count %= MOD
+            
+            for i in range(1, 10):
+                if i <= int(num[0]):
+                    count += self.count_stepping_numbers_with_prefix(str(i), num, dp)
+                    count %= MOD
+            
+            return count
+        
+        def self.count_stepping_numbers_with_prefix(prefix: str, num: str, dp: list) -> int:
+            if prefix > num:
+                return 0
+            if prefix == num:
+                return 1
+            
+            n = len(num)
+            m = len(prefix)
+            last_digit = int(prefix[-1])
+            count = 0
+            
+            for d in [-1, 1]:
+                next_digit = last_digit + d
+                if 0 <= next_digit < 10:
+                    new_prefix = prefix + str(next_digit)
+                    if new_prefix <= num[:m + 1]:
+                        if m + 1 == n:
+                            count += 1
+                        else:
+                            count += dp[n - m - 1][next_digit]
+                        count %= MOD
+                    else:
+                        break
+            
+            return count
+        
+        return (count_up_to(high) - count_up_to(str(int(low) - 1)) + MOD) % MOD
+```

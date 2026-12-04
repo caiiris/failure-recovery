@@ -1,0 +1,39 @@
+```python
+from typing import List
+import bisect
+
+class Solution:
+    def maximumSumQueries(self, nums1: List[int], nums2: List[int], queries: List[List[int]]) -> List[int]:
+        # Pair up nums1 and nums2 and sort by nums1 in descending order
+        pairs = sorted(zip(nums1, nums2), reverse=True)
+        
+        # Sort queries by x in descending order and keep track of original indices
+        sorted_queries = sorted(enumerate(queries), key=lambda x: (-x[1][0], -x[1][1]))
+        
+        # This will store the current best sums for nums2 values
+        max_heap = []
+        
+        # Result array initialized with -1
+        result = [-1] * len(queries)
+        
+        # Index to traverse the pairs
+        pair_index = 0
+        
+        for query_index, (x, y) in sorted_queries:
+            # Add all pairs to the heap that satisfy the current x
+            while pair_index < len(pairs) and pairs[pair_index][0] >= x:
+                _, num2 = pairs[pair_index]
+                # Maintain a max heap based on the sum, but we store negative for min-heap behavior
+                bisect.insort(max_heap, -(pairs[pair_index][0] + num2))
+                pair_index += 1
+            
+            # Remove elements from the heap that do not satisfy the current y
+            while max_heap and -max_heap[0] - pairs[bisect.bisect_left(pairs, (-max_heap[0], float('inf')))[0][0] < y:
+                del max_heap[0]
+            
+            # If there's any element left in the heap, it's the maximum sum for this query
+            if max_heap:
+                result[query_index] = -max_heap[0]
+        
+        return result
+```

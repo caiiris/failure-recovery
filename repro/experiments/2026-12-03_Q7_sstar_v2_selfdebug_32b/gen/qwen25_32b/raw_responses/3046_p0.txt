@@ -1,0 +1,28 @@
+```python
+class Solution:
+    def minimumOperations(self, num: str) -> int:
+        n = len(num)
+        # Check for the last two digits that make the number divisible by 25
+        targets = ["00", "25", "50", "75"]
+        min_operations = n
+        
+        for target in targets:
+            i, j = n - 1, len(target) - 1
+            operations = 0
+            
+            while i >= 0 and j >= 0:
+                if num[i] == target[j]:
+                    j -= 1
+                else:
+                    operations += 1
+                i -= 1
+            
+            if j == -1:  # We found all characters of the target in num
+                min_operations = min(min_operations, operations)
+        
+        # If no valid target is found, check if there's at least one '0'
+        if min_operations == n and '0' in num:
+            min_operations = n - 1
+        
+        return min_operations
+```

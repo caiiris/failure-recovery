@@ -1,0 +1,25 @@
+```python
+class Solution:
+    def waysToReachStair(self, k: int) -> int:
+        if k == 0:
+            return 2
+        if k == 1:
+            return 4
+        
+        # Initialize the dp array where dp[i] represents the number of ways to reach stair i
+        dp = [0] * (k + 2)
+        dp[0] = 1  # One way to stay at stair 0 (by going down from stair 1)
+        dp[1] = 1  # One way to be at stair 1 initially
+        
+        for i in range(2, k + 1):
+            dp[i] = dp[i - 1]  # From i-1, go up by 1 to reach i
+            j = 0
+            while (i - (1 << j)) >= 0:
+                dp[i] += dp[i - (1 << j)]
+                j += 1
+        
+        # From stair 1, we can also go down to stair 0 and then use the ways to reach stair k from there
+        result = dp[k] + dp[k + 1]
+        
+        return result
+```

@@ -1,0 +1,21 @@
+```python
+class Solution:
+    def minimumBeautifulSubstrings(self, s: str) -> int:
+        # Precompute powers of 5 in binary form up to the maximum possible length
+        powers_of_5 = set()
+        power = 1
+        while power <= int('1' * 15, 2):  # 15 ones in binary
+            powers_of_5.add(bin(power)[2:])
+            power *= 5
+        
+        # Dynamic programming array to store the minimum number of partitions
+        dp = [float('inf')] * (len(s) + 1)
+        dp[0] = 0  # Base case: 0 partitions needed for an empty string
+        
+        for i in range(1, len(s) + 1):
+            for j in range(i):
+                if s[j:i] in powers_of_5:
+                    dp[i] = min(dp[i], dp[j] + 1)
+        
+        return dp[-1] if dp[-1] != float('inf') else -1
+```

@@ -1,0 +1,32 @@
+```python
+class Solution:
+    def countCompleteSubstrings(self, word: str, k: int) -> int:
+        def is_valid_substring(s, k):
+            from collections import Counter
+            count = Counter(s)
+            return all(v == k for v in count.values())
+        
+        def get_max_unique_chars(word):
+            max_unique = 0
+            for i in range(1, len(word)):
+                if abs(ord(word[i]) - ord(word[i-1])) > 2:
+                    break
+                max_unique += 1
+            return max_unique
+        
+        n = len(word)
+        total_count = 0
+        
+        for unique_chars in range(1, 27):
+            window_size = unique_chars * k
+            if window_size > n:
+                break
+            
+            for start in range(n - window_size + 1):
+                end = start + window_size
+                substring = word[start:end]
+                if get_max_unique_chars(substring) == unique_chars and is_valid_substring(substring, k):
+                    total_count += 1
+        
+        return total_count
+```

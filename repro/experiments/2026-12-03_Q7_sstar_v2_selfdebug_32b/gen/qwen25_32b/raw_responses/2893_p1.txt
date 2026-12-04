@@ -1,0 +1,27 @@
+```python
+from typing import List
+
+class Solution:
+    def maxScore(self, nums: List[int], x: int) -> int:
+        # Initialize two variables to keep track of the maximum score ending with an even and an odd number
+        max_even_score = float('-inf')
+        max_odd_score = float('-inf')
+        
+        # Set the initial score based on the parity of the first element
+        if nums[0] % 2 == 0:
+            max_even_score = nums[0]
+        else:
+            max_odd_score = nums[0]
+        
+        # Iterate through the array starting from the second element
+        for num in nums[1:]:
+            if num % 2 == 0:
+                # If the current number is even, update the max_even_score
+                max_even_score = num + max(max_even_score, max_odd_score - x)
+            else:
+                # If the current number is odd, update the max_odd_score
+                max_odd_score = num + max(max_even_score - x, max_odd_score)
+        
+        # The result will be the maximum of the two scores
+        return max(max_even_score, max_odd_score)
+```

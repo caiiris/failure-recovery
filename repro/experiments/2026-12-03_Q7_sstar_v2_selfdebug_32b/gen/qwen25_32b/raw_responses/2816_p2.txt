@@ -1,0 +1,12 @@
+```python
+class Solution:
+    def makeSmallestPalindrome(self, s: str) -> str:
+        n = len(s)
+        s_list = list(s)
+        for i in range(n // 2):
+            if s[i] < s[n - i - 1]:
+                s_list[n - i - 1] = s[i]
+            elif s[i] > s[n - i - 1]:
+                s_list[i] = s[n - i - 1]
+        return ''.join(s_list)
+```

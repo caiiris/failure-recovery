@@ -1,0 +1,48 @@
+{
+  "id": "Q7",
+  "title": "Q7: S*'s self-debugging on LiveCodeBench v2 with Qwen2.5-Coder-32B",
+  "date": "2026-12-03",
+  "owner": "iris",
+  "component": "ask",
+  "status": "running",
+  "question": "On S*'s LCB v2 (LeetCode part, 235 problems, all difficulties), does Qwen2.5-Coder-32B fix about 23% of its failures with 2 rounds of public-test self-debugging, as S* reports, and how does that split by difficulty?",
+  "checks": "",
+  "git": {
+    "commit": "0531116",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [],
+  "model": {
+    "name": "",
+    "snapshot": "",
+    "serving": ""
+  },
+  "hyperparameters": {},
+  "data": {
+    "dataset": "",
+    "selection": "",
+    "n_problems": null,
+    "split": "",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {},
+  "compute": {
+    "where": "",
+    "hardware": "",
+    "host": "mac.lan"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "",
+  "supersedes": null,
+  "superseded_by": null
+}

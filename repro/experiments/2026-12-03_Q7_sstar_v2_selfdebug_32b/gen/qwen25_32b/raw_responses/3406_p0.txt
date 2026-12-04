@@ -1,0 +1,33 @@
+```python
+class Solution:
+    def numberOfStableArrays(self, zero: int, one: int, limit: int) -> int:
+        MOD = 10**9 + 7
+        
+        # If there are more ones than zeros, we can swap them to simplify the problem
+        if one > zero:
+            zero, one = one, zero
+        
+        # If there is only one zero, the position of the zero is fixed
+        if zero == 1:
+            return 1 if one <= limit else 0
+        
+        # If there is only one one, the position of the one is fixed
+        if one == 1:
+            return 1 if zero <= limit else 0
+        
+        # Dynamic programming table
+        dp = [[0] * (one + 1) for _ in range(zero + 1)]
+        dp[0][0] = 1
+        
+        # Fill the DP table
+        for z in range(zero + 1):
+            for o in range(one + 1):
+                if z > 0:
+                    for prev_o in range(min(o + 1, limit + 1)):
+                        dp[z][o] = (dp[z][o] + dp[z - 1][o - prev_o]) % MOD
+                if o > 0:
+                    for prev_z in range(min(z + 1, limit + 1)):
+                        dp[z][o] = (dp[z][o] + dp[z - prev_z][o - 1]) % MOD
+        
+        return dp[zero][one]
+```

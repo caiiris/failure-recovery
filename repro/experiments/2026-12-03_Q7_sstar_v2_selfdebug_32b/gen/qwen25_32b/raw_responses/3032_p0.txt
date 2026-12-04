@@ -1,0 +1,40 @@
+```python
+from typing import List
+
+class Solution:
+    def getMaxFunctionValue(self, receiver: List[int], k: int) -> int:
+        n = len(receiver)
+        # Binary lifting table
+        max_power = k.bit_length()
+        lift = [[-1] * max_power for _ in range(n)]
+        sum_lift = [[0] * max_power for _ in range(n)]
+        
+        # Initialize the first power of 2 jumps
+        for i in range(n):
+            lift[i][0] = receiver[i]
+            sum_lift[i][0] = receiver[i]
+        
+        # Fill the binary lifting tables
+        for j in range(1, max_power):
+            for i in range(n):
+                if lift[i][j - 1] != -1:
+                    lift[i][j] = lift[lift[i][j - 1]][j - 1]
+                    sum_lift[i][j] = sum_lift[i][j - 1] + sum_lift[lift[i][j - 1]][j - 1]
+        
+        def get_sum(start, steps):
+            current = start
+            total_sum = start
+            while steps > 0:
+                highest_one_bit = steps & -steps
+                index = highest_one_bit.bit_length() - 1
+                total_sum += sum_lift[current][index]
+                current = lift[current][index]
+                steps -= highest_one_bit
+            return total_sum
+        
+        max_value = 0
+        for i in range(n):
+            max_value = max(max_value, get_sum(i, k))
+        
+        return max_value
+```

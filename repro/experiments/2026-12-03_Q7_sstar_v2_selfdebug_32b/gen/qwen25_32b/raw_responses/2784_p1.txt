@@ -1,0 +1,24 @@
+```python
+from typing import List
+
+class Solution:
+    def sumOfPower(self, nums: List[int]) -> int:
+        MOD = 10**9 + 7
+        nums.sort()
+        n = len(nums)
+        total_power = 0
+        prefix_sum = 0
+        
+        for i in range(n):
+            # Calculate the power of groups where nums[i] is the maximum
+            # For each such group, nums[i] is squared and multiplied by the minimum element in the group
+            # The minimum element can be any of the previous elements including nums[i] itself
+            total_power = (total_power + (nums[i]**2 % MOD) * (prefix_sum + nums[i])) % MOD
+            
+            # Update the prefix sum which represents the sum of all subgroups ending at the previous element
+            # Each element in the prefix sum contributes to the new prefix sum doubled (for inclusion in new subgroups)
+            # Plus the current element itself
+            prefix_sum = (2 * prefix_sum + nums[i]) % MOD
+        
+        return total_power
+```

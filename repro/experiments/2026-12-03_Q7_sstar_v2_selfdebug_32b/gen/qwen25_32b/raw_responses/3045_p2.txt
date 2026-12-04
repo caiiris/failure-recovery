@@ -1,0 +1,17 @@
+```python
+from typing import List
+
+class Solution:
+    def minimumRightShifts(self, nums: List[int]) -> int:
+        n = len(nums)
+        sorted_nums = sorted(nums)
+        
+        # Find the index where the sorted array starts in the original array
+        for i in range(n):
+            if nums == sorted_nums:
+                return i
+            # Perform a right shift
+            nums = [nums[-1]] + nums[:-1]
+        
+        return -1
+```
