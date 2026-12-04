@@ -2,8 +2,7 @@
 
 Decision I17 in [`repro/INTEGRATION.md`](../INTEGRATION.md), taken 2026-12-03. This file is the
 place to read why, what we read, and how the ask experiments are controlled. Status:
-task files and the Q8 pilot runner are built and tested; **Q8 has not been run** (needs a
-Modal A100, waiting for approval).
+**Q8 (12-04) ran at T = 0.2 by mistake** (+46.6 points for the answer, above the bar). Rerun at T = 0.7 pending; see `repro/experiments/2026-12-04_Q8_hec_ask_train_32b/results.md`.
 
 ## 1. The decision
 
@@ -94,20 +93,21 @@ Runner: [`repro/ask/hec_pilot.py`](hec_pilot.py). Tasks: `repro.adapters.run pre
 (builder [`repro/adapters/humanevalcomm_tasks.py`](../adapters/humanevalcomm_tasks.py)). Eval-split
 tasks are not touched until the controllers are compared (E6 proper).
 
-**What is held fixed.** Tara's agent prompts and decoding (`LocalQwenAgent`, T = 0.2, 1024 tokens,
-the same as for every assert dataset in the adapter), her visible-feedback format
+**What is held fixed.** Tara's agent prompts (`LocalQwenAgent`) with the decoding of the LCB runs and Q2–Q7 (T = 0.7, 4000 tokens;
+Q8 v1 ran at T = 0.2 by mistake), her visible-feedback format
 (`{"visible_test_result", "simulated_human_hint"}`, exactly what `run_real` passes), her runner and
 offline grading (`grade_available_tests`), the same model (Qwen2.5-Coder-32B on vLLM). Hint text
 is fixed per task (`human_hint` in the task file).
 
 **Per task and sample** (3 samples): one first attempt. If the visible tests fail (the only failures
-a controller can see), three repairs from the same code:
+a controller can see), four repairs from the same code (`ask_q` added 12-04, before the T = 0.7 rerun Q9):
 
 | Condition | What changes | Seed |
 |---|---|---|
 | `none` | repair with visible feedback, empty hint | s + 1 |
 | `ask` | the same, plus `human_hint` (the useful draw) | s + 1 (paired with `none`) |
 | `fresh` | a new first attempt, no feedback (resampling baseline) | s + 2 |
+| `ask_q` | **realistic user**: the agent writes clarifying questions (the LCB pilots' forced-ask prompt); the simulated user (the same 32B at T = 1.0, HumanEvalComm's evaluator prompt, as in Q2–Q4) sees the original description and answers only those questions; the questions and answers are the hint | questions s + 3, answer s + 4, repair s + 1 |
 
 **Two-by-two within HEC.** Description (original vs damaged) × repair (`none` vs `ask`). On the
 original description the hint restates the prompt: a **placebo** that measures "more text / a
@@ -124,28 +124,33 @@ problem together; 1,000 draws). Variants of one problem share tests and solution
 independent tasks.
 
 **Pre-registered decision rule.** Ask is worth modelling as a real action on HEC if the CI of
-(ask − none) on damaged descriptions lies above **6.5 points** (A4 bar). Below the bar: report
+(ask_q − none) on damaged descriptions lies above **6.5 points** (A4 bar). Below the bar: report
 ask as not paying at Tara's costs; above: E6 sweeps C_human against C_ver on the eval split.
+`ask` (the whole description, unasked) is reported as the ceiling; the gap between `ask` and
+`ask_q` is how much a realistic user loses. (Q8 v1, at T = 0.2 and without `ask_q`, applied the
+rule to `ask`.)
 The result also reports ask − fresh (does the answer beat simply resampling?) and the
 placebo-corrected effect by stratum. Expected direction from the literature (§6): a large effect
 on damaged descriptions within reach, little beyond reach.
 
 **Into Tara's model.** On train only: `repair_success` = success of `none`, `helpful_repair` =
-success of `ask`, both on failed damaged-description attempts. `misleading_repair` and
+success of `ask_q` (`ask` as the optimistic end of the sweep), both on failed damaged-description attempts. `misleading_repair` and
 `human_reliability` are not measured here (her distractor is generic text); they stay swept
 parameters. Her fitter currently lists `human_hint` dynamics as unsupported, so these rates enter
 E6 as fixed parameters, documented with their CIs.
 
 **Known limits.**
-- The hint is the whole original description: a best case, the upper end of what a user can give
+- In `ask`, the hint is the whole original description: a best case, the upper end of what a user can give
   (simulated users that answer too completely overstate gains;
   [FallibleUser](https://doi.org/10.1145/3832783.3834622),
   [Ask Precisely, Assume Wisely](https://arxiv.org/abs/2611.18905)). `human_reliability` < 1 is how
-  the controller study discounts it.
+  the controller study discounts it, and `ask_q` measures a user who only answers questions.
+  `ask_q`'s user is the coder model itself and may still answer too much; the summary reports
+  answer length, format failures and code in answers.
 - Visible tests come from the intact problem, so they already reveal part of what the damage removed
   (for `1c`, which of two conflicting statements is right). This is the same for every condition.
-- At T = 0.2 a fresh attempt is often the same code (seen in the 7B smoke), so `fresh` is a weak
-  resampling baseline; that is the pipeline's decoding, kept for consistency.
+- At T = 0.2 (Q8 v1) a fresh attempt was often the same code, so `fresh` was a weak
+  resampling baseline. The rerun uses T = 0.7.
 - HEC's `2ap`, `2cp`, `3acp` exist for few problems (53, 27, 12 in train); report them, but base
   the decision on all damaged tasks pooled and on `1a`/`1c`/`1p` separately.
 

@@ -1,0 +1,348 @@
+{
+  "pilot": "hec_pilot_v1",
+  "n_rows": 2040,
+  "n_problems": 118,
+  "ask_bar_points": 6.5,
+  "reach_rule": "original first attempts correct in >= 50% of samples",
+  "problems_within_reach": 104,
+  "problems_beyond_reach": 14,
+  "first_attempt_correct_pct": {
+    "1a": {
+      "est": 55.932203389830505,
+      "lo": 47.45762711864407,
+      "hi": 64.12429378531074,
+      "n_attempts": 354,
+      "n_problems": 118
+    },
+    "1c": {
+      "est": 85.31073446327683,
+      "lo": 78.53107344632768,
+      "hi": 91.52542372881356,
+      "n_attempts": 354,
+      "n_problems": 118
+    },
+    "1p": {
+      "est": 48.58757062146893,
+      "lo": 40.3954802259887,
+      "hi": 57.6271186440678,
+      "n_attempts": 354,
+      "n_problems": 118
+    },
+    "2ac": {
+      "est": 41.95402298850575,
+      "lo": 32.758620689655174,
+      "hi": 51.14942528735632,
+      "n_attempts": 348,
+      "n_problems": 116
+    },
+    "2ap": {
+      "est": 49.056603773584904,
+      "lo": 35.22012578616352,
+      "hi": 62.264150943396224,
+      "n_attempts": 159,
+      "n_problems": 53
+    },
+    "2cp": {
+      "est": 38.27160493827161,
+      "lo": 19.753086419753085,
+      "hi": 55.55555555555556,
+      "n_attempts": 81,
+      "n_problems": 27
+    },
+    "3acp": {
+      "est": 50.0,
+      "lo": 25.0,
+      "hi": 75.0,
+      "n_attempts": 36,
+      "n_problems": 12
+    },
+    "original": {
+      "est": 88.13559322033899,
+      "lo": 82.20338983050847,
+      "hi": 93.78531073446328,
+      "n_attempts": 354,
+      "n_problems": 118
+    }
+  },
+  "repair_success_on_failed_attempts": {
+    "original/all": {
+      "none_pct": {
+        "est": 4.545454545454546,
+        "lo": 0.0,
+        "hi": 14.285714285714286,
+        "n_attempts": 22,
+        "n_problems": 8
+      },
+      "ask_pct": {
+        "est": 13.636363636363637,
+        "lo": 0.0,
+        "hi": 42.857142857142854,
+        "n_attempts": 22,
+        "n_problems": 8
+      },
+      "fresh_pct": {
+        "est": 4.545454545454546,
+        "lo": 0.0,
+        "hi": 16.666666666666668,
+        "n_attempts": 22,
+        "n_problems": 8
+      },
+      "ask_minus_none": {
+        "est": 9.09090909090909,
+        "lo": 0.0,
+        "hi": 28.57142857142857,
+        "n_attempts": 22,
+        "n_problems": 8
+      },
+      "ask_minus_fresh": {
+        "est": 9.09090909090909,
+        "lo": -16.666666666666668,
+        "hi": 37.5,
+        "n_attempts": 22,
+        "n_problems": 8
+      },
+      "none_same_code_pct": 54.54545454545455
+    },
+    "original/within": {
+      "none_pct": {
+        "est": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n_attempts": 1,
+        "n_problems": 1
+      },
+      "ask_pct": {
+        "est": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n_attempts": 1,
+        "n_problems": 1
+      },
+      "fresh_pct": {
+        "est": 100.0,
+        "lo": 100.0,
+        "hi": 100.0,
+        "n_attempts": 1,
+        "n_problems": 1
+      },
+      "ask_minus_none": {
+        "est": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n_attempts": 1,
+        "n_problems": 1
+      },
+      "ask_minus_fresh": {
+        "est": -100.0,
+        "lo": -100.0,
+        "hi": -100.0,
+        "n_attempts": 1,
+        "n_problems": 1
+      },
+      "none_same_code_pct": 0.0
+    },
+    "original/beyond": {
+      "none_pct": {
+        "est": 4.761904761904762,
+        "lo": 0.0,
+        "hi": 14.285714285714286,
+        "n_attempts": 21,
+        "n_problems": 7
+      },
+      "ask_pct": {
+        "est": 14.285714285714286,
+        "lo": 0.0,
+        "hi": 42.857142857142854,
+        "n_attempts": 21,
+        "n_problems": 7
+      },
+      "fresh_pct": {
+        "est": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n_attempts": 21,
+        "n_problems": 7
+      },
+      "ask_minus_none": {
+        "est": 9.523809523809526,
+        "lo": 0.0,
+        "hi": 28.57142857142857,
+        "n_attempts": 21,
+        "n_problems": 7
+      },
+      "ask_minus_fresh": {
+        "est": 14.285714285714286,
+        "lo": 0.0,
+        "hi": 42.857142857142854,
+        "n_attempts": 21,
+        "n_problems": 7
+      },
+      "none_same_code_pct": 57.142857142857146
+    },
+    "damaged/all": {
+      "none_pct": {
+        "est": 18.297101449275363,
+        "lo": 12.717770034843205,
+        "hi": 25.192307692307693,
+        "n_attempts": 552,
+        "n_problems": 82
+      },
+      "ask_pct": {
+        "est": 64.85507246376811,
+        "lo": 54.766031195840554,
+        "hi": 75.80645161290323,
+        "n_attempts": 552,
+        "n_problems": 82
+      },
+      "fresh_pct": {
+        "est": 2.1739130434782608,
+        "lo": 0.8695652173913043,
+        "hi": 3.8229376257545273,
+        "n_attempts": 552,
+        "n_problems": 82
+      },
+      "ask_minus_none": {
+        "est": 46.55797101449275,
+        "lo": 36.462093862815884,
+        "hi": 57.14285714285714,
+        "n_attempts": 552,
+        "n_problems": 82
+      },
+      "ask_minus_fresh": {
+        "est": 62.68115942028985,
+        "lo": 52.753108348134994,
+        "hi": 73.4622144112478,
+        "n_attempts": 552,
+        "n_problems": 82
+      },
+      "none_same_code_pct": 22.644927536231883
+    },
+    "damaged/within": {
+      "none_pct": {
+        "est": 22.041763341067284,
+        "lo": 15.258215962441314,
+        "hi": 30.37037037037037,
+        "n_attempts": 431,
+        "n_problems": 69
+      },
+      "ask_pct": {
+        "est": 77.03016241299304,
+        "lo": 68.50220264317181,
+        "hi": 85.98574821852732,
+        "n_attempts": 431,
+        "n_problems": 69
+      },
+      "fresh_pct": {
+        "est": 2.320185614849188,
+        "lo": 0.8733624454148472,
+        "hi": 4.128440366972477,
+        "n_attempts": 431,
+        "n_problems": 69
+      },
+      "ask_minus_none": {
+        "est": 54.988399071925755,
+        "lo": 44.64285714285714,
+        "hi": 65.15837104072398,
+        "n_attempts": 431,
+        "n_problems": 69
+      },
+      "ask_minus_fresh": {
+        "est": 74.70997679814384,
+        "lo": 66.26213592233009,
+        "hi": 83.4975369458128,
+        "n_attempts": 431,
+        "n_problems": 69
+      },
+      "none_same_code_pct": 18.097447795823665
+    },
+    "damaged/beyond": {
+      "none_pct": {
+        "est": 4.958677685950414,
+        "lo": 0.7692307692307693,
+        "hi": 11.570247933884298,
+        "n_attempts": 121,
+        "n_problems": 13
+      },
+      "ask_pct": {
+        "est": 21.487603305785125,
+        "lo": 6.6115702479338845,
+        "hi": 41.88034188034188,
+        "n_attempts": 121,
+        "n_problems": 13
+      },
+      "fresh_pct": {
+        "est": 1.6528925619834711,
+        "lo": 0.0,
+        "hi": 5.714285714285714,
+        "n_attempts": 121,
+        "n_problems": 13
+      },
+      "ask_minus_none": {
+        "est": 16.528925619834713,
+        "lo": 4.6875,
+        "hi": 31.481481481481485,
+        "n_attempts": 121,
+        "n_problems": 13
+      },
+      "ask_minus_fresh": {
+        "est": 19.834710743801654,
+        "lo": 6.25,
+        "hi": 38.04347826086957,
+        "n_attempts": 121,
+        "n_problems": 13
+      },
+      "none_same_code_pct": 38.84297520661157
+    }
+  },
+  "ask_effect_beyond_placebo": {
+    "all": {
+      "est": 37.46706192358366,
+      "lo": 16.923076923076927,
+      "hi": 54.4776119402985,
+      "n_attempts": 574,
+      "n_problems": 82
+    },
+    "within": {
+      "est": 54.988399071925755,
+      "lo": 43.99038461538462,
+      "hi": 63.63636363636364,
+      "n_attempts": 432,
+      "n_problems": 69
+    },
+    "beyond": {
+      "est": 7.005116096025187,
+      "lo": -11.304347826086957,
+      "hi": 25.77319587628866,
+      "n_attempts": 142,
+      "n_problems": 13
+    }
+  },
+  "decision": {
+    "rule": "ask pays on damaged descriptions iff the CI of ask - none lies above the bar",
+    "ask_minus_none_damaged": {
+      "est": 46.55797101449275,
+      "lo": 36.462093862815884,
+      "hi": 57.14285714285714,
+      "n_attempts": 552,
+      "n_problems": 82
+    },
+    "verdict": "above bar"
+  },
+  "tara_parameters_train": {
+    "repair_success": {
+      "est": 18.297101449275363,
+      "lo": 12.717770034843205,
+      "hi": 25.192307692307693,
+      "n_attempts": 552,
+      "n_problems": 82
+    },
+    "helpful_repair": {
+      "est": 64.85507246376811,
+      "lo": 54.766031195840554,
+      "hi": 75.80645161290323,
+      "n_attempts": 552,
+      "n_problems": 82
+    },
+    "note": "rates in percent on failed damaged-description attempts; helpful_repair assumes the useful hint draw"
+  }
+}

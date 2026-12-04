@@ -1,0 +1,48 @@
+{
+  "id": "Q9",
+  "title": "Q9: Q8 rerun at T = 0.7 with a realistic user",
+  "date": "2026-12-04",
+  "owner": "iris",
+  "component": "ask",
+  "status": "running",
+  "question": "Q8 at the decoding of the LCB runs and Q2-Q7 (T = 0.7, 4000 tokens), plus a realistic user who answers only the agent's questions (ask_q). Does ask_q raise repair success on failed damaged-description attempts by more than 6.5 points over a plain repair, and how much of the full-description gain (ask) survives?",
+  "checks": "",
+  "git": {
+    "commit": "25cd7d3",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [],
+  "model": {
+    "name": "",
+    "snapshot": "",
+    "serving": ""
+  },
+  "hyperparameters": {},
+  "data": {
+    "dataset": "",
+    "selection": "",
+    "n_problems": null,
+    "split": "",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {},
+  "compute": {
+    "where": "",
+    "hardware": "",
+    "host": "MacBook-Pro-5.local"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "",
+  "supersedes": null,
+  "superseded_by": null
+}

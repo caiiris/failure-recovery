@@ -1,0 +1,73 @@
+{
+  "id": "Q8",
+  "title": "Q8: does the user's answer help repair on HumanEvalComm (train split)?",
+  "date": "2026-12-04",
+  "owner": "iris",
+  "component": "ask",
+  "status": "pilot",
+  "question": "On HumanEvalComm train tasks, does adding the original description (the simulated user's answer) to Tara's repair raise success over a plain repair by more than 6.5 points on damaged descriptions, beyond the placebo on intact ones, within and beyond the model's reach?",
+  "checks": "2040/2040 (task, sample) rows ok, no request errors; 9/1722 repairs hit the 1024-token limit; summary recomputed locally from trajectories.jsonl matches eval/summary.json",
+  "git": {
+    "commit": "1f6b731",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    "python -m repro.adapters.run prepare --dataset humanevalcomm --out repro/data/humanevalcomm_tasks",
+    "modal run --detach repro/modal/ask_pilot.py::hec_main --tasks repro/data/humanevalcomm_tasks --out /results/ask_hec_pilot_32b",
+    "modal volume get fr-results ask_hec_pilot_32b/eval <run>/eval; ask_hec_pilot_32b/logs/vllm.log <run>/logs"
+  ],
+  "model": {
+    "name": "Qwen/Qwen2.5-Coder-32B-Instruct",
+    "snapshot": "fr-hf-cache volume (same as Q2-Q7)",
+    "serving": "vLLM 0.34.0, bf16, max-model-len 16384"
+  },
+  "hyperparameters": {
+    "agent": "LocalQwenAgent (Tara's generate/repair prompts)",
+    "temperature": 0.2,
+    "max_tokens": 1024,
+    "samples": 3,
+    "conditions": [
+      "none",
+      "ask",
+      "fresh"
+    ],
+    "seeds": "request_seed(42, task_id, sample); repair seed +1 shared by none/ask; fresh +2",
+    "reach_rule": "original first attempts correct in >= 50% of samples",
+    "bootstrap": "1000 draws over problems",
+    "ask_bar_points": 6.5
+  },
+  "data": {
+    "dataset": "humanevalcomm_on_humanevalplus (HumanEvalComm@794a91f + evalplus/humanevalplus@d32357cf)",
+    "selection": "train split, all 8 description categories",
+    "n_problems": 118,
+    "split": "by problem, identical to humanevalplus (118 train / 39 eval)",
+    "split_manifest_sha256": "a666935a258c3e8a9da255d806c3824c95afb47672ee686eeec4123d9e2119da"
+  },
+  "outputs": {
+    "eval/trajectories.jsonl": "one row per (task, sample): first attempt, repairs",
+    "eval/summary.json": "hec_pilot summarize",
+    "eval/by_category.json": "ask vs none per damage category",
+    "logs/vllm.log": "server log",
+    "split_manifest.json": "task-file manifest"
+  },
+  "compute": {
+    "where": "Modal",
+    "hardware": "1x A100-80GB",
+    "host": "MacBook-Pro-5.local",
+    "modal_app": "ap-wc99GY0OV1AZzBJkUvlI2q"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "repro/EXPERIMENT_LOG.md thread 7, 2026-12-04 14:30",
+  "supersedes": null,
+  "superseded_by": null
+}

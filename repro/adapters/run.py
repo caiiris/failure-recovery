@@ -58,7 +58,7 @@ from pathlib import Path
 from repro.adapters import SRC
 from repro.adapters.agent import LCBAgent, LocalQwenAgent
 from repro.adapters.evalplus_tasks import DATASETS as EVALPLUS, write_task_files as write_evalplus
-from repro.adapters.humanevalcomm_tasks import write_task_files as write_humanevalcomm
+from repro.adapters.humanevalcomm_tasks import BENCHMARK as HEC_BENCHMARK, write_task_files as write_humanevalcomm
 from repro.adapters.lcb_tasks import (
     HIDDEN_FILE, MANIFEST_FILE, PUBLIC_FILE, SELECTIONS, LCBTests, ref_line, sha256_file, write_task_files,
 )
@@ -134,10 +134,12 @@ def load_task_files(tasks_dir: Path):
 
 
 DECODING = {"lcb": (0.7, 4000), "assert": (0.2, 1024)}  # paper's / Tara's defaults
+# HumanEvalComm is compared with the LCB runs and the Q pilots, so it decodes like them.
+DECODING_BY_BENCHMARK = {HEC_BENCHMARK: DECODING["lcb"]}
 
 
-def make_agent(args, kind: str):
-    temperature, max_tokens = DECODING[kind]
+def make_agent(args, kind: str, split: dict | None = None):
+    temperature, max_tokens = DECODING_BY_BENCHMARK.get((split or {}).get("benchmark"), DECODING[kind])
     cls = LCBAgent if kind == "lcb" else LocalQwenAgent
     return cls(args.base_url, args.model, args.api_key,
                temperature=temperature if args.temperature is None else args.temperature,
@@ -186,7 +188,7 @@ def cmd_collect(args):
         train = train[:args.limit]
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
-    probe = make_agent(args, kind)
+    probe = make_agent(args, kind, split)
     metadata = {"tasks_sha256": sha256_file(public), "sandbox": sandbox_meta,
                 "python_version": platform.python_version(), "source_sha256": source_hashes(),
                 "adapter": "repro.adapters.run collect"}
@@ -213,7 +215,7 @@ def cmd_collect(args):
 
     def collect_one(item):
         qid, index, task = item
-        agent = make_agent(args, kind)
+        agent = make_agent(args, kind, split)
         collect_study([task], split, agent, sandbox, task_dir(qid), seed=args.seed + index * 100,
                       max_repairs=args.max_repairs, branch_checkpoints=args.branch_checkpoints,
                       branch_selection=args.branch_selection, branch_continuations=args.branch_continuations,
@@ -267,7 +269,7 @@ def cmd_evaluate(args):
     tasks = [t for t in all_tasks if t["split"] == "eval"]
     if args.limit:
         tasks = tasks[:args.limit]
-    agent = make_agent(args, kind)
+    agent = make_agent(args, kind, split)
     decoding = {"temperature": agent.temperature, "max_tokens": agent.max_tokens}
     priors_metadata = None
     if args.fitted_model:
@@ -310,7 +312,7 @@ def cmd_evaluate(args):
 
     def evaluate_one(item):
         qid, task_number, task = item
-        worker_agent = make_agent(args, kind)
+        worker_agent = make_agent(args, kind, split)
         for repeat in range(args.repeats):
             seed = args.seed + task_number * 10000 + repeat * 100
             initial_path = run_dir / f"task{task_number:03d}-rep{repeat}-initial.json"
@@ -384,7 +386,7 @@ def main():
         s.add_argument("--base-url", default="http://127.0.0.1:8000/v1")
         s.add_argument("--model", required=True)
         s.add_argument("--api-key", default="EMPTY")
-        s.add_argument("--temperature", type=float, default=None, help="default: 0.7 for lcb, 0.2 for her datasets")
+        s.add_argument("--temperature", type=float, default=None, help="default: 0.7 for lcb and humanevalcomm, 0.2 for her datasets")
         s.add_argument("--max-tokens", type=int, default=None, help="default: 4000 for lcb, 1024 for her datasets")
         s.add_argument("--timeout", type=float, default=300)
         s.add_argument("--limit", type=int, default=0, help="first N tasks of the split (0 = all)")

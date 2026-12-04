@@ -1,0 +1,570 @@
+diff --git a/repro/EXPERIMENT_LOG.md b/repro/EXPERIMENT_LOG.md
+index 7f1a191..8fbfbf6 100644
+--- a/repro/EXPERIMENT_LOG.md
++++ b/repro/EXPERIMENT_LOG.md
+@@ -560,3 +560,22 @@ fitting hint dynamics, and later the C_human sweeps. Code in `repro/ask/`, run I
+ - Q8 pilot (`repro/ask/hec_pilot.py`, Modal `ask_pilot.py::hec_main`), train split only, pre-registered in `HEC_SPEC.md` section 5. It uses Tara's agent prompts and decoding and her visible-feedback format. For each first attempt that fails its visible tests, it runs three paired repairs: `none`, `ask` (with the user's answer) and `fresh` (resample). The 2×2 is (original vs damaged description) × (none vs ask); on the original description the answer is a placebo. Every cell is stratified by whether the model solves the intact problem, with a cluster bootstrap over problems. The decision rule: ask pays if the CI of ask − none on damaged descriptions lies above 6.5 points (A4).
+ - Smoke (local 7B, 3 problems, 17 tasks, `/tmp`, not a run folder): runs end to end with no errors. At T = 0.2 a fresh attempt often returns the same code, so `fresh` is a weak baseline (noted in the spec). `pytest repro/tests`: 109 passed (new: `test_humanevalcomm_tasks.py`, `test_hec_pilot.py`).
+ - Next: Q8 on Modal (one A100, about an hour), waiting for approval.
++
++**2026-12-04 14:30: Q8, results: the user's answer helps, far above the bar (train split)**
++- Launched 02:36, approved. The first launch (02:32) was cancelled when the local `modal run` process was killed; relaunched in its own session. All 2,040 (task, sample) rows succeeded with no errors; 9 of 1,722 repairs hit the 1024-token limit. Run folder `repro/experiments/2026-12-04_Q8_hec_ask_train_32b/`.
++- Decision rule (pre-registered): **above the bar.** On failed damaged-description attempts (552 attempts, 82 problems), repair success is 18.3% [12.7, 25.2] without the answer and 64.9% [54.8, 75.8] with it, a gain of +46.6 [36.5, 57.1] against a bar of 6.5.
++- By stratum: +55.0 [44.6, 65.2] when the model solves the intact problem (69 problems), +16.5 [4.7, 31.5] when it does not (13). By damage type: incomplete 1p +66.1 (3.1% → 69.3%), ambiguous 1a +43.2, inconsistent 1c +5.1 [−7.7, 23.1] (the visible tests already settle most inconsistencies).
++- End to end on damaged descriptions, with at most one repair: 62.0% correct with plain repair vs 77.3% with the answer (first attempt alone 56.0%).
++- For Tara's model (train): `repair_success` 0.18, `helpful_repair` 0.65. Her defaults are 0.40 and 0.65: the assumed hint gain is right here, but plain repair is about half what she assumes.
++- Limits:
++  - The answer is a best case (the full original description, always delivered).
++  - The placebo cell (intact descriptions) has only 22 attempts on 8 problems, because the model rarely fails an intact description; it is not interpretable.
++  - `fresh` is weak at T = 0.2 (2.2%).
++  - HumanEval is contaminated, though the beyond-reach gain argues against pure recall.
++- Contrast with LCB (Q2, Q4): there no help moved repair by more than about 2 points. Ask pays when information is missing and not otherwise, as the literature predicted. Next for E6: sweep `human_reliability` and C_human with these rates, and compare the controllers on the 39 eval problems.
++
++**2026-12-04 14:40: Q8 used the wrong temperature; rerun needed**
++- Q8 decoded at T = 0.2 / 1024 tokens because the adapter gives every assert dataset Tara's default. The LCB runs (E0–E5 through the adapter) and Q2–Q7 use T = 0.7 / 4000, so Q8's rates cannot be compared with theirs. Its weak `fresh` baseline (2.2%) is a symptom.
++- Fix: `DECODING_BY_BENCHMARK` in `repro/adapters/run.py` gives HumanEvalComm the LCB decoding, both in `collect`/`evaluate` (E6) and in `hec_pilot` (now `hec_pilot_v2`, decoding recorded per row). Tara's MBPP, fixtures and EvalPlus keep 0.2. Tests pass.
++- The rerun must write to a new Modal output path; otherwise the resume logic skips the rows done at 0.2.
++- Also: `repro/INTEGRATION.md` section 4 had been deleted in the working copy (96 lines, probably overwritten from an open editor tab). Restored from `25cd7d3`.
+diff --git a/repro/INTEGRATION.md b/repro/INTEGRATION.md
+index 9908644..ad7b8b7 100644
+--- a/repro/INTEGRATION.md
++++ b/repro/INTEGRATION.md
+@@ -166,6 +166,13 @@ intact problem), and compares the gain with the 6.5-point break-even from A4. Th
+ split is kept for the controllers. Why, what was rejected, the papers, contamination, and
+ the decision rule: [`repro/ask/HEC_SPEC.md`](ask/HEC_SPEC.md).
+ 
++**Q8 (12-04), run at the wrong temperature.** Q8 decoded at T = 0.2 / 1024 tokens (Tara's
++default for small assert datasets), not T = 0.7 / 4000 as in the LCB runs and Q2–Q7. With that
++caveat: on failed damaged-description attempts, repair success was 18.3% without the
++answer and 64.9% with it (+46.6 [36.5, 57.1], bar 6.5). HumanEvalComm now decodes like LCB
++(`DECODING_BY_BENCHMARK` in `repro/adapters/run.py`), and Q8 is to be rerun at T = 0.7 before
++any number is used. Details: `repro/experiments/2026-12-04_Q8_hec_ask_train_32b/results.md`.
++
+ The plan before the decision (kept for the record):
+ 
+ - Cost C_human as its own axis, swept against C_ver; prediction: asking pays only when
+diff --git a/repro/PROJECT_PLAN.md b/repro/PROJECT_PLAN.md
+index b8603e4..3b390c9 100644
+--- a/repro/PROJECT_PLAN.md
++++ b/repro/PROJECT_PLAN.md
+@@ -127,7 +127,7 @@ Each step reuses the previous one's outputs, so stopping early still leaves a co
+ | E3 | Repair dynamics: (a) repair-budget sweep, max repairs 1, 2, 3; (b) repair success and breakage by attempt number (p01, p10 per attempt; "debugging decays") from the E1 trajectories; (c) if success decays, give the POMDP attempt-dependent rates and re-evaluate | E1 | Not started; (b) needs no new model calls |
+ | E4 | Restart: add RESAMPLE; fixed-cutoff and Luby schedules; sanity check that the POMDP recovers the fixed-cutoff policy when public tests are perfect | RESAMPLE action in `src/real_policies.py` + adapter | Not started |
+ | E5 | Cost sweeps: regime map of which policy wins as C_ver and C_gen vary (the paper's main figure style) | E2 | Not started |
+-| E6 | ASK: human help as a priced action, C_human swept against C_ver, on problems with real hints: HumanEvalComm (decided 12-03, I17), whose descriptions are deliberately ambiguous, incomplete or inconsistent, with HumanEval+ tests and the original description as the user's answer; hint dynamics measured on its train split (Q8). Baselines: never ask, always ask, Tara's fixed escalation (ask after a failed repair). Optional: a delayed or unavailable helper. Prediction: asking pays only when C_human is small relative to C_ver and repairs alone fail | E2's cost currency, a benchmark with hints, hint-dynamics fitting | Pilots Q1–Q4 done (12-02/03): on intact post-release LCB no hint or dialogue tried raises repair success, and the 32B rarely asks on its own, so E6 with measured rates gives "never ask". Benchmark decided 12-03: HumanEvalComm (`repro/ask/HEC_SPEC.md`); task files and the Q8 pilot runner built, Q8 not run. Full E6 after E5 |
++| E6 | ASK: human help as a priced action, C_human swept against C_ver, on problems with real hints: HumanEvalComm (decided 12-03, I17), whose descriptions are deliberately ambiguous, incomplete or inconsistent, with HumanEval+ tests and the original description as the user's answer; hint dynamics measured on its train split (Q8). Baselines: never ask, always ask, Tara's fixed escalation (ask after a failed repair). Optional: a delayed or unavailable helper. Prediction: asking pays only when C_human is small relative to C_ver and repairs alone fail | E2's cost currency, a benchmark with hints, hint-dynamics fitting | Pilots Q1–Q4 done (12-02/03): on intact post-release LCB no hint or dialogue tried raises repair success, and the 32B rarely asks on its own, so E6 with measured rates gives "never ask". Benchmark decided 12-03: HumanEvalComm (`repro/ask/HEC_SPEC.md`). Q8 (12-04, train split, run at T = 0.2 by mistake; rerun at 0.7 pending): the user's answer raised repair success on damaged descriptions from 18.3% to 64.9% (+46.6 [36.5, 57.1], bar 6.5), mostly on problems within reach. Full E6 (controllers on the eval split) after E5 |
+ | E7 | RL comparison: PPO trained in the fitted POMDP as a simulator (Tara's simulator with E1's fitted rates), then run live on the 26 held-out problems next to the POMDP. Report correctness, utility, and the compute each needs (PPO training vs POMDP planning). Question from the proposal: does the POMDP get close to PPO with far less compute? | E1 fit; a gym-style wrapper around the fitted model | Planned (promised in the progress report, week 9) |
+ | E8 | Richer observations: (a) fraction of public tests passed instead of pass/fail; (b) the model's stated confidence as a critic, calibrated on train (reliability diagram, γ like the other critics), and a confidence-threshold baseline; (c) tests the agent writes itself as a critic, whose errors can share the code's mistakes | E1 | Optional, after E3; (a) needs no new model calls |
+ | Stretch | Failure-cause variable (bug vs wrong approach vs misunderstood spec), Self-Refine/Reflexion from the paper repo, ClassEval | — | Cut first if short on time |
+@@ -166,7 +166,7 @@ with a reason. Keep it current: the final report is judged against these documen
+ | Beat fixed retry and fixed escalation; higher completion and expected reward | Fixed retry in E1; fixed escalation in E6 (it needs ask); utility and completion in every comparison | Covered |
+ | "Small open-source model" | Qwen2.5-Coder-32B-Instruct (the paper's model, so we can compare); 7B for smoke runs | Changed: 32B, to match the cited baseline |
+ | LiveCodeBench | Post-release LeetCode problems (recovery), LCB-medium (replication) | Covered |
+-| HumanEvalComm (ambiguous specs) | E6, the benchmark for ask (`INTEGRATION.md` I17, `repro/ask/HEC_SPEC.md`); task files `prepare --dataset humanevalcomm` | Adopted 12-03; pilot Q8 next |
++| HumanEvalComm (ambiguous specs) | E6, the benchmark for ask (`INTEGRATION.md` I17, `repro/ask/HEC_SPEC.md`); task files `prepare --dataset humanevalcomm` | Adopted 12-03; Q8 at T = 0.2 done 12-04 (+46.6 points); rerun at 0.7 pending |
+ | ClassEval | Not planned: class-level tasks need a different harness | Dropped to stretch |
+ | Why sequential: a failed debug is evidence of a deeper problem; debugging decays with attempts | Belief update after failed tests (E1); attempt-dependent repair rates (E3b, E3c) | Covered by E3 |
+ | State: is the code correct | Belief over correctness | Covered |
+@@ -210,7 +210,7 @@ figures and the report. E6 (ask) and E8 come after, as time allows.
+ 4. Decide whether E4 (RESAMPLE + restart baselines) or the Bayesian controllers of the
+ 
+    paper (greedy, 3-step) come next; both strengthen the "delta from a cited baseline" story.
+-5. E6 pilot Q8 (needs approval for one Modal A100 run): Tara's agent on the HumanEvalComm train split, repair with and without the user's answer, stratified by whether the intact problem is solved; decision rule and launch command in `repro/ask/HEC_SPEC.md` section 5.
++5. E6: Q8 is done (ask above the bar on HumanEvalComm train). Next: Tara's controllers on the 39 eval problems with Q8's fitted rates, sweeping `human_reliability` and C_human against C_ver (`repro/ask/HEC_SPEC.md`).
+ 
+ ## Open decisions
+ 
+diff --git a/repro/README.md b/repro/README.md
+index 4c203ad..b0a199c 100644
+--- a/repro/README.md
++++ b/repro/README.md
+@@ -126,6 +126,7 @@ M="--base-url http://localhost:11434/v1 --model qwen2.5-coder:7b-instruct --api-
+ | Q3 | HumanEvalComm replicated with the 32B (their prompts and evaluator), plus LCB with 30/50/90% of the statement removed | The 32B almost never asks: 3/775 HumanEvalComm problems, 0/412 LCB items, even with 90% removed |
+ | Q4 | Is it the wording? Same attempts as Q2 | A separate "ask or NO_QUESTIONS" step makes it ask 43% of the time; saying a knowledgeable user is available does not (0%). Asking still does not raise repair success; telling it the failing test may be a symptom adds at most about 2 points |
+ | Q5 | Does repair improve with reasoning before code, or memory of earlier attempts? Same attempts as Q2 | Reasoning alone: −0.5 points. Up to 3 code-only repairs: 5.8%. Up to 3 repairs in one chat with reasoning: 9.1% (10 problems solved vs 6), the best so far but not established (+3.4 [−1.8, +9.2] vs 3 code-only rounds). Every prompt tried stays far below the controller's assumed repair success of 0.40 |
+-| Next | Recovery on the 103 post-release problems (Modal); baseline on the same 103 for the joint table; shared cost vector with Tara. ASK: E6 moves to HumanEvalComm (decision and controlled design in `ask/HEC_SPEC.md`); pilot Q8 on its train split is built and waiting for a Modal run | |
++| Q8 | ASK on HumanEvalComm (E6 benchmark, I17), train split: Tara's agent repairs failed attempts at damaged descriptions with or without the simulated user's answer (the original description) | The answer helps far above the 6.5-point bar: repair success 18.3% → 64.9% (+46.6 [36.5, 57.1]); +55.0 on problems the model solves when intact, +16.5 on those it does not. Best case (full answer, always given); placebo cell too small. **Ran at T = 0.2 instead of 0.7 like the other runs; rerun pending, numbers not usable yet** |
++| Next | Recovery on the 103 post-release problems (Modal); baseline on the same 103 for the joint table; shared cost vector with Tara. ASK: E6 controllers on the HumanEvalComm eval split with Q8's rates, `human_reliability` and C_human swept (`ask/HEC_SPEC.md`) | |
+ 
+ See each run's `results.md` under `experiments/` for details.
+diff --git a/repro/adapters/humanevalcomm_tasks.py b/repro/adapters/humanevalcomm_tasks.py
+index 01836e8..08900f3 100644
+--- a/repro/adapters/humanevalcomm_tasks.py
++++ b/repro/adapters/humanevalcomm_tasks.py
+@@ -54,6 +54,14 @@ def category(task_id: str) -> str:
+     return task_id.split("#")[1]
+ 
+ 
++def original_description(hint: str) -> str:
++    """The original description inside a task's human_hint (what the simulated user knows)."""
++    head = HINT.split("{original}")[0]
++    if not hint.startswith(head):
++        raise ValueError("not a HumanEvalComm hint")
++    return hint[len(head):].split("\n\nKeep the required function name")[0]
++
++
+ def load_hec(hec_dir: Path = HEC_DIR) -> list[dict]:
+     path = Path(hec_dir) / "Benchmark" / "HumanEvalComm.jsonl"
+     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+diff --git a/repro/adapters/run.py b/repro/adapters/run.py
+index f4071cc..eea0a48 100644
+--- a/repro/adapters/run.py
++++ b/repro/adapters/run.py
+@@ -58,7 +58,7 @@ from pathlib import Path
+ from repro.adapters import SRC
+ from repro.adapters.agent import LCBAgent, LocalQwenAgent
+ from repro.adapters.evalplus_tasks import DATASETS as EVALPLUS, write_task_files as write_evalplus
+-from repro.adapters.humanevalcomm_tasks import write_task_files as write_humanevalcomm
++from repro.adapters.humanevalcomm_tasks import BENCHMARK as HEC_BENCHMARK, write_task_files as write_humanevalcomm
+ from repro.adapters.lcb_tasks import (
+     HIDDEN_FILE, MANIFEST_FILE, PUBLIC_FILE, SELECTIONS, LCBTests, ref_line, sha256_file, write_task_files,
+ )
+@@ -134,10 +134,12 @@ def load_task_files(tasks_dir: Path):
+ 
+ 
+ DECODING = {"lcb": (0.7, 4000), "assert": (0.2, 1024)}  # paper's / Tara's defaults
++# HumanEvalComm is compared with the LCB runs and the Q pilots, so it decodes like them.
++DECODING_BY_BENCHMARK = {HEC_BENCHMARK: DECODING["lcb"]}
+ 
+ 
+-def make_agent(args, kind: str):
+-    temperature, max_tokens = DECODING[kind]
++def make_agent(args, kind: str, split: dict | None = None):
++    temperature, max_tokens = DECODING_BY_BENCHMARK.get((split or {}).get("benchmark"), DECODING[kind])
+     cls = LCBAgent if kind == "lcb" else LocalQwenAgent
+     return cls(args.base_url, args.model, args.api_key,
+                temperature=temperature if args.temperature is None else args.temperature,
+@@ -186,7 +188,7 @@ def cmd_collect(args):
+         train = train[:args.limit]
+     out = args.out
+     out.mkdir(parents=True, exist_ok=True)
+-    probe = make_agent(args, kind)
++    probe = make_agent(args, kind, split)
+     metadata = {"tasks_sha256": sha256_file(public), "sandbox": sandbox_meta,
+                 "python_version": platform.python_version(), "source_sha256": source_hashes(),
+                 "adapter": "repro.adapters.run collect"}
+@@ -213,7 +215,7 @@ def cmd_collect(args):
+ 
+     def collect_one(item):
+         qid, index, task = item
+-        agent = make_agent(args, kind)
++        agent = make_agent(args, kind, split)
+         collect_study([task], split, agent, sandbox, task_dir(qid), seed=args.seed + index * 100,
+                       max_repairs=args.max_repairs, branch_checkpoints=args.branch_checkpoints,
+                       branch_selection=args.branch_selection, branch_continuations=args.branch_continuations,
+@@ -267,7 +269,7 @@ def cmd_evaluate(args):
+     tasks = [t for t in all_tasks if t["split"] == "eval"]
+     if args.limit:
+         tasks = tasks[:args.limit]
+-    agent = make_agent(args, kind)
++    agent = make_agent(args, kind, split)
+     decoding = {"temperature": agent.temperature, "max_tokens": agent.max_tokens}
+     priors_metadata = None
+     if args.fitted_model:
+@@ -310,7 +312,7 @@ def cmd_evaluate(args):
+ 
+     def evaluate_one(item):
+         qid, task_number, task = item
+-        worker_agent = make_agent(args, kind)
++        worker_agent = make_agent(args, kind, split)
+         for repeat in range(args.repeats):
+             seed = args.seed + task_number * 10000 + repeat * 100
+             initial_path = run_dir / f"task{task_number:03d}-rep{repeat}-initial.json"
+@@ -384,7 +386,7 @@ def main():
+         s.add_argument("--base-url", default="http://127.0.0.1:8000/v1")
+         s.add_argument("--model", required=True)
+         s.add_argument("--api-key", default="EMPTY")
+-        s.add_argument("--temperature", type=float, default=None, help="default: 0.7 for lcb, 0.2 for her datasets")
++        s.add_argument("--temperature", type=float, default=None, help="default: 0.7 for lcb and humanevalcomm, 0.2 for her datasets")
+         s.add_argument("--max-tokens", type=int, default=None, help="default: 4000 for lcb, 1024 for her datasets")
+         s.add_argument("--timeout", type=float, default=300)
+         s.add_argument("--limit", type=int, default=0, help="first N tasks of the split (0 = all)")
+diff --git a/repro/ask/HEC_SPEC.md b/repro/ask/HEC_SPEC.md
+index 95d9358..fea50b1 100644
+--- a/repro/ask/HEC_SPEC.md
++++ b/repro/ask/HEC_SPEC.md
+@@ -2,8 +2,7 @@
+ 
+ Decision I17 in [`repro/INTEGRATION.md`](../INTEGRATION.md), taken 2026-12-03. This file is the
+ place to read why, what we read, and how the ask experiments are controlled. Status:
+-task files and the Q8 pilot runner are built and tested; **Q8 has not been run** (needs a
+-Modal A100, waiting for approval).
++**Q8 (12-04) ran at T = 0.2 by mistake** (+46.6 points for the answer, above the bar). Rerun at T = 0.7 pending; see `repro/experiments/2026-12-04_Q8_hec_ask_train_32b/results.md`.
+ 
+ ## 1. The decision
+ 
+@@ -94,20 +93,21 @@ Runner: [`repro/ask/hec_pilot.py`](hec_pilot.py). Tasks: `repro.adapters.run pre
+ (builder [`repro/adapters/humanevalcomm_tasks.py`](../adapters/humanevalcomm_tasks.py)). Eval-split
+ tasks are not touched until the controllers are compared (E6 proper).
+ 
+-**What is held fixed.** Tara's agent prompts and decoding (`LocalQwenAgent`, T = 0.2, 1024 tokens,
+-the same as for every assert dataset in the adapter), her visible-feedback format
++**What is held fixed.** Tara's agent prompts (`LocalQwenAgent`) with the decoding of the LCB runs and Q2–Q7 (T = 0.7, 4000 tokens;
++Q8 v1 ran at T = 0.2 by mistake), her visible-feedback format
+ (`{"visible_test_result", "simulated_human_hint"}`, exactly what `run_real` passes), her runner and
+ offline grading (`grade_available_tests`), the same model (Qwen2.5-Coder-32B on vLLM). Hint text
+ is fixed per task (`human_hint` in the task file).
+ 
+ **Per task and sample** (3 samples): one first attempt. If the visible tests fail (the only failures
+-a controller can see), three repairs from the same code:
++a controller can see), four repairs from the same code (`ask_q` added 12-04, before the T = 0.7 rerun Q9):
+ 
+ | Condition | What changes | Seed |
+ |---|---|---|
+ | `none` | repair with visible feedback, empty hint | s + 1 |
+ | `ask` | the same, plus `human_hint` (the useful draw) | s + 1 (paired with `none`) |
+ | `fresh` | a new first attempt, no feedback (resampling baseline) | s + 2 |
++| `ask_q` | **realistic user**: the agent writes clarifying questions (the LCB pilots' forced-ask prompt); the simulated user (the same 32B at T = 1.0, HumanEvalComm's evaluator prompt, as in Q2–Q4) sees the original description and answers only those questions; the questions and answers are the hint | questions s + 3, answer s + 4, repair s + 1 |
+ 
+ **Two-by-two within HEC.** Description (original vs damaged) × repair (`none` vs `ask`). On the
+ original description the hint restates the prompt: a **placebo** that measures "more text / a
+@@ -124,28 +124,33 @@ problem together; 1,000 draws). Variants of one problem share tests and solution
+ independent tasks.
+ 
+ **Pre-registered decision rule.** Ask is worth modelling as a real action on HEC if the CI of
+-(ask − none) on damaged descriptions lies above **6.5 points** (A4 bar). Below the bar: report
++(ask_q − none) on damaged descriptions lies above **6.5 points** (A4 bar). Below the bar: report
+ ask as not paying at Tara's costs; above: E6 sweeps C_human against C_ver on the eval split.
++`ask` (the whole description, unasked) is reported as the ceiling; the gap between `ask` and
++`ask_q` is how much a realistic user loses. (Q8 v1, at T = 0.2 and without `ask_q`, applied the
++rule to `ask`.)
+ The result also reports ask − fresh (does the answer beat simply resampling?) and the
+ placebo-corrected effect by stratum. Expected direction from the literature (§6): a large effect
+ on damaged descriptions within reach, little beyond reach.
+ 
+ **Into Tara's model.** On train only: `repair_success` = success of `none`, `helpful_repair` =
+-success of `ask`, both on failed damaged-description attempts. `misleading_repair` and
++success of `ask_q` (`ask` as the optimistic end of the sweep), both on failed damaged-description attempts. `misleading_repair` and
+ `human_reliability` are not measured here (her distractor is generic text); they stay swept
+ parameters. Her fitter currently lists `human_hint` dynamics as unsupported, so these rates enter
+ E6 as fixed parameters, documented with their CIs.
+ 
+ **Known limits.**
+-- The hint is the whole original description: a best case, the upper end of what a user can give
++- In `ask`, the hint is the whole original description: a best case, the upper end of what a user can give
+   (simulated users that answer too completely overstate gains;
+   [FallibleUser](https://doi.org/10.1145/3832783.3834622),
+   [Ask Precisely, Assume Wisely](https://arxiv.org/abs/2611.18905)). `human_reliability` < 1 is how
+-  the controller study discounts it.
++  the controller study discounts it, and `ask_q` measures a user who only answers questions.
++  `ask_q`'s user is the coder model itself and may still answer too much; the summary reports
++  answer length, format failures and code in answers.
+ - Visible tests come from the intact problem, so they already reveal part of what the damage removed
+   (for `1c`, which of two conflicting statements is right). This is the same for every condition.
+-- At T = 0.2 a fresh attempt is often the same code (seen in the 7B smoke), so `fresh` is a weak
+-  resampling baseline; that is the pipeline's decoding, kept for consistency.
++- At T = 0.2 (Q8 v1) a fresh attempt was often the same code, so `fresh` was a weak
++  resampling baseline. The rerun uses T = 0.7.
+ - HEC's `2ap`, `2cp`, `3acp` exist for few problems (53, 27, 12 in train); report them, but base
+   the decision on all damaged tasks pooled and on `1a`/`1c`/`1p` separately.
+ 
+diff --git a/repro/ask/hec_pilot.py b/repro/ask/hec_pilot.py
+index b179682..5228b8a 100644
+--- a/repro/ask/hec_pilot.py
++++ b/repro/ask/hec_pilot.py
+@@ -6,7 +6,8 @@ Task files: `repro.adapters.run prepare --dataset humanevalcomm`. Only train-spl
+ used; eval tasks are kept for the controllers (E6). For each task (a problem's original or
+ damaged description) and sample s:
+ 
+-  first    Tara's generate prompt, her decoding (T=0.2, 1024 tokens), then her visible
++  first    Tara's generate prompt, decoding as for LCB and the Q pilots (T=0.7, 4000 tokens;
++           v1 used T=0.2, 1024), then her visible
+            tests and the offline grade (visible AND hidden EvalPlus tests).
+   repairs  only if the visible tests fail (the controller cannot see other failures),
+            from the same code with the same seed:
+@@ -14,13 +15,18 @@ damaged description) and sample s:
+              ask    her repair prompt, simulated_human_hint = the task's human_hint
+                     (the useful draw; human_reliability is a separate parameter)
+              fresh  a new first attempt (another seed): the resampling baseline
++             ask_q  realistic user: the agent writes clarifying questions (the LCB pilots'
++                    forced-ask prompt, ASK_PROMPT), the simulated user (same model, T=1.0)
++                    answers only those from the original description with HumanEvalComm's
++                    evaluator prompt, and the questions and answers are the hint (v2)
+            Feedback is exactly what run_real passes: {"visible_test_result", "simulated_human_hint"}.
+ 
+ Summary: cluster bootstrap over problems (all variants of a problem resampled together).
+ Each problem is "within reach" if its original-description first attempts are correct in at
+ least half the samples. Repair success by (original vs damaged description) x reach x
+-condition; ask - none, ask - fresh and the difference in differences (damaged minus the
+-original placebo), against the A4 bar c_a / 20 = 6.5 points.
++condition; ask - none, ask_q - none, ask - fresh and the difference in differences (damaged
++minus the original placebo), against the A4 bar c_a / 20 = 6.5 points. `ask` is the ceiling
++(the whole description, unasked); `ask_q` is the estimate E6 uses.
+ 
+   .venv/bin/python -m repro.ask.hec_pilot run --tasks-dir repro/data/humanevalcomm_tasks \\
+       --out <run>/eval/trajectories.jsonl --model <m> --base-url <url> [--limit N] [--samples 3]
+@@ -36,15 +42,17 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
+ from pathlib import Path
+ 
+ from repro.adapters.agent import LocalQwenAgent
+-from repro.adapters.humanevalcomm_tasks import category, problem_id
+-from repro.adapters.run import DECODING, load_task_files
++from repro.adapters.humanevalcomm_tasks import category, original_description, problem_id
++from repro.adapters.run import DECODING_BY_BENCHMARK, load_task_files
+ from repro.adapters.sandboxes import AssertSubprocessSandbox
+-from repro.ask.hint_pilot import request_seed
++from repro.ask.hint_pilot import ASK_PROMPT, CLARIFY_HINT, parse_user, request_seed
++from repro.ask.humanevalcomm import EVALUATOR_TEMPERATURE, PROMPT_EVALUATE
+ 
+ from benchmark import grade_available_tests, load_hidden_tests  # noqa: E402
+ 
+-PILOT_VERSION = "hec_pilot_v1"
+-CONDITIONS = ("none", "ask", "fresh")
++PILOT_VERSION = "hec_pilot_v2"
++CONDITIONS = ("none", "ask", "fresh", "ask_q")
++ASK_MAX_TOKENS = 1024
+ ASK_BAR = 6.5  # points: c_a / 20 with Tara's c_a = 1.3 and a +10 / -10 outcome (A4)
+ REACH = 0.5
+ 
+@@ -59,7 +67,22 @@ def grade(task: dict, code: str, hidden: str, sandbox) -> dict:
+             "visible_result": g["visible_result"]}
+ 
+ 
+-def run_one(task: dict, hidden: str, sample: int, agent, sandbox, base_seed: int) -> dict:
++def realistic_hint(task: dict, code: str, feedback: str, agent, user, seed: int) -> tuple[str, dict]:
++    """Agent asks; the user answers only those questions from the original description."""
++    ask = agent.complete([{"role": "user", "content": ASK_PROMPT.format(
++        problem=task["prompt"], code=code, feedback=feedback)}], seed=seed + 3, max_tokens=ASK_MAX_TOKENS)
++    questions = ask["raw_response"].strip()
++    reply = user.complete([{"role": "user", "content": PROMPT_EVALUATE.format(
++        clarifying_questions=questions, problem=task["prompt"],
++        missing_information=original_description(task["human_hint"]))}], seed=seed + 4)
++    parsed = parse_user(reply["raw_response"])
++    hint = CLARIFY_HINT.format(questions=questions, answers=parsed["answers"])
++    return hint, {"ask_call": call_record(ask), "user_call": call_record(reply), "user": parsed,
++                  "answer_chars": len(parsed["answers"])}
++
++
++def run_one(task: dict, hidden: str, sample: int, agent, sandbox, base_seed: int, user=None,
++            conditions=CONDITIONS) -> dict:
+     seed = request_seed(base_seed, task["task_id"], sample)
+     first = agent.generate_solution(task, seed=seed)
+     g = grade(task, first["code"], hidden, sandbox)
+@@ -70,21 +93,25 @@ def run_one(task: dict, hidden: str, sample: int, agent, sandbox, base_seed: int
+            "repairs": {}}
+     if g["visible_passed"]:
+         return row
+-    for cond in CONDITIONS:
++    for cond in conditions:
++        extra = {}
+         if cond == "fresh":
+             out = agent.generate_solution(task, seed=seed + 2)
+         else:
+-            feedback = {"visible_test_result": g["visible_result"],
+-                        "simulated_human_hint": task["human_hint"] if cond == "ask" else ""}
++            hint = {"none": "", "ask": task["human_hint"]}.get(cond)
++            if cond == "ask_q":
++                hint, extra = realistic_hint(task, first["code"], g["visible_result"].get("feedback", ""),
++                                             agent, user, seed)
++            feedback = {"visible_test_result": g["visible_result"], "simulated_human_hint": hint}
+             out = agent.repair_solution(task, first["code"], feedback, seed=seed + 1)
+         r = grade(task, out["code"], hidden, sandbox)
+         row["repairs"][cond] = {"code": out["code"], "correct": r["correct"], "visible_passed": r["visible_passed"],
+-                                "same_code": out["code"] == first["code"], "call": call_record(out)}
++                                "same_code": out["code"] == first["code"], "call": call_record(out), **extra}
+     return row
+ 
+ 
+ def run(args) -> None:
+-    _, tasks, _, _, _, hidden_path = load_task_files(args.tasks_dir)
++    _, tasks, split, _, _, hidden_path = load_task_files(args.tasks_dir)
+     hidden = load_hidden_tests(hidden_path)
+     tasks = [t for t in tasks if t["split"] == "train" and category(t["task_id"]) in args.categories]
+     if args.limit:
+@@ -98,9 +125,13 @@ def run(args) -> None:
+             r = json.loads(line)
+             if r.get("status") == "ok":
+                 done.add((r["task_id"], r["sample"]))
+-    temperature, max_tokens = DECODING["assert"]
++    temperature, max_tokens = DECODING_BY_BENCHMARK[split["benchmark"]]
++    temperature = temperature if args.temperature is None else args.temperature
++    max_tokens = max_tokens if args.max_tokens is None else args.max_tokens
+     agent = LocalQwenAgent(args.base_url, args.model, args.api_key, temperature=temperature,
+                            max_tokens=max_tokens, timeout=args.timeout)
++    user = LocalQwenAgent(args.base_url, args.model, args.api_key, temperature=EVALUATOR_TEMPERATURE,
++                          max_tokens=ASK_MAX_TOKENS, timeout=args.timeout)
+     sandbox = AssertSubprocessSandbox()
+     jobs = [(t, s) for t in tasks for s in range(args.samples) if (t["task_id"], s) not in done]
+     print(f"{len(tasks)} train tasks x {args.samples} samples; {len(jobs)} to run", flush=True)
+@@ -109,7 +140,8 @@ def run(args) -> None:
+     def one(job):
+         t, s = job
+         try:
+-            row = {**run_one(t, hidden[t["task_id"]], s, agent, sandbox, args.seed), "status": "ok"}
++            row = {**run_one(t, hidden[t["task_id"]], s, agent, sandbox, args.seed, user, args.conditions), "status": "ok",
++                   "decoding": {"temperature": temperature, "max_tokens": max_tokens}}
+         except Exception as error:
+             row = {"pilot": PILOT_VERSION, "task_id": t["task_id"], "sample": s, "status": "error",
+                    "error": f"{type(error).__name__}: {error}"[:500]}
+@@ -167,12 +199,20 @@ def diff(a, b):
+     return lambda rs: rate(a)(rs) - rate(b)(rs) if rs else None
+ 
+ 
+-def did(rs):
+-    dmg = [r for r in rs if r["category"] != "original"]
+-    org = [r for r in rs if r["category"] == "original"]
+-    if not dmg or not org:
++def did(cond):
++    def stat(rs):
++        dmg = [r for r in rs if r["category"] != "original"]
++        org = [r for r in rs if r["category"] == "original"]
++        if not dmg or not org:
++            return None
++        return diff(cond, "none")(dmg) - diff(cond, "none")(org)
++    return stat
++
++
++def verdict(c: dict) -> str | None:
++    if c["est"] is None:
+         return None
+-    return diff("ask", "none")(dmg) - diff("ask", "none")(org)
++    return "above bar" if c["lo"] > ASK_BAR else "below bar" if c["hi"] < ASK_BAR else "inconclusive"
+ 
+ 
+ def summarize(rows: list[dict], boot: int = 1000, seed: int = 42) -> dict:
+@@ -180,7 +220,12 @@ def summarize(rows: list[dict], boot: int = 1000, seed: int = 42) -> dict:
+     for r in rows:
+         r["reach"] = reach.get(r["problem_id"], "unknown")
+         r["described"] = "original" if r["category"] == "original" else "damaged"
+-    out = {"pilot": PILOT_VERSION, "n_rows": len(rows), "n_problems": len({r["problem_id"] for r in rows}),
++    failed = [r for r in rows if r["repairs"]]
++    conds = [c for c in CONDITIONS if failed and all(c in r["repairs"] for r in failed)]
++    asks = [c for c in ("ask", "ask_q") if c in conds]
++    out = {"pilot": sorted({r.get("pilot") for r in rows} - {None}), "summary_version": PILOT_VERSION,
++           "decoding": sorted({json.dumps(r.get("decoding")) for r in rows}), "conditions": conds,
++           "n_rows": len(rows), "n_problems": len({r["problem_id"] for r in rows}),
+            "ask_bar_points": ASK_BAR, "reach_rule": f"original first attempts correct in >= {REACH:.0%} of samples",
+            "problems_within_reach": sum(v == "within" for v in reach.values()),
+            "problems_beyond_reach": sum(v == "beyond" for v in reach.values())}
+@@ -188,28 +233,35 @@ def summarize(rows: list[dict], boot: int = 1000, seed: int = 42) -> dict:
+         cat: cluster_boot([r for r in rows if r["category"] == cat],
+                           lambda rs: 100 * sum(r["first"]["correct"] for r in rs) / len(rs) if rs else None, boot, seed)
+         for cat in sorted({r["category"] for r in rows})}
+-    failed = [r for r in rows if r["repairs"]]
+     cells = {}
+     for described in ("original", "damaged"):
+         for rch in ("all", "within", "beyond"):
+             rs = [r for r in failed if r["described"] == described and rch in ("all", r["reach"])]
+             cells[f"{described}/{rch}"] = {
+-                **{f"{c}_pct": cluster_boot(rs, rate(c), boot, seed) for c in CONDITIONS},
+-                "ask_minus_none": cluster_boot(rs, diff("ask", "none"), boot, seed),
+-                "ask_minus_fresh": cluster_boot(rs, diff("ask", "fresh"), boot, seed),
++                **{f"{c}_pct": cluster_boot(rs, rate(c), boot, seed) for c in conds},
++                **{f"{a}_minus_none": cluster_boot(rs, diff(a, "none"), boot, seed) for a in asks},
++                **({f"{a}_minus_fresh": cluster_boot(rs, diff(a, "fresh"), boot, seed) for a in asks}
++                   if "fresh" in conds else {}),
+                 "none_same_code_pct": 100 * sum(r["repairs"]["none"]["same_code"] for r in rs) / len(rs) if rs else None}
+     out["repair_success_on_failed_attempts"] = cells
+     out["ask_effect_beyond_placebo"] = {
+-        rch: cluster_boot([r for r in failed if rch in ("all", r["reach"])], did, boot, seed)
+-        for rch in ("all", "within", "beyond")}
+-    dmg = cells["damaged/all"]["ask_minus_none"]
++        a: {rch: cluster_boot([r for r in failed if rch in ("all", r["reach"])], did(a), boot, seed)
++            for rch in ("all", "within", "beyond")} for a in asks}
+     out["decision"] = {
+-        "rule": "ask pays on damaged descriptions iff the CI of ask - none lies above the bar",
+-        "ask_minus_none_damaged": dmg,
+-        "verdict": None if dmg["est"] is None else
+-        ("above bar" if dmg["lo"] > ASK_BAR else "below bar" if dmg["hi"] < ASK_BAR else "inconclusive")}
++        "rule": "an ask condition pays on damaged descriptions iff the CI of (it - none) lies above the bar; "
++                "ask_q (realistic user) is the estimate for E6, ask (whole description) the ceiling",
++        **{a: {"minus_none_damaged": cells["damaged/all"][f"{a}_minus_none"],
++               "verdict": verdict(cells["damaged/all"][f"{a}_minus_none"])} for a in asks}}
++    if "ask_q" in conds:
++        user = [r["repairs"]["ask_q"] for r in failed]
++        out["realistic_user"] = {
++            "parse_ok_pct": 100 * sum(u["user"]["parse_ok"] for u in user) / len(user),
++            "answer_has_code_pct": 100 * sum(u["user"]["answer_has_code"] for u in user) / len(user),
++            "median_answer_chars": sorted(u["answer_chars"] for u in user)[len(user) // 2]}
++    helpful = "ask_q" if "ask_q" in conds else asks[0] if asks else None
+     out["tara_parameters_train"] = {
+-        "repair_success": cells["damaged/all"]["none_pct"], "helpful_repair": cells["damaged/all"]["ask_pct"],
++        "repair_success": cells["damaged/all"].get("none_pct"),
++        "helpful_repair": cells["damaged/all"].get(f"{helpful}_pct"), "helpful_repair_from": helpful,
+         "note": "rates in percent on failed damaged-description attempts; helpful_repair assumes the useful hint draw"}
+     return out
+ 
+@@ -229,6 +281,9 @@ def main() -> None:
+     r.add_argument("--workers", type=int, default=16)
+     r.add_argument("--timeout", type=float, default=300)
+     r.add_argument("--seed", type=int, default=42)
++    r.add_argument("--conditions", nargs="+", default=list(CONDITIONS), choices=CONDITIONS)
++    r.add_argument("--temperature", type=float, default=None, help="default 0.7 (as LCB and Q2-Q7)")
++    r.add_argument("--max-tokens", type=int, default=None, help="default 4000")
+     s = sub.add_parser("summarize")
+     s.add_argument("trajectories", type=Path)
+     s.add_argument("--out", type=Path, required=True)
+@@ -239,7 +294,7 @@ def main() -> None:
+     else:
+         summary = summarize(load_rows(args.trajectories), boot=args.boot)
+         args.out.write_text(json.dumps(summary, indent=2) + "\n")
+-        print(json.dumps({k: summary[k] for k in ("n_rows", "n_problems", "problems_within_reach",
++        print(json.dumps({k: summary[k] for k in ("n_rows", "n_problems", "conditions", "problems_within_reach",
+                                                   "problems_beyond_reach", "decision")}, indent=2))
+ 
+ 
+diff --git a/repro/tests/test_hec_pilot.py b/repro/tests/test_hec_pilot.py
+index b4f0dc5..af191ef 100644
+--- a/repro/tests/test_hec_pilot.py
++++ b/repro/tests/test_hec_pilot.py
+@@ -28,8 +28,8 @@ def test_reach_strata_and_ask_effect_beyond_placebo():
+     assert cells["damaged/within"]["ask_pct"]["est"] == 100 and cells["damaged/beyond"]["ask_pct"]["est"] == 0
+     assert cells["damaged/all"]["ask_minus_none"]["est"] == 60
+     assert cells["original/all"]["ask_minus_none"]["est"] == 0  # placebo cell: only beyond-reach problems fail
+-    assert s["ask_effect_beyond_placebo"]["all"]["est"] == 60
+-    assert s["decision"]["verdict"] == "above bar"
++    assert s["ask_effect_beyond_placebo"]["ask"]["all"]["est"] == 60
++    assert s["decision"]["ask"]["verdict"] == "above bar" and "ask_q" not in s["decision"]
+     assert s["first_attempt_correct_pct"]["original"]["est"] == 60
+ 
+ 
+@@ -39,3 +39,39 @@ def test_load_rows_keeps_last_ok_row(tmp_path):
+     p.write_text(json.dumps({"task_id": "a#1p", "sample": 0, "status": "error"}) + "\n"
+                  + json.dumps(row("a", "1p", 0, True)) + "\n")
+     assert len(hp.load_rows(p)) == 1
++
++
++class FakeAgent:
++    def __init__(self, reply):
++        self.reply, self.sent = reply, []
++
++    def complete(self, messages, seed=None, max_tokens=None):
++        self.sent.append(messages[0]["content"])
++        return {"raw_response": self.reply}
++
++
++def test_realistic_user_sees_original_and_answers_only_the_questions():
++    from repro.adapters.humanevalcomm_tasks import HINT, RENAMED, original_description
++    original = "def double(x):\n    \"\"\"Double x.\"\"\""
++    task = {"prompt": "def candidate(x):\n    \"\"\"Change x.\"\"\"",
++            "human_hint": HINT.format(original=original) + RENAMED.format(name="candidate")}
++    assert original_description(task["human_hint"]) == original
++    agent = FakeAgent("What should x become?")
++    user = FakeAgent("QUALITY=3 ANSWERS=```Return twice x.```")
++    hint, extra = hp.realistic_hint(task, "def candidate(x):\n    return x", "failed", agent, user, seed=1)
++    assert "Change x." in agent.sent[0] and "Double x." not in agent.sent[0]
++    assert "Double x." in user.sent[0] and "What should x become?" in user.sent[0]
++    assert "What should x become?" in hint and "Return twice x." in hint and "Double x." not in hint
++    assert extra["user"]["parse_ok"] and extra["answer_chars"] == len("Return twice x.")
++
++
++def test_summary_reports_ask_q_when_present():
++    rs = rows()
++    for r in rs:
++        if r["repairs"]:
++            r["repairs"]["ask_q"] = {"correct": r["repairs"]["none"]["correct"], "same_code": False,
++                                     "user": {"parse_ok": True, "answer_has_code": False}, "answer_chars": 10}
++    s = hp.summarize(rs, boot=50)
++    assert s["conditions"] == ["none", "ask", "fresh", "ask_q"]
++    assert s["decision"]["ask_q"]["verdict"] == "below bar"
++    assert s["tara_parameters_train"]["helpful_repair_from"] == "ask_q"
+
+# untracked files:
+repro/experiments/2026-12-04_Q8_hec_ask_train_32b/code.diff
+repro/experiments/2026-12-04_Q8_hec_ask_train_32b/config.json
+repro/experiments/2026-12-04_Q8_hec_ask_train_32b/eval/by_category.json
+repro/experiments/2026-12-04_Q8_hec_ask_train_32b/eval/summary.json
+repro/experiments/2026-12-04_Q8_hec_ask_train_32b/eval/trajectories.jsonl
+repro/experiments/2026-12-04_Q8_hec_ask_train_32b/logs/vllm.log
+repro/experiments/2026-12-04_Q8_hec_ask_train_32b/results.md
+repro/experiments/2026-12-04_Q8_hec_ask_train_32b/split_manifest.json

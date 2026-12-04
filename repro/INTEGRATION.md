@@ -166,6 +166,21 @@ intact problem), and compares the gain with the 6.5-point break-even from A4. Th
 split is kept for the controllers. Why, what was rejected, the papers, contamination, and
 the decision rule: [`repro/ask/HEC_SPEC.md`](ask/HEC_SPEC.md).
 
+**Q8 (12-04), run at the wrong temperature.** Q8 decoded at T = 0.2 / 1024 tokens (Tara's
+default for small assert datasets), not T = 0.7 / 4000 as in the LCB runs and Q2–Q7. With that
+caveat: on failed damaged-description attempts, repair success was 18.3% without the
+answer and 64.9% with it (+46.6 [36.5, 57.1], bar 6.5). HumanEvalComm now decodes like LCB
+(`DECODING_BY_BENCHMARK` in `repro/adapters/run.py`), and Q8 is to be rerun at T = 0.7 before
+any number is used. Details: `repro/experiments/2026-12-04_Q8_hec_ask_train_32b/results.md`.
+
+What it means: ask pays where information is missing (HumanEvalComm) and not where it is not
+(LCB, Q1–Q4). That contrast is what E6 should show. Two consequences for the joint model:
+- Measured `helpful_repair` (0.65) matches Tara's default, but measured `repair_success` is
+  0.18 here and 0.05–0.16 on LCB against her 0.40. The plain-repair rate should be updated for
+  the LCB experiments too.
+- Q9 (running) reruns at T = 0.7 with a realistic user (`ask_q`, answers only the agent's
+  questions). Its `ask_q` rate is what E6 will use.
+
 The plan before the decision (kept for the record):
 
 - Cost C_human as its own axis, swept against C_ver; prediction: asking pays only when

@@ -54,6 +54,14 @@ def category(task_id: str) -> str:
     return task_id.split("#")[1]
 
 
+def original_description(hint: str) -> str:
+    """The original description inside a task's human_hint (what the simulated user knows)."""
+    head = HINT.split("{original}")[0]
+    if not hint.startswith(head):
+        raise ValueError("not a HumanEvalComm hint")
+    return hint[len(head):].split("\n\nKeep the required function name")[0]
+
+
 def load_hec(hec_dir: Path = HEC_DIR) -> list[dict]:
     path = Path(hec_dir) / "Benchmark" / "HumanEvalComm.jsonl"
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]

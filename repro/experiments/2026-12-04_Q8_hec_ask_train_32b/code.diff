@@ -1,0 +1,337 @@
+diff --git a/.gitignore b/.gitignore
+index bd8a1d0..d640656 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -19,4 +19,6 @@ papers/
+ 
+ # Scratch output that is not a run folder
+ repro/scratch/
++# Task files built locally (HumanEvalComm has no license; rebuild with `repro.adapters.run prepare`)
++repro/data/
+ wandb/
+diff --git a/repro/EXPERIMENT_LOG.md b/repro/EXPERIMENT_LOG.md
+index 9ee2920..7f1a191 100644
+--- a/repro/EXPERIMENT_LOG.md
++++ b/repro/EXPERIMENT_LOG.md
+@@ -48,6 +48,7 @@ Run everything from the project root, e.g. `.venv/bin/python -m pytest repro/tes
+ | Correctness label | strict (public AND hidden) primary; hidden-only for paper comparisons | 12-02, `INTEGRATION.md` I8 |
+ | Combining with Tara's pipeline | adapter, no edits to `src/`; all choices in `repro/INTEGRATION.md` | 12-02 |
+ | ASK (human help) | off in E0–E5; planned later as E6 | 12-02, team decision; `INTEGRATION.md` I16 |
++| E6 / ASK benchmark | HumanEvalComm's damaged descriptions + HumanEval+ tests; the user's answer (`human_hint`) is the original description; same actions and state; split by problem as humanevalplus (118 / 39); LCB post-release stays the main setting | 12-03, team decision; `INTEGRATION.md` I17; why, papers, controls: `repro/ask/HEC_SPEC.md` |
+ | Scope vs the original proposal and progress report | every item mapped in `PROJECT_PLAN.md` ("Coverage of the original proposal"); PPO promoted from stretch to E7 (promised in the progress report); attempt-dependent repair rates (E3) and richer observations, incl. model confidence (E8), added; ClassEval dropped to stretch | 12-02 |
+ | Generator (real runs) | Qwen2.5-Coder-32B-Instruct | Paper targets (Tables 5, 6): prior 0.484 [0.44, 0.53], γ_test 0.766 |
+ | Generator (smoke tests) | Qwen2.5-Coder-7B-Instruct | |
+@@ -394,7 +395,7 @@ Scope: `always_verify`, `best_of_3`, `gate(syntax)`, `gate(public tests)`, `fixe
+ **2026-12-03 16:35: EvalPlus datasets in the adapter (no GPU)**
+ - Why: course staff suggested a benchmark with hidden tests, split into visible and hidden, using the model's own failed first attempts. We already do this on LCB, but there the 32B mostly cannot solve the problems (thread 4, 16:30), so repair has nothing to work with. HumanEval-style problems are within its reach (87% pass@1 on HumanEval in Q3), so failures there are more likely near misses.
+ - `repro/adapters/evalplus_tasks.py`, `prepare --dataset humanevalplus|mbppplus`: Tara's assert-style task files. HumanEval+: visible = the first 3 EvalPlus inputs (the original HumanEval inputs) as asserts with EvalPlus's expected outputs; hidden = the full EvalPlus suite. MBPP+: visible = the original 3 MBPP asserts; hidden = the full suite. Expected outputs are precomputed in the EvalPlus files (HF `evalplus/humanevalplus@d32357cf`, `evalplus/mbppplus@b2d74c91`, Apache-2.0), so building tasks runs no reference code. Split: `paper_split` (seed 42, 75/25).
+-- Validation: each reference solution graded once with Tara's runner (10 s) on visible + hidden; dropped if it fails or needs more than 2.5 s. HumanEval+ 156/164 kept (117 train / 39 eval): 7 suites compute outputs with an embedded reference or custom check, 1 slow reference. MBPP+ 370/378 kept (278 / 92): 6 slow or failing references (Mbpp/590 fails its own original asserts, Mbpp/599 times out), 1 entry-point mismatch. All listed in the manifest's `dropped`.
++- Validation: each reference solution graded once with Tara's runner (10 s) on visible + hidden; dropped if it fails or needs more than 2.5 s. HumanEval+ 156/164 kept (117 train / 39 eval; 157, 118 / 39 after the 12-04 split fix in thread 7): 7 suites compute outputs with an embedded reference or custom check, 1 slow reference. MBPP+ 370/378 kept (278 / 92): 6 slow or failing references (Mbpp/590 fails its own original asserts, Mbpp/599 times out), 1 entry-point mismatch. All listed in the manifest's `dropped`.
+ - Feedback fix: Tara's runner reports a failing assert only as `tests.py, line 3 ... AssertionError`, with no input or values. Each visible `assert X == Y` now carries the message "X returned <actual>, expected Y" (`with_message`), which gives the repair prompt what the LCB feedback gives. Her MBPP subset still has the bare form.
+ - Local smoke, 7B Ollama, 2 HumanEval+ train tasks: collected and graded with 0 errors; feedback reads e.g. "make_palindrome('xyz') returned 'xyzzy', expected 'xyzyx'". `pytest repro/tests`: 90 pass.
+ - Before a Modal run: the image sets `HF_HUB_OFFLINE=1`, so the EvalPlus files must be cached on `fr-hf-cache` or the task files built locally and uploaded. Contamination: HumanEval and MBPP (2021) predate Qwen2.5-Coder; report LCB-post as the clean setting and EvalPlus as the one where repair has room. Decoding for assert datasets is Tara's (T 0.2, 1024 tokens), not the paper's.
+@@ -551,3 +552,11 @@ fitting hint dynamics, and later the C_human sweeps. Code in `repro/ask/`, run I
+ 
+ **2026-12-03 21:25: Note on this file**
+ - At 21:16 the uncommitted edits to tracked files since commit `0531116` (19:55) were reverted outside this log's workflow: this file, `repro/lcb/generate.py`, `repro/run/lcb_pipeline.sh`, `repro/modal/lcb_baseline.py`, `repro/ask/hint_pilot.py`. The entries 19:57 to 21:02 above and the 19:45 token-limit line were restored from the edits as written; the 21:05 analysis entry was replaced by thread 6, A4. Q7's `code.diff` records the code it ran with.
++
++**2026-12-04 02:30: Decision, E6 runs on HumanEvalComm; task files and the Q8 pilot built (no GPU runs)**
++- Decision (team, 12-03; `INTEGRATION.md` I17): ask is studied on HumanEvalComm's damaged descriptions of the HumanEval problems, with humanevalplus's visible tests, the EvalPlus suite as hidden tests, and the original description as the simulated user's answer (Tara's `human_hint`). The state and actions are the same as on LCB. LCB post-release stays the main setting. Rejected: asking on intact LCB (nothing to clarify, Q1–Q4), a damaged LCB of our own (not comparable, another dataset), and one dataset per action (no shared state). Why, the papers read (Ambig-SWE, Pareto-Dominant Clarification on Qwen2.5-Coder-7B + HEC, When Does Feedback Help?, ConvCodeWorld, ClarifyCoder, and others) and the contamination evidence: `repro/ask/HEC_SPEC.md`.
++- Task files: `repro.adapters.run prepare --dataset humanevalcomm` (`repro/adapters/humanevalcomm_tasks.py`). One task per (problem, description) including the intact `original`: 157 problems, 680 train / 219 eval tasks. The split is by problem and identical to humanevalplus (118 / 39); a test checks this. Variants that hide the function name use `candidate` in their tests, so no test reveals the name; for those, the hint adds one line telling the agent to keep the name. HumanEvalComm has no license, so the files are built locally into `repro/data/` (now gitignored).
++- Fix to `evalplus_tasks.py`: the split used to be drawn after the timed reference check, so a slow machine could drop a problem and reshuffle train/eval. HumanEval/59 (1.7 s today, over 2.5 s in the earlier build) did exactly that: 156 → 157 problems, and the humanevalplus split is now 118 / 39 instead of 117 / 39. The split is now drawn over the problems that build, and the reference check only removes problems from their side. No run used the old humanevalplus split.
++- Q8 pilot (`repro/ask/hec_pilot.py`, Modal `ask_pilot.py::hec_main`), train split only, pre-registered in `HEC_SPEC.md` section 5. It uses Tara's agent prompts and decoding and her visible-feedback format. For each first attempt that fails its visible tests, it runs three paired repairs: `none`, `ask` (with the user's answer) and `fresh` (resample). The 2×2 is (original vs damaged description) × (none vs ask); on the original description the answer is a placebo. Every cell is stratified by whether the model solves the intact problem, with a cluster bootstrap over problems. The decision rule: ask pays if the CI of ask − none on damaged descriptions lies above 6.5 points (A4).
++- Smoke (local 7B, 3 problems, 17 tasks, `/tmp`, not a run folder): runs end to end with no errors. At T = 0.2 a fresh attempt often returns the same code, so `fresh` is a weak baseline (noted in the spec). `pytest repro/tests`: 109 passed (new: `test_humanevalcomm_tasks.py`, `test_hec_pilot.py`).
++- Next: Q8 on Modal (one A100, about an hour), waiting for approval.
+diff --git a/repro/INTEGRATION.md b/repro/INTEGRATION.md
+index b104449..9908644 100644
+--- a/repro/INTEGRATION.md
++++ b/repro/INTEGRATION.md
+@@ -58,6 +58,7 @@ Actions:
+ | I14 | Rollback cost | 0 in the paper columns (restoring a stored version makes no model call and runs nothing); 2.75 (her 0.55 ×5) in her column; sensitivity at 2.75 and 10 in the slow column (E5) | No counterpart in the paper; the paper prices model calls and checks, and rollback is neither | `Priors.rollback_cost` (exists) | adopted 12-02 21:35 (Iris); Tara to review |
+ | I15 | Tara's own cost vector | Kept as the third column, scaled ×5: R 100, C_ver 50, test 2, model call 4.5, rollback 2.75; no give-up. Her native results convert exactly (utility ×5) | Her model is the paper's at C_ver = 50, not a different world | adapter `--costs tara` | adopted 12-02 21:35 (Iris) |
+ | I16 | ASK (human help) | Off in E0–E5: the paper has no ask and LCB has no hints. Built later as our extension (E6), with its own cost C_human swept against C_ver, on problems that have real hints | Team decision 12-02: we are doing ASK, later | Now: `allow_human=False` in the adapter's `Priors` (`repro/adapters/run.py` evaluate), and LCB tasks have no `human_hint`. Later: E6 in `PROJECT_PLAN.md` | planned |
++| I17 | E6 benchmark | **HumanEvalComm** with HumanEval+ tests: the agent sees HumanEvalComm's damaged descriptions (or the intact original as a control), visible tests are humanevalplus's, hidden tests the EvalPlus suite, and Tara's `human_hint` is the original description. Same state and actions as on LCB; split by problem, identical to humanevalplus (118 / 39). LCB post-release stays the main setting and the paper comparison | Team decision 12-03: industry standard for asking, and asking and coding are on the same problem. Alternatives (ask on intact LCB, a damaged LCB of our own, one dataset per action) rejected: nothing to ask on LCB (Q1–Q4), not comparable, or no shared state. Contamination is handled by an `original` placebo and strata by whether the intact problem is solved. Full reasoning and papers: `repro/ask/HEC_SPEC.md` | `prepare --dataset humanevalcomm` (`repro/adapters/humanevalcomm_tasks.py`); Q8 pilot `repro/ask/hec_pilot.py`, Modal `ask_pilot.py::hec_main` | adopted; Q8 not run |
+ 
+ ## 3. Costs: why "testing is cheap, human help is expensive" fits the paper
+ 
+@@ -150,7 +151,22 @@ to tests; relative to verification, only when verification is fast.
+ ## 4. ASK, later (E6)
+ 
+ The paper has no help action, so ASK is our extension and is evaluated separately from
+-the paper comparison. Plan:
++the paper comparison.
++
++### Decision (12-03): E6 runs on HumanEvalComm (I17)
++
++After the pilots below and a literature review, E6 uses HumanEvalComm's damaged
++descriptions of the HumanEval problems, with humanevalplus's visible tests and the EvalPlus
++suite as hidden tests; the simulated user's answer (`human_hint`) is the original
++description. The actions and state are the same as on LCB. Every problem also has an
++`original` task, which serves as the placebo and difficulty control. Train / eval split by
++problem, identical to humanevalplus. Next: pilot Q8 on the train split only. It measures
++repair success with and without the answer, per stratum (whether the model solves the
++intact problem), and compares the gain with the 6.5-point break-even from A4. The eval
++split is kept for the controllers. Why, what was rejected, the papers, contamination, and
++the decision rule: [`repro/ask/HEC_SPEC.md`](ask/HEC_SPEC.md).
++
++The plan before the decision (kept for the record):
+ 
+ - Cost C_human as its own axis, swept against C_ver; prediction: asking pays only when
+   C_human is small relative to C_ver and repair success is low.
+@@ -188,6 +204,9 @@ the paper comparison. Plan:
+ 
+ ### Open questions (12-03)
+ 
++"Help that carries missing information" below is what the HumanEvalComm decision (I17)
++takes up; the other questions stay open.
++
+ What the pilots establish, all with the 32B, one repair round, 104 failed attempts at
+ 39 post-release problems:
+ - Repairs of failed attempts rarely succeed (4.8%). Almost all failures are wrong answers
+diff --git a/repro/PROJECT_PLAN.md b/repro/PROJECT_PLAN.md
+index db9b0c9..b8603e4 100644
+--- a/repro/PROJECT_PLAN.md
++++ b/repro/PROJECT_PLAN.md
+@@ -93,7 +93,7 @@ needs Tara's agreement.
+ | Restart | Luby, Sinclair & Zuckerman 1993; Debugging Decay Index | Not built | Fixed-cutoff and Luby restart schedules over debug rounds; needs a RESAMPLE action |
+ | Learned policy | PPO | Not built (E7) | Upper reference for what a trained policy gets from the same fitted model, and its compute cost |
+ | Confidence calibration | Model's stated confidence vs outcomes | Not built (E8b) | The proposal's "model calibration" uncertainty source; a confidence-threshold baseline |
+-| Ask | Dong et al. 2026 (VoI); HumanEvalComm | Planned (E6) | ASK exists in Tara's controller (simulated hint helper) but is off in E0–E5: the paper has no help action and LCB has no hints. Our extension beyond the paper (`INTEGRATION.md` I16, section 4) |
++| Ask | Dong et al. 2026 (VoI); HumanEvalComm | Planned (E6) | ASK exists in Tara's controller (simulated hint helper) but is off in E0–E5: the paper has no help action and LCB has no hints. Our extension beyond the paper (`INTEGRATION.md` I16, section 4); benchmark HumanEvalComm (I17) |
+ 
+ ## Data flow
+ 
+@@ -127,7 +127,7 @@ Each step reuses the previous one's outputs, so stopping early still leaves a co
+ | E3 | Repair dynamics: (a) repair-budget sweep, max repairs 1, 2, 3; (b) repair success and breakage by attempt number (p01, p10 per attempt; "debugging decays") from the E1 trajectories; (c) if success decays, give the POMDP attempt-dependent rates and re-evaluate | E1 | Not started; (b) needs no new model calls |
+ | E4 | Restart: add RESAMPLE; fixed-cutoff and Luby schedules; sanity check that the POMDP recovers the fixed-cutoff policy when public tests are perfect | RESAMPLE action in `src/real_policies.py` + adapter | Not started |
+ | E5 | Cost sweeps: regime map of which policy wins as C_ver and C_gen vary (the paper's main figure style) | E2 | Not started |
+-| E6 | ASK: human help as a priced action, C_human swept against C_ver, on problems with real hints (HumanEvalComm, whose specs are deliberately ambiguous, incomplete or inconsistent; or hints derived from LCB); hint dynamics fitted from training runs with asks. Baselines: never ask, always ask, Tara's fixed escalation (ask after a failed repair). Optional: a delayed or unavailable helper. Prediction: asking pays only when C_human is small relative to C_ver and repairs alone fail | E2's cost currency, a benchmark with hints, hint-dynamics fitting | Pilots Q1–Q4 done (12-02/03): on intact post-release LCB no hint or dialogue tried raises repair success, and the 32B rarely asks on its own, so E6 with measured rates gives "never ask". Open: help that carries missing information, diagnostic hints (`INTEGRATION.md` section 4). Full E6 after E5 |
++| E6 | ASK: human help as a priced action, C_human swept against C_ver, on problems with real hints: HumanEvalComm (decided 12-03, I17), whose descriptions are deliberately ambiguous, incomplete or inconsistent, with HumanEval+ tests and the original description as the user's answer; hint dynamics measured on its train split (Q8). Baselines: never ask, always ask, Tara's fixed escalation (ask after a failed repair). Optional: a delayed or unavailable helper. Prediction: asking pays only when C_human is small relative to C_ver and repairs alone fail | E2's cost currency, a benchmark with hints, hint-dynamics fitting | Pilots Q1–Q4 done (12-02/03): on intact post-release LCB no hint or dialogue tried raises repair success, and the 32B rarely asks on its own, so E6 with measured rates gives "never ask". Benchmark decided 12-03: HumanEvalComm (`repro/ask/HEC_SPEC.md`); task files and the Q8 pilot runner built, Q8 not run. Full E6 after E5 |
+ | E7 | RL comparison: PPO trained in the fitted POMDP as a simulator (Tara's simulator with E1's fitted rates), then run live on the 26 held-out problems next to the POMDP. Report correctness, utility, and the compute each needs (PPO training vs POMDP planning). Question from the proposal: does the POMDP get close to PPO with far less compute? | E1 fit; a gym-style wrapper around the fitted model | Planned (promised in the progress report, week 9) |
+ | E8 | Richer observations: (a) fraction of public tests passed instead of pass/fail; (b) the model's stated confidence as a critic, calibrated on train (reliability diagram, γ like the other critics), and a confidence-threshold baseline; (c) tests the agent writes itself as a critic, whose errors can share the code's mistakes | E1 | Optional, after E3; (a) needs no new model calls |
+ | Stretch | Failure-cause variable (bug vs wrong approach vs misunderstood spec), Self-Refine/Reflexion from the paper repo, ClassEval | — | Cut first if short on time |
+@@ -166,7 +166,7 @@ with a reason. Keep it current: the final report is judged against these documen
+ | Beat fixed retry and fixed escalation; higher completion and expected reward | Fixed retry in E1; fixed escalation in E6 (it needs ask); utility and completion in every comparison | Covered |
+ | "Small open-source model" | Qwen2.5-Coder-32B-Instruct (the paper's model, so we can compare); 7B for smoke runs | Changed: 32B, to match the cited baseline |
+ | LiveCodeBench | Post-release LeetCode problems (recovery), LCB-medium (replication) | Covered |
+-| HumanEvalComm (ambiguous specs) | E6, the benchmark for ask | Planned |
++| HumanEvalComm (ambiguous specs) | E6, the benchmark for ask (`INTEGRATION.md` I17, `repro/ask/HEC_SPEC.md`); task files `prepare --dataset humanevalcomm` | Adopted 12-03; pilot Q8 next |
+ | ClassEval | Not planned: class-level tasks need a different harness | Dropped to stretch |
+ | Why sequential: a failed debug is evidence of a deeper problem; debugging decays with attempts | Belief update after failed tests (E1); attempt-dependent repair rates (E3b, E3c) | Covered by E3 |
+ | State: is the code correct | Belief over correctness | Covered |
+@@ -196,7 +196,7 @@ with a reason. Keep it current: the final report is judged against these documen
+ | Progress report: POMDP vs heuristics, one-step VoI and RL; rollback if time permits (week 9) | E1, E2, E7; rollback is already built | Planned |
+ | Progress report: analysis, figures, report (week 10) | E5 regime maps, E2 joint table, run folders' plots | Planned |
+ | Progress report question: CS238 compute | We run on Modal (A100-80GB) and FarmShare | Answered for now |
+-| Progress report question: making our own data rigorously | Relevant to E6 hints: rules in `BEST_PRACTICES.md`; write hints before seeing model outputs, keep a held-out split, release-date filter for contamination | Open (E6 benchmark) |
++| Progress report question: making our own data rigorously | Avoided for E6 by using a published benchmark (HumanEvalComm); hints are its original descriptions, fixed before any model output; held-out split by problem; contamination handled by an `original` placebo and strata (`repro/ask/HEC_SPEC.md` section 4) | Addressed for E6 |
+ 
+ Rough timeline against the progress report: week 7 = E1 collection on Modal; week 8 =
+ E1 fit and evaluation, E3b; week 9 = E2 joint table, E7 PPO, E4 if time; week 10 = E5
+@@ -210,6 +210,7 @@ figures and the report. E6 (ask) and E8 come after, as time allows.
+ 4. Decide whether E4 (RESAMPLE + restart baselines) or the Bayesian controllers of the
+ 
+    paper (greedy, 3-step) come next; both strengthen the "delta from a cited baseline" story.
++5. E6 pilot Q8 (needs approval for one Modal A100 run): Tara's agent on the HumanEvalComm train split, repair with and without the user's answer, stratified by whether the intact problem is solved; decision rule and launch command in `repro/ask/HEC_SPEC.md` section 5.
+ 
+ ## Open decisions
+ 
+@@ -218,4 +219,4 @@ figures and the report. E6 (ask) and E8 come after, as time allows.
+ - [ ] Owner for the restart lineage (E4) and for the paper's Bayesian controllers.
+ - [ ] Owner for E7 (PPO); whether it trains in Tara's simulator or a new wrapper around the fitted model.
+ - [x] ASK stays in scope, done later as E6 (12-02).
+-- [ ] Owner and benchmark with hints for E6 (HumanEvalComm-style rewrites or our own LCB hints). Started 12-02: hint pilot first (`repro/ask/HINT_PILOT_SPEC.md`, smoke Q1); its decision rule picks the benchmark. Pilots Q2–Q4 (12-03): intact LCB with test hints or requirement answers gives "never ask"; which kind of help to test next is open (`INTEGRATION.md` section 4, "Open questions").
++- [x] Benchmark with hints for E6: **HumanEvalComm** with HumanEval+ tests (12-03, `INTEGRATION.md` I17; reasoning, papers and controls in `repro/ask/HEC_SPEC.md`). Pilots Q1–Q4 had shown intact LCB gives "never ask" because nothing is missing. Owner: Iris.
+diff --git a/repro/README.md b/repro/README.md
+index 8026378..4c203ad 100644
+--- a/repro/README.md
++++ b/repro/README.md
+@@ -54,10 +54,12 @@ correctness label, costs, ASK): `INTEGRATION.md`. What we are building and why:
+ | Grader | `repro/lcb/grader.py`: paper's functional runner with inputs via file (D5), 5 s per test, first 12 hidden tests; LiveCodeBench import header added (D3); `--harness repo` drops the header |
+ | Correctness | Strict (public AND hidden tests, Tara's definition) is primary; hidden-only (paper) reported for the Table 7 comparison |
+ | Costs | Paper's fast oracle (C_gen 10, C_syn 1, C_test 1, C_ver 5, R 100) and slow oracle (C_test 2, C_ver 90). Tara's controller still uses her own units, which equal the paper's model at C_ver = 50; putting her controller on the paper's vectors is proposed (`INTEGRATION.md` I12–I15) |
+-| Human help (ASK) | Off in the paper comparison (the paper has none; LCB has no hints). Pilots Q1–Q4 test whether help raises repair success at all (status below); E6 later |
++| Human help (ASK) | Off in the paper comparison (the paper has none; LCB has no hints). Pilots Q1–Q5 (status below). E6 benchmark decided 12-03: HumanEvalComm with HumanEval+ tests (`INTEGRATION.md` I17, `ask/HEC_SPEC.md`) |
+ 
+ Other datasets through the same adapter (secondary): Tara's MBPP subset and smoke
+-fixtures (`prepare --dataset mbpp|fixtures`), HumanEval via her `scripts/prepare_humaneval.py`.
++fixtures (`prepare --dataset mbpp|fixtures`), HumanEval via her `scripts/prepare_humaneval.py`,
++EvalPlus (`humanevalplus|mbppplus`), and HumanEvalComm for ASK (`humanevalcomm`, built into the
++gitignored `repro/data/`; it needs the local clone in `external/human-eval-comm`).
+ 
+ ## Setup
+ 
+@@ -124,6 +126,6 @@ M="--base-url http://localhost:11434/v1 --model qwen2.5-coder:7b-instruct --api-
+ | Q3 | HumanEvalComm replicated with the 32B (their prompts and evaluator), plus LCB with 30/50/90% of the statement removed | The 32B almost never asks: 3/775 HumanEvalComm problems, 0/412 LCB items, even with 90% removed |
+ | Q4 | Is it the wording? Same attempts as Q2 | A separate "ask or NO_QUESTIONS" step makes it ask 43% of the time; saying a knowledgeable user is available does not (0%). Asking still does not raise repair success; telling it the failing test may be a symptom adds at most about 2 points |
+ | Q5 | Does repair improve with reasoning before code, or memory of earlier attempts? Same attempts as Q2 | Reasoning alone: −0.5 points. Up to 3 code-only repairs: 5.8%. Up to 3 repairs in one chat with reasoning: 9.1% (10 problems solved vs 6), the best so far but not established (+3.4 [−1.8, +9.2] vs 3 code-only rounds). Every prompt tried stays far below the controller's assumed repair success of 0.40 |
+-| Next | Recovery on the 103 post-release problems (Modal); baseline on the same 103 for the joint table; shared cost vector with Tara. ASK: what the pilots rule out and the open ideas are in `INTEGRATION.md` section 4 | |
++| Next | Recovery on the 103 post-release problems (Modal); baseline on the same 103 for the joint table; shared cost vector with Tara. ASK: E6 moves to HumanEvalComm (decision and controlled design in `ask/HEC_SPEC.md`); pilot Q8 on its train split is built and waiting for a Modal run | |
+ 
+ See each run's `results.md` under `experiments/` for details.
+diff --git a/repro/adapters/evalplus_tasks.py b/repro/adapters/evalplus_tasks.py
+index 63a1fc1..92ed609 100644
+--- a/repro/adapters/evalplus_tasks.py
++++ b/repro/adapters/evalplus_tasks.py
+@@ -15,7 +15,8 @@ whose reference fails or needs more than REFERENCE_MAX_S are dropped (listed in
+ manifest), so a correct candidate is not failed by the time limit. Reference code never
+ enters the task files.
+ 
+-Split = paper_split (sorted ids, seed 42, 75% train), as for the LCB task files.
++Split = paper_split (sorted ids, seed 42, 75% train), as for the LCB task files, over the
++problems that build; the timed reference check then only removes problems from their side.
+ Both datasets are old and public: contamination is likely (see the manifest).
+ """
+ from __future__ import annotations
+@@ -149,13 +150,16 @@ def write_task_files(out_dir: Path, name: str, rows: list[dict] | None = None, w
+             dropped[str(row["task_id"])] = f"build: {error}"
+             continue
+         built[public["task_id"]] = (public, hidden, reference)
++    # Split before the timed reference check so a slow machine cannot move problems across sides.
++    train_ids, eval_ids = paper_split(sorted(built))
+     with ThreadPoolExecutor(workers) as pool:
+         checks = dict(zip(built, pool.map(lambda t: check_reference(*t, sandbox), built.values())))
+     for task_id, check in checks.items():
+         if not check["passed"] or check["seconds"] > REFERENCE_MAX_S:
+             dropped[task_id] = f"reference: {check}"
+             del built[task_id]
+-    train_ids, eval_ids = paper_split(sorted(built))
++    train_ids = [t for t in train_ids if t in built]
++    eval_ids = [t for t in eval_ids if t in built]
+     train = set(train_ids)
+     source = f"{spec['hf']}@{spec['revision']}"
+     public_rows, hidden_rows = [], []
+@@ -181,7 +185,8 @@ def write_task_files(out_dir: Path, name: str, rows: list[dict] | None = None, w
+                             "median_seconds": seconds[len(seconds) // 2] if seconds else None,
+                             "max_seen_seconds": seconds[-1] if seconds else None},
+         "dropped": dropped,
+-        "split_rule": "repro.baselines.heuristics.paper_split: sorted ids, random.Random(42).shuffle, first 75% train",
++        "split_rule": "repro.baselines.heuristics.paper_split over the ids that build (sorted, random.Random(42)"
++                      ".shuffle, first 75% train), then reference-check drops removed from their side",
+         "contamination": "HumanEval (2021) and MBPP (2021) predate Qwen2.5-Coder; EvalPlus inputs are public since 2023. "
+                          "Treat results as a setting where repair has room to work, not a clean benchmark.",
+         "max_hidden_chars": max((len(r["hidden_tests"]) for r in hidden_rows), default=0),
+diff --git a/repro/adapters/run.py b/repro/adapters/run.py
+index 27156f3..f4071cc 100644
+--- a/repro/adapters/run.py
++++ b/repro/adapters/run.py
+@@ -10,6 +10,9 @@ Datasets (`prepare --dataset`; later steps detect the dataset from the task file
+   fixtures  Tara's 5 smoke tasks (data/fixtures), 2 train / 3 eval
+   humanevalplus, mbppplus  EvalPlus: original tests visible, EvalPlus suite hidden, split 75/25
+             (repro/adapters/evalplus_tasks.py; old public benchmarks, likely contaminated)
++  humanevalcomm  the E6 / ASK benchmark (decision I17, repro/ask/HEC_SPEC.md): HumanEvalComm's
++            damaged descriptions plus the original, humanevalplus tests, original description
++            as human_hint, split by problem as humanevalplus (repro/adapters/humanevalcomm_tasks.py)
+   HumanEval needs researcher-written visible tests; prepare it with her
+             scripts/prepare_humaneval.py and pass that directory as --tasks-dir.
+ 
+@@ -55,6 +58,7 @@ from pathlib import Path
+ from repro.adapters import SRC
+ from repro.adapters.agent import LCBAgent, LocalQwenAgent
+ from repro.adapters.evalplus_tasks import DATASETS as EVALPLUS, write_task_files as write_evalplus
++from repro.adapters.humanevalcomm_tasks import write_task_files as write_humanevalcomm
+ from repro.adapters.lcb_tasks import (
+     HIDDEN_FILE, MANIFEST_FILE, PUBLIC_FILE, SELECTIONS, LCBTests, ref_line, sha256_file, write_task_files,
+ )
+@@ -167,6 +171,8 @@ def cmd_prepare(args):
+         shutil.copytree(SRC.parent / "data/fixtures", args.out)
+     elif args.dataset in EVALPLUS:
+         write_evalplus(args.out, args.dataset)
++    elif args.dataset == "humanevalcomm":
++        write_humanevalcomm(args.out)
+     manifest = json.loads((args.out / MANIFEST_FILE).read_text())
+     print(f"{len(manifest['train_task_ids'])} train / {len(manifest['eval_task_ids'])} eval tasks -> {args.out}")
+ 
+@@ -386,7 +392,7 @@ def main():
+         runner_args(s)
+ 
+     s = sub.add_parser("prepare")
+-    s.add_argument("--dataset", choices=["lcb", "lcb_post", "mbpp", "fixtures", *EVALPLUS], default="lcb_post")
++    s.add_argument("--dataset", choices=["lcb", "lcb_post", "mbpp", "fixtures", *EVALPLUS, "humanevalcomm"], default="lcb_post")
+     s.add_argument("--out", type=Path, required=True)
+     s.set_defaults(func=cmd_prepare)
+ 
+diff --git a/repro/modal/ask_pilot.py b/repro/modal/ask_pilot.py
+index c423d83..41f6603 100644
+--- a/repro/modal/ask_pilot.py
++++ b/repro/modal/ask_pilot.py
+@@ -5,6 +5,10 @@ user / evaluator.
+          post-release problems under each condition.
+   comm   HumanEvalComm protocol (repro/ask/humanevalcomm.py) on HumanEval, HumanEvalComm and
+          the post-release LCB problems (original and with words removed).
++  hec    Q8 (repro/ask/hec_pilot.py, spec repro/ask/HEC_SPEC.md): Tara's agent on the
++         HumanEvalComm train split, repair with / without the simulated user's answer.
++         Task files are built locally (`repro.adapters.run prepare --dataset humanevalcomm`)
++         and sent gzipped by the local entrypoint.
+ 
+ Same volumes, model snapshot and vLLM settings as repro/modal/recovery.py. The pool file
+ is built locally (`hint_pilot pool`); the local entrypoint sends its contents, since the
+@@ -13,6 +17,7 @@ image leaves out repro/experiments/.
+   modal run --detach repro/modal/ask_pilot.py \\
+       --pool repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/eval/pool.jsonl --out /results/ask_hint_pilot_32b
+   modal run --detach repro/modal/ask_pilot.py::comm_main --out /results/ask_hec_32b
++  modal run --detach repro/modal/ask_pilot.py::hec_main --tasks repro/data/humanevalcomm_tasks --out /results/ask_hec_pilot_32b
+   modal volume get fr-results ask_hint_pilot_32b repro/experiments/YYYY-MM-DD_<name>/   # see repro/AGENTS.md
+ 
+ HumanEvalComm's data comes from the local clone (external/human-eval-comm, gitignored).
+@@ -126,3 +131,39 @@ def comm(out: str, workers: int, limit: int, benchmarks: str):
+     finally:
+         vllm.kill()
+         res_vol.commit()
++
++
++TASK_FILES = ("public_tasks.jsonl", "hidden_tests.jsonl", "split_manifest.json")
++
++
++@app.local_entrypoint()
++def hec_main(tasks: str = "repro/data/humanevalcomm_tasks", out: str = "/results/ask_hec_pilot_32b",
++             samples: int = 3, workers: int = 32, limit: int = 0):
++    import gzip
++    files = {name: gzip.compress((Path(tasks) / name).read_bytes()) for name in TASK_FILES}
++    hec.remote(files, out, samples, workers, limit)
++
++
++@app.function(gpu="A100-80GB", cpu=16, memory=65536, timeout=6 * 3600, retries=0,
++              volumes={"/hf": hf_vol, "/results": res_vol})
++def hec(files: dict, out: str, samples: int, workers: int, limit: int):
++    import gzip
++    out_dir = Path(out)
++    for sub in ("eval", "logs", "tasks"):
++        (out_dir / sub).mkdir(parents=True, exist_ok=True)
++    for name, data in files.items():
++        (out_dir / "tasks" / name).write_bytes(gzip.decompress(data))
++    trajectories = out_dir / "eval" / "trajectories.jsonl"
++    pilot = [sys.executable, "-m", "repro.ask.hec_pilot"]
++    vllm = start_vllm(out_dir / "logs" / "vllm.log")
++    try:
++        cmd = [*pilot, "run", "--tasks-dir", out_dir / "tasks", "--out", trajectories, "--model", MODEL,
++               "--base-url", f"http://127.0.0.1:{PORT}/v1", "--samples", samples, "--workers", workers,
++               "--limit", limit]
++        sh(*cmd, check=False)
++        res_vol.commit()
++        sh(*cmd, check=False)  # retry pass: redoes only failed requests
++        sh(*pilot, "summarize", trajectories, "--out", out_dir / "eval" / "summary.json", check=False)
++    finally:
++        vllm.kill()
++        res_vol.commit()
+diff --git a/repro/tests/test_evalplus_tasks.py b/repro/tests/test_evalplus_tasks.py
+index 50648c9..92c86ed 100644
+--- a/repro/tests/test_evalplus_tasks.py
++++ b/repro/tests/test_evalplus_tasks.py
+@@ -69,6 +69,9 @@ def test_write_task_files_drops_bad_references_and_loads_as_assert_kind(tmp_path
+     m = ep.write_task_files(tmp_path, "humanevalplus", rows=rows, workers=4)
+     assert list(m["dropped"]) == ["HumanEval/8"] and m["dropped"]["HumanEval/8"].startswith("reference:")
+     assert len(m["train_task_ids"]) == 6 and len(m["eval_task_ids"]) == 2
++    from repro.baselines.heuristics import paper_split
++    train_all, _ = paper_split([r["task_id"] for r in rows])
++    assert m["train_task_ids"] == [t for t in train_all if t != "HumanEval/8"]  # split does not depend on drops
+     kind, tasks, split, tests, public, hidden = load_task_files(tmp_path)
+     assert kind == "assert" and tests is None and len(tasks) == 8
+     from benchmark import grade_available_tests, load_hidden_tests
+
+# untracked files:
+repro/adapters/humanevalcomm_tasks.py
+repro/ask/HEC_SPEC.md
+repro/ask/hec_pilot.py
+repro/tests/test_hec_pilot.py
+repro/tests/test_humanevalcomm_tasks.py

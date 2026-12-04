@@ -560,3 +560,48 @@ fitting hint dynamics, and later the C_human sweeps. Code in `repro/ask/`, run I
 - Q8 pilot (`repro/ask/hec_pilot.py`, Modal `ask_pilot.py::hec_main`), train split only, pre-registered in `HEC_SPEC.md` section 5. It uses Tara's agent prompts and decoding and her visible-feedback format. For each first attempt that fails its visible tests, it runs three paired repairs: `none`, `ask` (with the user's answer) and `fresh` (resample). The 2×2 is (original vs damaged description) × (none vs ask); on the original description the answer is a placebo. Every cell is stratified by whether the model solves the intact problem, with a cluster bootstrap over problems. The decision rule: ask pays if the CI of ask − none on damaged descriptions lies above 6.5 points (A4).
 - Smoke (local 7B, 3 problems, 17 tasks, `/tmp`, not a run folder): runs end to end with no errors. At T = 0.2 a fresh attempt often returns the same code, so `fresh` is a weak baseline (noted in the spec). `pytest repro/tests`: 109 passed (new: `test_humanevalcomm_tasks.py`, `test_hec_pilot.py`).
 - Next: Q8 on Modal (one A100, about an hour), waiting for approval.
+
+**2026-12-04 14:30: Q8, results: the user's answer helps, far above the bar (train split)**
+- Launched 02:36, approved. The first launch (02:32) was cancelled when the local `modal run` process was killed; relaunched in its own session. All 2,040 (task, sample) rows succeeded with no errors; 9 of 1,722 repairs hit the 1024-token limit. Run folder `repro/experiments/2026-12-04_Q8_hec_ask_train_32b/`.
+- Decision rule (pre-registered): **above the bar.** On failed damaged-description attempts (552 attempts, 82 problems), repair success is 18.3% [12.7, 25.2] without the answer and 64.9% [54.8, 75.8] with it, a gain of +46.6 [36.5, 57.1] against a bar of 6.5.
+- By stratum: +55.0 [44.6, 65.2] when the model solves the intact problem (69 problems), +16.5 [4.7, 31.5] when it does not (13). By damage type: incomplete 1p +66.1 (3.1% → 69.3%), ambiguous 1a +43.2, inconsistent 1c +5.1 [−7.7, 23.1] (the visible tests already settle most inconsistencies).
+- End to end on damaged descriptions, with at most one repair: 62.0% correct with plain repair vs 77.3% with the answer (first attempt alone 56.0%).
+- For Tara's model (train): `repair_success` 0.18, `helpful_repair` 0.65. Her defaults are 0.40 and 0.65: the assumed hint gain is right here, but plain repair is about half what she assumes.
+- Limits:
+  - The answer is a best case (the full original description, always delivered).
+  - The placebo cell (intact descriptions) has only 22 attempts on 8 problems, because the model rarely fails an intact description; it is not interpretable.
+  - `fresh` is weak at T = 0.2 (2.2%).
+  - HumanEval is contaminated, though the beyond-reach gain argues against pure recall.
+- Contrast with LCB (Q2, Q4): there no help moved repair by more than about 2 points. Ask pays when information is missing and not otherwise, as the literature predicted. Next for E6: sweep `human_reliability` and C_human with these rates, and compare the controllers on the 39 eval problems.
+
+**2026-12-04 14:40: Q8 used the wrong temperature; rerun needed**
+- Q8 decoded at T = 0.2 / 1024 tokens because the adapter gives every assert dataset Tara's default. The LCB runs (E0–E5 through the adapter) and Q2–Q7 use T = 0.7 / 4000, so Q8's rates cannot be compared with theirs. Its weak `fresh` baseline (2.2%) is a symptom.
+- Fix: `DECODING_BY_BENCHMARK` in `repro/adapters/run.py` gives HumanEvalComm the LCB decoding, both in `collect`/`evaluate` (E6) and in `hec_pilot` (now `hec_pilot_v2`, decoding recorded per row). Tara's MBPP, fixtures and EvalPlus keep 0.2. Tests pass.
+- The rerun must write to a new Modal output path; otherwise the resume logic skips the rows done at 0.2.
+- Also: `repro/INTEGRATION.md` section 4 had been deleted in the working copy (96 lines, probably overwritten from an open editor tab). Restored from `25cd7d3`.
+
+**2026-12-04 14:50: What Q8 means for the project (team summary, no runs)**
+- Q8 asked: when a coding task is missing information, does the user's answer make repair work? Yes, by a lot: 18% → 65% of failed attempts fixed (+47; about +15 end to end). On LCB, where nothing is missing, no help did anything (Q1–Q4). So ask is a real, priced action, but only where there is something to ask. A controller should never ask on LCB and should ask after a failed test on HumanEvalComm.
+- The gain tracks what is missing (incomplete +66, ambiguous +43, inconsistent +5) and is smaller on problems the model cannot solve even when the description is intact (+16.5 vs +55).
+- **For Tara:**
+  - Measured `helpful_repair` 0.65 matches her default.
+  - Measured `repair_success` is 0.18 here and 0.05–0.16 on LCB, against her 0.40. Her controller is too optimistic about plain debugging, so this should change for the LCB experiments too.
+- **Caveats:**
+  - T = 0.2 by mistake.
+  - The simulated user hands over the whole description, a best case.
+  - HumanEval is contaminated.
+  - The placebo cell is too small.
+- **Next:**
+  - Q9 (running): T = 0.7, plus a realistic user who answers only the agent's questions. Its number replaces Q8's.
+  - Then E6: Tara's controllers on the 39 eval problems with Q9's rates, sweeping user reliability and the cost of asking (simulator only, no GPU).
+- Full write-up: Q8 `results.md`, sections "What it means for the project" and "Next".
+
+**2026-12-04 14:31: Q9, Q8 rerun at T = 0.7 with a realistic user (launched)**
+- Concern raised: the user's help in Q8 may be too strong, so a controller that pays 1.3 per ask would ask after every visible failure. Cost arithmetic with Q8's rates, in Tara's units (+10 / −10, ask 1.3):
+  - Asking after a visible failure is worth 20 × 0.466 − 1.3 = +8.0 with a perfect user, and +5.8 at her default `human_reliability` 0.75.
+  - It stops paying above a human cost of about 7–9.
+  - It would still ask at most once per episode, and only after a visible failure (28% of Q8's first attempts); on LCB, never.
+  - End to end the gain is +15 points (62.0 → 77.3%), similar to Ambig-SWE (+21) and ConvCodeWorld (+15).
+  - The part that is too generous is the simulated user, which hands over the whole description unasked.
+- New condition `ask_q` (`hec_pilot_v2`), pre-registered in `HEC_SPEC.md` section 5 as the decision condition, with `ask` as the ceiling. The agent writes clarifying questions with the LCB pilots' forced-ask prompt. The simulated user (32B, T = 1.0, HumanEvalComm's evaluator prompt, as in Q2–Q4) sees the original description and answers only those questions. The questions and answers go into Tara's repair as the hint. Local 7B smoke: works; the 7B user broke the answer format in 2 of 5 replies (the 32B user did so 0 times in Q2 and Q4).
+- Launched 14:31, Modal app `ap-HbqrK1clfXd15fvaHm675J`, out `/results/ask_hec_q9_t07_32b` (new path, so nothing is resumed from Q8). Run folder `repro/experiments/2026-12-04_Q9_hec_ask_train_t07_32b/`. At 14:41: 260 / 2,040 rows, no errors, all at T = 0.7 / 4000; user format OK in 62 of 65 answers.
