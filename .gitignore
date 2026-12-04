@@ -19,4 +19,6 @@ papers/
 
 # Scratch output that is not a run folder
 repro/scratch/
+# Task files built locally (HumanEvalComm has no license; rebuild with `repro.adapters.run prepare`)
+repro/data/
 wandb/

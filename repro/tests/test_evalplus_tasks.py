@@ -69,6 +69,9 @@ def test_write_task_files_drops_bad_references_and_loads_as_assert_kind(tmp_path
     m = ep.write_task_files(tmp_path, "humanevalplus", rows=rows, workers=4)
     assert list(m["dropped"]) == ["HumanEval/8"] and m["dropped"]["HumanEval/8"].startswith("reference:")
     assert len(m["train_task_ids"]) == 6 and len(m["eval_task_ids"]) == 2
+    from repro.baselines.heuristics import paper_split
+    train_all, _ = paper_split([r["task_id"] for r in rows])
+    assert m["train_task_ids"] == [t for t in train_all if t != "HumanEval/8"]  # split does not depend on drops
     kind, tasks, split, tests, public, hidden = load_task_files(tmp_path)
     assert kind == "assert" and tests is None and len(tasks) == 8
     from benchmark import grade_available_tests, load_hidden_tests

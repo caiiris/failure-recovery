@@ -15,7 +15,8 @@ whose reference fails or needs more than REFERENCE_MAX_S are dropped (listed in 
 manifest), so a correct candidate is not failed by the time limit. Reference code never
 enters the task files.
 
-Split = paper_split (sorted ids, seed 42, 75% train), as for the LCB task files.
+Split = paper_split (sorted ids, seed 42, 75% train), as for the LCB task files, over the
+problems that build; the timed reference check then only removes problems from their side.
 Both datasets are old and public: contamination is likely (see the manifest).
 """
 from __future__ import annotations
@@ -149,13 +150,16 @@ def write_task_files(out_dir: Path, name: str, rows: list[dict] | None = None, w
             dropped[str(row["task_id"])] = f"build: {error}"
             continue
         built[public["task_id"]] = (public, hidden, reference)
+    # Split before the timed reference check so a slow machine cannot move problems across sides.
+    train_ids, eval_ids = paper_split(sorted(built))
     with ThreadPoolExecutor(workers) as pool:
         checks = dict(zip(built, pool.map(lambda t: check_reference(*t, sandbox), built.values())))
     for task_id, check in checks.items():
         if not check["passed"] or check["seconds"] > REFERENCE_MAX_S:
             dropped[task_id] = f"reference: {check}"
             del built[task_id]
-    train_ids, eval_ids = paper_split(sorted(built))
+    train_ids = [t for t in train_ids if t in built]
+    eval_ids = [t for t in eval_ids if t in built]
     train = set(train_ids)
     source = f"{spec['hf']}@{spec['revision']}"
     public_rows, hidden_rows = [], []
@@ -181,7 +185,8 @@ def write_task_files(out_dir: Path, name: str, rows: list[dict] | None = None, w
                             "median_seconds": seconds[len(seconds) // 2] if seconds else None,
                             "max_seen_seconds": seconds[-1] if seconds else None},
         "dropped": dropped,
-        "split_rule": "repro.baselines.heuristics.paper_split: sorted ids, random.Random(42).shuffle, first 75% train",
+        "split_rule": "repro.baselines.heuristics.paper_split over the ids that build (sorted, random.Random(42)"
+                      ".shuffle, first 75% train), then reference-check drops removed from their side",
         "contamination": "HumanEval (2021) and MBPP (2021) predate Qwen2.5-Coder; EvalPlus inputs are public since 2023. "
                          "Treat results as a setting where repair has room to work, not a clean benchmark.",
         "max_hidden_chars": max((len(r["hidden_tests"]) for r in hidden_rows), default=0),

@@ -93,7 +93,7 @@ needs Tara's agreement.
 | Restart | Luby, Sinclair & Zuckerman 1993; Debugging Decay Index | Not built | Fixed-cutoff and Luby restart schedules over debug rounds; needs a RESAMPLE action |
 | Learned policy | PPO | Not built (E7) | Upper reference for what a trained policy gets from the same fitted model, and its compute cost |
 | Confidence calibration | Model's stated confidence vs outcomes | Not built (E8b) | The proposal's "model calibration" uncertainty source; a confidence-threshold baseline |
-| Ask | Dong et al. 2026 (VoI); HumanEvalComm | Planned (E6) | ASK exists in Tara's controller (simulated hint helper) but is off in E0–E5: the paper has no help action and LCB has no hints. Our extension beyond the paper (`INTEGRATION.md` I16, section 4) |
+| Ask | Dong et al. 2026 (VoI); HumanEvalComm | Planned (E6) | ASK exists in Tara's controller (simulated hint helper) but is off in E0–E5: the paper has no help action and LCB has no hints. Our extension beyond the paper (`INTEGRATION.md` I16, section 4); benchmark HumanEvalComm (I17) |
 
 ## Data flow
 
@@ -127,7 +127,7 @@ Each step reuses the previous one's outputs, so stopping early still leaves a co
 | E3 | Repair dynamics: (a) repair-budget sweep, max repairs 1, 2, 3; (b) repair success and breakage by attempt number (p01, p10 per attempt; "debugging decays") from the E1 trajectories; (c) if success decays, give the POMDP attempt-dependent rates and re-evaluate | E1 | Not started; (b) needs no new model calls |
 | E4 | Restart: add RESAMPLE; fixed-cutoff and Luby schedules; sanity check that the POMDP recovers the fixed-cutoff policy when public tests are perfect | RESAMPLE action in `src/real_policies.py` + adapter | Not started |
 | E5 | Cost sweeps: regime map of which policy wins as C_ver and C_gen vary (the paper's main figure style) | E2 | Not started |
-| E6 | ASK: human help as a priced action, C_human swept against C_ver, on problems with real hints (HumanEvalComm, whose specs are deliberately ambiguous, incomplete or inconsistent; or hints derived from LCB); hint dynamics fitted from training runs with asks. Baselines: never ask, always ask, Tara's fixed escalation (ask after a failed repair). Optional: a delayed or unavailable helper. Prediction: asking pays only when C_human is small relative to C_ver and repairs alone fail | E2's cost currency, a benchmark with hints, hint-dynamics fitting | Pilots Q1–Q4 done (12-02/03): on intact post-release LCB no hint or dialogue tried raises repair success, and the 32B rarely asks on its own, so E6 with measured rates gives "never ask". Open: help that carries missing information, diagnostic hints (`INTEGRATION.md` section 4). Full E6 after E5 |
+| E6 | ASK: human help as a priced action, C_human swept against C_ver, on problems with real hints: HumanEvalComm (decided 12-03, I17), whose descriptions are deliberately ambiguous, incomplete or inconsistent, with HumanEval+ tests and the original description as the user's answer; hint dynamics measured on its train split (Q8). Baselines: never ask, always ask, Tara's fixed escalation (ask after a failed repair). Optional: a delayed or unavailable helper. Prediction: asking pays only when C_human is small relative to C_ver and repairs alone fail | E2's cost currency, a benchmark with hints, hint-dynamics fitting | Pilots Q1–Q4 done (12-02/03): on intact post-release LCB no hint or dialogue tried raises repair success, and the 32B rarely asks on its own, so E6 with measured rates gives "never ask". Benchmark decided 12-03: HumanEvalComm (`repro/ask/HEC_SPEC.md`); task files and the Q8 pilot runner built, Q8 not run. Full E6 after E5 |
 | E7 | RL comparison: PPO trained in the fitted POMDP as a simulator (Tara's simulator with E1's fitted rates), then run live on the 26 held-out problems next to the POMDP. Report correctness, utility, and the compute each needs (PPO training vs POMDP planning). Question from the proposal: does the POMDP get close to PPO with far less compute? | E1 fit; a gym-style wrapper around the fitted model | Planned (promised in the progress report, week 9) |
 | E8 | Richer observations: (a) fraction of public tests passed instead of pass/fail; (b) the model's stated confidence as a critic, calibrated on train (reliability diagram, γ like the other critics), and a confidence-threshold baseline; (c) tests the agent writes itself as a critic, whose errors can share the code's mistakes | E1 | Optional, after E3; (a) needs no new model calls |
 | Stretch | Failure-cause variable (bug vs wrong approach vs misunderstood spec), Self-Refine/Reflexion from the paper repo, ClassEval | — | Cut first if short on time |
@@ -166,7 +166,7 @@ with a reason. Keep it current: the final report is judged against these documen
 | Beat fixed retry and fixed escalation; higher completion and expected reward | Fixed retry in E1; fixed escalation in E6 (it needs ask); utility and completion in every comparison | Covered |
 | "Small open-source model" | Qwen2.5-Coder-32B-Instruct (the paper's model, so we can compare); 7B for smoke runs | Changed: 32B, to match the cited baseline |
 | LiveCodeBench | Post-release LeetCode problems (recovery), LCB-medium (replication) | Covered |
-| HumanEvalComm (ambiguous specs) | E6, the benchmark for ask | Planned |
+| HumanEvalComm (ambiguous specs) | E6, the benchmark for ask (`INTEGRATION.md` I17, `repro/ask/HEC_SPEC.md`); task files `prepare --dataset humanevalcomm` | Adopted 12-03; pilot Q8 next |
 | ClassEval | Not planned: class-level tasks need a different harness | Dropped to stretch |
 | Why sequential: a failed debug is evidence of a deeper problem; debugging decays with attempts | Belief update after failed tests (E1); attempt-dependent repair rates (E3b, E3c) | Covered by E3 |
 | State: is the code correct | Belief over correctness | Covered |
@@ -196,7 +196,7 @@ with a reason. Keep it current: the final report is judged against these documen
 | Progress report: POMDP vs heuristics, one-step VoI and RL; rollback if time permits (week 9) | E1, E2, E7; rollback is already built | Planned |
 | Progress report: analysis, figures, report (week 10) | E5 regime maps, E2 joint table, run folders' plots | Planned |
 | Progress report question: CS238 compute | We run on Modal (A100-80GB) and FarmShare | Answered for now |
-| Progress report question: making our own data rigorously | Relevant to E6 hints: rules in `BEST_PRACTICES.md`; write hints before seeing model outputs, keep a held-out split, release-date filter for contamination | Open (E6 benchmark) |
+| Progress report question: making our own data rigorously | Avoided for E6 by using a published benchmark (HumanEvalComm); hints are its original descriptions, fixed before any model output; held-out split by problem; contamination handled by an `original` placebo and strata (`repro/ask/HEC_SPEC.md` section 4) | Addressed for E6 |
 
 Rough timeline against the progress report: week 7 = E1 collection on Modal; week 8 =
 E1 fit and evaluation, E3b; week 9 = E2 joint table, E7 PPO, E4 if time; week 10 = E5
@@ -210,6 +210,7 @@ figures and the report. E6 (ask) and E8 come after, as time allows.
 4. Decide whether E4 (RESAMPLE + restart baselines) or the Bayesian controllers of the
 
    paper (greedy, 3-step) come next; both strengthen the "delta from a cited baseline" story.
+5. E6 pilot Q8 (needs approval for one Modal A100 run): Tara's agent on the HumanEvalComm train split, repair with and without the user's answer, stratified by whether the intact problem is solved; decision rule and launch command in `repro/ask/HEC_SPEC.md` section 5.
 
 ## Open decisions
 
@@ -218,4 +219,4 @@ figures and the report. E6 (ask) and E8 come after, as time allows.
 - [ ] Owner for the restart lineage (E4) and for the paper's Bayesian controllers.
 - [ ] Owner for E7 (PPO); whether it trains in Tara's simulator or a new wrapper around the fitted model.
 - [x] ASK stays in scope, done later as E6 (12-02).
-- [ ] Owner and benchmark with hints for E6 (HumanEvalComm-style rewrites or our own LCB hints). Started 12-02: hint pilot first (`repro/ask/HINT_PILOT_SPEC.md`, smoke Q1); its decision rule picks the benchmark. Pilots Q2–Q4 (12-03): intact LCB with test hints or requirement answers gives "never ask"; which kind of help to test next is open (`INTEGRATION.md` section 4, "Open questions").
+- [x] Benchmark with hints for E6: **HumanEvalComm** with HumanEval+ tests (12-03, `INTEGRATION.md` I17; reasoning, papers and controls in `repro/ask/HEC_SPEC.md`). Pilots Q1–Q4 had shown intact LCB gives "never ask" because nothing is missing. Owner: Iris.

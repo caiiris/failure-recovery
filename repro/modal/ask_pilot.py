@@ -5,6 +5,10 @@ user / evaluator.
          post-release problems under each condition.
   comm   HumanEvalComm protocol (repro/ask/humanevalcomm.py) on HumanEval, HumanEvalComm and
          the post-release LCB problems (original and with words removed).
+  hec    Q8 (repro/ask/hec_pilot.py, spec repro/ask/HEC_SPEC.md): Tara's agent on the
+         HumanEvalComm train split, repair with / without the simulated user's answer.
+         Task files are built locally (`repro.adapters.run prepare --dataset humanevalcomm`)
+         and sent gzipped by the local entrypoint.
 
 Same volumes, model snapshot and vLLM settings as repro/modal/recovery.py. The pool file
 is built locally (`hint_pilot pool`); the local entrypoint sends its contents, since the
@@ -13,6 +17,7 @@ image leaves out repro/experiments/.
   modal run --detach repro/modal/ask_pilot.py \\
       --pool repro/experiments/2026-12-02_Q1_hint_pilot_smoke_7b/eval/pool.jsonl --out /results/ask_hint_pilot_32b
   modal run --detach repro/modal/ask_pilot.py::comm_main --out /results/ask_hec_32b
+  modal run --detach repro/modal/ask_pilot.py::hec_main --tasks repro/data/humanevalcomm_tasks --out /results/ask_hec_pilot_32b
   modal volume get fr-results ask_hint_pilot_32b repro/experiments/YYYY-MM-DD_<name>/   # see repro/AGENTS.md
 
 HumanEvalComm's data comes from the local clone (external/human-eval-comm, gitignored).
@@ -123,6 +128,42 @@ def comm(out: str, workers: int, limit: int, benchmarks: str):
         res_vol.commit()
         sh(*cmd, check=False)  # retry pass: redoes only failed items
         sh(*hec, "summarize", trajectories, "--out", out_dir / "eval" / "summary.json", check=False)
+    finally:
+        vllm.kill()
+        res_vol.commit()
+
+
+TASK_FILES = ("public_tasks.jsonl", "hidden_tests.jsonl", "split_manifest.json")
+
+
+@app.local_entrypoint()
+def hec_main(tasks: str = "repro/data/humanevalcomm_tasks", out: str = "/results/ask_hec_pilot_32b",
+             samples: int = 3, workers: int = 32, limit: int = 0):
+    import gzip
+    files = {name: gzip.compress((Path(tasks) / name).read_bytes()) for name in TASK_FILES}
+    hec.remote(files, out, samples, workers, limit)
+
+
+@app.function(gpu="A100-80GB", cpu=16, memory=65536, timeout=6 * 3600, retries=0,
+              volumes={"/hf": hf_vol, "/results": res_vol})
+def hec(files: dict, out: str, samples: int, workers: int, limit: int):
+    import gzip
+    out_dir = Path(out)
+    for sub in ("eval", "logs", "tasks"):
+        (out_dir / sub).mkdir(parents=True, exist_ok=True)
+    for name, data in files.items():
+        (out_dir / "tasks" / name).write_bytes(gzip.decompress(data))
+    trajectories = out_dir / "eval" / "trajectories.jsonl"
+    pilot = [sys.executable, "-m", "repro.ask.hec_pilot"]
+    vllm = start_vllm(out_dir / "logs" / "vllm.log")
+    try:
+        cmd = [*pilot, "run", "--tasks-dir", out_dir / "tasks", "--out", trajectories, "--model", MODEL,
+               "--base-url", f"http://127.0.0.1:{PORT}/v1", "--samples", samples, "--workers", workers,
+               "--limit", limit]
+        sh(*cmd, check=False)
+        res_vol.commit()
+        sh(*cmd, check=False)  # retry pass: redoes only failed requests
+        sh(*pilot, "summarize", trajectories, "--out", out_dir / "eval" / "summary.json", check=False)
     finally:
         vllm.kill()
         res_vol.commit()

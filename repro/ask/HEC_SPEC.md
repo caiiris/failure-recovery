@@ -1,0 +1,185 @@
+# E6 / ASK on HumanEvalComm: decision, evidence, controlled design
+
+Decision I17 in [`repro/INTEGRATION.md`](../INTEGRATION.md), taken 2026-12-03. This file is the
+place to read why, what we read, and how the ask experiments are controlled. Status:
+task files and the Q8 pilot runner are built and tested; **Q8 has not been run** (needs a
+Modal A100, waiting for approval).
+
+## 1. The decision
+
+The ask action (Tara's `ask`, our E6) is studied on **HumanEvalComm (HEC)**, not on LiveCodeBench.
+
+| | |
+|---|---|
+| Problems | the 164 HumanEval problems, minus the 7 whose EvalPlus suite we cannot turn into visible asserts: **157 problems** |
+| What the agent sees | one description per task: HEC's damaged versions (ambiguous `1a`, inconsistent `1c`, incomplete `1p`, and the combinations `2ac`, `2ap`, `2cp`, `3acp`) or the intact `original` |
+| Visible tests | humanevalplus's (first 3 EvalPlus inputs = the original HumanEval inputs), calling whatever function the description defines |
+| Hidden tests | the full EvalPlus (HumanEval+) suite; label = visible AND hidden, as for every other dataset |
+| Ask | Tara's mechanism unchanged: with probability `human_reliability` the agent's next repair gets `human_hint` = the original HumanEval description, otherwise her default distractor |
+| State and actions | the same as on LCB (test, debug, rollback, ask, submit); only fitted rates differ |
+| Split | by problem, identical to `prepare --dataset humanevalplus` (118 train / 39 eval problems); all variants of a problem are on the same side |
+| Main setting | unchanged: **LCB post-release** stays the clean setting and the paper comparison (E0–E5). HEC is a secondary, contamination-flagged setting for the one action LCB cannot test |
+
+Why HEC: it is the standard benchmark for clarifying questions in code generation (TOSEM 2025,
+used by ClarifyCoder, Pareto-Dominant Clarification, and others), so our ask numbers can be
+compared with published ones. Asking and coding happen on the **same problem**: the damage removes
+information that the tests need, and the simulated user holds exactly that information. On LCB
+there is nothing to ask about (Q1–Q6 below), so an ask action there measures nothing.
+
+## 2. How we got here (alternatives and tradeoffs)
+
+| Option | For | Against | Outcome |
+|---|---|---|---|
+| Ask on LCB post-release as is (Q1, Q2, Q4) | clean, same problems as E0–E5 | the descriptions are complete; nothing for a user to clarify. Measured gain ≈ 0 | rejected as the E6 benchmark; kept as a negative result |
+| LCB with words removed (Q3 `lcb_remove*`) or a ClarifyCodeBench-style damaged LCB | clean problems, same pool as E0–E5 | home-made damage; not comparable with any paper; another dataset to maintain | rejected ("no infinite datasets") |
+| Pre-release LCB (Q6 pool) | more failures within reach | still nothing to clarify; contamination as well | not an ask benchmark |
+| A new dataset per action | each action gets its best case | actions would live on different problems, so the controller's state would not be shared ("cohesion across the state space") | rejected |
+| **HEC + HumanEval+ tests** | industry standard, real information gap, user's knowledge well defined, tests strong (EvalPlus) | HumanEval is old and public (contamination, §4); easy problems for a 32B | **adopted**, with the controls in §5 |
+
+Two concerns raised in the discussion shaped the design:
+
+- **Easy and hard problems are not the same.** Asking on a problem the model can already solve
+  is not the same as asking on one it cannot. Every HEC problem has an `original` task, so we can
+  measure, per problem, whether the model solves the intact version, and stratify by it (§5).
+- **Contamination.** Handled by the `original` control and by stratifying, not by assuming it away (§4).
+
+## 3. What we already know
+
+Our runs (details in [`repro/EXPERIMENT_LOG.md`](../EXPERIMENT_LOG.md), thread 7):
+
+- Q1–Q2, Q4 (LCB post-release, 32B): hints from a simulated user who sees a failing hidden test or
+  the problem do not raise repair success; best ask policy about +2 points over a plain repair.
+- Q3 (HEC protocol of the paper, 32B, no tests shown): pass rate on intact HumanEval 87.2%; on
+  damaged descriptions 1a 50.0%, 1c 57.3%, 1p 20.1%, 2ac 22.8%, 2ap 17.6%, 2cp 14.7%, 3acp 23.1%.
+  The model almost never asked a question when allowed to.
+- Q5–Q6: repair on failed first attempts works where failures are within reach (pre-release LCB
+  15.5%) and hardly at all where they are not (post-release 4.8%); a fresh attempt does as well.
+- A3/A4: under Tara's costs, asking pays only if it raises the next repair's success by more than
+  **c_a / 20 = 6.5 points**; a repair pays above 4.5%.
+
+So the question for E6 is not "can the model ask" (it does not, unprompted) but "when the
+controller decides to ask, does the answer change the outcome by more than 6.5 points, and on
+which problems".
+
+## 4. Contamination
+
+Dates: HumanEval 2021-07 ([2107.03374](https://arxiv.org/abs/2107.03374)); HumanEval+ 2023-05;
+EvoEval 2024-03; HEC 2024-06 ([2406.00215](https://arxiv.org/abs/2406.00215)); HumanEval_T and
+HumanEval Pro 2024-12. Qwen2.5-Coder was released 2024-09/11, after all of these but the last two.
+
+Evidence that HumanEval is in pretraining data:
+- [Matton et al. (EMNLP 2024)](https://aclanthology.org/2024.findings-emnlp.772.pdf): HumanEval solutions
+  appear on GitHub (median 99 copies per problem).
+- [Riddell et al. (ACL 2024)](https://aclanthology.org/2024.acl-long.761.pdf): 12.2% of HumanEval solutions found in the Pile.
+- [HumanEval_T](https://arxiv.org/abs/2412.01526): every model scores 5–14 points lower on rewritten problems.
+- [Qwen2.5-Coder report](https://arxiv.org/abs/2409.12186): 10-gram decontamination against HumanEval/MBPP,
+  which removes verbatim copies, not paraphrases or solutions elsewhere.
+- [ClarifyCoder](https://arxiv.org/abs/2504.16331) flags contamination of CodeQwen on HEC.
+
+Our own check (Q3): on the 54 `1p` descriptions that hide the function name, the 32B used the
+original name 0 times; its 10 passes are all explainable from text left in the description. So
+the model is not simply recalling the problem from its name, but a contaminated model can still
+fill gaps from memory. How the design limits the damage:
+
+1. The `original` task of each problem measures how much the model knows already.
+2. Results are stratified by whether the original is solved (§5); a memorizing model would solve
+   damaged versions without help, which shows up as a small ask effect, not a false positive.
+3. The main ask contrast is a difference against the `original` placebo (§5), so a general
+   "more text helps" effect cancels.
+4. HEC results are reported as a secondary setting with this caveat; the paper comparison stays on LCB post-release.
+
+## 5. Controlled design (Q8, train split only)
+
+Runner: [`repro/ask/hec_pilot.py`](hec_pilot.py). Tasks: `repro.adapters.run prepare --dataset humanevalcomm`
+(builder [`repro/adapters/humanevalcomm_tasks.py`](../adapters/humanevalcomm_tasks.py)). Eval-split
+tasks are not touched until the controllers are compared (E6 proper).
+
+**What is held fixed.** Tara's agent prompts and decoding (`LocalQwenAgent`, T = 0.2, 1024 tokens,
+the same as for every assert dataset in the adapter), her visible-feedback format
+(`{"visible_test_result", "simulated_human_hint"}`, exactly what `run_real` passes), her runner and
+offline grading (`grade_available_tests`), the same model (Qwen2.5-Coder-32B on vLLM). Hint text
+is fixed per task (`human_hint` in the task file).
+
+**Per task and sample** (3 samples): one first attempt. If the visible tests fail (the only failures
+a controller can see), three repairs from the same code:
+
+| Condition | What changes | Seed |
+|---|---|---|
+| `none` | repair with visible feedback, empty hint | s + 1 |
+| `ask` | the same, plus `human_hint` (the useful draw) | s + 1 (paired with `none`) |
+| `fresh` | a new first attempt, no feedback (resampling baseline) | s + 2 |
+
+**Two-by-two within HEC.** Description (original vs damaged) × repair (`none` vs `ask`). On the
+original description the hint restates the prompt: a **placebo** that measures "more text / a
+second look" without new information. The ask effect we care about is the difference in differences:
+
+  (ask − none | damaged) − (ask − none | original).
+
+**Difficulty control.** A problem is *within reach* if its original-description first attempts
+are correct in at least half the samples, else *beyond reach*. Every cell is reported in both
+strata, so asking on easy problems is never pooled with asking on hard ones.
+
+**Statistics.** 95% percentile bootstrap, resampling problems (all variants and samples of a
+problem together; 1,000 draws). Variants of one problem share tests and solution, so they are not
+independent tasks.
+
+**Pre-registered decision rule.** Ask is worth modelling as a real action on HEC if the CI of
+(ask − none) on damaged descriptions lies above **6.5 points** (A4 bar). Below the bar: report
+ask as not paying at Tara's costs; above: E6 sweeps C_human against C_ver on the eval split.
+The result also reports ask − fresh (does the answer beat simply resampling?) and the
+placebo-corrected effect by stratum. Expected direction from the literature (§6): a large effect
+on damaged descriptions within reach, little beyond reach.
+
+**Into Tara's model.** On train only: `repair_success` = success of `none`, `helpful_repair` =
+success of `ask`, both on failed damaged-description attempts. `misleading_repair` and
+`human_reliability` are not measured here (her distractor is generic text); they stay swept
+parameters. Her fitter currently lists `human_hint` dynamics as unsupported, so these rates enter
+E6 as fixed parameters, documented with their CIs.
+
+**Known limits.**
+- The hint is the whole original description: a best case, the upper end of what a user can give
+  (simulated users that answer too completely overstate gains;
+  [FallibleUser](https://doi.org/10.1145/3832783.3834622),
+  [Ask Precisely, Assume Wisely](https://arxiv.org/abs/2611.18905)). `human_reliability` < 1 is how
+  the controller study discounts it.
+- Visible tests come from the intact problem, so they already reveal part of what the damage removed
+  (for `1c`, which of two conflicting statements is right). This is the same for every condition.
+- At T = 0.2 a fresh attempt is often the same code (seen in the 7B smoke), so `fresh` is a weak
+  resampling baseline; that is the pipeline's decoding, kept for consistency.
+- HEC's `2ap`, `2cp`, `3acp` exist for few problems (53, 27, 12 in train); report them, but base
+  the decision on all damaged tasks pooled and on `1a`/`1c`/`1p` separately.
+
+**Task counts** (train / eval): original, 1a, 1c, 1p 118 / 39 each; 2ac 116 / 39; 2ap 53 / 16;
+2cp 27 / 7; 3acp 12 / 1. 680 train tasks, 219 eval tasks. No variant was dropped by the
+reference check (canonical solution aliased to the variant's function name).
+
+**Cost and launch (not yet run).** About 2,000 first attempts and up to 3 repairs per failure,
+roughly 5,000 short calls: on the order of an hour of one A100-80GB including vLLM start.
+
+    .venv/bin/python -m repro.adapters.run prepare --dataset humanevalcomm --out repro/data/humanevalcomm_tasks
+    modal run --detach repro/modal/ask_pilot.py::hec_main --tasks repro/data/humanevalcomm_tasks --out /results/ask_hec_pilot_32b
+
+## 6. Literature (2024–2026), what it says for this design
+
+| Paper | Setting | Result relevant here |
+|---|---|---|
+| [HumanEvalComm](https://arxiv.org/abs/2406.00215) (TOSEM 2025) | HumanEval with damaged descriptions; LLM plays the user with the original | the benchmark: how often models ask, how good the questions are, pass rates after the answer |
+| [Ambig-SWE](https://arxiv.org/abs/2502.13069) (ICLR 2026) | underspecified SWE-bench | with interaction 40 → 61.4% vs 68% with the full spec; Qwen3-Coder never asks under any prompt |
+| [Ask or Assume?](https://arxiv.org/abs/2603.26233) | SWE agents | a separate agent deciding when to ask: 69.4% vs 61.2% single agent, 70.8% full spec |
+| [Pareto-Dominant Clarification](https://arxiv.org/abs/2610.04089) | **Qwen2.5-Coder-7B on HEC** | trained when-to-ask policy, 0.690 → 0.778; GPT-4o-mini as the user |
+| [ClarifyCoder](https://arxiv.org/abs/2504.16331) | HEC | models trained to ask do ask more, no pass@1 gain; flags contamination |
+| [ClarifyCodeBench](https://arxiv.org/abs/2607.00711) | damaged LCB v6 | the "damage LCB ourselves" alternative, rejected above |
+| [CONTRA](https://arxiv.org/abs/2610.01769) | code clarification | only behaviour-changing questions help; +1.2 pass@1 |
+| [CIGAsk](https://arxiv.org/abs/2609.24290), [AskBench](https://arxiv.org/abs/2602.11199), [SAGE](https://arxiv.org/abs/2511.08798), [CollabLLM](https://proceedings.mlr.press/v267/wu25i.html) (ICML 2025) | when to ask | training or uncertainty signals for deciding when to ask |
+| [Value of Information](https://aclanthology.org/2026.acl-long.1987.pdf) (ACL 2026) | when to ask | ask when the expected value of the answer exceeds its cost: the rule our controller implements with c_a |
+| [When Does Feedback Help?](https://arxiv.org/abs/2612.02313) | gpt-oss-120b, LCB-Pro | ground-truth hints +40.4 points on medium, +5.3 on hard; best-of-N beats feedback on hard. Why we stratify and keep `fresh` |
+| [ConvCodeWorld](https://arxiv.org/abs/2502.19852) (ICLR 2025) | expert feedback from the reference | Qwen1.5-32B 32.0 → 47.4; strong feedback helps a lot |
+| [Olausson et al.](https://arxiv.org/abs/2306.09896) (ICLR 2024) | self-repair | human diagnoses 33.3 → 52.6%; feedback quality is the bottleneck |
+| [FallibleUser](https://doi.org/10.1145/3832783.3834622), [Ask Precisely, Assume Wisely](https://arxiv.org/abs/2611.18905) | simulated users | over-helpful simulators overstate gains; our hint is a best case |
+| [HiSentinel](https://arxiv.org/abs/2609.39957) | intervention before execution | a separate monitor decides when to intervene, like our controller |
+
+Takeaways for us: (1) gains from asking are real when information is missing and the answer is
+strong, and small when the description is already complete (our LCB result); (2) whether to ask
+is the hard part, which is the controller's job; (3) gains shrink on problems beyond the model's
+reach and simulated users exaggerate them, hence the strata, the `fresh` baseline and the
+`human_reliability` sweep.

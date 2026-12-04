@@ -58,6 +58,7 @@ Actions:
 | I14 | Rollback cost | 0 in the paper columns (restoring a stored version makes no model call and runs nothing); 2.75 (her 0.55 ×5) in her column; sensitivity at 2.75 and 10 in the slow column (E5) | No counterpart in the paper; the paper prices model calls and checks, and rollback is neither | `Priors.rollback_cost` (exists) | adopted 12-02 21:35 (Iris); Tara to review |
 | I15 | Tara's own cost vector | Kept as the third column, scaled ×5: R 100, C_ver 50, test 2, model call 4.5, rollback 2.75; no give-up. Her native results convert exactly (utility ×5) | Her model is the paper's at C_ver = 50, not a different world | adapter `--costs tara` | adopted 12-02 21:35 (Iris) |
 | I16 | ASK (human help) | Off in E0–E5: the paper has no ask and LCB has no hints. Built later as our extension (E6), with its own cost C_human swept against C_ver, on problems that have real hints | Team decision 12-02: we are doing ASK, later | Now: `allow_human=False` in the adapter's `Priors` (`repro/adapters/run.py` evaluate), and LCB tasks have no `human_hint`. Later: E6 in `PROJECT_PLAN.md` | planned |
+| I17 | E6 benchmark | **HumanEvalComm** with HumanEval+ tests: the agent sees HumanEvalComm's damaged descriptions (or the intact original as a control), visible tests are humanevalplus's, hidden tests the EvalPlus suite, and Tara's `human_hint` is the original description. Same state and actions as on LCB; split by problem, identical to humanevalplus (118 / 39). LCB post-release stays the main setting and the paper comparison | Team decision 12-03: industry standard for asking, and asking and coding are on the same problem. Alternatives (ask on intact LCB, a damaged LCB of our own, one dataset per action) rejected: nothing to ask on LCB (Q1–Q4), not comparable, or no shared state. Contamination is handled by an `original` placebo and strata by whether the intact problem is solved. Full reasoning and papers: `repro/ask/HEC_SPEC.md` | `prepare --dataset humanevalcomm` (`repro/adapters/humanevalcomm_tasks.py`); Q8 pilot `repro/ask/hec_pilot.py`, Modal `ask_pilot.py::hec_main` | adopted; Q8 not run |
 
 ## 3. Costs: why "testing is cheap, human help is expensive" fits the paper
 
@@ -150,7 +151,22 @@ to tests; relative to verification, only when verification is fast.
 ## 4. ASK, later (E6)
 
 The paper has no help action, so ASK is our extension and is evaluated separately from
-the paper comparison. Plan:
+the paper comparison.
+
+### Decision (12-03): E6 runs on HumanEvalComm (I17)
+
+After the pilots below and a literature review, E6 uses HumanEvalComm's damaged
+descriptions of the HumanEval problems, with humanevalplus's visible tests and the EvalPlus
+suite as hidden tests; the simulated user's answer (`human_hint`) is the original
+description. The actions and state are the same as on LCB. Every problem also has an
+`original` task, which serves as the placebo and difficulty control. Train / eval split by
+problem, identical to humanevalplus. Next: pilot Q8 on the train split only. It measures
+repair success with and without the answer, per stratum (whether the model solves the
+intact problem), and compares the gain with the 6.5-point break-even from A4. The eval
+split is kept for the controllers. Why, what was rejected, the papers, contamination, and
+the decision rule: [`repro/ask/HEC_SPEC.md`](ask/HEC_SPEC.md).
+
+The plan before the decision (kept for the record):
 
 - Cost C_human as its own axis, swept against C_ver; prediction: asking pays only when
   C_human is small relative to C_ver and repair success is low.
@@ -187,6 +203,9 @@ the paper comparison. Plan:
 - Owner: Iris.
 
 ### Open questions (12-03)
+
+"Help that carries missing information" below is what the HumanEvalComm decision (I17)
+takes up; the other questions stay open.
 
 What the pilots establish, all with the 32B, one repair round, 104 failed attempts at
 39 post-release problems:

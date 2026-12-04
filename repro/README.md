@@ -54,10 +54,12 @@ correctness label, costs, ASK): `INTEGRATION.md`. What we are building and why:
 | Grader | `repro/lcb/grader.py`: paper's functional runner with inputs via file (D5), 5 s per test, first 12 hidden tests; LiveCodeBench import header added (D3); `--harness repo` drops the header |
 | Correctness | Strict (public AND hidden tests, Tara's definition) is primary; hidden-only (paper) reported for the Table 7 comparison |
 | Costs | Paper's fast oracle (C_gen 10, C_syn 1, C_test 1, C_ver 5, R 100) and slow oracle (C_test 2, C_ver 90). Tara's controller still uses her own units, which equal the paper's model at C_ver = 50; putting her controller on the paper's vectors is proposed (`INTEGRATION.md` I12–I15) |
-| Human help (ASK) | Off in the paper comparison (the paper has none; LCB has no hints). Pilots Q1–Q4 test whether help raises repair success at all (status below); E6 later |
+| Human help (ASK) | Off in the paper comparison (the paper has none; LCB has no hints). Pilots Q1–Q5 (status below). E6 benchmark decided 12-03: HumanEvalComm with HumanEval+ tests (`INTEGRATION.md` I17, `ask/HEC_SPEC.md`) |
 
 Other datasets through the same adapter (secondary): Tara's MBPP subset and smoke
-fixtures (`prepare --dataset mbpp|fixtures`), HumanEval via her `scripts/prepare_humaneval.py`.
+fixtures (`prepare --dataset mbpp|fixtures`), HumanEval via her `scripts/prepare_humaneval.py`,
+EvalPlus (`humanevalplus|mbppplus`), and HumanEvalComm for ASK (`humanevalcomm`, built into the
+gitignored `repro/data/`; it needs the local clone in `external/human-eval-comm`).
 
 ## Setup
 
@@ -124,6 +126,6 @@ M="--base-url http://localhost:11434/v1 --model qwen2.5-coder:7b-instruct --api-
 | Q3 | HumanEvalComm replicated with the 32B (their prompts and evaluator), plus LCB with 30/50/90% of the statement removed | The 32B almost never asks: 3/775 HumanEvalComm problems, 0/412 LCB items, even with 90% removed |
 | Q4 | Is it the wording? Same attempts as Q2 | A separate "ask or NO_QUESTIONS" step makes it ask 43% of the time; saying a knowledgeable user is available does not (0%). Asking still does not raise repair success; telling it the failing test may be a symptom adds at most about 2 points |
 | Q5 | Does repair improve with reasoning before code, or memory of earlier attempts? Same attempts as Q2 | Reasoning alone: −0.5 points. Up to 3 code-only repairs: 5.8%. Up to 3 repairs in one chat with reasoning: 9.1% (10 problems solved vs 6), the best so far but not established (+3.4 [−1.8, +9.2] vs 3 code-only rounds). Every prompt tried stays far below the controller's assumed repair success of 0.40 |
-| Next | Recovery on the 103 post-release problems (Modal); baseline on the same 103 for the joint table; shared cost vector with Tara. ASK: what the pilots rule out and the open ideas are in `INTEGRATION.md` section 4 | |
+| Next | Recovery on the 103 post-release problems (Modal); baseline on the same 103 for the joint table; shared cost vector with Tara. ASK: E6 moves to HumanEvalComm (decision and controlled design in `ask/HEC_SPEC.md`); pilot Q8 on its train split is built and waiting for a Modal run | |
 
 See each run's `results.md` under `experiments/` for details.
