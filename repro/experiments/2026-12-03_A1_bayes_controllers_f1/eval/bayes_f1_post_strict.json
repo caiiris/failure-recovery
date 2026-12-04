@@ -1,0 +1,92 @@
+{
+  "records": "repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/qwen25_32b/critic_results.jsonl",
+  "label": "strict",
+  "horizons": [
+    1,
+    3
+  ],
+  "regimes": {
+    "fast_oracle": {
+      "costs": {
+        "c_gen": 10,
+        "c_syn": 1,
+        "c_test": 1,
+        "c_ver": 5,
+        "reward": 100.0
+      },
+      "policies": {
+        "bayes_greedy": {
+          "mean_utility": -1.4545454545454546,
+          "solve_rate": 0.0,
+          "mean_cost": 1.4545454545454546,
+          "frac_verified": 0.09090909090909091,
+          "frac_gave_up": 0.9090909090909091,
+          "delta_vs_ref": 3.5454545454545454,
+          "ci95_lo": 2.6363636363636362,
+          "ci95_hi": 4.0
+        },
+        "bayes_dp_h1": {
+          "mean_utility": -2.3636363636363638,
+          "solve_rate": 0.0,
+          "mean_cost": 2.3636363636363638,
+          "frac_verified": 0.09090909090909091,
+          "frac_gave_up": 0.9090909090909091,
+          "delta_vs_ref": 2.6363636363636362,
+          "ci95_lo": 1.9090909090909092,
+          "ci95_hi": 3.0
+        },
+        "bayes_dp_h3": {
+          "mean_utility": -2.3636363636363638,
+          "solve_rate": 0.0,
+          "mean_cost": 2.3636363636363638,
+          "frac_verified": 0.09090909090909091,
+          "frac_gave_up": 0.9090909090909091,
+          "delta_vs_ref": 2.6363636363636362,
+          "ci95_lo": 1.9090909090909092,
+          "ci95_hi": 3.0
+        }
+      }
+    },
+    "slow_oracle": {
+      "costs": {
+        "c_gen": 10,
+        "c_syn": 1,
+        "c_test": 2,
+        "c_ver": 90,
+        "reward": 100.0
+      },
+      "policies": {
+        "bayes_greedy": {
+          "mean_utility": 0.0,
+          "solve_rate": 0.0,
+          "mean_cost": 0.0,
+          "frac_verified": 0.0,
+          "frac_gave_up": 1.0,
+          "delta_vs_ref": 90.0,
+          "ci95_lo": 90.0,
+          "ci95_hi": 90.0
+        },
+        "bayes_dp_h1": {
+          "mean_utility": 0.0,
+          "solve_rate": 0.0,
+          "mean_cost": 0.0,
+          "frac_verified": 0.0,
+          "frac_gave_up": 1.0,
+          "delta_vs_ref": 90.0,
+          "ci95_lo": 90.0,
+          "ci95_hi": 90.0
+        },
+        "bayes_dp_h3": {
+          "mean_utility": 0.0,
+          "solve_rate": 0.0,
+          "mean_cost": 0.0,
+          "frac_verified": 0.0,
+          "frac_gave_up": 1.0,
+          "delta_vs_ref": 90.0,
+          "ci95_lo": 90.0,
+          "ci95_hi": 90.0
+        }
+      }
+    }
+  }
+}

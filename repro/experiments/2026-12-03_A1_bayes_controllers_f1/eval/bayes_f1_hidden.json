@@ -1,0 +1,134 @@
+{
+  "records": "repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/qwen25_32b/critic_results.jsonl",
+  "label": "hidden",
+  "horizons": [
+    1,
+    2,
+    3,
+    5
+  ],
+  "regimes": {
+    "fast_oracle": {
+      "costs": {
+        "c_gen": 10,
+        "c_syn": 1,
+        "c_test": 1,
+        "c_ver": 5,
+        "reward": 100.0
+      },
+      "policies": {
+        "bayes_greedy": {
+          "mean_utility": 37.0,
+          "solve_rate": 0.5384615384615384,
+          "mean_cost": 16.846153846153847,
+          "frac_verified": 0.6923076923076923,
+          "frac_gave_up": 0.3076923076923077,
+          "delta_vs_ref": -8.0,
+          "ci95_lo": -17.829326923076923,
+          "ci95_hi": 1.9245192307692296
+        },
+        "bayes_dp_h1": {
+          "mean_utility": 42.46153846153846,
+          "solve_rate": 0.46153846153846156,
+          "mean_cost": 3.6923076923076925,
+          "frac_verified": 0.5384615384615384,
+          "frac_gave_up": 0.46153846153846156,
+          "delta_vs_ref": -2.5384615384615383,
+          "ci95_lo": -8.117788461538462,
+          "ci95_hi": 1.5
+        },
+        "bayes_dp_h2": {
+          "mean_utility": 42.23076923076923,
+          "solve_rate": 0.5192307692307693,
+          "mean_cost": 9.692307692307692,
+          "frac_verified": 0.6153846153846154,
+          "frac_gave_up": 0.38461538461538464,
+          "delta_vs_ref": -2.769230769230769,
+          "ci95_lo": -10.560096153846155,
+          "ci95_hi": 5.887019230769229
+        },
+        "bayes_dp_h3": {
+          "mean_utility": 39.46153846153846,
+          "solve_rate": 0.5384615384615384,
+          "mean_cost": 14.384615384615385,
+          "frac_verified": 0.6923076923076923,
+          "frac_gave_up": 0.3076923076923077,
+          "delta_vs_ref": -5.538461538461538,
+          "ci95_lo": -14.870192307692307,
+          "ci95_hi": 3.8658653846153843
+        },
+        "bayes_dp_h5": {
+          "mean_utility": 36.30769230769231,
+          "solve_rate": 0.5384615384615384,
+          "mean_cost": 17.53846153846154,
+          "frac_verified": 0.6923076923076923,
+          "frac_gave_up": 0.3076923076923077,
+          "delta_vs_ref": -8.692307692307692,
+          "ci95_lo": -18.521153846153847,
+          "ci95_hi": 1.2115384615384615
+        }
+      }
+    },
+    "slow_oracle": {
+      "costs": {
+        "c_gen": 10,
+        "c_syn": 1,
+        "c_test": 2,
+        "c_ver": 90,
+        "reward": 100.0
+      },
+      "policies": {
+        "bayes_greedy": {
+          "mean_utility": 0.0,
+          "solve_rate": 0.0,
+          "mean_cost": 0.0,
+          "frac_verified": 0.0,
+          "frac_gave_up": 1.0,
+          "delta_vs_ref": 40.0,
+          "ci95_lo": 24.615384615384617,
+          "ci95_hi": 53.46153846153846
+        },
+        "bayes_dp_h1": {
+          "mean_utility": 0.0,
+          "solve_rate": 0.0,
+          "mean_cost": 0.0,
+          "frac_verified": 0.0,
+          "frac_gave_up": 1.0,
+          "delta_vs_ref": 40.0,
+          "ci95_lo": 24.615384615384617,
+          "ci95_hi": 53.46153846153846
+        },
+        "bayes_dp_h2": {
+          "mean_utility": 0.0,
+          "solve_rate": 0.0,
+          "mean_cost": 0.0,
+          "frac_verified": 0.0,
+          "frac_gave_up": 1.0,
+          "delta_vs_ref": 40.0,
+          "ci95_lo": 24.615384615384617,
+          "ci95_hi": 53.46153846153846
+        },
+        "bayes_dp_h3": {
+          "mean_utility": 0.0,
+          "solve_rate": 0.0,
+          "mean_cost": 0.0,
+          "frac_verified": 0.0,
+          "frac_gave_up": 1.0,
+          "delta_vs_ref": 40.0,
+          "ci95_lo": 24.615384615384617,
+          "ci95_hi": 53.46153846153846
+        },
+        "bayes_dp_h5": {
+          "mean_utility": 0.0,
+          "solve_rate": 0.0,
+          "mean_cost": 0.0,
+          "frac_verified": 0.0,
+          "frac_gave_up": 1.0,
+          "delta_vs_ref": 40.0,
+          "ci95_lo": 24.615384615384617,
+          "ci95_hi": 53.46153846153846
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "reward": 100.0,
+  "c_human": [
+    1,
+    2,
+    5,
+    10,
+    20,
+    50
+  ],
+  "conditions": {
+    "test_hint": {
+      "diff": -0.014423076923076927,
+      "lo": -0.045454545454545456,
+      "hi": 0.009708737864077673,
+      "worth_point": 0.0,
+      "worth_upper": 0.9708737864077672,
+      "pays_at_cost": {
+        "1": {
+          "point_estimate": false,
+          "upper_ci": false
+        },
+        "2": {
+          "point_estimate": false,
+          "upper_ci": false
+        },
+        "5": {
+          "point_estimate": false,
+          "upper_ci": false
+        },
+        "10": {
+          "point_estimate": false,
+          "upper_ci": false
+        },
+        "20": {
+          "point_estimate": false,
+          "upper_ci": false
+        },
+        "50": {
+          "point_estimate": false,
+          "upper_ci": false
+        }
+      }
+    },
+    "clarify": {
+      "diff": 0.009615384615384616,
+      "lo": -0.028571428571428574,
+      "hi": 0.05102040816326529,
+      "worth_point": 0.9615384615384616,
+      "worth_upper": 5.10204081632653,
+      "pays_at_cost": {
+        "1": {
+          "point_estimate": false,
+          "upper_ci": true
+        },
+        "2": {
+          "point_estimate": false,
+          "upper_ci": true
+        },
+        "5": {
+          "point_estimate": false,
+          "upper_ci": true
+        },
+        "10": {
+          "point_estimate": false,
+          "upper_ci": false
+        },
+        "20": {
+          "point_estimate": false,
+          "upper_ci": false
+        },
+        "50": {
+          "point_estimate": false,
+          "upper_ci": false
+        }
+      }
+    },
+    "clarify_hec": {
+      "diff": -0.019230769230769232,
+      "lo": -0.055,
+      "hi": 0.015306122448979591,
+      "worth_point": 0.0,
+      "worth_upper": 1.530612244897959,
+      "pays_at_cost": {
+        "1": {
+          "point_estimate": false,
+          "upper_ci": true
+        },
+        "2": {
+          "point_estimate": false,
+          "upper_ci": false
+        },
+        "5": {
+          "point_estimate": false,
+          "upper_ci": false
+        },
+        "10": {
+          "point_estimate": false,
+          "upper_ci": false
+        },
+        "20": {
+          "point_estimate": false,
+          "upper_ci": false
+        },
+        "50": {
+          "point_estimate": false,
+          "upper_ci": false
+        }
+      }
+    },
+    "clarify_hec_user": {
+      "diff": -0.019230769230769232,
+      "lo": -0.058823529411764705,
+      "hi": 0.010204081632653066,
+      "worth_point": 0.0,
+      "worth_upper": 1.0204081632653066,
+      "pays_at_cost": {
+        "1": {
+          "point_estimate": false,
+          "upper_ci": true
+        },
+        "2": {
+          "point_estimate": false,
+          "upper_ci": false
+        },
+        "5": {
+          "point_estimate": false,
+          "upper_ci": false
+        },
+        "10": {
+          "point_estimate": false,
+          "upper_ci": false
+        },
+        "20": {
+          "point_estimate": false,
+          "upper_ci": false
+        },
+        "50": {
+          "point_estimate": false,
+          "upper_ci": false
+        }
+      }
+    },
+    "okanagan": {
+      "diff": -0.004807692307692311,
+      "lo": -0.02884615384615384,
+      "hi": 0.019801980198019806,
+      "worth_point": 0.0,
+      "worth_upper": 1.9801980198019806,
+      "pays_at_cost": {
+        "1": {
+          "point_estimate": false,
+          "upper_ci": true
+        },
+        "2": {
+          "point_estimate": false,
+          "upper_ci": false
+        },
+        "5": {
+          "point_estimate": false,
+          "upper_ci": false
+        },
+        "10": {
+          "point_estimate": false,
+          "upper_ci": false
+        },
+        "20": {
+          "point_estimate": false,
+          "upper_ci": false
+        },
+        "50": {
+          "point_estimate": false,
+          "upper_ci": false
+        }
+      }
+    }
+  },
+  "points_needed": {
+    "1": 1.0,
+    "2": 2.0,
+    "5": 5.0,
+    "10": 10.0,
+    "20": 20.0,
+    "50": 50.0
+  }
+}

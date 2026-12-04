@@ -1,0 +1,58 @@
+{
+  "id": "A2",
+  "title": "Fresh try vs repair after a failed try, from F1's saved tries",
+  "date": "2026-12-03",
+  "owner": "megha",
+  "component": "analysis",
+  "status": "pilot",
+  "question": "After a failed try, does a fresh try work more often than a repair?",
+  "checks": "The failed-try pool must be Q2's pool exactly: 39 problems, 104 tries (asserted in the script). Hand-computed unit tests in repro/tests/test_fresh_vs_repair.py.",
+  "git": {
+    "commit": "0531116",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    "python3 -m repro.analysis.fresh_vs_repair repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/qwen25_32b --out repro/experiments/2026-12-03_A2_fresh_vs_repair_f1/eval/fresh_vs_repair.json",
+    "python3 -m pytest repro/tests/test_fresh_vs_repair.py -q"
+  ],
+  "model": {
+    "name": "none (F1's saved tries, Qwen2.5-Coder-32B)",
+    "snapshot": "see F1 config.json",
+    "serving": "none, no model calls"
+  },
+  "hyperparameters": {
+    "bootstrap": "1000 resamples over problems, seed 42",
+    "labels": "hidden-only and strict",
+    "pool": "tries that fail public AND hidden tests, post-release problems (Q2's rule)",
+    "fresh_try_definitions": "other_tries (the 2 other tries of the problem), next_try (patch_id + 1 mod 3), all_three_samples (includes the failed try itself; Iris's count in thread 4)"
+  },
+  "data": {
+    "dataset": "F1 candidate records (LCB-medium, 207 problems x 3 tries)",
+    "selection": "all 207, and the 45 post-release ids from F1's heuristics_post_release_hidden.json",
+    "n_problems": 207,
+    "split": "none (no fitting)",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {
+    "eval/fresh_vs_repair.json": "all numbers in results.md"
+  },
+  "compute": {
+    "where": "laptop",
+    "hardware": "none needed",
+    "host": "Meghas-MacBook-Pro-2.local"
+  },
+  "environment": {
+    "python": "3.12.2",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "openai": "2.21.0",
+    "datasets": "4.5.0",
+    "matplotlib": "3.10.8",
+    "torch": "2.5.1"
+  },
+  "log_entry": "thread 6, 2026-12-03 21:10: A2",
+  "supersedes": null,
+  "superseded_by": null
+}

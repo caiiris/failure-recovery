@@ -1,0 +1,13 @@
+
+# untracked files:
+repro/analysis/bayes_controllers.py
+repro/analysis/fresh_vs_repair.py
+repro/experiments/2026-12-03_A1_bayes_controllers_f1/code.diff
+repro/experiments/2026-12-03_A1_bayes_controllers_f1/config.json
+repro/experiments/2026-12-03_A1_bayes_controllers_f1/eval/bayes_f1_hidden.json
+repro/experiments/2026-12-03_A1_bayes_controllers_f1/eval/bayes_f1_post_hidden.json
+repro/experiments/2026-12-03_A1_bayes_controllers_f1/eval/bayes_f1_post_strict.json
+repro/experiments/2026-12-03_A1_bayes_controllers_f1/eval/bayes_f1_strict.json
+repro/experiments/2026-12-03_A1_bayes_controllers_f1/results.md
+repro/tests/test_bayes_controllers.py
+repro/tests/test_fresh_vs_repair.py

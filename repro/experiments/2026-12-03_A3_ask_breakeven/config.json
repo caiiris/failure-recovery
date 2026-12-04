@@ -1,0 +1,69 @@
+{
+  "id": "A3",
+  "title": "When would asking for help pay? Break-even from the Q2 and Q4 pilots",
+  "date": "2026-12-03",
+  "owner": "megha",
+  "component": "analysis",
+  "status": "pilot",
+  "question": "How much would asking have to raise repair success to be worth its cost, and do the pilots come close?",
+  "checks": "The paired differences and CIs must match Q2 and Q4's results.md (they do, to 0.1 point). Hand-computed tests in repro/tests/test_ask_breakeven.py.",
+  "git": {
+    "commit": "0531116",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    "python3 -m repro.analysis.ask_breakeven repro/experiments/2026-12-02_Q2_hint_pilot_32b repro/experiments/2026-12-03_Q4_ask_wording_32b --out repro/experiments/2026-12-03_A3_ask_breakeven/eval/ask_breakeven.json",
+    "python3 -m pytest repro/tests/test_ask_breakeven.py -q"
+  ],
+  "model": {
+    "name": "none (Q2 and Q4 saved repairs, Qwen2.5-Coder-32B)",
+    "snapshot": "see Q2 config.json",
+    "serving": "none, no model calls"
+  },
+  "hyperparameters": {
+    "reward": 100,
+    "c_human_values": [
+      1,
+      2,
+      5,
+      10,
+      20,
+      50
+    ],
+    "bootstrap": "1000 resamples over problems, seed 42, difference vs Q2 none",
+    "conditions": "test_hint, clarify, clarify_hec (Q2); clarify_hec_user, okanagan (Q4)"
+  },
+  "data": {
+    "dataset": "Q2 and Q4 pool: F1's 104 failed tries on 39 post-release problems, 2 samples each",
+    "selection": "as Q2",
+    "n_problems": 39,
+    "split": "none (no fitting)",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {
+    "eval/ask_breakeven.json": "differences, CIs, break-even costs"
+  },
+  "compute": {
+    "where": "laptop",
+    "hardware": "none needed",
+    "host": "Meghas-MacBook-Pro-2.local"
+  },
+  "environment": {
+    "python": "3.12.2",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "openai": "2.21.0",
+    "datasets": "4.5.0",
+    "matplotlib": "3.10.8",
+    "torch": "2.5.1"
+  },
+  "log_entry": "thread 6, 2026-12-03 21:50: A3",
+  "supersedes": null,
+  "superseded_by": null,
+  "comparable_with": [
+    "Q2",
+    "Q4"
+  ]
+}

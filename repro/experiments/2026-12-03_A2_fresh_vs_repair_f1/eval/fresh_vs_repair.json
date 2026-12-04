@@ -1,0 +1,85 @@
+{
+  "second_try_after_failed_first": {
+    "hidden/all_207": {
+      "est": 0.11009174311926606,
+      "lo": 0.05504587155963303,
+      "hi": 0.1743119266055046,
+      "n_problems": 109,
+      "n_tries": 109,
+      "successes": 12
+    },
+    "hidden/post_release_45": {
+      "est": 0.07317073170731707,
+      "lo": 0.0,
+      "hi": 0.17073170731707318,
+      "n_problems": 41,
+      "n_tries": 41,
+      "successes": 3
+    },
+    "strict/all_207": {
+      "est": 0.0990990990990991,
+      "lo": 0.04504504504504504,
+      "hi": 0.15315315315315314,
+      "n_problems": 111,
+      "n_tries": 111,
+      "successes": 11
+    },
+    "strict/post_release_45": {
+      "est": 0.047619047619047616,
+      "lo": 0.0,
+      "hi": 0.11904761904761904,
+      "n_problems": 42,
+      "n_tries": 42,
+      "successes": 2
+    }
+  },
+  "fresh_vs_failed_pool": {
+    "hidden/other_tries": {
+      "est": 0.038461538461538464,
+      "lo": 0.00909090909090909,
+      "hi": 0.08163265306122448,
+      "n_problems": 39,
+      "n_tries": 104
+    },
+    "hidden/next_try": {
+      "est": 0.038461538461538464,
+      "lo": 0.00909090909090909,
+      "hi": 0.08163265306122448,
+      "n_problems": 39,
+      "n_tries": 104
+    },
+    "hidden/all_three_samples": {
+      "est": 0.02564102564102564,
+      "lo": 0.006060606060606061,
+      "hi": 0.05442176870748299,
+      "n_problems": 39,
+      "n_tries": 104
+    },
+    "strict/other_tries": {
+      "est": 0.028846153846153848,
+      "lo": 0.0,
+      "hi": 0.07,
+      "n_problems": 39,
+      "n_tries": 104
+    },
+    "strict/next_try": {
+      "est": 0.028846153846153848,
+      "lo": 0.0,
+      "hi": 0.07,
+      "n_problems": 39,
+      "n_tries": 104
+    },
+    "strict/all_three_samples": {
+      "est": 0.019230769230769232,
+      "lo": 0.0,
+      "hi": 0.04666666666666666,
+      "n_problems": 39,
+      "n_tries": 104
+    }
+  },
+  "pool": {
+    "problems": 39,
+    "failed_tries": 104,
+    "problems_with_any_strict_correct": 3
+  }
+}
