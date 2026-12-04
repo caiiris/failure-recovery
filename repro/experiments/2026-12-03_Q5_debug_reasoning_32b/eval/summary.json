@@ -1,0 +1,81 @@
+{
+  "pilot": "hint_pilot_v2",
+  "n_rows": 624,
+  "n_problems": 39,
+  "n_attempts": 104,
+  "bootstrap": {
+    "B": 1000,
+    "seed": 42,
+    "over": "problems"
+  },
+  "conditions": {
+    "reason": {
+      "n": 208,
+      "repair_success": 0.043,
+      "ci95": [
+        0.014,
+        0.082
+      ],
+      "repair_success_hidden_only": 0.067,
+      "hint_test_fixed": 0.308,
+      "truncated": 4,
+      "rounds": {
+        "success_after_round": [
+          0.043,
+          0.043,
+          0.043
+        ],
+        "repairs": 208,
+        "unchanged_repairs": 15,
+        "stopped_context_length": 0
+      }
+    },
+    "multi_none": {
+      "n": 208,
+      "repair_success": 0.058,
+      "ci95": [
+        0.014,
+        0.114
+      ],
+      "repair_success_hidden_only": 0.062,
+      "hint_test_fixed": 0.317,
+      "truncated": 7,
+      "rounds": {
+        "success_after_round": [
+          0.043,
+          0.053,
+          0.058
+        ],
+        "repairs": 563,
+        "unchanged_repairs": 118,
+        "stopped_context_length": 0
+      }
+    },
+    "multi_reason_history": {
+      "n": 208,
+      "repair_success": 0.091,
+      "ci95": [
+        0.038,
+        0.154
+      ],
+      "repair_success_hidden_only": 0.115,
+      "hint_test_fixed": 0.346,
+      "truncated": 50,
+      "delta_vs_multi_none": 0.034,
+      "delta_ci95": [
+        -0.018,
+        0.092
+      ],
+      "rounds": {
+        "success_after_round": [
+          0.058,
+          0.091,
+          0.091
+        ],
+        "repairs": 538,
+        "unchanged_repairs": 65,
+        "stopped_context_length": 0
+      }
+    }
+  }
+}

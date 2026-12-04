@@ -1,0 +1,96 @@
+{
+  "id": "Q5",
+  "title": "Q5: Does repair improve with reasoning before code and memory of earlier attempts? Qwen2.5-Coder-32B",
+  "date": "2026-12-03",
+  "owner": "iris",
+  "component": "ask",
+  "status": "pilot",
+  "question": "On Q2's 104 failed attempts, does letting the model reason before writing code, and keeping earlier attempts in the chat, raise repair success over the current code-only, memoryless repair?",
+  "checks": "624 rows = 104 x 3 x 2, no failed requests; pool sha256 equals Q2's; round 1 shares Q2's seeds (unit test); 0 context-length stops",
+  "git": {
+    "commit": "561868d",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    "modal deploy repro/modal/ask_pilot.py",
+    "modal.Function.from_name('fr-ask-pilot','run').spawn(<Q1 eval/pool.jsonl text>, '/results/ask_q5_debug_32b', 2, 16, 'reason,multi_none,multi_reason_history', 0)",
+    "modal volume get fr-results ask_q5_debug_32b/eval/{trajectories.jsonl,summary.json,pool.jsonl} <run>/eval/",
+    ".venv/bin/python -m repro.ask.hint_pilot summarize <Q2 + Q5 trajectories> --out <run>/eval/summary_with_q2.json"
+  ],
+  "model": {
+    "name": "Qwen/Qwen2.5-Coder-32B-Instruct (repairs)",
+    "snapshot": "381fc969f78efac66bc87ff7ddeadb7e73c218a7",
+    "serving": "vLLM 0.34.0 OpenAI server, bf16, max-model-len 16384"
+  },
+  "hyperparameters": {
+    "pilot_version": "hint_pilot_v2",
+    "conditions": [
+      "reason",
+      "multi_none",
+      "multi_reason_history"
+    ],
+    "samples_per_attempt": 2,
+    "repair": {
+      "temperature": 0.7,
+      "max_tokens": 4000
+    },
+    "reason": "REPAIR_PROMPT up to 'Fix the code.', then REASON (explain why the code fails on the test, then the full class in one code block at the end); code = last block containing 'class Solution' (final_code)",
+    "multi_none": "up to 3 repairs with the adapter's REPAIR_PROMPT, each a fresh single message with the latest code and its first failing public test; stop when public tests pass (Tara's collection loop)",
+    "multi_reason_history": "up to 3 repairs as one chat: round 1 as `reason`, later rounds FOLLOW_UP (new feedback) + REASON; stop when public tests pass",
+    "rounds": 3,
+    "seeds": "round k seed = request_seed(42, key, sample) + 10*(k-1); round 1 equals Q2's `none` seed",
+    "success": "final code passes all public tests and all hidden tests except Q2's hint test (same tests as Q2)",
+    "grader": "repro/lcb/grader.py (lcb_args_file_v1), LCB import header, 5 s per test, first 12 private tests",
+    "bootstrap": {
+      "B": 1000,
+      "seed": 42,
+      "over": "problems"
+    },
+    "workers": 16,
+    "baselines": "Q2 `none` (same seeds) for reason and multi_none; multi_none for multi_reason_history"
+  },
+  "data": {
+    "dataset": "LiveCodeBench code_generation_lite @ 0fe84c3912ea0c4d4a78037083943e8f0c4dd505",
+    "selection": "F1 first attempts on LeetCode medium problems dated after 2024-11-12 that fail public and hidden tests: 104 attempts, 39 problems (pool from Q1)",
+    "n_problems": 39,
+    "split": "none (pilot)",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {
+    "eval/pool.jsonl": {
+      "rows": 104,
+      "sha256": "d7d809b4ec82bdf21dbb7d7601b2e2df339de5e7c5017acd1bca93309993fc53"
+    },
+    "eval/trajectories.jsonl": {
+      "rows": 624,
+      "sha256": "83adaa04df0e3699e741a64935342dd71cf0581b992e8fb26dd98836267e19c2"
+    },
+    "eval/summary.json": {
+      "sha256": "a790a311c5f67db525298b92d47c5f5e7c1f3fb5c3ff804100cd6943314c4882"
+    },
+    "eval/summary_with_q2.json": {
+      "sha256": "f91f265357e17aeb2e9c83d778f12bafd91486ace697a97fdc56a3f533a03d37"
+    },
+    "logs/vllm.log": {}
+  },
+  "compute": {
+    "where": "Modal, app fr-ask-pilot (deployed), function run, call fc-01M8Z6T15EPQ2KCW3811XKN2AJ",
+    "hardware": "1x A100-80GB, 16 CPU, 64 GB",
+    "host": "mac.lan (launcher)",
+    "wall_clock": "launched 16:21, vLLM log 16:21-18:02 (1 h 41 min on one A100-80GB)"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "repro/EXPERIMENT_LOG.md, thread 7, \"2026-12-03 19:25: Q5, results\" (launch: \"2026-12-03 16:25\")",
+  "supersedes": null,
+  "superseded_by": null
+}

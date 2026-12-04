@@ -26,6 +26,15 @@ Spec and design reasons: the Q1 run folder's results.md. Three stages:
                okanagan          Okanagan's separate question step (OK_PROMPT_CLARIFY_Q, NO_QUESTIONS
                                  allowed) on the repair context; questions go to the user and
                                  into the repair's hint slot, as in `clarify`
+  Follow-ups (Q5): does debugging improve with reasoning and memory?
+               reason                `none` with REASON instead of the code-only instruction: explain
+                                     why the code fails, then give the code (last code block)
+               multi_none            up to MULTI_ROUNDS repairs with the adapter's prompt, each a fresh
+                                     single message with only the latest code and its public-test
+                                     feedback (Tara's collection loop); stops when public tests pass
+               multi_reason_history  the same rounds as one chat: REASON in round 1, then FOLLOW_UP with
+                                     the new feedback, so the model sees its reasoning and earlier code
+             Round 1 uses the same seed as `none`, so every condition pairs with Q2's rows.
              The simulated user is HumanEvalComm's evaluator (prompt, temperature 1.0,
              parsing), with the problem as the "modified description" and the problem plus
              the hint test as the "original description". Responses are routed to the
@@ -64,8 +73,11 @@ from repro.paper_code.lcb_harness import build_prompt, extract_code
 
 DEFAULT_CONDITIONS = ("none", "test_hint", "clarify", "clarify_hec")
 WORDING_CONDITIONS = ("deeper", "test_hint_deeper", "clarify_hec_user", "okanagan")
-CONDITIONS = DEFAULT_CONDITIONS + WORDING_CONDITIONS
+DEBUG_CONDITIONS = ("reason", "multi_none", "multi_reason_history")
+CONDITIONS = DEFAULT_CONDITIONS + WORDING_CONDITIONS + DEBUG_CONDITIONS
 DIALOGUE_CONDITIONS = ("clarify", "clarify_hec", "clarify_hec_user", "okanagan")
+BASELINES = {"test_hint_deeper": "test_hint", "multi_reason_history": "multi_none"}
+MULTI_ROUNDS = 3
 PILOT_VERSION = "hint_pilot_v2"
 
 TEST_HINT = """\
@@ -104,6 +116,20 @@ approach is correct for the whole problem; if it is not, write a new solution wi
 correct approach.
 """
 
+REASON = """\
+Before writing code, explain step by step what your code does on the failing test and \
+why the result is wrong. Then give the complete corrected `class Solution:` definition, \
+with the method exactly as declared in the starter code, in a single ```python``` code \
+block at the end of your answer."""
+
+FOLLOW_UP = """\
+Your new code still fails the public example tests.
+
+## Test feedback
+{feedback}
+
+"""
+
 USER_AVAILABLE = """
 
 A user who knows exactly how the solution must behave, including on tests you cannot \
@@ -134,8 +160,11 @@ The user answered:
 
 # ---------------------------------------------------------------- pool
 
-def load_problems(released_after: str | None = QWEN25_CODER_32B_RELEASE) -> tuple[dict, LCBTests]:
+def load_problems(released_after: str | None = QWEN25_CODER_32B_RELEASE,
+                  released_until: str | None = None) -> tuple[dict, LCBTests]:
     problems = select_problems("medium", released_after)
+    if released_until:
+        problems = [p for p in problems if p["contest_date"][:10] <= released_until]
     return {str(p["question_id"]): p for p in problems}, LCBTests(problems)
 
 
@@ -151,8 +180,8 @@ def pick_hint_test(hidden: list[dict], hidden_ok: list[bool]) -> int | None:
 
 
 def build_pool(gen_dir: Path, released_after: str | None = QWEN25_CODER_32B_RELEASE,
-               workers: int = 6) -> list[dict]:
-    by_id, tests = load_problems(released_after)
+               workers: int = 6, released_until: str | None = None) -> list[dict]:
+    by_id, tests = load_problems(released_after, released_until)
     records = [json.loads(l) for l in (gen_dir / "critic_results.jsonl").read_text().splitlines() if l.strip()]
     if any(r.get("grader") != GRADER for r in records):
         raise SystemExit(f"{gen_dir}: records not graded with {GRADER}; regrade first (AGENTS.md)")
@@ -231,6 +260,67 @@ def repair_deeper(agent, problem: dict, code: str, feedback: dict, seed: int) ->
                           seed=seed)
 
 
+def final_code(response: str) -> str:
+    """Last code block with the class (a reasoning answer may quote snippets before it)."""
+    blocks = re.findall(r"```(?:python)?\s*\n([\s\S]+?)```", response or "")
+    with_class = [b for b in blocks if "class Solution" in b]
+    return (with_class or blocks or [response or ""])[-1].strip()
+
+
+def public_feedback(code: str, case: dict) -> tuple[list[bool], str | None]:
+    """Public-test results and the feedback the adapter would show (None when all pass)."""
+    public_ok = grade(code, case["public"], case["starter_code"])
+    if all(public_ok):
+        return public_ok, None
+    first = public_ok.index(False)
+    outcome = LCBHarnessSandbox.diagnose(LCB_PRELUDE + code, case["public"][first], case["starter_code"])
+    return public_ok, failure_feedback(sum(public_ok), len(public_ok), case["public"][first], outcome)
+
+
+def reason_prompt(problem: dict, code: str, feedback: str) -> str:
+    from repro.adapters.agent import REPAIR_PROMPT
+    prompt = REPAIR_PROMPT.format(problem=problem["prompt"], code=code, feedback=feedback, hint="")
+    return prompt[:prompt.index("Fix the code.")] + REASON
+
+
+def run_rounds(out: dict, agent, problem: dict, item: dict, case: dict, seed: int, reason: bool,
+               history: bool, rounds: int) -> str:
+    """Repair until the public tests pass or `rounds` repairs are used; returns the final code."""
+    code, feedback, messages, log = item["code"], item["feedback"], [], []
+    h = item["hint_test_index"]
+    for k in range(rounds):
+        s = seed + 10 * k  # round 1 shares `none`'s seed
+        if reason:
+            turn = FOLLOW_UP.format(feedback=feedback) + REASON if history and messages else \
+                reason_prompt(problem, code, feedback)
+            sent = (messages if history else []) + [{"role": "user", "content": turn}]
+            try:
+                call = agent.complete(sent, seed=s)
+            except Exception as error:
+                if k and history and re.search(r"context length|maximum context", str(error), re.IGNORECASE):
+                    out["stopped"] = "context_length"
+                    break
+                raise
+            new = final_code(call["raw_response"])
+            messages = sent + [{"role": "assistant", "content": call["raw_response"]}]
+        else:
+            call = agent.repair_solution(problem, code, {"visible_test_result": {"feedback": feedback},
+                                                         "simulated_human_hint": ""}, seed=s)
+            new = call["code"]
+        public_ok, feedback = public_feedback(new, case)
+        hidden_ok = grade(new, case["private"], case["starter_code"])
+        log.append({"repair_call": call_record(call), "code": new, "public_ok": public_ok,
+                    "unchanged": new.strip() == code.strip(),
+                    "success": all(public_ok) and all(ok for i, ok in enumerate(hidden_ok) if i != h)})
+        code = new
+        if feedback is None:
+            break
+    out["rounds"] = log
+    out["repair_call"] = log[-1]["repair_call"] if log else None
+    out["hint"] = ""
+    return code
+
+
 def run_hec(out: dict, agent, user, problem: dict, item: dict, case: dict, seed: int, context: dict,
             extra: str = "") -> str:
     """repro/ask/humanevalcomm.run_item with the repair context as the problem description."""
@@ -260,7 +350,11 @@ def run_one(item: dict, condition: str, sample: int, agent, user, problem: dict,
     out = {"key": item["key"], "instance_id": item["instance_id"], "patch_id": item["patch_id"],
            "condition": condition, "sample": sample, "seed": seed, "pilot": PILOT_VERSION}
     context = dict(problem=problem["prompt"], code=item["code"], feedback=item["feedback"])
-    if condition in ("clarify_hec", "clarify_hec_user"):
+    if condition in DEBUG_CONDITIONS:
+        code = run_rounds(out, agent, problem, item, case, seed, reason=condition != "multi_none",
+                          history=condition == "multi_reason_history",
+                          rounds=1 if condition == "reason" else MULTI_ROUNDS)
+    elif condition in ("clarify_hec", "clarify_hec_user"):
         code = run_hec(out, agent, user, problem, item, case, seed, context,
                        USER_AVAILABLE if condition == "clarify_hec_user" else "")
     else:
@@ -395,10 +489,20 @@ def summarize(rows: list[dict], boot: int = 1000, seed: int = 42) -> dict:
             "hint_test_fixed": round(sum(r["hint_test_ok"] for r in rs) / len(rs), 3),
             "truncated": sum((r.get("repair_call") or {}).get("finish_reason") == "length" for r in rs),
         }
-        base = "test_hint" if c == "test_hint_deeper" else "none"
-        if c != base and base in conditions:
+        bases = [b for b in dict.fromkeys([BASELINES.get(c, "none"), "none"]) if b != c and b in conditions]
+        for i, base in enumerate(bases):
             out["conditions"][c][f"delta_vs_{base}"] = round(rate(c, problems) - rate(base, problems), 3)
-            out["conditions"][c]["delta_ci95"] = ci(lambda qs: rate(c, qs) - rate(base, qs))
+            out["conditions"][c]["delta_ci95" if i == 0 else f"delta_vs_{base}_ci95"] = \
+                ci(lambda qs, base=base: rate(c, qs) - rate(base, qs))
+        if c in DEBUG_CONDITIONS:
+            out["conditions"][c]["rounds"] = {
+                "success_after_round": [round(sum(r["rounds"][min(k, len(r["rounds"])) - 1]["success"]
+                                                  for r in rs if r["rounds"]) / len(rs), 3)
+                                        for k in range(1, MULTI_ROUNDS + 1)],
+                "repairs": sum(len(r["rounds"]) for r in rs),
+                "unchanged_repairs": sum(x["unchanged"] for r in rs for x in r["rounds"]),
+                "stopped_context_length": sum(r.get("stopped") == "context_length" for r in rs),
+            }
     for c in DIALOGUE_CONDITIONS:
         cl = [r for r in rows if r["condition"] == c]
         if not cl:
@@ -425,7 +529,8 @@ def main() -> None:
     s = sub.add_parser("pool")
     s.add_argument("--gen-dir", type=Path, required=True, help="baseline generation dir with critic_results.jsonl")
     s.add_argument("--out", type=Path, required=True)
-    s.add_argument("--released-after", default=QWEN25_CODER_32B_RELEASE)
+    s.add_argument("--released-after", default=QWEN25_CODER_32B_RELEASE, help="'' for no lower bound")
+    s.add_argument("--released-until", default=None, help="keep problems dated on or before this date")
     s.add_argument("--workers", type=int, default=6)
     s = sub.add_parser("run")
     s.add_argument("--pool", type=Path, required=True)
@@ -451,7 +556,7 @@ def main() -> None:
     s.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
     if args.cmd == "pool":
-        rows = build_pool(args.gen_dir, args.released_after, args.workers)
+        rows = build_pool(args.gen_dir, args.released_after or None, args.workers, args.released_until)
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text("".join(json.dumps(r) + "\n" for r in rows))
         print(f"{len(rows)} attempts from {len({r['instance_id'] for r in rows})} problems -> {args.out}")

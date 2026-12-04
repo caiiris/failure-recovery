@@ -153,6 +153,61 @@ def test_okanagan_questions_reach_the_repair():
     assert "Negative inputs are doubled too." in agent.calls[-1][1]
 
 
+WRONG = "class Solution:\n    def double(self, x: int) -> int:\n        return x\n"
+
+
+def test_final_code_takes_the_last_class_block():
+    reply = f"Snippet:\n```python\nreturn x\n```\nFixed:\n```python\n{GOOD}```"
+    assert hp.final_code(reply) == GOOD.strip()
+    assert hp.final_code("no code") == "no code"
+
+
+def test_reason_is_one_round_with_reasoning_prompt():
+    agent = FakeAgent(replies=[f"The code returns x.\n```python\n{GOOD}```"])
+    row, agent, _ = run("reason", agent=agent)
+    prompt = agent.calls[0][1][0]["content"]
+    assert prompt.endswith(hp.REASON) and "Output ONLY" not in prompt and "## Your previous code" in prompt
+    assert row["success"] and len(row["rounds"]) == 1 and len(agent.calls) == 1
+
+
+def test_multi_none_is_memoryless_and_stops_on_public_pass():
+    agent = FakeAgent()
+    codes = iter([WRONG, GOOD, WRONG])
+    seen = []
+    agent.repair_solution = lambda problem, code, fb, seed=None: (
+        seen.append((code, fb["visible_test_result"]["feedback"], seed))
+        or {"code": next(codes), "raw_response": "", "usage": {}, "finish_reason": "stop"})
+    row, _, _ = run("multi_none", agent=agent)
+    assert len(row["rounds"]) == 2 and row["success"] and row["rounds"][0]["unchanged"] is False
+    assert seen[1][0] == WRONG and "Passed 0/1 public tests" in seen[1][1]  # latest code, new feedback
+    assert seen[1][2] == seen[0][2] + 10
+
+
+def test_multi_reason_history_continues_the_chat():
+    agent = FakeAgent(replies=[f"Hmm.\n```python\n{WRONG}```", f"Now:\n```python\n{WRONG}```",
+                               f"Rethink:\n```python\n{GOOD}```"])
+    row, agent, _ = run("multi_reason_history", agent=agent)
+    assert len(row["rounds"]) == 3 and row["success"] and row["rounds"][2]["success"]
+    assert [r["unchanged"] for r in row["rounds"]] == [False, True, False]
+    third = agent.calls[2][1]
+    assert [m["role"] for m in third] == ["user", "assistant", "user", "assistant", "user"]
+    assert third[2]["content"].startswith("Your new code still fails") and third[2]["content"].endswith(hp.REASON)
+
+
+def test_debug_round_one_shares_the_none_seed():
+    seeds = {}
+    for c in ("none", "reason", "multi_none"):
+        agent = FakeAgent()
+        agent.complete = lambda messages, seed=None, max_tokens=None, c=c: (
+            seeds.setdefault(c, seed) and None or {"raw_response": f"```python\n{GOOD}```", "usage": {},
+                                                   "finish_reason": "stop"})
+        agent.repair_solution = lambda problem, code, fb, seed=None, c=c: (
+            seeds.setdefault(c, seed) and None or {"raw_response": GOOD, "code": GOOD, "usage": {},
+                                                   "finish_reason": "stop"})
+        run(c, agent=agent)
+    assert seeds["none"] == seeds["reason"] == seeds["multi_none"]
+
+
 def test_summarize_pairs_conditions():
     rows = []
     for q, (none_ok, hint_ok) in {"a": (0, 1), "b": (0, 1), "c": (1, 1)}.items():
@@ -165,3 +220,12 @@ def test_summarize_pairs_conditions():
     assert s["conditions"]["test_hint"]["repair_success"] == 1.0
     assert s["conditions"]["test_hint"]["delta_vs_none"] == round(2 / 3, 3)
     json.dumps(s)
+
+
+def test_load_problems_released_until_is_inclusive(monkeypatch):
+    dated = [{"question_id": q, "contest_date": d} for q, d in
+             [("a", "2024-11-02T00:00:00"), ("b", "2024-11-12T00:00:00"), ("c", "2024-11-16T00:00:00")]]
+    monkeypatch.setattr(hp, "select_problems", lambda difficulty, after: dated)
+    monkeypatch.setattr(hp, "LCBTests", lambda problems: problems)
+    by_id, _ = hp.load_problems(None, "2024-11-12")
+    assert sorted(by_id) == ["a", "b"]

@@ -213,7 +213,9 @@ What they do not test, as starting points for what to try next:
 - **A stronger simulated user.** The user is the 32B itself, prompted with HumanEvalComm's
   evaluator text, which is about requirements, not bugs.
 - **More than one repair round**, and whether help after a second failure behaves
-  differently.
+  differently. Partly tested in Q5 (no help given): 3 code-only rounds reach 5.8%; 3 rounds
+  in one chat with reasoning reach 9.1%, not significantly better. Help after a second
+  failure is still untested.
 - **Restart instead of repair.** If failed attempts are mostly wrong algorithms, a fresh
   sample may beat any repair, with or without help (E4, RESAMPLE).
 - **Using the negative result.** Fitting the hint rates from Q2/Q4 instead of assuming
