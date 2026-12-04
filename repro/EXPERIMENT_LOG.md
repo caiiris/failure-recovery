@@ -418,7 +418,23 @@ Scope: tables and figures that combine runs from several threads (e.g. the joint
 of Papamarkou heuristics, Bayesian controllers and Tara's controllers on the same 26
 held-out problems). Run IDs `A<n>`; each `config.json` lists its input run IDs.
 
-(No entries yet.)
+**2026-12-03 10:07: audit of F1 (no run)**
+- Recounted F1's counts, calibration (prior, p0, p1, gamma_test), fast-oracle held-out deltas and regrade differences from `critic_results.jsonl`, and checked the post-release and strict JSONs. All match `results.md`. Not checked: the paper's Table 5, 6 and 7 values, release dates of the 45 post-release problems, that the recorded commit reproduces the files. Audit row added to F1's `results.md`.
+
+**2026-12-03 20:30: A1, the paper's greedy and 3-step DP controllers on F1**
+- Why: Bayesian-controller rows for the joint table (E2). Port of `analysis/controller.py` and `lcb_compare.py` from the paper repo (`2a3de1d`) in `repro/analysis/bayes_controllers.py`; tests include equivalence with the paper's code (same utility on all 52 held-out problems, both regimes).
+- Result (hidden label, fast oracle, held-out 52, delta vs always-verify): greedy -8.0 [-17.8, +1.9], DP horizon 3 -5.5 [-14.9, +3.9], horizon 1 -2.5 [-8.1, +1.5]. None resolved. Deeper planning does not help. Slow oracle: every controller gives up on everything (degenerate). Post-release held-out (11 problems): nothing solved, no information. Under the strict label one interval excludes 0 because always-verify scores lower there, not because the controller improves.
+- These controllers choose among saved candidates (generate = next sample); no repair, rollback or ask. Run folder `repro/experiments/2026-12-03_A1_bayes_controllers_f1/`.
+
+**2026-12-03 21:10: A2, fresh try vs repair after a failed try**
+- On Q2's pool (39 problems, 104 failed tries), a fresh try (the problem's other two samples) is right 2.9% [0.0, 7.0] under the strict label (3.8% [0.9, 8.2] hidden-only), against 4.8% [1.4, 9.4] for repair (Q2 `none`). Not resolved. Only 3 of the 39 problems have any correct sample.
+- The 1.9% in thread 4 (16:30) counts all three samples including the failed one, which pulls it down; A2 reproduces that number as `all_three_samples` and uses `other_tries` as the main one.
+- Second try after a failed first try on all 207 problems: 11.0% [5.5, 17.4] hidden-only (easier problems mixed in, not comparable with the repair rate). Run folder `repro/experiments/2026-12-03_A2_fresh_vs_repair_f1/`.
+
+**2026-12-03 21:50: A3, when would asking pay (break-even), and a recount of Q2**
+- Recounted Q2 from `trajectories.jsonl`: 832 rows, success 10/208, 7/208, 12/208, 6/208 for `none`, `test_hint`, `clarify`, `clarify_hec`, intervals and differences match `results.md`.
+- A3: with a correct answer worth 100, asking pays only if it raises repair success by C_human/100 in points. Upper CI ends vs `none`: test hint +1.0, clarify +5.1, clarify_hec +1.5, clarify_hec_user +1.0, okanagan +2.0. So asking could be worth at most about 5, no more than a verify. Rough bound, simulated helper only. Run folder `repro/experiments/2026-12-03_A3_ask_breakeven/`.
+
 
 ---
 
