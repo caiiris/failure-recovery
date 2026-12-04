@@ -400,6 +400,28 @@ Scope: `always_verify`, `best_of_3`, `gate(syntax)`, `gate(public tests)`, `fixe
 - Local smoke, 7B Ollama, 2 HumanEval+ train tasks: collected and graded with 0 errors; feedback reads e.g. "make_palindrome('xyz') returned 'xyzzy', expected 'xyzyx'". `pytest repro/tests`: 90 pass.
 - Before a Modal run: the image sets `HF_HUB_OFFLINE=1`, so the EvalPlus files must be cached on `fr-hf-cache` or the task files built locally and uploaded. Contamination: HumanEval and MBPP (2021) predate Qwen2.5-Coder; report LCB-post as the clean setting and EvalPlus as the one where repair has room. Decoding for assert datasets is Tara's (T 0.2, 1024 tokens), not the paper's.
 
+**2026-12-04 15:15: RESAMPLE action as a wrapper (E4 code; no runs)**
+- What it is: RESAMPLE throws the current code away and asks for a fresh solution from the problem statement alone (`generate_solution` with a new seed), with no failed code or feedback in the prompt. DEBUG edits the current code using its test feedback.
+- Code: `repro/adapters/resample.py`; `src/` unchanged. `ResampleController` subclasses Tara's `Controller` and adds `resample` to the planner's actions; `run_trajectory` is her loop plus a resample branch. Her five policies still run through her code. `evaluate --policies` takes six more: `fixed_resample`, `restart_cutoff1`, `restart_cutoff2`, `restart_luby` (repair runs 1, 1, 2, 1, 1, 2, 4, ... between resamples; Luby, Sinclair & Zuckerman 1993), `one_step_voi_resample`, `pomdp_resample`.
+- Model, in the same form as hers: a fresh solution is correct with probability q, independently of the original and current versions, so P(original o, current good) = P(original o) * q after a resample. Default q = `initial_correct`, which is what her independence assumption implies; `--resample-success` sets a measured value and `--resample-source` records where it came from in every trace and the manifest. A resample uses the repair-call budget (`max_repairs` = model calls after the first generation), so all policies get the same number of calls; it costs one model call (`debug_cost`, `model_call` in the paper columns) unless `--resample-cost` says otherwise. A fresh solution that repeats an earlier tested version reuses that version's visible result instead of failing as a revisit.
+- Checks (`repro/tests/test_resample.py`, 16 tests; full suite 129 pass): the Luby sequence; the belief update; with no resample taken the trace equals hers (`restart_cutoff2` at 2 calls vs her `fixed_retry`; `pomdp_resample` with a useless resample vs her `pomdp`); the planner resamples when q beats repair and repairs when it does not; the shared budget; `evaluate` end to end with a stub model on her fixtures (her assert runner) and on `lcb_post` (paper's harness), all policies, graded and priced.
+- Found on the way, not fixed: `paper_utility` has no price for `ask`, so `evaluate` stops with an error as soon as a policy asks on tasks with hints (her fixtures, HumanEvalComm). The price of an ask in paper units is E6's open decision (C_human); it has to be set before any E6 evaluation.
+- Offline evidence that restarts could matter, from saved trajectories (Q5, Q6 `multi_none`) and F1's other samples, paired bootstrap over problems: after k failed repairs on the same attempts, fresh sample vs next repair.
+  - Pre-release medium, after 1 failed repair (251 attempts, 56 problems): fresh 9.8% [5.4, 14.7], next repair 5.2% [2.3, 8.9], difference +4.6 [-0.2, +10.0]. After 2 (234, 55): fresh 9.2% [4.8, 14.7], repair 1.3% [0.0, 3.0], difference +7.9 [+3.3, +13.7].
+  - Post-release medium, after 1 (183, 36): both 1.1%, difference 0.0 [-2.4, +3.3]; after 2 (172, 36): +0.6 [-1.8, +3.5].
+  - So on problems where failures are within reach, a fresh solution beats a third repair; repair success decays with attempts and the fresh rate does not. Where the model cannot solve the problem, neither helps. Fresh samples are graded on all tests and repairs without the hint test, which favours repair, so the gap is not a grading artifact. These are offline estimates, not a run of the policies.
+
+**2026-12-04 15:15: E4, restart policies — open, needs an owner**
+- Question: do restart policies (fixed cutoff, Luby, and the POMDP with RESAMPLE) beat repair-only policies at the same number of model calls, and does the POMDP recover the fixed-cutoff policy when public tests are perfect (`PROJECT_PLAN.md` E4)?
+- Ready: the code above; `evaluate` works on every dataset the adapter prepares (`lcb_post`, `lcb`, `mbpp`, `fixtures`, `humanevalplus`, `mbppplus`, `humanevalcomm`) and any model server.
+- To do, in order:
+  1. Estimate q from training data only, conditioned on failure: the rate at which a fresh solution is correct given that the first one failed its public tests, on the train split of the dataset used. A2's method (the other samples of the same problem) is the template. Using `initial_correct` instead would overstate q several-fold on post-release LCB: about 26% on a first try (Q3) against 2.9% after a failure (thread 6, A2).
+  2. Decide whether q should also depend on the number of failed repairs (the decay above). The planner currently assumes a constant q and a constant repair rate; E3c covers attempt-dependent repair rates.
+  3. Run `evaluate` on the 26 held-out post-release problems and on a set where failures are within reach (pre-release LCB medium or `humanevalplus`), policies `fixed_retry`, `restart_cutoff1`, `restart_cutoff2`, `restart_luby`, `fixed_resample`, `pomdp`, `pomdp_resample`, same seeds, same `--max-repairs`, `--costs tara` and the paper columns.
+  4. Report correctness, utility and model calls per policy with 95% CIs over problems; paired differences against `fixed_retry`.
+- Prediction, from the offline numbers: little difference on post-release LCB; restarts ahead of repeated repair on pre-release or EvalPlus problems after the first failed repair.
+- Sanity check for the plan's second question: set `false_pass` near 0 and check that `pomdp_resample` reproduces a fixed cutoff.
+
 ---
 
 ## Thread 5: POMDP controllers, simulator and fitter (Tara, `src/`)
@@ -605,3 +627,72 @@ fitting hint dynamics, and later the C_human sweeps. Code in `repro/ask/`, run I
   - The part that is too generous is the simulated user, which hands over the whole description unasked.
 - New condition `ask_q` (`hec_pilot_v2`), pre-registered in `HEC_SPEC.md` section 5 as the decision condition, with `ask` as the ceiling. The agent writes clarifying questions with the LCB pilots' forced-ask prompt. The simulated user (32B, T = 1.0, HumanEvalComm's evaluator prompt, as in Q2–Q4) sees the original description and answers only those questions. The questions and answers go into Tara's repair as the hint. Local 7B smoke: works; the 7B user broke the answer format in 2 of 5 replies (the 32B user did so 0 times in Q2 and Q4).
 - Launched 14:31, Modal app `ap-HbqrK1clfXd15fvaHm675J`, out `/results/ask_hec_q9_t07_32b` (new path, so nothing is resumed from Q8). Run folder `repro/experiments/2026-12-04_Q9_hec_ask_train_t07_32b/`. At 14:41: 260 / 2,040 rows, no errors, all at T = 0.7 / 4000; user format OK in 62 of 65 answers.
+
+**2026-12-04 15:06: Q7, results: consistent with S*, and resampling does as well as self-debugging**
+- Repairs had finished on Modal on 12-03 but were never downloaded; pulled now. 296 trajectories, no failed requests; the Modal pool is byte-identical to the local one.
+- Analysis `repro/analysis/sstar_compare.py` regrades every round's code strictly (public AND all hidden tests; the hint pilot's own summary leaves one hidden test out). The denominator is all 206 strict failures among the 705 first attempts, as in S*'s 47.4 → 59.5.
+- Pre-registered check: after 2 rounds, `multi_reason_history` fixes 17.5% [11.5, 24.2] of failures. S*'s 23% is inside the interval, near its top, so the result is **consistent with S*, not a confirmation**. Plain repair: 13.1% [7.5, 19.5], which excludes 23%.
+- A fresh attempt at the same number of calls (the problem's other first attempts) does as well: 14.1% vs 12.6% after one round, 20.9% vs 17.5% after two. Not resolved either way; same finding as A4.
+- Reasoning with history vs plain repair after 2 rounds: +6.1 points [−1.2, +13.3] on the 148 repaired attempts, not resolved. The summary's +8.8 [1.4, 15.9] is after 3 rounds and on the lenient label.
+- By difficulty (2 rounds, reasoning with history, % of failures fixed): medium 21.9 [12.6, 31.7], hard 10.8 [3.8, 18.0], easy 8 failures only.
+- What it settles: with the same model, prompts and grader, repair works on these 2023–24 problems and not on post-release ones (Q2: 4.8%). So our pipeline is not the reason for the low repair rates; the problems are. It does not separate "seen in training" from "easier".
+- Corrections:
+  - The 12-03 20:46 entry's 71.8% first-attempt rate is the hidden-only label; strict is 70.8%.
+  - One attempt (`3376_p0`) has a timing-dependent grade.
+  - 31 of 148 reasoning-with-history final calls hit the 4,000-token limit, which may understate that condition.
+- Run folder `repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/` (status pilot).
+
+**2026-12-04 15:06: E0 marked done**
+- E0, the replication of the paper's baseline, is done: F1 regraded with the shared grader. It matches the paper's fitted prior exactly (0.4839 vs 0.484); γ_syn, γ_test and the three comparable Table 7 deltas are inside our 95% CIs. Megha Prasad audited the numbers against the saved outputs on 12-03, and they match. Known difference, reported and not explained: P(public pass | correct) 0.991 [0.980, 0.996] vs the paper's 0.956.
+- F1's folder status stays `pilot` in `config.json`. Its generation ran from code that was untracked at the time (no commit to record), and `new_experiment --check` does not allow `final` for such runs. The numbers are the ones the report uses.
+
+**2026-12-04 15:12: What Q7 means for repair, and how prior work gets its controller's numbers**
+- S*-style self-debugging is not a lead on post-release problems. It fixes 17.5% of failures on S*'s 2023–24 problems and 4.8% on post-release ones (Q2); our best post-release prompt reached 9.1% (Q5, not established). Even on S*'s problems a fresh attempt does as well.
+  - Q7 tested only S*'s debugging part, not its full method (many samples, then a pick using tests the model writes itself). That selection step belongs with E4 (RESAMPLE), not with repair.
+- Repair works when the repair prompt brings new information: Q8, the original description, 18% → 65% (wrong temperature, rerun as Q9); Olausson et al., human diagnoses; ConvCodeWorld, expert feedback. It fails when the model only re-reads its own failure.
+  - For the controllers: self-debugging is weak on unseen problems (E1 measures it), restarting competes with it (E4), and asking pays off when the description is the cause (E6, after Q9).
+- How the papers in `papers/` get the numbers their controller or policy uses. None fits a controller to the agent's unscripted behavior:
+  - Counted from a frozen model under a scripted procedure: Papamarkou et al. (2606.24453) estimate the prior, critic likelihoods and p01/p10 by counting outcomes on calibration runs (3 patches per problem, then a fixed refinement loop), with add-one smoothing and a 75/25 split. Evaluation replays the controller over the saved pool. The Debugging Decay Index (2506.18403) fits an exponential decay to fixed debugging loops, then tests fresh starts as an intervention.
+  - Controlled interventions: Ask Early, Ask Late (2605.07937) injects ground-truth clarifications at chosen points to measure value against timing. CLEAT (2610.12655) estimates the value of asking from paired rollouts (ask vs proceed from the same history). HumanEvalComm damages descriptions on purpose.
+  - No fitting; the LLM reasons about its own beliefs with an LLM-simulated user: Dong et al. (2601.06407), REVOIR (2609.37588; its internal user model differs from the simulator on purpose).
+  - Policies trained with RL against simulated users: CollabLLM, InfoPO, PROUR, CLEAT. These were read from abstracts only.
+  - Unscripted behavior appears only as a diagnostic, and it is poor: in 300 unscripted sessions no frontier model asks inside the window that works (Ask Early, Ask Late); Qwen3-Coder never asks (Ambig-SWE).
+- Why: rates logged from the agent's own choices are conditional on when it chose them (selection bias). To fit each action's effect, the action has to be applied in states where a policy might consider it, including ones a sensible policy would skip. Papamarkou's p10 needs repairs of correct code; Tara's collector (`src/collect_training.py`) repairs every visible failure up to 3 times and adds "calibration probes" on visible-passing code for the same reason.
+- Where we stand: we already follow the first two kinds of design. Tara's E1 collection is the scripted kind; Q2/Q5/Q7/Q8 are controlled interventions (every condition on the same failures).
+  - Gaps: her collector has no ASK or RESAMPLE, so those rates come from our pilots (Q9's realistic-user condition for ASK, the fresh-attempt comparisons for RESAMPLE).
+  - Her model uses one repair rate for every round, which averages over attempt number while the decay paper and Q5/Q7 show later rounds add little; that is E3(c).
+
+**2026-12-04 15:30: Q9, results: a realistic user's answers pay, by about a third of the ceiling**
+- Finished; 2,040 rows, all ok, all at T = 0.7 / 4,000. Same split manifest as Q8 (sha256 `a666935a…`). Outputs downloaded to `repro/experiments/2026-12-04_Q9_hec_ask_train_t07_32b/`.
+- On the 537 failed damaged-description attempts (86 problems), same failure for every condition:
+  - plain repair 17.7% [12.8, 23.8];
+  - realistic user (`ask_q`) 35.4% [28.9, 43.0];
+  - whole description (`ask`) 67.0% [56.9, 77.8];
+  - fresh attempt 4.3% [2.4, 6.6].
+- **Pre-registered decision: `ask_q − none` = +17.7 [11.5, 24.3], above the 6.5-point bar.** The realistic user keeps about a third of the ceiling's gain (+49.3).
+- Within reach +20.3 [12.6, 28.6], beyond reach +8.9 [2.2, 17.8]. Largest gains on incomplete descriptions (1p +34, 2cp +32), smallest on ambiguous + inconsistent (2ac +4).
+- End to end on damaged descriptions: 55.8% first attempt; 61.4% with plain repair; 67.0% with `ask_q`; 77.1% with `ask`.
+- Q8 vs Q9: plain repair 18.3 vs 17.7, whole description 64.9 vs 67.0. The T = 0.2 mistake did not change Q8's conclusion.
+- Leak check: 40% of user answers are flagged `answer_has_code`. I read them: inline examples from the original description (e.g. "`count_up_to(0)` should return `[]`"), no implementations in any of the 218.
+- Cost: +2.2 per ask after a visible failure at Tara's human cost 1.3; break-even about 3.5 [2.3, 4.9]. At a human cost of 5 the controller should not ask, which answers the 14:31 worry that it would always ask.
+- For Tara's `Priors`: P(fixed after asking) = 0.354 already includes bad answers. Use `helpful_repair` 0.354 with `human_reliability` 1, or 0.405 with her defaults; 0.354 with 0.75 would count unreliability twice. `summary.json`'s note said otherwise; fixed in `hec_pilot.py`.
+- Restart is the worst recovery on HumanEvalComm (4.3%) but matches repair on LCB (Q7): the best action depends on why the attempt failed.
+- Caveats: the user is the same model and sees the original description (optimistic); placebo cell 20 attempts (asking on intact descriptions is untested); first-attempt failures only; HumanEval is likely in the training data.
+- Updated: README (Q9 row), `PROJECT_PLAN.md` (coverage row, next steps 5–6), `INTEGRATION.md` section 4, `HEC_SPEC.md` status.
+
+**2026-12-04 15:35: Q9's 35.4% is optimistic; E6 must sweep it; open question: a different model as the user?**
+- Why optimistic:
+  - The simulated user is shown the original description, the exact spec with its worked examples. It looks answers up and often quotes examples ("`count_up_to(0)` should return `[]`"), which are close to test cases. A real user answers from memory: they may not have thought about the case, may answer vaguely, or may be wrong.
+  - The user is the same model as the coder (Qwen2.5-Coder-32B). It always answers, at length (median 408 characters), never misreads a question the way a person would, and may phrase things in a form the coder finds easy to use. Same-model errors could also cut the other way (shared misunderstandings).
+  - Prior work finds over-helpful simulators overstate gains (FallibleUser; Ask Precisely, Assume Wisely). Size of the bias for us: unmeasured.
+- Checks on the Q9 trajectories (by the simulated user's own question rating, so not independent):
+  - Good questions (229): `ask_q` +29.7 points over plain repair. Fair (261): +10.3. Rated "no questions" (47): +0.0.
+  - In those 47 the agent did ask reasonable questions, but the user returned empty answers ("[no answers provided]"): a failure of the simulated user, 8.8% of asks.
+  - The gain tracks question quality, which fits real information transfer rather than a leak. HumanEvalComm's own manual check of its user (gpt-3.5-turbo) found the opposite failure, "false recovery": the user hands over the missing information when no question was asked, up to 41% for some models (`papers/2406.00215.txt`, Table 6). We did not see that here.
+- How much slack: at Tara's human cost 1.3, asking pays iff P(fixed after asking) − 0.177 > 1.3 / 20, i.e. above 24.2%. We measured 35.4%, so a real user could be about a third less useful and asking would still pay at that cost. The general break-even is P(fixed after asking) = 0.177 + C_human / 20. At C_human 3.5 our optimistic user only breaks even.
+- **Sweep concern (for E6):** do not plug 0.354 in as a fixed number. Sweep P(fixed after asking) from 0.354 down to 0.177 (an answer that adds nothing) jointly with C_human (0 to about 5, against C_ver). Report the region where the controller asks. A conclusion that holds only near 0.354 is a statement about our simulator, not about users. In Tara's `Priors` this is `helpful_repair` with `human_reliability` 1, or `human_reliability` swept with `misleading_repair` = 0.177.
+- **Open question: do we need a different model as the user?** Not decided. Options:
+  - (a) A different model family as the user, as HumanEvalComm (gpt-3.5-turbo) and Pareto-Dominant Clarification (GPT-4o-mini) do. Breaks the same-model coupling, but still sees the original description, so still optimistic about knowledge. Cost: an API key and a few dollars for the 537 asks, or another model on Modal (GPU credits).
+  - (b) A degraded user from the same model: prompted to answer partly, vaguely or sometimes wrongly, or answers dropped at random. Maps directly onto `human_reliability` and makes the sweep's lower end measured rather than assumed. Same compute as Q9's `ask_q` step.
+  - (c) A small human check: team members answer about 30 of the agent's questions blind, from memory of the original description, and we compare repair success with their answers vs the simulator's. The only option that measures realism, and the one HumanEvalComm used to validate its user. No GPU beyond 30 repairs.
+  - Suggested order: run the E6 sweep first. If the controller's decision is the same over the whole swept range, a different user changes nothing and (a) is optional. If it flips inside the range, do (c), then (b), to locate where real users fall. Each new user run is a train-split pilot like Q9 and needs a go-ahead for Modal credits.
