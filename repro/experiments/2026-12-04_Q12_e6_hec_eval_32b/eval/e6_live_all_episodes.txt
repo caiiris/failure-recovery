@@ -1,0 +1,236 @@
+12503 episodes, 219 tasks, 39 problems; 95% bootstrap over problems (B = 1000)
+task set: every finished episode (tasks cut short by an error included); 183 of 219 tasks complete, 36 incomplete (in 20 problems; by category {'1a': 11, '1c': 1, '1p': 6, '2ac': 10, '2ap': 3, '2cp': 3, '3acp': 1, 'original': 1}); 12503 finished episodes
+reproducibility of each policy's episodes across the human-cost runs (same seeds):
+  always_ask         n  640  identical episode  70.0%  identical first code  84.2%  same correctness  94.7%
+  fixed_escalation   n  641  identical episode  69.0%  identical first code  84.1%  same correctness  92.2%
+  fixed_retry        n  638  identical episode  71.9%  identical first code  84.3%  same correctness  98.1%
+  one_step_voi       n  640  identical episode  67.0%  identical first code  84.1%  same correctness  91.1%
+  pomdp              n  638  identical episode  67.4%  identical first code  84.5%  same correctness  90.8%
+
+== all, human cost 0.5 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         66.8 [ 55.4,  77.6]    11.77 [  -0.54,   23.51]   0.000   0.530        0.0 /   0.0 /     - / 0
+  fixed_escalation    71.2 [ 60.0,  81.5]    15.04 [   2.42,   26.27]   0.179   0.511       16.7 /  82.5 /   0.0 / 0
+  always_ask          72.6 [ 61.0,  82.9]    16.56 [   4.01,   27.96]   0.215   0.440       20.5 / 100.0 / 100.0 / 0
+  one_step_voi        71.4 [ 59.8,  81.7]    14.56 [   2.31,   26.08]   0.213   0.625       20.1 / 100.0 / 100.0 / 0
+  pomdp               71.5 [ 60.2,  81.7]    14.71 [   2.45,   26.27]   0.212   0.620       20.0 / 100.0 / 100.0 / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility    3.67 [   1.05,    6.72]   correct   4.7 [  2.0,   7.8]   pairs 618
+    always_ask - fixed_retry           utility    5.06 [   2.10,    8.44]   correct   5.9 [  3.0,   9.3]   pairs 618
+    one_step_voi - fixed_retry         utility    3.10 [   0.57,    6.05]   correct   4.8 [  2.3,   7.9]   pairs 616
+    pomdp - fixed_retry                utility    3.01 [   0.46,    5.71]   correct   4.8 [  2.1,   7.6]   pairs 617
+    pomdp - one_step_voi               utility    0.02 [  -0.99,    1.10]   correct   0.0 [ -1.0,   1.1]   pairs 618
+    one_step_voi - always_ask          utility   -1.99 [  -3.80,   -0.46]   correct  -1.2 [ -2.8,   0.3]   pairs 618
+    one_step_voi - fixed_escalation    utility   -0.58 [  -2.93,    1.66]   correct   0.1 [ -2.2,   2.4]   pairs 616
+    pomdp - always_ask                 utility   -2.07 [  -3.72,   -0.70]   correct  -1.2 [ -2.6,   0.0]   pairs 618
+    pomdp - fixed_escalation           utility   -0.69 [  -3.00,    1.90]   correct  -0.0 [ -2.3,   2.5]   pairs 617
+  fixed policies repriced from the first cost run: fixed_retry   11.77 [  -0.54,   23.51]; fixed_escalation   15.04 [   2.42,   26.27]; always_ask   16.56 [   4.01,   27.96]
+
+== all, human cost 1.3 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         67.3 [ 56.1,  78.1]    12.27 [   0.21,   23.47]   0.000   0.537        0.0 /   0.0 /     - / 0
+  fixed_escalation    72.0 [ 60.8,  82.1]    15.25 [   2.64,   26.57]   0.170   0.492       15.7 /  77.8 /   0.0 / 0
+  always_ask          72.7 [ 61.7,  82.6]    15.85 [   4.08,   26.97]   0.214   0.433       19.9 / 100.0 / 100.0 / 0
+  one_step_voi        70.6 [ 59.3,  80.8]    12.82 [   0.42,   24.57]   0.214   0.630       20.0 / 100.0 / 100.0 / 0
+  pomdp               71.8 [ 60.6,  81.4]    14.06 [   1.94,   25.33]   0.214   0.623       19.9 / 100.0 / 100.0 / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility    3.18 [   1.06,    5.75]   correct   4.7 [  2.5,   7.6]   pairs 622
+    always_ask - fixed_retry           utility    3.73 [   1.08,    6.85]   correct   5.4 [  2.8,   8.6]   pairs 621
+    one_step_voi - fixed_retry         utility    0.86 [  -1.10,    2.86]   correct   3.4 [  1.4,   5.6]   pairs 620
+    pomdp - fixed_retry                utility    2.00 [  -0.49,    4.74]   correct   4.5 [  1.9,   7.6]   pairs 620
+    pomdp - one_step_voi               utility    1.16 [  -0.15,    2.68]   correct   1.1 [ -0.2,   2.6]   pairs 622
+    one_step_voi - always_ask          utility   -2.88 [  -4.70,   -1.28]   correct  -2.0 [ -3.6,  -0.6]   pairs 622
+    one_step_voi - fixed_escalation    utility   -2.51 [  -4.59,   -0.73]   correct  -1.4 [ -3.3,   0.2]   pairs 621
+    pomdp - always_ask                 utility   -1.73 [  -3.08,   -0.56]   correct  -0.9 [ -2.1,   0.1]   pairs 620
+    pomdp - fixed_escalation           utility   -1.18 [  -3.02,    0.50]   correct  -0.2 [ -1.7,   1.3]   pairs 620
+  fixed policies repriced from the first cost run: fixed_retry   11.77 [  -0.54,   23.51]; fixed_escalation   14.32 [   1.43,   25.90]; always_ask   15.70 [   3.05,   27.21]
+
+== all, human cost 3.0 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         66.2 [ 55.0,  76.8]    10.98 [  -1.28,   22.42]   0.000   0.561        0.0 /   0.0 /     - / 0
+  fixed_escalation    69.7 [ 58.1,  79.9]    10.94 [  -2.60,   23.12]   0.186   0.536       17.1 /  83.6 /   0.0 / 0
+  always_ask          72.0 [ 61.0,  82.0]    13.18 [   0.77,   24.91]   0.220   0.447       20.5 / 100.0 / 100.0 / 0
+  one_step_voi        65.1 [ 53.8,  75.8]     9.72 [  -2.65,   21.31]   0.000   0.634        0.0 /   0.0 /     - / 0
+  pomdp               72.1 [ 61.1,  81.7]    12.54 [  -0.21,   24.32]   0.214   0.622       19.7 / 100.0 / 100.0 / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility    0.72 [  -1.70,    3.04]   correct   4.0 [  1.7,   6.5]   pairs 618
+    always_ask - fixed_retry           utility    2.48 [  -0.16,    5.38]   correct   5.9 [  3.1,   9.3]   pairs 618
+    one_step_voi - fixed_retry         utility   -0.84 [  -1.94,    0.09]   correct  -0.7 [ -1.6,   0.2]   pairs 617
+    pomdp - fixed_retry                utility    1.72 [  -1.03,    4.82]   correct   6.0 [  3.0,   9.4]   pairs 617
+    pomdp - one_step_voi               utility    2.58 [  -0.15,    5.60]   correct   6.7 [  3.7,  10.1]   pairs 618
+    one_step_voi - always_ask          utility   -3.26 [  -6.06,   -0.68]   correct  -6.6 [ -9.8,  -3.9]   pairs 620
+    one_step_voi - fixed_escalation    utility   -1.48 [  -4.02,    1.21]   correct  -4.6 [ -7.1,  -2.3]   pairs 620
+    pomdp - always_ask                 utility   -0.80 [  -2.60,    0.87]   correct   0.1 [ -1.6,   1.7]   pairs 619
+    pomdp - fixed_escalation           utility    1.12 [  -0.92,    3.09]   correct   2.1 [  0.2,   4.1]   pairs 619
+  fixed policies repriced from the first cost run: fixed_retry   11.77 [  -0.54,   23.51]; fixed_escalation   12.80 [  -0.47,   25.08]; always_ask   13.87 [   0.85,   25.90]
+
+== all, human cost 5.0 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         65.7 [ 54.5,  76.7]    10.24 [  -2.43,   21.97]   0.000   0.602        0.0 /   0.0 /     - / 0
+  fixed_escalation    71.0 [ 59.9,  81.1]    10.49 [  -3.21,   22.80]   0.184   0.536       17.2 /  78.4 /   0.0 / 0
+  always_ask          71.8 [ 60.3,  81.7]    10.18 [  -3.19,   22.81]   0.232   0.483       21.9 / 100.0 / 100.0 / 0
+  one_step_voi        64.9 [ 53.1,  75.4]     9.29 [  -3.47,   20.53]   0.000   0.668        0.0 /   0.0 /     - / 0
+  pomdp               64.5 [ 52.9,  75.1]     8.76 [  -3.61,   20.47]   0.000   0.682        0.0 /   0.0 /     - / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility    0.61 [  -2.27,    3.29]   correct   5.6 [  2.9,   8.7]   pairs 633
+    always_ask - fixed_retry           utility   -0.18 [  -3.26,    2.90]   correct   5.9 [  3.3,   9.4]   pairs 632
+    one_step_voi - fixed_retry         utility   -1.02 [  -2.34,   -0.08]   correct  -0.8 [ -2.1,   0.0]   pairs 631
+    pomdp - fixed_retry                utility   -1.48 [  -2.98,   -0.29]   correct  -1.2 [ -2.6,  -0.1]   pairs 634
+    pomdp - one_step_voi               utility   -0.26 [  -0.72,   -0.01]   correct  -0.2 [ -0.6,   0.0]   pairs 631
+    one_step_voi - always_ask          utility   -0.91 [  -4.36,    2.48]   correct  -6.8 [-10.6,  -3.8]   pairs 631
+    one_step_voi - fixed_escalation    utility   -1.56 [  -4.29,    1.42]   correct  -6.4 [ -9.5,  -3.6]   pairs 631
+    pomdp - always_ask                 utility   -1.29 [  -4.92,    2.22]   correct  -7.1 [-11.0,  -4.0]   pairs 632
+    pomdp - fixed_escalation           utility   -2.09 [  -5.14,    1.09]   correct  -6.9 [-10.5,  -3.8]   pairs 633
+  fixed policies repriced from the first cost run: fixed_retry   11.77 [  -0.54,   23.51]; fixed_escalation   11.01 [  -2.87,   23.89]; always_ask   11.72 [  -1.47,   24.21]
+
+== damaged, human cost 0.5 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         62.2 [ 50.4,  73.4]     6.74 [  -5.99,   18.83]   0.000   0.599        0.0 /   0.0 /     - / 0
+  fixed_escalation    67.4 [ 55.5,  78.5]    10.62 [  -2.51,   22.89]   0.205   0.582       19.2 /  83.6 /   0.0 / 0
+  always_ask          69.2 [ 57.1,  80.2]    12.74 [  -0.41,   24.79]   0.241   0.488       23.3 / 100.0 / 100.0 / 0
+  one_step_voi        68.1 [ 56.0,  78.5]    10.63 [  -2.39,   22.61]   0.240   0.707       22.8 / 100.0 / 100.0 / 0
+  pomdp               67.9 [ 55.9,  78.4]    10.44 [  -2.54,   22.43]   0.240   0.701       22.7 / 100.0 / 100.0 / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility    4.36 [   1.08,    8.30]   correct   5.5 [  2.1,   9.5]   pairs 501
+    always_ask - fixed_retry           utility    6.24 [   2.63,   10.47]   correct   7.2 [  3.5,  11.4]   pairs 501
+    one_step_voi - fixed_retry         utility    4.30 [   1.30,    7.86]   correct   6.2 [  2.9,  10.1]   pairs 499
+    pomdp - fixed_retry                utility    3.77 [   0.79,    7.04]   correct   5.7 [  2.6,   9.2]   pairs 500
+    pomdp - one_step_voi               utility   -0.35 [  -1.42,    0.72]   correct  -0.4 [ -1.4,   0.7]   pairs 501
+    one_step_voi - always_ask          utility   -1.99 [  -4.19,   -0.32]   correct  -1.0 [ -3.0,   0.6]   pairs 501
+    one_step_voi - fixed_escalation    utility   -0.07 [  -2.76,    2.66]   correct   0.6 [ -2.0,   3.3]   pairs 499
+    pomdp - always_ask                 utility   -2.51 [  -4.57,   -0.80]   correct  -1.5 [ -3.3,   0.0]   pairs 501
+    pomdp - fixed_escalation           utility   -0.64 [  -3.44,    2.51]   correct   0.1 [ -2.6,   3.2]   pairs 500
+  fixed policies repriced from the first cost run: fixed_retry    6.74 [  -5.99,   18.83]; fixed_escalation   10.62 [  -2.51,   22.89]; always_ask   12.74 [  -0.41,   24.79]
+
+== damaged, human cost 1.3 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         62.8 [ 51.3,  73.9]     7.28 [  -5.09,   19.15]   0.000   0.623        0.0 /   0.0 /     - / 0
+  fixed_escalation    68.3 [ 56.5,  79.0]    10.88 [  -2.42,   22.67]   0.199   0.568       18.1 /  79.3 /   0.0 / 0
+  always_ask          69.0 [ 57.5,  79.5]    11.44 [  -1.49,   23.08]   0.245   0.499       22.5 / 100.0 / 100.0 / 0
+  one_step_voi        67.1 [ 55.7,  77.9]     8.55 [  -4.40,   20.65]   0.245   0.719       22.6 / 100.0 / 100.0 / 0
+  pomdp               68.3 [ 56.9,  78.6]     9.78 [  -2.95,   21.37]   0.245   0.710       22.5 / 100.0 / 100.0 / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility    3.80 [   1.37,    6.81]   correct   5.6 [  2.9,   9.0]   pairs 505
+    always_ask - fixed_retry           utility    4.31 [   1.32,    7.66]   correct   6.2 [  3.2,   9.7]   pairs 504
+    one_step_voi - fixed_retry         utility    1.62 [  -0.56,    4.01]   correct   4.5 [  2.1,   7.2]   pairs 503
+    pomdp - fixed_retry                utility    2.73 [  -0.05,    5.87]   correct   5.6 [  2.6,   9.2]   pairs 503
+    pomdp - one_step_voi               utility    1.14 [  -0.39,    2.99]   correct   1.1 [ -0.5,   2.9]   pairs 505
+    one_step_voi - always_ask          utility   -2.70 [  -4.64,   -1.00]   correct  -1.7 [ -3.4,  -0.3]   pairs 505
+    one_step_voi - fixed_escalation    utility   -2.40 [  -4.98,   -0.23]   correct  -1.3 [ -3.5,   0.7]   pairs 504
+    pomdp - always_ask                 utility   -1.57 [  -3.03,   -0.30]   correct  -0.6 [ -2.0,   0.5]   pairs 503
+    pomdp - fixed_escalation           utility   -1.06 [  -3.05,    0.92]   correct   0.0 [ -1.7,   1.9]   pairs 503
+  fixed policies repriced from the first cost run: fixed_retry    6.74 [  -5.99,   18.83]; fixed_escalation    9.80 [  -3.58,   22.28]; always_ask   11.78 [  -1.60,   24.03]
+
+== damaged, human cost 3.0 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         61.9 [ 50.5,  73.1]     6.26 [  -6.03,   18.32]   0.000   0.645        0.0 /   0.0 /     - / 0
+  fixed_escalation    66.3 [ 54.6,  76.8]     6.57 [  -7.64,   18.93]   0.214   0.614       19.8 /  83.5 /   0.0 / 0
+  always_ask          68.5 [ 57.3,  79.0]     8.62 [  -4.16,   21.07]   0.253   0.513       23.5 / 100.0 / 100.0 / 0
+  one_step_voi        60.7 [ 49.3,  71.7]     4.77 [  -7.75,   17.03]   0.000   0.731        0.0 /   0.0 /     - / 0
+  pomdp               69.3 [ 58.2,  79.3]     8.64 [  -4.60,   20.46]   0.247   0.718       22.8 / 100.0 / 100.0 / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility    1.17 [  -1.53,    3.91]   correct   4.9 [  2.0,   8.1]   pairs 504
+    always_ask - fixed_retry           utility    2.77 [  -0.21,    6.25]   correct   6.7 [  3.5,  10.4]   pairs 504
+    one_step_voi - fixed_retry         utility   -1.04 [  -2.39,    0.14]   correct  -0.8 [ -2.0,   0.2]   pairs 503
+    pomdp - fixed_retry                utility    2.56 [  -0.66,    6.30]   correct   7.5 [  3.7,  11.8]   pairs 503
+    pomdp - one_step_voi               utility    3.65 [   0.34,    7.24]   correct   8.4 [  4.6,  12.7]   pairs 504
+    one_step_voi - always_ask          utility   -3.74 [  -6.96,   -0.97]   correct  -7.5 [-11.1,  -4.4]   pairs 506
+    one_step_voi - fixed_escalation    utility   -2.13 [  -5.20,    0.91]   correct  -5.7 [ -8.8,  -2.7]   pairs 506
+    pomdp - always_ask                 utility   -0.26 [  -1.85,    1.35]   correct   0.7 [ -0.9,   2.4]   pairs 505
+    pomdp - fixed_escalation           utility    1.53 [  -1.06,    4.05]   correct   2.8 [  0.3,   5.2]   pairs 505
+  fixed policies repriced from the first cost run: fixed_retry    6.74 [  -5.99,   18.83]; fixed_escalation    8.06 [  -5.80,   20.97]; always_ask    9.73 [  -4.13,   22.22]
+
+== damaged, human cost 5.0 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         61.4 [ 49.9,  72.6]     5.38 [  -7.26,   17.57]   0.000   0.696        0.0 /   0.0 /     - / 0
+  fixed_escalation    68.1 [ 56.9,  78.6]     6.23 [  -7.98,   19.26]   0.212   0.613       19.8 /  78.0 /   0.0 / 0
+  always_ask          68.6 [ 56.7,  79.0]     5.44 [  -8.98,   18.62]   0.269   0.555       25.2 / 100.0 / 100.0 / 0
+  one_step_voi        60.4 [ 48.7,  71.6]     4.17 [  -8.77,   16.51]   0.000   0.776        0.0 /   0.0 /     - / 0
+  pomdp               59.8 [ 48.1,  71.1]     3.53 [  -9.24,   15.90]   0.000   0.791        0.0 /   0.0 /     - / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility    1.24 [  -2.05,    4.42]   correct   7.0 [  3.6,  10.9]   pairs 519
+    always_ask - fixed_retry           utility   -0.01 [  -3.45,    3.63]   correct   7.1 [  3.8,  11.2]   pairs 518
+    one_step_voi - fixed_retry         utility   -1.25 [  -2.87,   -0.11]   correct  -1.0 [ -2.6,   0.0]   pairs 517
+    pomdp - fixed_retry                utility   -1.85 [  -3.77,   -0.33]   correct  -1.5 [ -3.2,  -0.2]   pairs 520
+    pomdp - one_step_voi               utility   -0.34 [  -0.96,   -0.02]   correct  -0.3 [ -0.9,   0.0]   pairs 517
+    one_step_voi - always_ask          utility   -1.34 [  -5.48,    2.60]   correct  -8.1 [-12.8,  -4.5]   pairs 517
+    one_step_voi - fixed_escalation    utility   -2.43 [  -5.77,    0.98]   correct  -7.9 [-12.0,  -4.4]   pairs 517
+    pomdp - always_ask                 utility   -1.83 [  -6.08,    2.21]   correct  -8.6 [-13.3,  -4.8]   pairs 518
+    pomdp - fixed_escalation           utility   -3.09 [  -6.85,    0.65]   correct  -8.5 [-13.0,  -4.7]   pairs 519
+  fixed policies repriced from the first cost run: fixed_retry    6.74 [  -5.99,   18.83]; fixed_escalation    6.01 [  -8.51,   19.51]; always_ask    7.32 [  -7.03,   20.29]
+
+== original, human cost 0.5 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         86.3 [ 75.2,  96.6]    33.27 [  21.28,   43.96]   0.000   0.188        0.0 /   0.0 /     - / 0
+  fixed_escalation    87.2 [ 76.9,  96.6]    33.64 [  21.71,   44.00]   0.060   0.188        6.0 /  70.0 /   0.0 / 0
+  always_ask          86.3 [ 75.2,  95.7]    32.68 [  20.61,   42.88]   0.085   0.188        8.5 / 100.0 / 100.0 / 0
+  one_step_voi        85.5 [ 74.4,  95.7]    31.57 [  18.54,   42.40]   0.085   0.248        8.5 / 100.0 / 100.0 / 0
+  pomdp               86.3 [ 75.2,  95.7]    32.38 [  20.31,   42.87]   0.085   0.256        8.5 / 100.0 / 100.0 / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility    0.37 [  -0.69,    1.89]   correct   0.9 [  0.0,   2.6]   pairs 117
+    always_ask - fixed_retry           utility   -0.60 [  -3.67,    1.93]   correct   0.0 [ -2.6,   2.6]   pairs 117
+    one_step_voi - fixed_retry         utility   -1.71 [  -4.35,   -0.14]   correct  -0.9 [ -2.6,   0.0]   pairs 117
+    pomdp - fixed_retry                utility   -0.89 [  -4.15,    1.54]   correct   0.0 [ -2.6,   2.6]   pairs 117
+    pomdp - one_step_voi               utility    0.82 [  -0.06,    2.51]   correct   0.9 [  0.0,   2.6]   pairs 117
+    one_step_voi - always_ask          utility   -1.11 [  -3.05,    0.00]   correct  -0.9 [ -2.6,   0.0]   pairs 117
+    one_step_voi - fixed_escalation    utility   -2.07 [  -5.17,    0.00]   correct  -1.7 [ -4.3,   0.0]   pairs 117
+    pomdp - always_ask                 utility   -0.29 [  -0.64,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 117
+    pomdp - fixed_escalation           utility   -1.26 [  -3.70,    0.06]   correct  -0.9 [ -2.6,   0.0]   pairs 117
+  fixed policies repriced from the first cost run: fixed_retry   33.27 [  21.28,   43.96]; fixed_escalation   33.64 [  21.71,   44.00]; always_ask   32.68 [  20.61,   42.88]
+
+== original, human cost 1.3 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         86.3 [ 75.2,  96.6]    33.26 [  21.19,   43.96]   0.000   0.188        0.0 /   0.0 /     - / 0
+  fixed_escalation    87.2 [ 76.9,  96.6]    33.57 [  21.50,   44.19]   0.051   0.179        5.1 /  60.0 /   0.0 / 0
+  always_ask          88.0 [ 76.9,  96.6]    34.12 [  22.48,   44.06]   0.085   0.162        8.5 / 100.0 / 100.0 / 0
+  one_step_voi        85.5 [ 74.4,  95.7]    31.17 [  17.76,   42.19]   0.085   0.256        8.5 / 100.0 / 100.0 / 0
+  pomdp               86.3 [ 75.2,  95.7]    32.06 [  19.73,   42.84]   0.085   0.256        8.5 / 100.0 / 100.0 / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility    0.31 [  -0.85,    1.78]   correct   0.9 [  0.0,   2.6]   pairs 117
+    always_ask - fixed_retry           utility    0.87 [  -1.43,    4.46]   correct   1.7 [  0.0,   5.1]   pairs 117
+    one_step_voi - fixed_retry         utility   -2.09 [  -5.17,   -0.17]   correct  -0.9 [ -2.6,   0.0]   pairs 117
+    pomdp - fixed_retry                utility   -1.20 [  -4.64,    1.15]   correct   0.0 [ -2.6,   2.6]   pairs 117
+    pomdp - one_step_voi               utility    0.89 [   0.00,    2.60]   correct   0.9 [  0.0,   2.6]   pairs 117
+    one_step_voi - always_ask          utility   -2.95 [  -7.43,    0.03]   correct  -2.6 [ -6.8,   0.0]   pairs 117
+    one_step_voi - fixed_escalation    utility   -2.40 [  -5.98,    0.00]   correct  -1.7 [ -4.3,   0.0]   pairs 117
+    pomdp - always_ask                 utility   -2.06 [  -5.10,    0.03]   correct  -1.7 [ -4.3,   0.0]   pairs 117
+    pomdp - fixed_escalation           utility   -1.51 [  -4.40,    0.05]   correct  -0.9 [ -2.6,   0.0]   pairs 117
+  fixed policies repriced from the first cost run: fixed_retry   33.27 [  21.28,   43.96]; fixed_escalation   33.40 [  21.24,   43.93]; always_ask   32.33 [  20.04,   42.87]
+
+== original, human cost 3.0 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         86.0 [ 73.7,  96.5]    33.06 [  20.34,   44.43]   0.000   0.167        0.0 /   0.0 /     - / 0
+  fixed_escalation    86.0 [ 73.7,  96.5]    32.00 [  17.69,   44.43]   0.053   0.167        5.3 /  85.7 /   0.0 / 0
+  always_ask          88.0 [ 76.9,  96.6]    33.49 [  21.47,   43.73]   0.085   0.154        7.0 / 100.0 / 100.0 / 0
+  one_step_voi        86.0 [ 73.7,  96.5]    32.98 [  20.18,   44.36]   0.000   0.184        0.0 /   0.0 /     - / 0
+  pomdp               86.0 [ 73.7,  96.5]    31.78 [  17.34,   44.18]   0.061   0.184        6.1 / 100.0 / 100.0 / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility   -1.06 [  -2.67,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 114
+    always_ask - fixed_retry           utility    0.73 [  -1.33,    4.03]   correct   1.8 [  0.0,   5.3]   pairs 114
+    one_step_voi - fixed_retry         utility   -0.08 [  -0.24,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 114
+    pomdp - fixed_retry                utility   -1.28 [  -3.05,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 114
+    pomdp - one_step_voi               utility   -1.20 [  -2.74,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 114
+    one_step_voi - always_ask          utility   -0.81 [  -4.11,    1.18]   correct  -1.8 [ -5.3,   0.0]   pairs 114
+    one_step_voi - fixed_escalation    utility    0.98 [  -0.16,    2.58]   correct   0.0 [  0.0,   0.0]   pairs 114
+    pomdp - always_ask                 utility   -2.01 [  -5.90,    0.00]   correct  -1.8 [ -5.3,   0.0]   pairs 114
+    pomdp - fixed_escalation           utility   -0.21 [  -0.75,    0.07]   correct   0.0 [  0.0,   0.0]   pairs 114
+  fixed policies repriced from the first cost run: fixed_retry   33.27 [  21.28,   43.96]; fixed_escalation   32.89 [  20.05,   43.78]; always_ask   31.61 [  18.73,   42.74]
+
+== original, human cost 5.0 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         86.0 [ 73.7,  96.5]    33.06 [  20.34,   44.43]   0.000   0.167        0.0 /   0.0 /     - / 0
+  fixed_escalation    86.0 [ 73.7,  96.5]    31.50 [  16.74,   44.43]   0.053   0.167        5.3 /  85.7 /   0.0 / 0
+  always_ask          87.2 [ 76.9,  96.6]    31.68 [  18.63,   42.87]   0.085   0.171        7.0 / 100.0 / 100.0 / 0
+  one_step_voi        86.0 [ 73.7,  96.5]    32.96 [  20.14,   44.36]   0.000   0.184        0.0 /   0.0 /     - / 0
+  pomdp               86.0 [ 73.7,  96.5]    32.98 [  20.18,   44.36]   0.000   0.184        0.0 /   0.0 /     - / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility   -1.55 [  -3.88,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 114
+    always_ask - fixed_retry           utility   -0.86 [  -2.85,    0.36]   correct   0.9 [  0.0,   2.6]   pairs 114
+    one_step_voi - fixed_retry         utility   -0.10 [  -0.29,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 114
+    pomdp - fixed_retry                utility   -0.08 [  -0.24,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 114
+    pomdp - one_step_voi               utility    0.02 [   0.00,    0.05]   correct   0.0 [  0.0,   0.0]   pairs 114
+    one_step_voi - always_ask          utility    0.76 [  -0.36,    2.64]   correct  -0.9 [ -2.6,   0.0]   pairs 114
+    one_step_voi - fixed_escalation    utility    1.46 [  -0.16,    3.77]   correct   0.0 [  0.0,   0.0]   pairs 114
+    pomdp - always_ask                 utility    0.78 [  -0.36,    2.69]   correct  -0.9 [ -2.6,   0.0]   pairs 114
+    pomdp - fixed_escalation           utility    1.47 [  -0.16,    3.80]   correct   0.0 [  0.0,   0.0]   pairs 114
+  fixed policies repriced from the first cost run: fixed_retry   33.27 [  21.28,   43.96]; fixed_escalation   32.29 [  18.73,   43.61]; always_ask   30.75 [  17.23,   42.19]

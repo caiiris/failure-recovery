@@ -25,6 +25,13 @@ problems, as in HEC_SPEC.md.
     across the cost runs; `repriced` gives each fixed policy's utility at each cost from one run
     (the first cost), so the planners can be compared with the best fixed rule at that cost
   - strata: damaged descriptions, the intact originals (placebo), and all
+  - failed tasks: `evaluate` stops a task at the first episode that raises (Tara's runner raises
+    when a repair returns an earlier version of the code other than the original), so that
+    task's later episodes are missing. Such episodes are not a random sample: they have at
+    least two repairs. `summarize` therefore keeps only tasks with every (policy, repeat)
+    episode in every human-cost run, the same tasks for all policies and costs, and reports how
+    many were dropped. With dropped tasks it also writes e6_live_all_episodes.*, the same
+    summary over every finished episode, as a sensitivity check.
 
   .venv/bin/python -m repro.analysis.e6_live extract --raw <downloaded output>/eval --out <run>/eval/episodes.jsonl.gz
   .venv/bin/python -m repro.analysis.e6_live summarize --episodes <run>/eval/episodes.jsonl.gz --out <run>/eval
@@ -102,9 +109,17 @@ def extract(raw: Path) -> tuple[list[dict], list[dict]]:
                                                     "requested_model", "decoding", "sandbox", "cost_column",
                                                     "measured_priors", "tasks_sha256", "hidden_file_sha256")},
                      "n_tasks": len(manifest["task_ids"])})
+        unfinished = []
         for directory in sorted(run.glob("task*-rep*-*")):
-            if directory.is_dir() and (directory / "utility.json").exists():
+            if not directory.is_dir():
+                continue
+            if (directory / "utility.json").exists():
                 episodes.append(episode_row(directory, human_cost, manifest))
+            else:  # the episode that raised, or one cut off by it
+                number, repeat, policy = directory.name.split("-", 2)
+                unfinished.append({"task_id": manifest["task_ids"][int(number.removeprefix("task"))],
+                                   "repeat": int(repeat.removeprefix("rep")), "policy": policy})
+        runs[-1]["unfinished_episodes"] = unfinished
     return episodes, runs
 
 
@@ -192,12 +207,34 @@ def reproducibility(episodes: list[dict]) -> dict:
     return out
 
 
-def summarize(episodes: list[dict]) -> dict:
+def complete_tasks(episodes: list[dict]) -> set:
+    """Tasks with every (policy, repeat) episode in every human-cost run."""
+    costs = {e["human_cost"] for e in episodes}
+    cells = {(e["policy"], e["repeat"]) for e in episodes}
+    seen = defaultdict(set)
+    for e in episodes:
+        seen[e["task_id"]].add((e["human_cost"], e["policy"], e["repeat"]))
+    return {task for task, have in seen.items() if len(have) == len(costs) * len(cells)}
+
+
+def summarize(episodes: list[dict], complete_only: bool = True) -> dict:
+    every = episodes
+    kept = complete_tasks(every)
+    if complete_only:
+        episodes = [e for e in every if e["task_id"] in kept]
     costs = sorted({e["human_cost"] for e in episodes})
     policies = [p for p in FIXED + PLANNERS if any(e["policy"] == p for e in episodes)]
+    dropped = sorted({e["task_id"] for e in every} - kept)
+    task_set = {"rule": ("tasks with every (policy, repeat) episode in every human-cost run" if complete_only
+                         else "every finished episode (tasks cut short by an error included)"),
+                "tasks_with_episodes": len({e["task_id"] for e in every}), "tasks_complete": len(kept),
+                "tasks_incomplete": dropped, "episodes_finished": len(every),
+                "problems_with_an_incomplete_task": len({t.split("#")[0] for t in dropped}),
+                "incomplete_by_category": {c: sum(t.split("#")[1] == c for t in dropped)
+                                           for c in sorted({t.split("#")[1] for t in dropped})}}
     strata = {"all": lambda e: True, "damaged": lambda e: e["category"] != "original",
               "original": lambda e: e["category"] == "original"}
-    out = {"human_costs": costs, "policies": policies, "bootstrap": BOOT, "seed": SEED,
+    out = {"task_set": task_set, "human_costs": costs, "policies": policies, "bootstrap": BOOT, "seed": SEED,
            "n_episodes": len(episodes), "n_problems": len({e["problem_id"] for e in episodes}),
            "n_tasks": len({e["task_id"] for e in episodes}), "reproducibility": reproducibility(episodes), "strata": {}}
     for sname, keep in strata.items():
@@ -245,6 +282,10 @@ def text_report(summary: dict) -> str:
     share = lambda x: "    -" if x is None else f"{100 * x:5.1f}"
     lines = [f"{summary['n_episodes']} episodes, {summary['n_tasks']} tasks, {summary['n_problems']} problems; "
              f"95% bootstrap over problems (B = {summary['bootstrap']})",
+             f"task set: {summary['task_set']['rule']}; {summary['task_set']['tasks_complete']} of "
+             f"{summary['task_set']['tasks_with_episodes']} tasks complete, {len(summary['task_set']['tasks_incomplete'])} "
+             f"incomplete (in {summary['task_set']['problems_with_an_incomplete_task']} problems; by category "
+             f"{summary['task_set']['incomplete_by_category']}); {summary['task_set']['episodes_finished']} finished episodes",
              "reproducibility of each policy's episodes across the human-cost runs (same seeds):"]
     for p, r in summary["reproducibility"].items():
         lines.append(f"  {p:18s} n {r['n']:4d}  identical episode {100 * r['identical_episode']:5.1f}%  "
@@ -314,15 +355,20 @@ def main() -> None:
         write_episodes(episodes, runs, args.out)
         print(f"{len(episodes)} episodes from {len(runs)} runs -> {args.out}")
         for r in runs:
-            print(f"  human cost {r['human_cost']}: status {r['status']}, task errors {len(r['task_errors'] or {})}")
+            print(f"  human cost {r['human_cost']}: status {r['status']}, task errors {len(r['task_errors'] or {})}, "
+                  f"unfinished episodes {len(r['unfinished_episodes'])}")
         return
-    summary = summarize(read_episodes(args.episodes))
+    episodes = read_episodes(args.episodes)
     args.out.mkdir(parents=True, exist_ok=True)
-    (args.out / "e6_live.json").write_text(json.dumps(summary, indent=1) + "\n")
-    report = text_report(summary)
-    (args.out / "e6_live.txt").write_text(report)
-    plot(summary, args.out / "e6_live.png")
-    print(report)
+    summary = summarize(episodes)
+    variants = [("e6_live", summary)]
+    if summary["task_set"]["tasks_incomplete"]:
+        variants.append(("e6_live_all_episodes", summarize(episodes, complete_only=False)))
+    for name, s in variants:
+        (args.out / f"{name}.json").write_text(json.dumps(s, indent=1) + "\n")
+        (args.out / f"{name}.txt").write_text(text_report(s))
+        plot(s, args.out / f"{name}.png")
+    print(text_report(summary))
 
 
 if __name__ == "__main__":

@@ -2,14 +2,20 @@
 
 | | |
 |---|---|
-| Date | 2026-12-04 |
+| Date | 2026-12-04 to 2026-12-05 |
 | Owner | iris |
 | Component | ask |
-| Status | running |
-| Log entry | `repro/EXPERIMENT_LOG.md`, thread 7, entry "2026-12-04 21:40" |
-| Code | `4b8d7da` (`code.diff` holds other sessions' uncommitted files, none used by this run, plus `repro/analysis/e6_live.py`, which only reads the output) |
+| Status | pilot |
+| Log entry | `repro/EXPERIMENT_LOG.md`, thread 7, entries "2026-12-04 21:40" and "2026-12-05 01:20" |
+| Code | `4b8d7da` for the run (`code.diff` holds other sessions' uncommitted files, none used by it); analysis `repro/analysis/e6_live.py` as of the 01:20 entry |
 
-**Running. Launched 2026-12-04 21:30 PST; no results yet.**
+## Summary
+
+- **The planners ask exactly when the model predicted:** after a visible failure, both ask at human cost 0.5 and 1.3; at 3 the POMDP asks and one-step VoI does not; at 5 neither asks. They never ask after a visible pass.
+- **Asking helps:** asking at the first visible failure raises correctness by 4 to 5 points over never asking at every cost, and utility at costs 0.5 and 1.3.
+- **The POMDP beats one-step VoI only at cost 3,** where it still asks: +4.5 [1.7, 7.8] points of correctness; the utility difference includes 0.
+- **Neither planner beats the simple rule "ask at the first failure".** At cost 0.5 the POMDP is -1.7 [-3.4, -0.4] in utility against it, and one-step VoI about the same. Cause found in the episodes: after a repair passes the visible tests, the planners always repair again (417 of 417 such episodes) and the fixed rules never do. Those extra repairs cost 4.5 each and do not raise correctness.
+- **Two problems with the run:** 11 to 19 tasks per cost stopped on an error in the runner, and they are the hard ones (more than half of all visible failures are in them); and the last human cost was rerun separately after the first job was cancelled.
 
 ## What and why
 
@@ -24,88 +30,193 @@ What it checks, decided before the run:
 - When each controller asks. Prediction from the priors and A11: after a visible failure both
   planners ask at 0.5 and 1.3; at 3 the POMDP asks and one-step VoI does not; at 5 neither asks.
 - Paired differences in correctness and utility, 95% bootstrap over problems. A difference
-  counts only if its interval excludes 0. Utility differences between policies are expected to
-  be unresolved with 39 problems (thread 7, 17:19).
+  counts only if its interval excludes 0. Utility differences between policies were expected
+  to be unresolved with 39 problems (thread 7, 17:19).
 - Pipeline failure: a run not `complete`, task errors, or `priors_source` not `TRAIN_MEASURED`.
+  **This check failed on task errors**; see "What went wrong".
 
 ## Setup
 
 As Q11 (the smoke), with all 219 eval tasks, 3 repeats, four human costs and 32 workers. See
-`config.json`.
+`config.json`. An ask costs 5 × the human cost plus 4.5 (the agent's question call) in paper
+units: 7.0, 11.0, 19.5 and 29.5.
 
 ## Command
 
-See `config.json` (`command`). Raw output: Modal volume `fr-results`, `e6_hec_eval_q12_32b/`.
+See `config.json` (`command`). Raw output: Modal volume `fr-results`, `e6_hec_eval_q12_32b/`
+(costs 0.5, 1.3, 3, and a partial cost 5 that is not used) and `e6_hec_eval_q12b_32b/` (cost 5).
+The raw trajectories contain HumanEvalComm's descriptions and are not in the repository;
+`eval/episodes.jsonl.gz` is the extract without task text.
+
+## What went wrong
+
+**1. Tasks stopped by an error in the runner.** 19, 18, 19 and 11 of 219 tasks (costs
+0.5, 1.3, 3, 5) stopped with `Repair revisited a non-original version; unsupported belief
+history`. Tara's runner, and our copy with the realistic user, raise when a repair returns
+code that an earlier repair already produced, because the belief update does not cover that
+case. `evaluate` then drops the rest of that task: the episode that raised and the episodes
+after it. The episodes before it are kept. The error came from every policy
+(always_ask 14, fixed_escalation 3, fixed_retry 13, one_step_voi 22, pomdp 15 across the four runs).
+
+The loss is not random. An episode can only raise after two repairs, so the stopped tasks are
+the ones where the first attempt fails and repair struggles:
+
+- 183 of 219 tasks have every episode at every cost; the 36 others are in 20 of the 39 problems.
+- At cost 0.5, never-ask has a visible failure in 59 of 549 episodes (11%) on the complete tasks, and in 122 of 618 (20%) over all finished episodes. More than half of the visible failures are in the stopped tasks.
+
+So two summaries are reported. **Main: complete tasks** (`eval/e6_live.*`), the same 183 tasks
+for every policy and cost: comparisons are fair, but on an easier set than the eval split.
+**Sensitivity: every finished episode** (`eval/e6_live_all_episodes.*`): closer to the eval
+split, but each policy is missing different episodes. Signs agree between the two unless noted.
+The smoke (Q11) did not catch this: none of its 12 tasks raised.
+
+**2. The first job was cancelled during the last human cost.** At 23:54 the local launcher lost
+its network connection and Modal cancelled the function (`modal run --detach` did not protect
+it). Costs 0.5, 1.3 and 3 had finished. Cost 5 was rerun alone with the same code, priors and
+arguments, as a deployed function (`modal deploy`, then `spawn`), into
+`e6_hec_eval_q12b_32b/`. It is a separate vLLM server start, so its generations differ from
+the other runs as much as those differ from each other (next section).
 
 ## Results
 
-None yet.
+All numbers from `eval/e6_live.txt` (complete tasks: 10,980 episodes, 183 tasks, 39 problems)
+unless marked. Intervals are 95% bootstrap over problems. Utility is in paper units (Tara's
+column, R = 100).
 
-## To finish (Iris)
+### When each policy asks (share of episodes with a visible failure; all finished episodes)
 
-Iris is finishing this run; it is not up for handoff. The steps are written down so the
-write-up can be checked. Nothing below needs a GPU or a new launch unless the run failed.
+| Policy | cost 0.5 | cost 1.3 | cost 3.0 | cost 5.0 |
+|---|---|---|---|---|
+| never ask (`fixed_retry`) | 0% of 122 | 0% of 122 | 0% of 121 | 0% of 138 |
+| ask after a failed repair (`fixed_escalation`) | 83% of 126 | 78% of 126 | 84% of 128 | 78% of 139 |
+| ask at the first failure (`always_ask`) | 100% of 128 | 100% of 124 | 100% of 128 | 100% of 139 |
+| one-step VoI | 100% of 125 | 100% of 125 | 0% of 124 | 0% of 135 |
+| POMDP | 100% of 124 | 100% of 124 | 100% of 122 | 0% of 138 |
 
-**1. Needs.** Iris's Modal workspace, and Modal client 1.7 or later
-(1.5.1 is rejected by the workspace). One way that leaves your environment alone:
+No policy asks without a visible failure (0 of 12,503 episodes). The planners always ask before
+the first repair. This is the prediction, and A11's thresholds (one-step stops at 2.6, the POMDP
+at about 4.0).
 
-    python3 -m venv ~/.cache/fr-modal-client && ~/.cache/fr-modal-client/bin/pip install "modal>=1.7"
-    M=~/.cache/fr-modal-client/bin/modal
+### Correctness / utility per episode (complete tasks)
 
-**2. Is it done?** Launched 2026-12-04 21:30 PST; expected to end between 23:00 and 23:45 (100 to 150
-episodes a minute, 13,140 episodes). The function times out after 12 h.
+| Policy | cost 0.5 | cost 1.3 | cost 3.0 | cost 5.0 |
+|---|---|---|---|---|
+| never ask (`fixed_retry`) | 71.1% / 17.1 | 71.1% / 17.2 | 71.0% / 16.9 | 71.0% / 16.9 |
+| ask after a failed repair (`fixed_escalation`) | 74.4% / 19.7 | 75.0% / 20.1 | 73.6% / 17.3 | 74.9% / 17.6 |
+| ask at the first failure (`always_ask`) | 75.6% / 21.1 | 75.3% / 20.4 | 75.0% / 18.8 | 75.0% / 17.5 |
+| one-step VoI | 74.4% / 19.4 | 73.9% / 18.4 | 70.6% / 16.4 | 71.0% / 16.9 |
+| POMDP | 74.4% / 19.3 | 74.9% / 19.5 | 75.0% / 18.2 | 70.7% / 16.6 |
 
-    $M app list                                              # the `fr-lcb-recovery` app is no longer running when finished
-    $M volume ls fr-results e6_hec_eval_q12_32b/eval         # four folders: human_cost_0.5, _1.3, _3, _5
+### Paired differences (complete tasks, all descriptions)
 
-Done means all four folders exist and each `human_cost_*/<timestamp>/manifest.json` says
-`"status": "complete"` with empty `task_errors` (`extract` prints both and step 4 shows them).
+| Difference | cost 0.5 | cost 1.3 | cost 3.0 | cost 5.0 |
+|---|---|---|---|---|
+| ask at first failure − never ask, correct, points | +4.5 [1.8, 7.6] | +4.2 [1.7, 6.9] | +4.1 [1.7, 6.9] | +4.1 [1.6, 7.1] |
+| ask at first failure − never ask, utility | +4.0 [1.3, 7.0] | +3.2 [0.9, 5.8] | +1.9 [-0.4, 4.6] | +0.5 [-2.2, 3.1] |
+| POMDP − never ask, correct, points | +3.3 [1.3, 5.5] | +3.8 [1.5, 6.4] | +4.1 [1.6, 7.3] | -0.2 [-0.6, 0.0] |
+| POMDP − never ask, utility | +2.2 [0.4, 4.2] | +2.3 [0.3, 4.7] | +1.3 [-1.0, 4.2] | -0.3 [-0.9, 0.0] |
+| one-step VoI − never ask, correct, points | +3.3 [1.2, 5.8] | +2.7 [1.0, 4.8] | -0.4 [-1.0, 0.0] | +0.0 [0.0, 0.0] |
+| one-step VoI − never ask, utility | +2.3 [0.3, 4.6] | +1.2 [-0.3, 2.9] | -0.4 [-1.1, 0.0] | -0.1 [-0.2, 0.0] |
+| POMDP − one-step VoI, correct, points | -0.0 [-1.1, 1.1] | +1.1 [-0.1, 2.6] | +4.5 [1.7, 7.8] | -0.2 [-0.6, 0.0] |
+| POMDP − one-step VoI, utility | -0.0 [-1.1, 1.1] | +1.1 [-0.1, 2.6] | +1.8 [-0.7, 4.8] | -0.2 [-0.7, 0.0] |
+| POMDP − ask at first failure, correct, points | -1.2 [-2.7, 0.0] | -0.4 [-1.7, 0.9] | -0.0 [-2.1, 1.9] | -4.3 [-7.4, -1.7] |
+| POMDP − ask at first failure, utility | -1.7 [-3.4, -0.4] | -0.9 [-2.3, 0.4] | -0.5 [-2.8, 1.3] | -0.9 [-3.6, 1.9] |
+| one-step VoI − ask at first failure, correct, points | -1.2 [-2.7, 0.2] | -1.4 [-3.4, -0.1] | -4.5 [-7.4, -2.0] | -4.1 [-7.1, -1.6] |
+| one-step VoI − ask at first failure, utility | -1.7 [-3.4, -0.3] | -2.0 [-4.2, -0.4] | -2.3 [-5.1, 0.1] | -0.6 [-3.2, 2.1] |
 
-**3. Download, outside the repository.** The raw trajectories contain HumanEvalComm's
-descriptions (no license) and are about 300 MB. Never copy them into the repository.
+- Asking at the first failure beats never asking in correctness at every cost, and in utility at 0.5 and 1.3. At 3 and 5 the price cancels the gain.
+- POMDP − one-step VoI: the only resolved difference is correctness at cost 3. At 0.5 and 1.3 they make the same choices; at 5 neither asks.
+- Neither planner beats asking at the first failure anywhere. The POMDP is below it in utility at 0.5; one-step VoI at 0.5 and 1.3, and in correctness at 1.3 and at 3 and 5, where it does not ask.
+- At cost 5 the planners are right not to ask in utility terms (ask at first failure − never ask: +0.5 [-2.2, 3.1]), though asking still raises correctness.
 
-    mkdir -p /tmp/q12dl && cd /tmp/q12dl
-    $M volume get fr-results e6_hec_eval_q12_32b/eval .
-    $M volume get fr-results e6_hec_eval_q12_32b/logs .
+### Same differences over every finished episode (sensitivity)
 
-**4. Analyse, from the repository root.**
+| Difference | cost 0.5 | cost 1.3 | cost 3.0 | cost 5.0 |
+|---|---|---|---|---|
+| ask at first failure − never ask, correct, points | +5.9 [3.0, 9.3] | +5.4 [2.8, 8.6] | +5.9 [3.1, 9.3] | +5.9 [3.3, 9.4] |
+| ask at first failure − never ask, utility | +5.1 [2.1, 8.4] | +3.7 [1.1, 6.8] | +2.5 [-0.2, 5.4] | -0.2 [-3.3, 2.9] |
+| POMDP − never ask, correct, points | +4.8 [2.1, 7.6] | +4.5 [1.9, 7.6] | +6.0 [3.0, 9.4] | -1.2 [-2.6, -0.1] |
+| POMDP − never ask, utility | +3.0 [0.5, 5.7] | +2.0 [-0.5, 4.7] | +1.7 [-1.0, 4.8] | -1.5 [-3.0, -0.3] |
+| one-step VoI − never ask, correct, points | +4.8 [2.3, 7.9] | +3.4 [1.4, 5.6] | -0.7 [-1.6, 0.2] | -0.8 [-2.1, 0.0] |
+| one-step VoI − never ask, utility | +3.1 [0.6, 6.1] | +0.9 [-1.1, 2.9] | -0.8 [-1.9, 0.1] | -1.0 [-2.3, -0.1] |
+| POMDP − one-step VoI, correct, points | +0.0 [-1.0, 1.1] | +1.1 [-0.2, 2.6] | +6.7 [3.7, 10.1] | -0.2 [-0.6, 0.0] |
+| POMDP − one-step VoI, utility | +0.0 [-1.0, 1.1] | +1.2 [-0.2, 2.7] | +2.6 [-0.2, 5.6] | -0.3 [-0.7, -0.0] |
+| POMDP − ask at first failure, correct, points | -1.2 [-2.6, 0.0] | -0.9 [-2.1, 0.1] | +0.1 [-1.6, 1.7] | -7.1 [-11.0, -4.0] |
+| POMDP − ask at first failure, utility | -2.1 [-3.7, -0.7] | -1.7 [-3.1, -0.6] | -0.8 [-2.6, 0.9] | -1.3 [-4.9, 2.2] |
+| one-step VoI − ask at first failure, correct, points | -1.2 [-2.8, 0.3] | -2.0 [-3.6, -0.6] | -6.6 [-9.8, -3.9] | -6.8 [-10.6, -3.8] |
+| one-step VoI − ask at first failure, utility | -2.0 [-3.8, -0.5] | -2.9 [-4.7, -1.3] | -3.3 [-6.1, -0.7] | -0.9 [-4.4, 2.5] |
 
-    R=repro/experiments/2026-12-04_Q12_e6_hec_eval_32b
-    .venv/bin/python -m repro.analysis.e6_live extract --raw /tmp/q12dl/eval --out $R/eval/episodes.jsonl.gz
-    .venv/bin/python -m repro.analysis.e6_live summarize --episodes $R/eval/episodes.jsonl.gz --out $R/eval
-    cp /tmp/q12dl/logs/vllm.log $R/logs/
+Same signs. The planners look worse here: POMDP − ask at first failure is below 0 at 0.5 and
+1.3, and at cost 5 both planners are slightly below never asking in utility.
 
-Expected: 13,140 episodes, 219 tasks, 39 problems, 4 runs `complete`, 0 task errors. Check
-that `episodes.jsonl.gz` is under 50 MB (Q11's 120 episodes were 16 KB).
+### Damaged descriptions only (complete tasks)
 
-**5. Write up.** In this file replace "Results: None yet" with numbers from `eval/e6_live.txt`:
+| Difference | cost 0.5 | cost 1.3 | cost 3.0 | cost 5.0 |
+|---|---|---|---|---|
+| ask at first failure − never ask, correct, points | +5.2 [1.8, 9.3] | +4.3 [1.6, 7.5] | +4.1 [1.5, 7.5] | +4.7 [1.6, 8.6] |
+| ask at first failure − never ask, utility | +4.8 [1.3, 8.8] | +3.2 [0.7, 6.1] | +1.7 [-0.7, 4.6] | +0.9 [-2.1, 4.0] |
+| POMDP − never ask, correct, points | +3.7 [1.2, 6.5] | +4.3 [1.4, 7.8] | +5.2 [2.0, 9.4] | -0.3 [-0.9, 0.0] |
+| POMDP − never ask, utility | +2.5 [0.4, 5.0] | +2.7 [0.2, 5.8] | +2.3 [-0.6, 5.8] | -0.4 [-1.1, 0.1] |
+| POMDP − one-step VoI, correct, points | -0.6 [-1.8, 0.4] | +0.8 [-0.3, 2.4] | +5.7 [2.1, 10.1] | -0.3 [-0.9, 0.0] |
+| POMDP − one-step VoI, utility | -0.6 [-1.8, 0.4] | +0.8 [-0.3, 2.4] | +2.8 [-0.3, 6.4] | -0.3 [-0.9, 0.0] |
+| POMDP − ask at first failure, correct, points | -1.6 [-3.6, 0.0] | +0.1 [-1.2, 1.5] | +1.1 [-0.1, 2.6] | -5.0 [-8.9, -1.8] |
+| POMDP − ask at first failure, utility | -2.2 [-4.4, -0.4] | -0.5 [-1.8, 1.0] | +0.6 [-0.7, 1.9] | -1.3 [-4.6, 1.9] |
 
-- per human cost, how often each planner asks after a visible failure, next to the prediction above;
-- paired differences with intervals (`pomdp - one_step_voi`, planners minus `fixed_retry`,
-  `always_ask` and `fixed_escalation`), for all, damaged and original descriptions;
-- the reproducibility block (Q11 found only 10 of 12 first attempts identical across cost
-  runs, so compare across human costs by problem, not by episode);
-- caveats: 39 problems; simulated user (same model); the controllers assume the answer helps
-  every later repair as much as the first (unmeasured; Q10 measures it); utility differences
-  whose interval includes 0 are not results.
+### Intact descriptions (placebo)
 
-Then set the status to `pilot` here and in `config.json` (`final` only after an audit), fill
-`config.json` `outputs` and `compute.wall_time`, add an entry at the bottom of thread 7 in
-`repro/EXPERIMENT_LOG.md`, run `.venv/bin/python -m repro.new_experiment --check`, and commit
-this folder. `logs/modal_launch.log` had the launcher's home path replaced by a placeholder;
-the check fails if a home path comes back.
+114 episodes per policy and cost, 7 with a visible failure. The policies ask there as on damaged
+descriptions (they cannot tell them apart). Too few failures to say whether asking helps or
+hurts on intact descriptions; all differences include 0 (`eval/e6_live.txt`, stratum `original`).
 
-**If the run failed or a human cost is missing.** Relaunch only the missing costs into a new
-output folder, then put its `human_cost_*` folders next to the others before `extract`
-(`extract` requires exactly one run per human cost):
+### Why the planners lose to "ask at the first failure"
 
-    $M run --detach repro/modal/recovery.py::e6_main --measured-priors $R/fit/measured_priors.json --out /results/e6_hec_eval_q12b_32b --workers 32 --human-costs 3,5
+From `eval/episodes.jsonl.gz`, all finished episodes, all costs. Episodes where the first
+test fails and a later test passes:
 
-A full run costs roughly 1.5 h of one A100-80GB. Record the relaunch in `config.json` and the log.
+| Policy | Such episodes | Repairs again after the pass | Correct at the end |
+|---|---|---|---|
+| never ask (`fixed_retry`) | 134 | 0 (0%) | 81 (60%) |
+| ask after a failed repair (`fixed_escalation`) | 260 | 0 (0%) | 189 (73%) |
+| ask at the first failure (`always_ask`) | 271 | 0 (0%) | 224 (83%) |
+| one-step VoI | 180 | 180 (100%) | 117 (65%) |
+| POMDP | 237 | 237 (100%) | 167 (70%) |
 
-**Not decided here (team):** whether E6 in the report is this live run, the threshold curve
-(A5, A11), or both; and whether to run the ceiling user (`--ask-user hint --ask-success 0.670`).
-`paper/report.tex` has not been changed.
+The fixed rules submit when a repair passes the visible tests. The planners never do: the most
+common planner episode after an ask is test (fail), ask, repair, test (pass), repair, repair,
+submit. Each extra repair costs 4.5.
+
+Why the planner does this: it applies the train false-pass rate (0.281) to the repaired code,
+so after fail, repair, pass it believes the code is correct with probability about 0.44
+(0.66 after an ask), and it believes another repair fixes wrong code at the first-repair rate
+(0.178, or 0.354 after an ask) while keeping correct code 95% of the time. Under those numbers
+another repair is worth more than its cost. The data does not support them: episodes that stop
+at the pass end correct at least as often as those that repair again (the rows are different
+policies and episodes, so this is a comparison of groups, not a paired estimate). Both rates
+were measured on first attempts that failed, not on repaired code that passes.
+
+This is a finding about the model the planner is given, not about planning: with these rates
+the planner does what its model says.
+
+## Checks
+
+- All four manifests: `priors_source` `TRAIN_MEASURED`, realistic user, the same priors and seeds. Status `error` in all four because of the task errors above.
+- **Generation is not reproducible across runs with the same seeds.** On complete tasks, 86% of first attempts are the same code in all four runs, and 79% of never-ask episodes are identical; correctness agrees in 99.5%. Differences between policies are paired within a run (same first attempt). Do not difference a policy across human costs by episode.
+- Never-ask does not depend on the human cost; its correctness is 71.0 to 71.1% in all four runs, which is the run-to-run noise at this size.
+
+## Caveats
+
+- 39 problems. Utility intervals for single policies are about ±11.
+- The complete-task set is easier than the eval split (see "What went wrong"); the all-episodes summary is not paired evenly across policies. Neither is the clean estimate; that needs a rerun without the error.
+- Simulated user (the same model at T = 1.0).
+- The planners' model is wrong after a visible pass (above), so "the planner loses to a fixed rule" holds for this model, not for planning in general.
+- Cost 5 is a separate job from the other three.
+- Not `final`: no audit, and the pipeline check on task errors failed.
+
+## Next
+
+1. Give the planner rates that depend on what it has seen: the false-pass rate and repair rate for repaired code that passes, and per-round rates after an ask (Q10 measured later rounds on the train split). Check offline on these episodes whether the extra repairs go away before any new live run.
+2. Stop the runner from dropping a task when a repair returns an earlier version (our copy, `repro/adapters/realistic_user.py`; how the belief should update is a modelling choice to agree with Tara), then rerun.
+3. Team: whether the report uses this run, the threshold curve (A5, A11) or both; whether to run the ceiling user. `paper/report.tex` has not been changed.
 
 ## Files
 
@@ -113,7 +224,12 @@ A full run costs roughly 1.5 h of one A100-80GB. Record the relaunch in `config.
 |---|---|
 | `config.json` | setup and hyperparameters |
 | `fit/measured_priors.json` | train-measured rates given to the controllers |
-| `logs/modal_launch.log` | launcher output |
+| `eval/episodes.jsonl.gz` | 12,503 finished episodes, one row each, without task text |
+| `eval/runs.json` | the four `evaluate` manifests without task text, with task errors and unfinished episodes |
+| `eval/e6_live.{txt,json,png}` | summary on complete tasks (main) |
+| `eval/e6_live_all_episodes.{txt,json,png}` | summary on every finished episode (sensitivity) |
+| `logs/modal_launch.log` | launcher output of the first job, up to the cancellation |
+| `logs/vllm.log`, `logs/vllm_cost5_rerun.log` | vLLM server logs of the two jobs |
 
 ## Audit
 

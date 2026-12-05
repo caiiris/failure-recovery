@@ -4,7 +4,7 @@
   "date": "2026-12-04",
   "owner": "iris",
   "component": "ask",
-  "status": "running",
+  "status": "pilot",
   "question": "E6 on the HumanEvalComm eval split (39 problems, 219 tasks, live): with train-measured rates from Q9 and the realistic user, when does each controller ask as the human cost rises (0.5, 1.3, 3, 5 in Tara's units), and how do fixed retry, fixed escalation, always ask, one-step VoI and the POMDP compare in correctness and utility?",
   "checks": "Decided before the run. Report when each controller asks at each human cost (prediction from the priors and A11: both planners ask after a visible failure at 0.5 and 1.3; at 3 the POMDP asks and one-step VoI does not; at 5 neither asks), and paired differences in correctness and utility with 95% bootstrap intervals over the 39 problems. A difference counts only if its interval excludes 0; utility differences between policies are expected to be unresolved at this size (thread 7, 17:19). Failure of the pipeline: any run not complete, task errors, or priors_source not TRAIN_MEASURED.",
   "git": {
@@ -15,7 +15,11 @@
   },
   "command": [
     "cp repro/experiments/2026-12-04_Q11_e6_hec_eval_smoke_32b/fit/measured_priors.json repro/experiments/2026-12-04_Q12_e6_hec_eval_32b/fit/measured_priors.json",
-    "modal run --detach repro/modal/recovery.py::e6_main --measured-priors repro/experiments/2026-12-04_Q12_e6_hec_eval_32b/fit/measured_priors.json --out /results/e6_hec_eval_q12_32b --workers 32"
+    "modal run --detach repro/modal/recovery.py::e6_main --measured-priors repro/experiments/2026-12-04_Q12_e6_hec_eval_32b/fit/measured_priors.json --out /results/e6_hec_eval_q12_32b --workers 32   # cancelled during human cost 5",
+    "modal deploy repro/modal/recovery.py --name fr-e6-q12b ; then spawn its function e6 with the same arguments, human_costs='5', out=/results/e6_hec_eval_q12b_32b (modal.Function.from_name('fr-e6-q12b', 'e6').spawn(...)); app stopped afterwards",
+    "modal volume get fr-results e6_hec_eval_q12_32b/eval <download>/ ; replace <download>/eval/human_cost_5 with the one from e6_hec_eval_q12b_32b/eval",
+    ".venv/bin/python -m repro.analysis.e6_live extract --raw <download>/eval --out repro/experiments/2026-12-04_Q12_e6_hec_eval_32b/eval/episodes.jsonl.gz",
+    ".venv/bin/python -m repro.analysis.e6_live summarize --episodes repro/experiments/2026-12-04_Q12_e6_hec_eval_32b/eval/episodes.jsonl.gz --out repro/experiments/2026-12-04_Q12_e6_hec_eval_32b/eval"
   ],
   "model": {
     "name": "Qwen/Qwen2.5-Coder-32B-Instruct",
@@ -63,15 +67,19 @@
   },
   "outputs": {
     "fit/measured_priors.json": "train-measured rates given to the controllers",
-    "logs/modal_launch.log": "launcher output (still being written while the run is going)",
-    "volume": "fr-results:e6_hec_eval_q12_32b/ (raw output; contains HumanEvalComm text, not committed)"
+    "eval/episodes.jsonl.gz": "finished episodes without task text",
+    "eval/runs.json": "the four evaluate manifests without task text",
+    "eval/e6_live.{txt,json,png}": "summary on tasks complete for every policy and cost (main)",
+    "eval/e6_live_all_episodes.{txt,json,png}": "summary on every finished episode (sensitivity)",
+    "logs/": "modal_launch.log (first job), vllm.log, vllm_cost5_rerun.log",
+    "volume": "fr-results: e6_hec_eval_q12_32b/ (costs 0.5, 1.3, 3; partial cost 5 unused) and e6_hec_eval_q12b_32b/ (cost 5); raw output with HumanEvalComm text, not committed"
   },
   "compute": {
     "where": "Modal",
     "hardware": "1x A100-80GB",
     "host": "mac.lan",
     "modal_client": "1.7.0 in an isolated venv",
-    "wall_time": "running; launched 2026-12-04 21:30 PST"
+    "wall_time": "first job 21:30 to 23:54 PST (about 43 min per human cost; cancelled during the fourth); cost-5 rerun 00:13 to between 00:55 and 01:07"
   },
   "environment": {
     "python": "3.11.16",
@@ -83,11 +91,26 @@
     "torch": "2.15.0",
     "wandb": "0.31.3"
   },
-  "log_entry": "repro/EXPERIMENT_LOG.md, thread 7, 2026-12-04 21:40",
+  "log_entry": "repro/EXPERIMENT_LOG.md, thread 7, 2026-12-04 21:40 and 2026-12-05 01:20",
   "supersedes": null,
   "superseded_by": null,
   "inputs": [
     "Q9",
     "Q11"
-  ]
+  ],
+  "run_notes": {
+    "task_errors_per_human_cost": {
+      "0.5": 19,
+      "1.3": 18,
+      "3.0": 19,
+      "5.0": 11
+    },
+    "evaluate_run_ids": {
+      "0.5": "20261205T053247.335296Z",
+      "1.3": "20261205T061703.538378Z",
+      "3.0": "20261205T070001.453912Z",
+      "5.0": "20261205T081618.773878Z"
+    },
+    "cost_5": "rerun as a separate job after the first was cancelled when the local launcher lost its connection"
+  }
 }

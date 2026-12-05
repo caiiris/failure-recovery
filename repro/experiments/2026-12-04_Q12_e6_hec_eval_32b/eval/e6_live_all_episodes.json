@@ -1,0 +1,4435 @@
+{
+ "task_set": {
+  "rule": "every finished episode (tasks cut short by an error included)",
+  "tasks_with_episodes": 219,
+  "tasks_complete": 183,
+  "tasks_incomplete": [
+   "HumanEval/104#1a",
+   "HumanEval/106#1p",
+   "HumanEval/106#2ap",
+   "HumanEval/110#1a",
+   "HumanEval/110#1c",
+   "HumanEval/110#2ac",
+   "HumanEval/122#1a",
+   "HumanEval/124#1a",
+   "HumanEval/124#2ac",
+   "HumanEval/129#1p",
+   "HumanEval/129#2ap",
+   "HumanEval/131#2ap",
+   "HumanEval/141#1p",
+   "HumanEval/141#2ac",
+   "HumanEval/141#2cp",
+   "HumanEval/145#1a",
+   "HumanEval/145#1p",
+   "HumanEval/145#2cp",
+   "HumanEval/147#1a",
+   "HumanEval/147#2ac",
+   "HumanEval/153#1a",
+   "HumanEval/153#2ac",
+   "HumanEval/154#2cp",
+   "HumanEval/156#1a",
+   "HumanEval/19#2ac",
+   "HumanEval/35#2ac",
+   "HumanEval/54#1a",
+   "HumanEval/54#1p",
+   "HumanEval/54#2ac",
+   "HumanEval/54#original",
+   "HumanEval/82#3acp",
+   "HumanEval/87#1a",
+   "HumanEval/87#1p",
+   "HumanEval/87#2ac",
+   "HumanEval/90#2ac",
+   "HumanEval/98#1a"
+  ],
+  "episodes_finished": 12503,
+  "problems_with_an_incomplete_task": 20,
+  "incomplete_by_category": {
+   "1a": 11,
+   "1c": 1,
+   "1p": 6,
+   "2ac": 10,
+   "2ap": 3,
+   "2cp": 3,
+   "3acp": 1,
+   "original": 1
+  }
+ },
+ "human_costs": [
+  0.5,
+  1.3,
+  3.0,
+  5.0
+ ],
+ "policies": [
+  "fixed_retry",
+  "fixed_escalation",
+  "always_ask",
+  "one_step_voi",
+  "pomdp"
+ ],
+ "bootstrap": 1000,
+ "seed": 42,
+ "n_episodes": 12503,
+ "n_problems": 39,
+ "n_tasks": 219,
+ "reproducibility": {
+  "always_ask": {
+   "n": 640,
+   "identical_episode": 0.7,
+   "identical_first_code": 0.8421875,
+   "same_correctness": 0.946875
+  },
+  "fixed_escalation": {
+   "n": 641,
+   "identical_episode": 0.6895475819032761,
+   "identical_first_code": 0.8408736349453978,
+   "same_correctness": 0.921996879875195
+  },
+  "fixed_retry": {
+   "n": 638,
+   "identical_episode": 0.719435736677116,
+   "identical_first_code": 0.8432601880877743,
+   "same_correctness": 0.9811912225705329
+  },
+  "one_step_voi": {
+   "n": 640,
+   "identical_episode": 0.6703125,
+   "identical_first_code": 0.840625,
+   "same_correctness": 0.9109375
+  },
+  "pomdp": {
+   "n": 638,
+   "identical_episode": 0.6739811912225705,
+   "identical_first_code": 0.8448275862068966,
+   "same_correctness": 0.9075235109717869
+  }
+ },
+ "strata": {
+  "all": {
+   "0.5": {
+    "policies": {
+     "fixed_retry": {
+      "correct": {
+       "est": 0.6678354325413149,
+       "lo": 0.5538374397933221,
+       "hi": 0.7759611684611685,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 11.774229610259022,
+       "lo": -0.5431169490912144,
+       "hi": 23.514643935857173,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.5301658581070345,
+       "lo": 0.31826306999101117,
+       "hi": 0.7680204585719291,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.311783641195406,
+       "lo": 1.1687697052402934,
+       "hi": 1.4727193884546828,
+       "n_problems": 39
+      },
+      "n_episodes": 618,
+      "visible_failures": 122,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "fixed_escalation": {
+      "correct": {
+       "est": 0.7122863247863248,
+       "lo": 0.6003365384615384,
+       "hi": 0.8148673433048433,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 15.03760422583952,
+       "lo": 2.4212275010528685,
+       "hi": 26.27450736253125,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.17878464128464125,
+       "lo": 0.10497061965811966,
+       "hi": 0.25979992229992227,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.5113974805151276,
+       "lo": 0.3062262982115923,
+       "hi": 0.7493727731963027,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.3191235507411978,
+       "lo": 1.191270877134848,
+       "hi": 1.4540578199034082,
+       "n_problems": 39
+      },
+      "n_episodes": 622,
+      "visible_failures": 126,
+      "asks_share_of_episodes": 0.16720257234726688,
+      "asks_share_of_visible_failures": 0.8253968253968254,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 0.0
+     },
+     "always_ask": {
+      "correct": {
+       "est": 0.7256736183206771,
+       "lo": 0.6101400328973859,
+       "hi": 0.8293224592673123,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 16.55633195780255,
+       "lo": 4.010613155567199,
+       "hi": 27.961866383208292,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.2147922067039714,
+       "lo": 0.1350382345051463,
+       "hi": 0.3002155354177413,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.43958519693813813,
+       "lo": 0.25027443349134526,
+       "hi": 0.6686613236980884,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.2646755205578735,
+       "lo": 1.1629853411838709,
+       "hi": 1.3669466760091762,
+       "n_problems": 39
+      },
+      "n_episodes": 624,
+      "visible_failures": 128,
+      "asks_share_of_episodes": 0.20512820512820512,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "one_step_voi": {
+      "correct": {
+       "est": 0.7138754219636573,
+       "lo": 0.5982686846105963,
+       "hi": 0.816852966613996,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 14.556095728889849,
+       "lo": 2.307270497408365,
+       "hi": 26.079878621854725,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.21264843544255313,
+       "lo": 0.13320004070004068,
+       "hi": 0.2968886913739855,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.6249215925686514,
+       "lo": 0.39140898453398454,
+       "hi": 0.8717557428954488,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.2653801264095381,
+       "lo": 1.1638761476812944,
+       "hi": 1.370023761641409,
+       "n_problems": 39
+      },
+      "n_episodes": 621,
+      "visible_failures": 125,
+      "asks_share_of_episodes": 0.20128824476650564,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "pomdp": {
+      "correct": {
+       "est": 0.7151023540729423,
+       "lo": 0.6019525014745603,
+       "hi": 0.8174317118067119,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 14.709693560796504,
+       "lo": 2.453487567035362,
+       "hi": 26.26870301335375,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.2115718159835807,
+       "lo": 0.13325921219303574,
+       "hi": 0.29643974489562724,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.6203510269686741,
+       "lo": 0.3908947289094348,
+       "hi": 0.8671006152072328,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.2639797566268156,
+       "lo": 1.1619187348599114,
+       "hi": 1.3728473079208374,
+       "n_problems": 39
+      },
+      "n_episodes": 620,
+      "visible_failures": 124,
+      "asks_share_of_episodes": 0.2,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     }
+    },
+    "differences": {
+     "fixed_escalation - fixed_retry": {
+      "utility": {
+       "est": 3.6740102626132036,
+       "lo": 1.0527498927407017,
+       "hi": 6.718003464740598,
+       "n_problems": 39,
+       "n_pairs": 618
+      },
+      "correct": {
+       "est": 0.04743782905547611,
+       "lo": 0.02044672035480859,
+       "hi": 0.07814589141795025,
+       "n_problems": 39,
+       "n_pairs": 618
+      }
+     },
+     "always_ask - fixed_retry": {
+      "utility": {
+       "est": 5.0558788161729336,
+       "lo": 2.0984365049438587,
+       "hi": 8.440104361869066,
+       "n_problems": 39,
+       "n_pairs": 618
+      },
+      "correct": {
+       "est": 0.05948534036769331,
+       "lo": 0.030278274285627228,
+       "hi": 0.09306918571624452,
+       "n_problems": 39,
+       "n_pairs": 618
+      }
+     },
+     "one_step_voi - fixed_retry": {
+      "utility": {
+       "est": 3.1049993987493982,
+       "lo": 0.5660738451363452,
+       "hi": 6.0505251692751685,
+       "n_problems": 39,
+       "n_pairs": 616
+      },
+      "correct": {
+       "est": 0.048078228960581906,
+       "lo": 0.022586649461649462,
+       "hi": 0.078836090380208,
+       "n_problems": 39,
+       "n_pairs": 616
+      }
+     },
+     "pomdp - fixed_retry": {
+      "utility": {
+       "est": 3.013093265666795,
+       "lo": 0.4613308712665331,
+       "hi": 5.707048216965496,
+       "n_problems": 39,
+       "n_pairs": 617
+      },
+      "correct": {
+       "est": 0.04754164680635269,
+       "lo": 0.02110586921248686,
+       "hi": 0.07646807032836443,
+       "n_problems": 39,
+       "n_pairs": 617
+      }
+     },
+     "pomdp - one_step_voi": {
+      "utility": {
+       "est": 0.024822032542620772,
+       "lo": -0.9857520362943155,
+       "hi": 1.102291354818928,
+       "n_problems": 39,
+       "n_pairs": 618
+      },
+      "correct": {
+       "est": 0.00017806267806267707,
+       "lo": -0.009975961538461538,
+       "hi": 0.010826210826210825,
+       "n_problems": 39,
+       "n_pairs": 618
+      }
+     },
+     "one_step_voi - always_ask": {
+      "utility": {
+       "est": -1.993137731005378,
+       "lo": -3.8010881370807854,
+       "hi": -0.458084986568443,
+       "n_problems": 39,
+       "n_pairs": 618
+      },
+      "correct": {
+       "est": -0.011529211529211528,
+       "lo": -0.028140285640285638,
+       "hi": 0.0025660103785103763,
+       "n_problems": 39,
+       "n_pairs": 618
+      }
+     },
+     "one_step_voi - fixed_escalation": {
+      "utility": {
+       "est": -0.5795725244254657,
+       "lo": -2.926397393456217,
+       "hi": 1.6626493046713635,
+       "n_problems": 39,
+       "n_pairs": 616
+      },
+      "correct": {
+       "est": 0.0005182997830056619,
+       "lo": -0.021847366277513332,
+       "hi": 0.024341353091353084,
+       "n_problems": 39,
+       "n_pairs": 616
+      }
+     },
+     "pomdp - always_ask": {
+      "utility": {
+       "est": -2.0678313380519264,
+       "lo": -3.7208331765592804,
+       "hi": -0.695240493779097,
+       "n_problems": 39,
+       "n_pairs": 618
+      },
+      "correct": {
+       "est": -0.01217263129027835,
+       "lo": -0.02626868229809406,
+       "hi": 0.00020142031171442907,
+       "n_problems": 39,
+       "n_pairs": 618
+      }
+     },
+     "pomdp - fixed_escalation": {
+      "utility": {
+       "est": -0.6930751166045287,
+       "lo": -3.0003040437231614,
+       "hi": 1.9030303261553259,
+       "n_problems": 39,
+       "n_pairs": 617
+      },
+      "correct": {
+       "est": -0.00010985746279863939,
+       "lo": -0.022896225506519624,
+       "hi": 0.024554375363198887,
+       "n_problems": 39,
+       "n_pairs": 617
+      }
+     }
+    },
+    "repriced_fixed": {
+     "fixed_retry": {
+      "est": 11.774229610259022,
+      "lo": -0.5431169490912144,
+      "hi": 23.514643935857173,
+      "n_problems": 39
+     },
+     "fixed_escalation": {
+      "est": 15.03760422583952,
+      "lo": 2.4212275010528685,
+      "hi": 26.27450736253125,
+      "n_problems": 39
+     },
+     "always_ask": {
+      "est": 16.55633195780255,
+      "lo": 4.010613155567199,
+      "hi": 27.961866383208292,
+      "n_problems": 39
+     }
+    }
+   },
+   "1.3": {
+    "policies": {
+     "fixed_retry": {
+      "correct": {
+       "est": 0.6733391629319231,
+       "lo": 0.5609611167699404,
+       "hi": 0.7806241824624178,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 12.269726958980353,
+       "lo": 0.2130592267837745,
+       "hi": 23.47443048530152,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.5372712338775687,
+       "lo": 0.31748909294158156,
+       "hi": 0.7718768404797817,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.32323439088145,
+       "lo": 1.1704614898675987,
+       "hi": 1.5014972297268676,
+       "n_problems": 39
+      },
+      "n_episodes": 622,
+      "visible_failures": 122,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "fixed_escalation": {
+      "correct": {
+       "est": 0.7195409835681328,
+       "lo": 0.6078322484035154,
+       "hi": 0.8212434825104509,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 15.245481187364671,
+       "lo": 2.639901803774826,
+       "hi": 26.566288796568774,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.16990591108238168,
+       "lo": 0.09293279705044409,
+       "hi": 0.2502406366886004,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.49198780731586167,
+       "lo": 0.28543116469587054,
+       "hi": 0.7108398048344315,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.3128535073105208,
+       "lo": 1.187999161472012,
+       "hi": 1.4462055957700757,
+       "n_problems": 39
+      },
+      "n_episodes": 626,
+      "visible_failures": 126,
+      "asks_share_of_episodes": 0.15654952076677317,
+      "asks_share_of_visible_failures": 0.7777777777777778,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 0.0
+     },
+     "always_ask": {
+      "correct": {
+       "est": 0.7270495467328048,
+       "lo": 0.6166430935831387,
+       "hi": 0.825530358279227,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 15.849052355387197,
+       "lo": 4.081920650155947,
+       "hi": 26.97333856754106,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.21405135002420067,
+       "lo": 0.1364992774947526,
+       "hi": 0.29694416024732767,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.4326486484857526,
+       "lo": 0.2567734866943011,
+       "hi": 0.6449414411631604,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.2772092747205868,
+       "lo": 1.1730158573201561,
+       "hi": 1.3962003762116886,
+       "n_problems": 39
+      },
+      "n_episodes": 624,
+      "visible_failures": 124,
+      "asks_share_of_episodes": 0.1987179487179487,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "one_step_voi": {
+      "correct": {
+       "est": 0.705754735933764,
+       "lo": 0.5931117328016305,
+       "hi": 0.807616032849409,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 12.821063726350959,
+       "lo": 0.4214746769058952,
+       "hi": 24.568688881578414,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.21422593735204395,
+       "lo": 0.13540935869531187,
+       "hi": 0.29670222775672306,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.6303488304963812,
+       "lo": 0.3980899840426695,
+       "hi": 0.87499183076598,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.2806774094596245,
+       "lo": 1.1762105509670924,
+       "hi": 1.3976448072296979,
+       "n_problems": 39
+      },
+      "n_episodes": 625,
+      "visible_failures": 125,
+      "asks_share_of_episodes": 0.2,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "pomdp": {
+      "correct": {
+       "est": 0.7175739080470539,
+       "lo": 0.6055929155385676,
+       "hi": 0.8141629785507664,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 14.060077612427355,
+       "lo": 1.9447024100656611,
+       "hi": 25.332214211516085,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.2142850767211381,
+       "lo": 0.13571244425863987,
+       "hi": 0.2954982723301137,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.6231157104238946,
+       "lo": 0.3935662389258937,
+       "hi": 0.8616674014923694,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.2680783257189907,
+       "lo": 1.1676745050026698,
+       "hi": 1.3730483813276333,
+       "n_problems": 39
+      },
+      "n_episodes": 624,
+      "visible_failures": 124,
+      "asks_share_of_episodes": 0.1987179487179487,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     }
+    },
+    "differences": {
+     "fixed_escalation - fixed_retry": {
+      "utility": {
+       "est": 3.1774184295677506,
+       "lo": 1.0620941701795772,
+       "hi": 5.749789797411403,
+       "n_problems": 39,
+       "n_pairs": 622
+      },
+      "correct": {
+       "est": 0.047263152466772373,
+       "lo": 0.025031422825540474,
+       "hi": 0.07618891080429542,
+       "n_problems": 39,
+       "n_pairs": 622
+      }
+     },
+     "always_ask - fixed_retry": {
+      "utility": {
+       "est": 3.732836373447233,
+       "lo": 1.076357059753553,
+       "hi": 6.847078268325441,
+       "n_problems": 39,
+       "n_pairs": 621
+      },
+      "correct": {
+       "est": 0.054474200175557645,
+       "lo": 0.027595334948276127,
+       "hi": 0.08551717136558766,
+       "n_problems": 39,
+       "n_pairs": 621
+      }
+     },
+     "one_step_voi - fixed_retry": {
+      "utility": {
+       "est": 0.8564596288578189,
+       "lo": -1.095598451322433,
+       "hi": 2.8646051250576123,
+       "n_problems": 39,
+       "n_pairs": 620
+      },
+      "correct": {
+       "est": 0.03432528590899631,
+       "lo": 0.014238250855897916,
+       "hi": 0.05623307311090116,
+       "n_problems": 39,
+       "n_pairs": 620
+      }
+     },
+     "pomdp - fixed_retry": {
+      "utility": {
+       "est": 1.9959170710301934,
+       "lo": -0.4868498467763173,
+       "hi": 4.741326889969424,
+       "n_problems": 39,
+       "n_pairs": 620
+      },
+      "correct": {
+       "est": 0.045377741079098546,
+       "lo": 0.01868463361676032,
+       "hi": 0.07636674997534726,
+       "n_problems": 39,
+       "n_pairs": 620
+      }
+     },
+     "pomdp - one_step_voi": {
+      "utility": {
+       "est": 1.161022997084378,
+       "lo": -0.15005551626075925,
+       "hi": 2.6772752272592424,
+       "n_problems": 39,
+       "n_pairs": 622
+      },
+      "correct": {
+       "est": 0.01105245517010223,
+       "lo": -0.0022806686777275013,
+       "hi": 0.02629818166582872,
+       "n_problems": 39,
+       "n_pairs": 622
+      }
+     },
+     "one_step_voi - always_ask": {
+      "utility": {
+       "est": -2.8796382727378207,
+       "lo": -4.695361522903943,
+       "hi": -1.2796275003486546,
+       "n_problems": 39,
+       "n_pairs": 622
+      },
+      "correct": {
+       "est": -0.020148914266561322,
+       "lo": -0.03573673058967177,
+       "hi": -0.00638990638990639,
+       "n_problems": 39,
+       "n_pairs": 622
+      }
+     },
+     "one_step_voi - fixed_escalation": {
+      "utility": {
+       "est": -2.507761858553714,
+       "lo": -4.592025102118428,
+       "hi": -0.7256193292420668,
+       "n_problems": 39,
+       "n_pairs": 621
+      },
+      "correct": {
+       "est": -0.014446162183718744,
+       "lo": -0.03305529709941475,
+       "hi": 0.0015632042668241696,
+       "n_problems": 39,
+       "n_pairs": 621
+      }
+     },
+     "pomdp - always_ask": {
+      "utility": {
+       "est": -1.7313308737516884,
+       "lo": -3.080597096258861,
+       "hi": -0.5567986126074361,
+       "n_problems": 39,
+       "n_pairs": 620
+      },
+      "correct": {
+       "est": -0.009096459096459097,
+       "lo": -0.020786019536019537,
+       "hi": 0.0012233953410423998,
+       "n_problems": 39,
+       "n_pairs": 620
+      }
+     },
+     "pomdp - fixed_escalation": {
+      "utility": {
+       "est": -1.1835559278998193,
+       "lo": -3.0186821892704248,
+       "hi": 0.49809221844855284,
+       "n_problems": 39,
+       "n_pairs": 620
+      },
+      "correct": {
+       "est": -0.0018854113876738295,
+       "lo": -0.017209215076862138,
+       "hi": 0.013411609757763603,
+       "n_problems": 39,
+       "n_pairs": 620
+      }
+     }
+    },
+    "repriced_fixed": {
+     "fixed_retry": {
+      "est": 11.774229610259022,
+      "lo": -0.5431169490912144,
+      "hi": 23.514643935857173,
+      "n_problems": 39
+     },
+     "fixed_escalation": {
+      "est": 14.322465660700955,
+      "lo": 1.4285901118897446,
+      "hi": 25.89971326773716,
+      "n_problems": 39
+     },
+     "always_ask": {
+      "est": 15.69716313098666,
+      "lo": 3.0465372365923837,
+      "hi": 27.212919192395294,
+      "n_problems": 39
+     }
+    }
+   },
+   "3.0": {
+    "policies": {
+     "fixed_retry": {
+      "correct": {
+       "est": 0.6615493773864813,
+       "lo": 0.5502854837470222,
+       "hi": 0.7678780395069988,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 10.98167268461386,
+       "lo": -1.282347912059451,
+       "hi": 22.423763560890258,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.5611327419019727,
+       "lo": 0.33557526288861134,
+       "hi": 0.8041479952509363,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.3240838577377039,
+       "lo": 1.171011602776309,
+       "hi": 1.496250037669721,
+       "n_problems": 39
+      },
+      "n_episodes": 618,
+      "visible_failures": 121,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "fixed_escalation": {
+      "correct": {
+       "est": 0.6965757805124322,
+       "lo": 0.5809990133462984,
+       "hi": 0.799332049716665,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 10.935140362402807,
+       "lo": -2.6024839601281915,
+       "hi": 23.11652685717165,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.18628849782695936,
+       "lo": 0.1080260386086178,
+       "hi": 0.26989390971857036,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.5364278004549499,
+       "lo": 0.3220607478243225,
+       "hi": 0.7708672237348708,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.337943439583711,
+       "lo": 1.2013300684044461,
+       "hi": 1.4822139369240612,
+       "n_problems": 39
+      },
+      "n_episodes": 625,
+      "visible_failures": 128,
+      "asks_share_of_episodes": 0.1712,
+      "asks_share_of_visible_failures": 0.8359375,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 0.0
+     },
+     "always_ask": {
+      "correct": {
+       "est": 0.7199682000586979,
+       "lo": 0.6095339008234937,
+       "hi": 0.8199288523609791,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 13.18182708024337,
+       "lo": 0.7734520126262209,
+       "hi": 24.91359669867588,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.21977891389656096,
+       "lo": 0.1420793639911287,
+       "hi": 0.3019799971270559,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.44659029591156285,
+       "lo": 0.269988774841716,
+       "hi": 0.6604264199852433,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.2598238865207192,
+       "lo": 1.1577809290592096,
+       "hi": 1.3707439820109502,
+       "n_problems": 39
+      },
+      "n_episodes": 625,
+      "visible_failures": 128,
+      "asks_share_of_episodes": 0.2048,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "one_step_voi": {
+      "correct": {
+       "est": 0.6512661128045742,
+       "lo": 0.5380730395379718,
+       "hi": 0.7575609632114155,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 9.720483463243644,
+       "lo": -2.650126901337309,
+       "hi": 21.312778746831345,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.6337559373758469,
+       "lo": 0.4002622377622378,
+       "hi": 0.8798513619780587,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.2771130495112395,
+       "lo": 1.162093727037166,
+       "hi": 1.4047882101558569,
+       "n_problems": 39
+      },
+      "n_episodes": 621,
+      "visible_failures": 124,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "pomdp": {
+      "correct": {
+       "est": 0.720606233049672,
+       "lo": 0.6107857964475611,
+       "hi": 0.8169289837445947,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 12.53840296518464,
+       "lo": -0.21236881224084173,
+       "hi": 24.31544679260743,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.21403682416125855,
+       "lo": 0.1360297658600826,
+       "hi": 0.2952635991040968,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.6223297232347006,
+       "lo": 0.39724138983188756,
+       "hi": 0.8619814398773674,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.274009257040931,
+       "lo": 1.1694330426570245,
+       "hi": 1.3861483423983427,
+       "n_problems": 39
+      },
+      "n_episodes": 619,
+      "visible_failures": 122,
+      "asks_share_of_episodes": 0.19709208400646203,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     }
+    },
+    "differences": {
+     "fixed_escalation - fixed_retry": {
+      "utility": {
+       "est": 0.715573585539649,
+       "lo": -1.697725130261895,
+       "hi": 3.0404544832995057,
+       "n_problems": 39,
+       "n_pairs": 618
+      },
+      "correct": {
+       "est": 0.03997727176460208,
+       "lo": 0.017042325447302827,
+       "hi": 0.06539615560825966,
+       "n_problems": 39,
+       "n_pairs": 618
+      }
+     },
+     "always_ask - fixed_retry": {
+      "utility": {
+       "est": 2.4778093073341942,
+       "lo": -0.16338225301177783,
+       "hi": 5.381423515838107,
+       "n_problems": 39,
+       "n_pairs": 618
+      },
+      "correct": {
+       "est": 0.05921359100092132,
+       "lo": 0.030856867700759103,
+       "hi": 0.09259762045395528,
+       "n_problems": 39,
+       "n_pairs": 618
+      }
+     },
+     "one_step_voi - fixed_retry": {
+      "utility": {
+       "est": -0.8389907268866545,
+       "lo": -1.9433235136741924,
+       "hi": 0.08976166807049106,
+       "n_problems": 39,
+       "n_pairs": 617
+      },
+      "correct": {
+       "est": -0.0066732412886259035,
+       "lo": -0.015849157545990124,
+       "hi": 0.001567580023462376,
+       "n_problems": 39,
+       "n_pairs": 617
+      }
+     },
+     "pomdp - fixed_retry": {
+      "utility": {
+       "est": 1.719617638311077,
+       "lo": -1.0309550878095846,
+       "hi": 4.823477382790872,
+       "n_problems": 39,
+       "n_pairs": 617
+      },
+      "correct": {
+       "est": 0.060016680152426755,
+       "lo": 0.02966726220402691,
+       "hi": 0.09435052430810346,
+       "n_problems": 39,
+       "n_pairs": 617
+      }
+     },
+     "pomdp - one_step_voi": {
+      "utility": {
+       "est": 2.5824657609442676,
+       "lo": -0.15426849302344203,
+       "hi": 5.599863116029686,
+       "n_problems": 39,
+       "n_pairs": 618
+      },
+      "correct": {
+       "est": 0.06699448113475263,
+       "lo": 0.036512290395208945,
+       "hi": 0.10059629368452896,
+       "n_problems": 39,
+       "n_pairs": 618
+      }
+     },
+     "one_step_voi - always_ask": {
+      "utility": {
+       "est": -3.2639124157223702,
+       "lo": -6.0557078756880784,
+       "hi": -0.681033456446353,
+       "n_problems": 39,
+       "n_pairs": 620
+      },
+      "correct": {
+       "est": -0.06552748407952028,
+       "lo": -0.09817470027877269,
+       "hi": -0.03891364626658744,
+       "n_problems": 39,
+       "n_pairs": 620
+      }
+     },
+     "one_step_voi - fixed_escalation": {
+      "utility": {
+       "est": -1.476078810581073,
+       "lo": -4.015326361463239,
+       "hi": 1.2059245071377411,
+       "n_problems": 39,
+       "n_pairs": 620
+      },
+      "correct": {
+       "est": -0.046455530392181976,
+       "lo": -0.07103846861199802,
+       "hi": -0.022624241227182408,
+       "n_problems": 39,
+       "n_pairs": 620
+      }
+     },
+     "pomdp - always_ask": {
+      "utility": {
+       "est": -0.8041318399632877,
+       "lo": -2.604621886409217,
+       "hi": 0.8688793301710439,
+       "n_problems": 39,
+       "n_pairs": 619
+      },
+      "correct": {
+       "est": 0.0005202837216411873,
+       "lo": -0.015791791322051506,
+       "hi": 0.01666188705922869,
+       "n_problems": 39,
+       "n_pairs": 619
+      }
+     },
+     "pomdp - fixed_escalation": {
+      "utility": {
+       "est": 1.1168962740795318,
+       "lo": -0.9177222554866787,
+       "hi": 3.0920063785405976,
+       "n_problems": 39,
+       "n_pairs": 619
+      },
+      "correct": {
+       "est": 0.021359167060524528,
+       "lo": 0.0024398293176573728,
+       "hi": 0.040626100479041645,
+       "n_problems": 39,
+       "n_pairs": 619
+      }
+     }
+    },
+    "repriced_fixed": {
+     "fixed_retry": {
+      "est": 11.774229610259022,
+      "lo": -0.5431169490912144,
+      "hi": 23.514643935857173,
+      "n_problems": 39
+     },
+     "fixed_escalation": {
+      "est": 12.802796209781505,
+      "lo": -0.47356028401065164,
+      "hi": 25.078474636406625,
+      "n_problems": 39
+     },
+     "always_ask": {
+      "est": 13.871429374002904,
+      "lo": 0.8452569166264012,
+      "hi": 25.90289464654354,
+      "n_problems": 39
+     }
+    }
+   },
+   "5.0": {
+    "policies": {
+     "fixed_retry": {
+      "correct": {
+       "est": 0.6568123220838152,
+       "lo": 0.5447789569028257,
+       "hi": 0.7665754987219918,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 10.237887165206171,
+       "lo": -2.4318850675468338,
+       "hi": 21.968104762831857,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.602331910589829,
+       "lo": 0.3699864728032149,
+       "hi": 0.8537560531056007,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.3664257227605645,
+       "lo": 1.2136507419595657,
+       "hi": 1.5412249929557624,
+       "n_problems": 39
+      },
+      "n_episodes": 634,
+      "visible_failures": 138,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "fixed_escalation": {
+      "correct": {
+       "est": 0.7104967619107891,
+       "lo": 0.5986700973946449,
+       "hi": 0.8108336589148241,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 10.489061472715319,
+       "lo": -3.214361165899626,
+       "hi": 22.803221359303087,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.18447075172188293,
+       "lo": 0.10751486394868746,
+       "hi": 0.27233420467583364,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.5358218013761,
+       "lo": 0.3260576175960791,
+       "hi": 0.7784387763233916,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.3537647181877952,
+       "lo": 1.2187259117307194,
+       "hi": 1.5055560100512027,
+       "n_problems": 39
+      },
+      "n_episodes": 635,
+      "visible_failures": 139,
+      "asks_share_of_episodes": 0.17165354330708663,
+      "asks_share_of_visible_failures": 0.7841726618705036,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 0.0
+     },
+     "always_ask": {
+      "correct": {
+       "est": 0.7179594412626088,
+       "lo": 0.6031109988971981,
+       "hi": 0.8173474344910998,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 10.180187505639994,
+       "lo": -3.189745241456214,
+       "hi": 22.80755588428665,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.2324754389234027,
+       "lo": 0.1532567524648973,
+       "hi": 0.31519930641254174,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.48300099849873607,
+       "lo": 0.2861116062586651,
+       "hi": 0.7092319455724432,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.2921133395680908,
+       "lo": 1.1865909812388886,
+       "hi": 1.4060534582833795,
+       "n_problems": 39
+      },
+      "n_episodes": 635,
+      "visible_failures": 139,
+      "asks_share_of_episodes": 0.2188976377952756,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "one_step_voi": {
+      "correct": {
+       "est": 0.6491254932431403,
+       "lo": 0.5309196984932277,
+       "hi": 0.7538741487270899,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 9.29352364578609,
+       "lo": -3.4670780419932017,
+       "hi": 20.525498598937507,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.6679852240938214,
+       "lo": 0.437076572664808,
+       "hi": 0.9111600164541341,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.3065460850528725,
+       "lo": 1.1899406408908673,
+       "hi": 1.435745607250132,
+       "n_problems": 39
+      },
+      "n_episodes": 631,
+      "visible_failures": 135,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "pomdp": {
+      "correct": {
+       "est": 0.6446054406461647,
+       "lo": 0.5287924874689581,
+       "hi": 0.7511131839921433,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 8.761087290244529,
+       "lo": -3.6125388683766784,
+       "hi": 20.46591205483598,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.6815864732719937,
+       "lo": 0.44293928634002155,
+       "hi": 0.925994752534628,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.3161588223239804,
+       "lo": 1.192540055679196,
+       "hi": 1.4500002095901414,
+       "n_problems": 39
+      },
+      "n_episodes": 634,
+      "visible_failures": 138,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     }
+    },
+    "differences": {
+     "fixed_escalation - fixed_retry": {
+      "utility": {
+       "est": 0.6064304138964772,
+       "lo": -2.270932540101092,
+       "hi": 3.285544521675743,
+       "n_problems": 39,
+       "n_pairs": 633
+      },
+      "correct": {
+       "est": 0.056336848587979806,
+       "lo": 0.02880767992900346,
+       "hi": 0.08721553333544282,
+       "n_problems": 39,
+       "n_pairs": 633
+      }
+     },
+     "always_ask - fixed_retry": {
+      "utility": {
+       "est": -0.18385203701945763,
+       "lo": -3.2586553989834526,
+       "hi": 2.9036029616855408,
+       "n_problems": 39,
+       "n_pairs": 632
+      },
+      "correct": {
+       "est": 0.05914798290363901,
+       "lo": 0.03263541113654236,
+       "hi": 0.09377382275006707,
+       "n_problems": 39,
+       "n_pairs": 632
+      }
+     },
+     "one_step_voi - fixed_retry": {
+      "utility": {
+       "est": -1.02002215565564,
+       "lo": -2.335072774970965,
+       "hi": -0.08325573946331868,
+       "n_problems": 39,
+       "n_pairs": 631
+      },
+      "correct": {
+       "est": -0.008262108262108261,
+       "lo": -0.020512820512820513,
+       "hi": 0.0,
+       "n_problems": 39,
+       "n_pairs": 631
+      }
+     },
+     "pomdp - fixed_retry": {
+      "utility": {
+       "est": -1.4767998749616396,
+       "lo": -2.9848493733830272,
+       "hi": -0.2909283641247725,
+       "n_problems": 39,
+       "n_pairs": 634
+      },
+      "correct": {
+       "est": -0.012206881437650668,
+       "lo": -0.0256163708086785,
+       "hi": -0.0014245014245014244,
+       "n_problems": 39,
+       "n_pairs": 634
+      }
+     },
+     "pomdp - one_step_voi": {
+      "utility": {
+       "est": -0.2571563470884738,
+       "lo": -0.7163505530417295,
+       "hi": -0.009409879336349925,
+       "n_problems": 39,
+       "n_pairs": 631
+      },
+      "correct": {
+       "est": -0.0021367521367521365,
+       "lo": -0.00641025641025641,
+       "hi": 0.0,
+       "n_problems": 39,
+       "n_pairs": 631
+      }
+     },
+     "one_step_voi - always_ask": {
+      "utility": {
+       "est": -0.9052858319826643,
+       "lo": -4.3580184048396715,
+       "hi": 2.4832900533353017,
+       "n_problems": 39,
+       "n_pairs": 631
+      },
+      "correct": {
+       "est": -0.06773882226370913,
+       "lo": -0.10582624891448422,
+       "hi": -0.03790315265428387,
+       "n_problems": 39,
+       "n_pairs": 631
+      }
+     },
+     "one_step_voi - fixed_escalation": {
+      "utility": {
+       "est": -1.559884522214839,
+       "lo": -4.292170842606362,
+       "hi": 1.4223813733400839,
+       "n_problems": 39,
+       "n_pairs": 631
+      },
+      "correct": {
+       "est": -0.06370316460814197,
+       "lo": -0.09525255748106426,
+       "hi": -0.0358558127392969,
+       "n_problems": 39,
+       "n_pairs": 631
+      }
+     },
+     "pomdp - always_ask": {
+      "utility": {
+       "est": -1.288592737914005,
+       "lo": -4.9194513911595354,
+       "hi": 2.219370604466758,
+       "n_problems": 39,
+       "n_pairs": 632
+      },
+      "correct": {
+       "est": -0.07135486434128968,
+       "lo": -0.11004334738497634,
+       "hi": -0.04007160448902531,
+       "n_problems": 39,
+       "n_pairs": 632
+      }
+     },
+     "pomdp - fixed_escalation": {
+      "utility": {
+       "est": -2.085766214470966,
+       "lo": -5.138819052025358,
+       "hi": 1.085763492258119,
+       "n_problems": 39,
+       "n_pairs": 633
+      },
+      "correct": {
+       "est": -0.06854373002563048,
+       "lo": -0.10469165894646663,
+       "hi": -0.038473693381781617,
+       "n_problems": 39,
+       "n_pairs": 633
+      }
+     }
+    },
+    "repriced_fixed": {
+     "fixed_retry": {
+      "est": 11.774229610259022,
+      "lo": -0.5431169490912144,
+      "hi": 23.514643935857173,
+      "n_problems": 39
+     },
+     "fixed_escalation": {
+      "est": 11.01494979693509,
+      "lo": -2.8689159512872737,
+      "hi": 23.88883741258741,
+      "n_problems": 39
+     },
+     "always_ask": {
+      "est": 11.723507306963187,
+      "lo": -1.473377421529994,
+      "hi": 24.205405792804683,
+      "n_problems": 39
+     }
+    }
+   }
+  },
+  "damaged": {
+   "0.5": {
+    "policies": {
+     "fixed_retry": {
+      "correct": {
+       "est": 0.6216249562403409,
+       "lo": 0.5037351057062595,
+       "hi": 0.7336657679926909,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 6.743019160326853,
+       "lo": -5.992837587092396,
+       "hi": 18.829254591562282,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.5992831954370416,
+       "lo": 0.36397898575783194,
+       "hi": 0.8546516677766679,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.3613510421202728,
+       "lo": 1.1934100888427812,
+       "hi": 1.540373600758216,
+       "n_problems": 39
+      },
+      "n_episodes": 501,
+      "visible_failures": 112,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "fixed_escalation": {
+      "correct": {
+       "est": 0.6739228008458779,
+       "lo": 0.5549214674214674,
+       "hi": 0.7845041639272408,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 10.623155334693799,
+       "lo": -2.5060949307103146,
+       "hi": 22.889416352877884,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.2050063184678569,
+       "lo": 0.12139681365642903,
+       "hi": 0.29437458374958375,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.5824985555754786,
+       "lo": 0.36235181129411903,
+       "hi": 0.8378201321470552,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.356418510264664,
+       "lo": 1.216563102140025,
+       "hi": 1.5000481712020173,
+       "n_problems": 39
+      },
+      "n_episodes": 505,
+      "visible_failures": 116,
+      "asks_share_of_episodes": 0.19207920792079208,
+      "asks_share_of_visible_failures": 0.8362068965517241,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 0.0
+     },
+     "always_ask": {
+      "correct": {
+       "est": 0.692247282631898,
+       "lo": 0.5709090161974778,
+       "hi": 0.8016285584074045,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 12.741729851345237,
+       "lo": -0.41279926803965367,
+       "hi": 24.791277557912167,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.2409827352135044,
+       "lo": 0.15275506544737316,
+       "hi": 0.3305203183568568,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.48793599562830337,
+       "lo": 0.2935432089278244,
+       "hi": 0.7245300639531409,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.3002036425113346,
+       "lo": 1.1899258860797324,
+       "hi": 1.4071263992417837,
+       "n_problems": 39
+      },
+      "n_episodes": 507,
+      "visible_failures": 118,
+      "asks_share_of_episodes": 0.23274161735700197,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "one_step_voi": {
+      "correct": {
+       "est": 0.6810275194890579,
+       "lo": 0.5603078865578868,
+       "hi": 0.7853965905888983,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 10.630590634436789,
+       "lo": -2.391526806526806,
+       "hi": 22.611687217696826,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.24047490970567895,
+       "lo": 0.15231910183833264,
+       "hi": 0.32867179828718285,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.7070795301564532,
+       "lo": 0.4430588286357517,
+       "hi": 0.970399532803379,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.3034895304126073,
+       "lo": 1.1898439060939061,
+       "hi": 1.416626539415001,
+       "n_problems": 39
+      },
+      "n_episodes": 504,
+      "visible_failures": 115,
+      "asks_share_of_episodes": 0.22817460317460317,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "pomdp": {
+      "correct": {
+       "est": 0.6787716556947326,
+       "lo": 0.5594395881895882,
+       "hi": 0.7844887057387058,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 10.441116611308919,
+       "lo": -2.5429897799849726,
+       "hi": 22.42557990620491,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.23972886088270698,
+       "lo": 0.15213446275946274,
+       "hi": 0.32826261879146496,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.7014225802687343,
+       "lo": 0.44656600344100345,
+       "hi": 0.9650717782929318,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.300772660388045,
+       "lo": 1.1879569967069967,
+       "hi": 1.41686299633415,
+       "n_problems": 39
+      },
+      "n_episodes": 503,
+      "visible_failures": 114,
+      "asks_share_of_episodes": 0.22664015904572565,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     }
+    },
+    "differences": {
+     "fixed_escalation - fixed_retry": {
+      "utility": {
+       "est": 4.360879184917646,
+       "lo": 1.0801065174142097,
+       "hi": 8.302890602986755,
+       "n_problems": 39,
+       "n_pairs": 501
+      },
+      "correct": {
+       "est": 0.055279122586814895,
+       "lo": 0.021147986628755857,
+       "hi": 0.09513287994057223,
+       "n_problems": 39,
+       "n_pairs": 501
+      }
+     },
+     "always_ask - fixed_retry": {
+      "utility": {
+       "est": 6.241920686151455,
+       "lo": 2.627116008991009,
+       "hi": 10.474707626774936,
+       "n_problems": 39,
+       "n_pairs": 501
+      },
+      "correct": {
+       "est": 0.07186595455826225,
+       "lo": 0.035399931265315876,
+       "hi": 0.11414375154759768,
+       "n_problems": 39,
+       "n_pairs": 501
+      }
+     },
+     "one_step_voi - fixed_retry": {
+      "utility": {
+       "est": 4.303703241203241,
+       "lo": 1.2964585361219978,
+       "hi": 7.861882295055373,
+       "n_problems": 39,
+       "n_pairs": 499
+      },
+      "correct": {
+       "est": 0.06182321951552721,
+       "lo": 0.029489052614052616,
+       "hi": 0.10060842469496314,
+       "n_problems": 39,
+       "n_pairs": 499
+      }
+     },
+     "pomdp - fixed_retry": {
+      "utility": {
+       "est": 3.7677187129110212,
+       "lo": 0.7877840642263719,
+       "hi": 7.037767059329559,
+       "n_problems": 39,
+       "n_pairs": 500
+      },
+      "correct": {
+       "est": 0.05683291067906453,
+       "lo": 0.026147831868985713,
+       "hi": 0.09235315432430816,
+       "n_problems": 39,
+       "n_pairs": 500
+      }
+     },
+     "pomdp - one_step_voi": {
+      "utility": {
+       "est": -0.3482225039917347,
+       "lo": -1.4219540128674744,
+       "hi": 0.7224007936507936,
+       "n_problems": 39,
+       "n_pairs": 501
+      },
+      "correct": {
+       "est": -0.0036817882971729122,
+       "lo": -0.014205292570677187,
+       "hi": 0.007264957264957265,
+       "n_problems": 39,
+       "n_pairs": 501
+      }
+     },
+     "one_step_voi - always_ask": {
+      "utility": {
+       "est": -1.9935563368255675,
+       "lo": -4.193592475900169,
+       "hi": -0.3179426716445948,
+       "n_problems": 39,
+       "n_pairs": 501
+      },
+      "correct": {
+       "est": -0.010236985236985238,
+       "lo": -0.030210275835275836,
+       "hi": 0.0055851787101787,
+       "n_problems": 39,
+       "n_pairs": 501
+      }
+     },
+     "one_step_voi - fixed_escalation": {
+      "utility": {
+       "est": -0.07397858551704718,
+       "lo": -2.7582703300972526,
+       "hi": 2.656468184593184,
+       "n_problems": 39,
+       "n_pairs": 499
+      },
+      "correct": {
+       "est": 0.006349846734462117,
+       "lo": -0.020387150242919476,
+       "hi": 0.03340527528027527,
+       "n_problems": 39,
+       "n_pairs": 499
+      }
+     },
+     "pomdp - always_ask": {
+      "utility": {
+       "est": -2.510623884662346,
+       "lo": -4.5652068657837885,
+       "hi": -0.8021127430262047,
+       "n_problems": 39,
+       "n_pairs": 501
+      },
+      "correct": {
+       "est": -0.015391659622428852,
+       "lo": -0.03322590870667794,
+       "hi": 0.00030525030525030525,
+       "n_problems": 39,
+       "n_pairs": 501
+      }
+     },
+     "pomdp - fixed_escalation": {
+      "utility": {
+       "est": -0.6391828257212874,
+       "lo": -3.442592962592962,
+       "hi": 2.505721639471637,
+       "n_problems": 39,
+       "n_pairs": 500
+      },
+      "correct": {
+       "est": 0.0012250569942877621,
+       "lo": -0.026400442506211742,
+       "hi": 0.03228826728826728,
+       "n_problems": 39,
+       "n_pairs": 500
+      }
+     }
+    },
+    "repriced_fixed": {
+     "fixed_retry": {
+      "est": 6.743019160326853,
+      "lo": -5.992837587092396,
+      "hi": 18.829254591562282,
+      "n_problems": 39
+     },
+     "fixed_escalation": {
+      "est": 10.623155334693799,
+      "lo": -2.5060949307103146,
+      "hi": 22.889416352877884,
+      "n_problems": 39
+     },
+     "always_ask": {
+      "est": 12.741729851345237,
+      "lo": -0.41279926803965367,
+      "hi": 24.791277557912167,
+      "n_problems": 39
+     }
+    }
+   },
+   "1.3": {
+    "policies": {
+     "fixed_retry": {
+      "correct": {
+       "est": 0.6284365731734153,
+       "lo": 0.5132388956073166,
+       "hi": 0.7386872946741369,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 7.283617454670087,
+       "lo": -5.09178316688185,
+       "hi": 19.15209303367198,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.6232829548619022,
+       "lo": 0.3688738454527928,
+       "hi": 0.8860882684566894,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.3776332828964406,
+       "lo": 1.2010294237925818,
+       "hi": 1.5684374275821642,
+       "n_problems": 39
+      },
+      "n_episodes": 505,
+      "visible_failures": 112,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "fixed_escalation": {
+      "correct": {
+       "est": 0.6834500781869203,
+       "lo": 0.5654810102178522,
+       "hi": 0.7896583606452028,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 10.881828465431704,
+       "lo": -2.4200905832434176,
+       "hi": 22.67347710890474,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.19884118730272576,
+       "lo": 0.11252155252155253,
+       "hi": 0.2898438598438598,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.567950777667377,
+       "lo": 0.33886548430576774,
+       "hi": 0.8158384723313873,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.3600738967135728,
+       "lo": 1.2166241411534935,
+       "hi": 1.5100720236803236,
+       "n_problems": 39
+      },
+      "n_episodes": 509,
+      "visible_failures": 116,
+      "asks_share_of_episodes": 0.1807465618860511,
+      "asks_share_of_visible_failures": 0.7931034482758621,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 0.0
+     },
+     "always_ask": {
+      "correct": {
+       "est": 0.6901303374987586,
+       "lo": 0.574836700823543,
+       "hi": 0.7946484582668794,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 11.441960232749707,
+       "lo": -1.4863801683209585,
+       "hi": 23.075751010685217,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.2451796741270425,
+       "lo": 0.15778602975971398,
+       "hi": 0.3373149000122684,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.49855768013662766,
+       "lo": 0.30380414663309396,
+       "hi": 0.7255164450559187,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.3152937705569285,
+       "lo": 1.197886316899475,
+       "hi": 1.44483761121919,
+       "n_problems": 39
+      },
+      "n_episodes": 507,
+      "visible_failures": 114,
+      "asks_share_of_episodes": 0.22485207100591717,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "one_step_voi": {
+      "correct": {
+       "est": 0.6712176712176713,
+       "lo": 0.5565900303400305,
+       "hi": 0.779388898138898,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 8.545149295149296,
+       "lo": -4.401097513597513,
+       "hi": 20.654134684759676,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.24484959484959481,
+       "lo": 0.15656177156177156,
+       "hi": 0.33708499833499833,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.718969918969919,
+       "lo": 0.45978285603285607,
+       "hi": 0.9930422355422358,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.3239538239538242,
+       "lo": 1.2030198042698041,
+       "hi": 1.4573040385540386,
+       "n_problems": 39
+      },
+      "n_episodes": 508,
+      "visible_failures": 115,
+      "asks_share_of_episodes": 0.2263779527559055,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "pomdp": {
+      "correct": {
+       "est": 0.6830238137930446,
+       "lo": 0.5691556911749219,
+       "hi": 0.7860051380243688,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 9.78192099922869,
+       "lo": -2.948956618523927,
+       "hi": 21.368073989756677,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.24522528753297984,
+       "lo": 0.1566755039831963,
+       "hi": 0.3375912975912975,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.7104492373723144,
+       "lo": 0.45566938759246456,
+       "hi": 0.9710996268688574,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.312980324518786,
+       "lo": 1.193464082214082,
+       "hi": 1.4331331524600754,
+       "n_problems": 39
+      },
+      "n_episodes": 507,
+      "visible_failures": 114,
+      "asks_share_of_episodes": 0.22485207100591717,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     }
+    },
+    "differences": {
+     "fixed_escalation - fixed_retry": {
+      "utility": {
+       "est": 3.7961579356316193,
+       "lo": 1.3709814953564954,
+       "hi": 6.808888201223725,
+       "n_problems": 39,
+       "n_pairs": 505
+      },
+      "correct": {
+       "est": 0.05588115588115588,
+       "lo": 0.029341168091168088,
+       "hi": 0.09049857549857547,
+       "n_problems": 39,
+       "n_pairs": 505
+      }
+     },
+     "always_ask - fixed_retry": {
+      "utility": {
+       "est": 4.311720881457724,
+       "lo": 1.317180473035736,
+       "hi": 7.6559959813578224,
+       "n_problems": 39,
+       "n_pairs": 504
+      },
+      "correct": {
+       "est": 0.06230426493584389,
+       "lo": 0.03177039821776664,
+       "hi": 0.09701682089839983,
+       "n_problems": 39,
+       "n_pairs": 504
+      }
+     },
+     "one_step_voi - fixed_retry": {
+      "utility": {
+       "est": 1.615006338690549,
+       "lo": -0.5565727072634967,
+       "hi": 4.0124593255185355,
+       "n_problems": 39,
+       "n_pairs": 503
+      },
+      "correct": {
+       "est": 0.04508814771972666,
+       "lo": 0.020885868517447465,
+       "hi": 0.07204410599147441,
+       "n_problems": 39,
+       "n_pairs": 503
+      }
+     },
+     "pomdp - fixed_retry": {
+      "utility": {
+       "est": 2.73197927803191,
+       "lo": -0.04830599955599939,
+       "hi": 5.869319857773805,
+       "n_problems": 39,
+       "n_pairs": 503
+      },
+      "correct": {
+       "est": 0.05589400852558747,
+       "lo": 0.02577413083992032,
+       "hi": 0.09175221708116445,
+       "n_problems": 39,
+       "n_pairs": 503
+      }
+     },
+     "pomdp - one_step_voi": {
+      "utility": {
+       "est": 1.1428266178266178,
+       "lo": -0.3932125282125282,
+       "hi": 2.994730107855109,
+       "n_problems": 39,
+       "n_pairs": 505
+      },
+      "correct": {
+       "est": 0.010805860805860804,
+       "lo": -0.0048901098901098896,
+       "hi": 0.029487179487179487,
+       "n_problems": 39,
+       "n_pairs": 505
+      }
+     },
+     "one_step_voi - always_ask": {
+      "utility": {
+       "est": -2.6984239444765756,
+       "lo": -4.642973017479597,
+       "hi": -1.0032395224171542,
+       "n_problems": 39,
+       "n_pairs": 505
+      },
+      "correct": {
+       "est": -0.017216117216117217,
+       "lo": -0.03419108669108669,
+       "hi": -0.0029914529914529912,
+       "n_problems": 39,
+       "n_pairs": 505
+      }
+     },
+     "one_step_voi - fixed_escalation": {
+      "utility": {
+       "est": -2.404248870038344,
+       "lo": -4.98205971659919,
+       "hi": -0.22884996947496966,
+       "n_problems": 39,
+       "n_pairs": 504
+      },
+      "correct": {
+       "est": -0.012624509992931045,
+       "lo": -0.03547675277938436,
+       "hi": 0.007311200008568428,
+       "n_problems": 39,
+       "n_pairs": 504
+      }
+     },
+     "pomdp - always_ask": {
+      "utility": {
+       "est": -1.5734737971580077,
+       "lo": -3.032754630846736,
+       "hi": -0.30490736359157444,
+       "n_problems": 39,
+       "n_pairs": 503
+      },
+      "correct": {
+       "est": -0.006410256410256409,
+       "lo": -0.019902319902319904,
+       "hi": 0.0053724053724053715,
+       "n_problems": 39,
+       "n_pairs": 503
+      }
+     },
+     "pomdp - fixed_escalation": {
+      "utility": {
+       "est": -1.0634664068874595,
+       "lo": -3.0468822381322376,
+       "hi": 0.9176959955249424,
+       "n_problems": 39,
+       "n_pairs": 503
+      },
+      "correct": {
+       "est": 1.2852644431591942e-05,
+       "lo": -0.017175925925925924,
+       "hi": 0.018684879934879932,
+       "n_problems": 39,
+       "n_pairs": 503
+      }
+     }
+    },
+    "repriced_fixed": {
+     "fixed_retry": {
+      "est": 6.743019160326853,
+      "lo": -5.992837587092396,
+      "hi": 18.829254591562282,
+      "n_problems": 39
+     },
+     "fixed_escalation": {
+      "est": 9.803130060822367,
+      "lo": -3.5753861291842064,
+      "hi": 22.275278311432146,
+      "n_problems": 39
+     },
+     "always_ask": {
+      "est": 11.777798910491219,
+      "lo": -1.603562564572181,
+      "hi": 24.027524067812525,
+      "n_problems": 39
+     }
+    }
+   },
+   "3.0": {
+    "policies": {
+     "fixed_retry": {
+      "correct": {
+       "est": 0.6193186255939293,
+       "lo": 0.5053503716256752,
+       "hi": 0.7309563681932103,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 6.262521980943034,
+       "lo": -6.0272887237031965,
+       "hi": 18.316421871257397,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.6454345923981551,
+       "lo": 0.387610386689334,
+       "hi": 0.9200081036821929,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.382442456329096,
+       "lo": 1.204249954386594,
+       "hi": 1.5779824533316436,
+       "n_problems": 39
+      },
+      "n_episodes": 504,
+      "visible_failures": 114,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "fixed_escalation": {
+      "correct": {
+       "est": 0.6628797877785733,
+       "lo": 0.5458387002111699,
+       "hi": 0.7681287712512409,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 6.569183586693708,
+       "lo": -7.641924781059397,
+       "hi": 18.928575775888525,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.21430048808591323,
+       "lo": 0.12543007543513615,
+       "hi": 0.30653787788909254,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.6136674504083411,
+       "lo": 0.37467324286150205,
+       "hi": 0.8657517311186338,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.3892160733253849,
+       "lo": 1.236981737616859,
+       "hi": 1.5532504288146998,
+       "n_problems": 39
+      },
+      "n_episodes": 511,
+      "visible_failures": 121,
+      "asks_share_of_episodes": 0.19765166340508805,
+      "asks_share_of_visible_failures": 0.8347107438016529,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 0.0
+     },
+     "always_ask": {
+      "correct": {
+       "est": 0.6845969819654031,
+       "lo": 0.5726290011158433,
+       "hi": 0.7898475647159859,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 8.62272230693283,
+       "lo": -4.1568097034544405,
+       "hi": 21.068626154547204,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.2525611815085499,
+       "lo": 0.16439192386560808,
+       "hi": 0.34375276770013613,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.5134114423588109,
+       "lo": 0.32069881142249557,
+       "hi": 0.7390797360534201,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.300840679788048,
+       "lo": 1.1847353231563758,
+       "hi": 1.427471687669056,
+       "n_problems": 39
+      },
+      "n_episodes": 510,
+      "visible_failures": 120,
+      "asks_share_of_episodes": 0.23529411764705882,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "one_step_voi": {
+      "correct": {
+       "est": 0.6070154017522439,
+       "lo": 0.49316657027183336,
+       "hi": 0.7170549504102136,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 4.767366064734484,
+       "lo": -7.751989214489215,
+       "hi": 17.029126903797955,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.7309491677912731,
+       "lo": 0.4662268652400231,
+       "hi": 1.0110011406721933,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.3224514277145856,
+       "lo": 1.1923045326992694,
+       "hi": 1.4579689608636979,
+       "n_problems": 39
+      },
+      "n_episodes": 507,
+      "visible_failures": 117,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "pomdp": {
+      "correct": {
+       "est": 0.6932742021810848,
+       "lo": 0.5818199417541524,
+       "hi": 0.79293322905165,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 8.641054746722766,
+       "lo": -4.600998650472333,
+       "hi": 20.4599384716161,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.24738686864192935,
+       "lo": 0.15879746827621322,
+       "hi": 0.34039121809364725,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.7175996967494943,
+       "lo": 0.4596680450678426,
+       "hi": 0.9862378641376617,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.3165614487476835,
+       "lo": 1.1968742840605189,
+       "hi": 1.4362363157909719,
+       "n_problems": 39
+      },
+      "n_episodes": 505,
+      "visible_failures": 115,
+      "asks_share_of_episodes": 0.22772277227722773,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     }
+    },
+    "differences": {
+     "fixed_escalation - fixed_retry": {
+      "utility": {
+       "est": 1.1732631665830047,
+       "lo": -1.533115934990935,
+       "hi": 3.913951094171235,
+       "n_problems": 39,
+       "n_pairs": 504
+      },
+      "correct": {
+       "est": 0.049150444697003394,
+       "lo": 0.020181048708376646,
+       "hi": 0.08058726529880376,
+       "n_problems": 39,
+       "n_pairs": 504
+      }
+     },
+     "always_ask - fixed_retry": {
+      "utility": {
+       "est": 2.7675640448919805,
+       "lo": -0.21490962740962746,
+       "hi": 6.254987076295274,
+       "n_problems": 39,
+       "n_pairs": 504
+      },
+      "correct": {
+       "est": 0.06742193928428747,
+       "lo": 0.03531989378143224,
+       "hi": 0.10448758843495684,
+       "n_problems": 39,
+       "n_pairs": 504
+      }
+     },
+     "one_step_voi - fixed_retry": {
+      "utility": {
+       "est": -1.0388453464364396,
+       "lo": -2.393963001217556,
+       "hi": 0.13965368667544767,
+       "n_problems": 39,
+       "n_pairs": 503
+      },
+      "correct": {
+       "est": -0.008404558404558405,
+       "lo": -0.02033374033374033,
+       "hi": 0.001854395604395602,
+       "n_problems": 39,
+       "n_pairs": 503
+      }
+     },
+     "pomdp - fixed_retry": {
+      "utility": {
+       "est": 2.5634696237935106,
+       "lo": -0.6639021285731812,
+       "hi": 6.297197194299925,
+       "n_problems": 39,
+       "n_pairs": 503
+      },
+      "correct": {
+       "est": 0.07510186619498359,
+       "lo": 0.03721085650741521,
+       "hi": 0.1180442218600113,
+       "n_problems": 39,
+       "n_pairs": 503
+      }
+     },
+     "pomdp - one_step_voi": {
+      "utility": {
+       "est": 3.6545014589549,
+       "lo": 0.33718566633546404,
+       "hi": 7.235990029707134,
+       "n_problems": 39,
+       "n_pairs": 504
+      },
+      "correct": {
+       "est": 0.08407935594170411,
+       "lo": 0.04631305060960931,
+       "hi": 0.12718849863586704,
+       "n_problems": 39,
+       "n_pairs": 504
+      }
+     },
+     "one_step_voi - always_ask": {
+      "utility": {
+       "est": -3.743843680685786,
+       "lo": -6.957650999098366,
+       "hi": -0.9721784234284235,
+       "n_problems": 39,
+       "n_pairs": 506
+      },
+      "correct": {
+       "est": -0.07534122797280692,
+       "lo": -0.11139850403008297,
+       "hi": -0.044423585673585675,
+       "n_problems": 39,
+       "n_pairs": 506
+      }
+     },
+     "one_step_voi - fixed_escalation": {
+      "utility": {
+       "est": -2.125536111062427,
+       "lo": -5.202642635142635,
+       "hi": 0.9125526885395303,
+       "n_problems": 39,
+       "n_pairs": 506
+      },
+      "correct": {
+       "est": -0.05735463367042314,
+       "lo": -0.08830782521571995,
+       "hi": -0.02747782188571662,
+       "n_problems": 39,
+       "n_pairs": 506
+      }
+     },
+     "pomdp - always_ask": {
+      "utility": {
+       "est": -0.26429917361091454,
+       "lo": -1.848153828290468,
+       "hi": 1.3499442755287896,
+       "n_problems": 39,
+       "n_pairs": 505
+      },
+      "correct": {
+       "est": 0.007257272641888027,
+       "lo": -0.009016421612575458,
+       "hi": 0.024402819402819402,
+       "n_problems": 39,
+       "n_pairs": 505
+      }
+     },
+     "pomdp - fixed_escalation": {
+      "utility": {
+       "est": 1.527213680756191,
+       "lo": -1.0627913302584355,
+       "hi": 4.054940842914021,
+       "n_problems": 39,
+       "n_pairs": 505
+      },
+      "correct": {
+       "est": 0.027501153816943288,
+       "lo": 0.003385985359669573,
+       "hi": 0.05225602613760507,
+       "n_problems": 39,
+       "n_pairs": 505
+      }
+     }
+    },
+    "repriced_fixed": {
+     "fixed_retry": {
+      "est": 6.743019160326853,
+      "lo": -5.992837587092396,
+      "hi": 18.829254591562282,
+      "n_problems": 39
+     },
+     "fixed_escalation": {
+      "est": 8.060576353845585,
+      "lo": -5.802506442987212,
+      "hi": 20.96744024938736,
+      "n_problems": 39
+     },
+     "always_ask": {
+      "est": 9.72944566117643,
+      "lo": -4.1339345697038015,
+      "hi": 22.218787833427257,
+      "n_problems": 39
+     }
+    }
+   },
+   "5.0": {
+    "policies": {
+     "fixed_retry": {
+      "correct": {
+       "est": 0.6137199507644852,
+       "lo": 0.499265873015873,
+       "hi": 0.7263948270577826,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 5.3794657321985255,
+       "lo": -7.2617989649239645,
+       "hi": 17.56715174810569,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.6962927535802029,
+       "lo": 0.43305059369330623,
+       "hi": 0.9731921149026411,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.4296059765695392,
+       "lo": 1.2530728993228994,
+       "hi": 1.6255540293040294,
+       "n_problems": 39
+      },
+      "n_episodes": 520,
+      "visible_failures": 131,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "fixed_escalation": {
+      "correct": {
+       "est": 0.6806389741612414,
+       "lo": 0.5690285748888988,
+       "hi": 0.7863963162343729,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 6.226195666681497,
+       "lo": -7.977840635241951,
+       "hi": 19.26267877225114,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.2119504876589897,
+       "lo": 0.1252407646334772,
+       "hi": 0.3056184531842427,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.6127681135778301,
+       "lo": 0.3802741382549074,
+       "hi": 0.8643164555866983,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.4138529262011044,
+       "lo": 1.2567176199868508,
+       "hi": 1.5796349540023629,
+       "n_problems": 39
+      },
+      "n_episodes": 521,
+      "visible_failures": 132,
+      "asks_share_of_episodes": 0.19769673704414586,
+      "asks_share_of_visible_failures": 0.7803030303030303,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 0.0
+     },
+     "always_ask": {
+      "correct": {
+       "est": 0.6855182828867039,
+       "lo": 0.5666452991452992,
+       "hi": 0.7898012659854765,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 5.443462823725981,
+       "lo": -8.980384856371698,
+       "hi": 18.624447135466873,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.2690668980142664,
+       "lo": 0.17905926675663517,
+       "hi": 0.36087044534412954,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.5548550864340339,
+       "lo": 0.3351244296639034,
+       "hi": 0.7881174089068825,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.3370220422852002,
+       "lo": 1.219325798470535,
+       "hi": 1.456431623931624,
+       "n_problems": 39
+      },
+      "n_episodes": 520,
+      "visible_failures": 131,
+      "asks_share_of_episodes": 0.2519230769230769,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "one_step_voi": {
+      "correct": {
+       "est": 0.6037593984962406,
+       "lo": 0.48652344001028214,
+       "hi": 0.7157016740569372,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 4.174386821755243,
+       "lo": -8.768229548229547,
+       "hi": 16.51466949960371,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.7758413126834179,
+       "lo": 0.5113923698134225,
+       "hi": 1.0498227941648994,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.355133560396718,
+       "lo": 1.2244836182336183,
+       "hi": 1.4943723357539147,
+       "n_problems": 39
+      },
+      "n_episodes": 517,
+      "visible_failures": 128,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "pomdp": {
+      "correct": {
+       "est": 0.5983353353798697,
+       "lo": 0.4811479821348243,
+       "hi": 0.710818552792237,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 3.534203643110525,
+       "lo": -9.235289109039108,
+       "hi": 15.896272207324834,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.791050604815787,
+       "lo": 0.524775400038558,
+       "hi": 1.0675936451088273,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.369801086602706,
+       "lo": 1.2250119325119324,
+       "hi": 1.5223829540529947,
+       "n_problems": 39
+      },
+      "n_episodes": 520,
+      "visible_failures": 131,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     }
+    },
+    "differences": {
+     "fixed_escalation - fixed_retry": {
+      "utility": {
+       "est": 1.2410448787979151,
+       "lo": -2.0462195027756773,
+       "hi": 4.421118390156852,
+       "n_problems": 39,
+       "n_pairs": 519
+      },
+      "correct": {
+       "est": 0.06997152644925923,
+       "lo": 0.03570806330421716,
+       "hi": 0.10911039927234256,
+       "n_problems": 39,
+       "n_pairs": 519
+      }
+     },
+     "always_ask - fixed_retry": {
+      "utility": {
+       "est": -0.005663731979521283,
+       "lo": -3.454193376068376,
+       "hi": 3.630706493798598,
+       "n_problems": 39,
+       "n_pairs": 518
+      },
+      "correct": {
+       "est": 0.07056637319795216,
+       "lo": 0.03785103785103785,
+       "hi": 0.1120541471199366,
+       "n_problems": 39,
+       "n_pairs": 518
+      }
+     },
+     "one_step_voi - fixed_retry": {
+      "utility": {
+       "est": -1.2498720090825355,
+       "lo": -2.869427361137887,
+       "hi": -0.10766305453805473,
+       "n_problems": 39,
+       "n_pairs": 517
+      },
+      "correct": {
+       "est": -0.010256410256410256,
+       "lo": -0.02564102564102564,
+       "hi": 0.0,
+       "n_problems": 39,
+       "n_pairs": 517
+      }
+     },
+     "pomdp - fixed_retry": {
+      "utility": {
+       "est": -1.8452620890880003,
+       "lo": -3.7662113944123057,
+       "hi": -0.3344139764306769,
+       "n_problems": 39,
+       "n_pairs": 520
+      },
+      "correct": {
+       "est": -0.015384615384615384,
+       "lo": -0.03208333333333333,
+       "hi": -0.0017094017094017094,
+       "n_problems": 39,
+       "n_pairs": 520
+      }
+     },
+     "pomdp - one_step_voi": {
+      "utility": {
+       "est": -0.34450549450549456,
+       "lo": -0.9580698005698005,
+       "hi": -0.01585266585266588,
+       "n_problems": 39,
+       "n_pairs": 517
+      },
+      "correct": {
+       "est": -0.0028490028490028487,
+       "lo": -0.008547008547008546,
+       "hi": 0.0,
+       "n_problems": 39,
+       "n_pairs": 517
+      }
+     },
+     "one_step_voi - always_ask": {
+      "utility": {
+       "est": -1.3387951716899087,
+       "lo": -5.475676584623953,
+       "hi": 2.5951952129254763,
+       "n_problems": 39,
+       "n_pairs": 517
+      },
+      "correct": {
+       "est": -0.08139258402416297,
+       "lo": -0.12815165584902427,
+       "hi": -0.04494805389542233,
+       "n_problems": 39,
+       "n_pairs": 517
+      }
+     },
+     "one_step_voi - fixed_escalation": {
+      "utility": {
+       "est": -2.4302824368613845,
+       "lo": -5.774271549600496,
+       "hi": 0.9760385338345858,
+       "n_problems": 39,
+       "n_pairs": 517
+      },
+      "correct": {
+       "est": -0.07943898207056102,
+       "lo": -0.11988376389692179,
+       "hi": -0.04449665831244779,
+       "n_problems": 39,
+       "n_pairs": 517
+      }
+     },
+     "pomdp - always_ask": {
+      "utility": {
+       "est": -1.8340129169076533,
+       "lo": -6.080963064713065,
+       "hi": 2.209228279030911,
+       "n_problems": 39,
+       "n_pairs": 518
+      },
+      "correct": {
+       "est": -0.08595098858256751,
+       "lo": -0.13300717070453913,
+       "hi": -0.04828310091467986,
+       "n_problems": 39,
+       "n_pairs": 518
+      }
+     },
+     "pomdp - fixed_escalation": {
+      "utility": {
+       "est": -3.0891041706831177,
+       "lo": -6.850728785103785,
+       "hi": 0.6464925936636461,
+       "n_problems": 39,
+       "n_pairs": 519
+      },
+      "correct": {
+       "est": -0.08535614183387463,
+       "lo": -0.12977179141146752,
+       "hi": -0.04724837241031573,
+       "n_problems": 39,
+       "n_pairs": 519
+      }
+     }
+    },
+    "repriced_fixed": {
+     "fixed_retry": {
+      "est": 6.743019160326853,
+      "lo": -5.992837587092396,
+      "hi": 18.829254591562282,
+      "n_problems": 39
+     },
+     "fixed_escalation": {
+      "est": 6.010513169167014,
+      "lo": -8.51431036467094,
+      "hi": 19.509208569208567,
+      "n_problems": 39
+     },
+     "always_ask": {
+      "est": 7.319618309041385,
+      "lo": -7.026798417928227,
+      "hi": 20.290134286119862,
+      "n_problems": 39
+     }
+    }
+   }
+  },
+  "original": {
+   "0.5": {
+    "policies": {
+     "fixed_retry": {
+      "correct": {
+       "est": 0.8632478632478632,
+       "lo": 0.7521367521367521,
+       "hi": 0.9658119658119657,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 33.27350427350427,
+       "lo": 21.279487179487184,
+       "hi": 43.96485042735042,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.18803418803418806,
+       "lo": 0.008547008547008546,
+       "hi": 0.4275641025641024,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.1025641025641026,
+       "lo": 1.0085470085470085,
+       "hi": 1.222222222222222,
+       "n_problems": 39
+      },
+      "n_episodes": 117,
+      "visible_failures": 10,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "fixed_escalation": {
+      "correct": {
+       "est": 0.8717948717948718,
+       "lo": 0.769017094017094,
+       "hi": 0.9658119658119657,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 33.64102564102564,
+       "lo": 21.711217948717948,
+       "hi": 43.995726495726494,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.059829059829059825,
+       "lo": 0.0,
+       "hi": 0.13696581196581178,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.18803418803418806,
+       "lo": 0.008547008547008546,
+       "hi": 0.4275641025641024,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.1367521367521367,
+       "lo": 1.0085470085470085,
+       "hi": 1.3076923076923077,
+       "n_problems": 39
+      },
+      "n_episodes": 117,
+      "visible_failures": 10,
+      "asks_share_of_episodes": 0.05982905982905983,
+      "asks_share_of_visible_failures": 0.7,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 0.0
+     },
+     "always_ask": {
+      "correct": {
+       "est": 0.8632478632478632,
+       "lo": 0.7521367521367521,
+       "hi": 0.9572649572649572,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 32.675213675213676,
+       "lo": 20.613995726495727,
+       "hi": 42.87927350427349,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.08547008547008546,
+       "lo": 0.008547008547008546,
+       "hi": 0.1794871794871795,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.18803418803418806,
+       "lo": 0.008547008547008546,
+       "hi": 0.4273504273504274,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.1025641025641026,
+       "lo": 1.0085470085470085,
+       "hi": 1.2222222222222223,
+       "n_problems": 39
+      },
+      "n_episodes": 117,
+      "visible_failures": 10,
+      "asks_share_of_episodes": 0.08547008547008547,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "one_step_voi": {
+      "correct": {
+       "est": 0.8547008547008546,
+       "lo": 0.7435897435897436,
+       "hi": 0.9572649572649572,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 31.568376068376065,
+       "lo": 18.541666666666668,
+       "hi": 42.402136752136755,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.08547008547008546,
+       "lo": 0.008547008547008546,
+       "hi": 0.1794871794871795,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.24786324786324784,
+       "lo": 0.02564102564102564,
+       "hi": 0.5215811965811963,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.094017094017094,
+       "lo": 1.0085470085470085,
+       "hi": 1.205128205128205,
+       "n_problems": 39
+      },
+      "n_episodes": 117,
+      "visible_failures": 10,
+      "asks_share_of_episodes": 0.08547008547008547,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "pomdp": {
+      "correct": {
+       "est": 0.8632478632478632,
+       "lo": 0.7521367521367521,
+       "hi": 0.9572649572649572,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 32.38461538461539,
+       "lo": 20.308012820512822,
+       "hi": 42.87179487179487,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.08547008547008546,
+       "lo": 0.008547008547008546,
+       "hi": 0.1794871794871795,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.2564102564102564,
+       "lo": 0.02564102564102564,
+       "hi": 0.5384615384615384,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.094017094017094,
+       "lo": 1.0085470085470085,
+       "hi": 1.2051282051282053,
+       "n_problems": 39
+      },
+      "n_episodes": 117,
+      "visible_failures": 10,
+      "asks_share_of_episodes": 0.08547008547008547,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     }
+    },
+    "differences": {
+     "fixed_escalation - fixed_retry": {
+      "utility": {
+       "est": 0.3675213675213675,
+       "lo": -0.688034188034188,
+       "hi": 1.888888888888889,
+       "n_problems": 39,
+       "n_pairs": 117
+      },
+      "correct": {
+       "est": 0.008547008547008546,
+       "lo": 0.0,
+       "hi": 0.02564102564102564,
+       "n_problems": 39,
+       "n_pairs": 117
+      }
+     },
+     "always_ask - fixed_retry": {
+      "utility": {
+       "est": -0.5982905982905984,
+       "lo": -3.6666666666666665,
+       "hi": 1.9326923076923066,
+       "n_problems": 39,
+       "n_pairs": 117
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": -0.02564102564102564,
+       "hi": 0.02564102564102564,
+       "n_problems": 39,
+       "n_pairs": 117
+      }
+     },
+     "one_step_voi - fixed_retry": {
+      "utility": {
+       "est": -1.705128205128205,
+       "lo": -4.35491452991453,
+       "hi": -0.13675213675213674,
+       "n_problems": 39,
+       "n_pairs": 117
+      },
+      "correct": {
+       "est": -0.008547008547008546,
+       "lo": -0.02564102564102564,
+       "hi": 0.0,
+       "n_problems": 39,
+       "n_pairs": 117
+      }
+     },
+     "pomdp - fixed_retry": {
+      "utility": {
+       "est": -0.8888888888888888,
+       "lo": -4.154487179487179,
+       "hi": 1.5384615384615385,
+       "n_problems": 39,
+       "n_pairs": 117
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": -0.02564102564102564,
+       "hi": 0.02564102564102564,
+       "n_problems": 39,
+       "n_pairs": 117
+      }
+     },
+     "pomdp - one_step_voi": {
+      "utility": {
+       "est": 0.8162393162393162,
+       "lo": -0.0641025641025641,
+       "hi": 2.5128205128205128,
+       "n_problems": 39,
+       "n_pairs": 117
+      },
+      "correct": {
+       "est": 0.008547008547008546,
+       "lo": 0.0,
+       "hi": 0.02564102564102564,
+       "n_problems": 39,
+       "n_pairs": 117
+      }
+     },
+     "one_step_voi - always_ask": {
+      "utility": {
+       "est": -1.106837606837607,
+       "lo": -3.047008547008547,
+       "hi": 0.0,
+       "n_problems": 39,
+       "n_pairs": 117
+      },
+      "correct": {
+       "est": -0.008547008547008546,
+       "lo": -0.02564102564102564,
+       "hi": 0.0,
+       "n_problems": 39,
+       "n_pairs": 117
+      }
+     },
+     "one_step_voi - fixed_escalation": {
+      "utility": {
+       "est": -2.072649572649573,
+       "lo": -5.170940170940171,
+       "hi": 0.0,
+       "n_problems": 39,
+       "n_pairs": 117
+      },
+      "correct": {
+       "est": -0.017094017094017092,
+       "lo": -0.04273504273504273,
+       "hi": 0.0,
+       "n_problems": 39,
+       "n_pairs": 117
+      }
+     },
+     "pomdp - always_ask": {
+      "utility": {
+       "est": -0.2905982905982906,
+       "lo": -0.6412393162393163,
+       "hi": 0.0,
+       "n_problems": 39,
+       "n_pairs": 117
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 39,
+       "n_pairs": 117
+      }
+     },
+     "pomdp - fixed_escalation": {
+      "utility": {
+       "est": -1.2564102564102564,
+       "lo": -3.697222222222223,
+       "hi": 0.0641025641025641,
+       "n_problems": 39,
+       "n_pairs": 117
+      },
+      "correct": {
+       "est": -0.008547008547008546,
+       "lo": -0.02564102564102564,
+       "hi": 0.0,
+       "n_problems": 39,
+       "n_pairs": 117
+      }
+     }
+    },
+    "repriced_fixed": {
+     "fixed_retry": {
+      "est": 33.27350427350427,
+      "lo": 21.279487179487184,
+      "hi": 43.96485042735042,
+      "n_problems": 39
+     },
+     "fixed_escalation": {
+      "est": 33.64102564102564,
+      "lo": 21.711217948717948,
+      "hi": 43.995726495726494,
+      "n_problems": 39
+     },
+     "always_ask": {
+      "est": 32.675213675213676,
+      "lo": 20.613995726495727,
+      "hi": 42.87927350427349,
+      "n_problems": 39
+     }
+    }
+   },
+   "1.3": {
+    "policies": {
+     "fixed_retry": {
+      "correct": {
+       "est": 0.8632478632478632,
+       "lo": 0.7521367521367521,
+       "hi": 0.9658119658119657,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 33.256410256410255,
+       "lo": 21.194871794871794,
+       "hi": 43.964423076923076,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.18803418803418806,
+       "lo": 0.008547008547008546,
+       "hi": 0.4275641025641024,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.111111111111111,
+       "lo": 1.0085470085470085,
+       "hi": 1.2564102564102564,
+       "n_problems": 39
+      },
+      "n_episodes": 117,
+      "visible_failures": 10,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "fixed_escalation": {
+      "correct": {
+       "est": 0.8717948717948718,
+       "lo": 0.769017094017094,
+       "hi": 0.9658119658119657,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 33.56837606837606,
+       "lo": 21.496260683760685,
+       "hi": 44.19230769230769,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.05128205128205128,
+       "lo": 0.0,
+       "hi": 0.1282051282051282,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.1794871794871795,
+       "lo": 0.008547008547008546,
+       "hi": 0.41047008547008523,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.1196581196581197,
+       "lo": 1.0085470085470085,
+       "hi": 1.2649572649572651,
+       "n_problems": 39
+      },
+      "n_episodes": 117,
+      "visible_failures": 10,
+      "asks_share_of_episodes": 0.05128205128205128,
+      "asks_share_of_visible_failures": 0.6,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 0.0
+     },
+     "always_ask": {
+      "correct": {
+       "est": 0.8803418803418802,
+       "lo": 0.7692307692307693,
+       "hi": 0.9658119658119657,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 34.123931623931625,
+       "lo": 22.48034188034188,
+       "hi": 44.05555555555556,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.08547008547008546,
+       "lo": 0.008547008547008546,
+       "hi": 0.1794871794871795,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.1623931623931624,
+       "lo": 0.008547008547008546,
+       "hi": 0.37606837606837606,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.1196581196581197,
+       "lo": 1.0085470085470085,
+       "hi": 1.2651709401709401,
+       "n_problems": 39
+      },
+      "n_episodes": 117,
+      "visible_failures": 10,
+      "asks_share_of_episodes": 0.08547008547008547,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "one_step_voi": {
+      "correct": {
+       "est": 0.8547008547008546,
+       "lo": 0.7435897435897436,
+       "hi": 0.9572649572649572,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 31.170940170940167,
+       "lo": 17.759722222222223,
+       "hi": 42.19230769230769,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.08547008547008546,
+       "lo": 0.008547008547008546,
+       "hi": 0.1794871794871795,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.2564102564102564,
+       "lo": 0.02564102564102564,
+       "hi": 0.5384615384615384,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.1025641025641026,
+       "lo": 1.0085470085470085,
+       "hi": 1.2222222222222223,
+       "n_problems": 39
+      },
+      "n_episodes": 117,
+      "visible_failures": 10,
+      "asks_share_of_episodes": 0.08547008547008547,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "pomdp": {
+      "correct": {
+       "est": 0.8632478632478632,
+       "lo": 0.7521367521367521,
+       "hi": 0.9572649572649572,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 32.05982905982906,
+       "lo": 19.72596153846154,
+       "hi": 42.838461538461544,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.08547008547008546,
+       "lo": 0.008547008547008546,
+       "hi": 0.1794871794871795,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.2564102564102564,
+       "lo": 0.02564102564102564,
+       "hi": 0.5384615384615384,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.0854700854700854,
+       "lo": 1.0085470085470085,
+       "hi": 1.188034188034188,
+       "n_problems": 39
+      },
+      "n_episodes": 117,
+      "visible_failures": 10,
+      "asks_share_of_episodes": 0.08547008547008547,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     }
+    },
+    "differences": {
+     "fixed_escalation - fixed_retry": {
+      "utility": {
+       "est": 0.311965811965812,
+       "lo": -0.8461538461538461,
+       "hi": 1.7820512820512822,
+       "n_problems": 39,
+       "n_pairs": 117
+      },
+      "correct": {
+       "est": 0.008547008547008546,
+       "lo": 0.0,
+       "hi": 0.02564102564102564,
+       "n_problems": 39,
+       "n_pairs": 117
+      }
+     },
+     "always_ask - fixed_retry": {
+      "utility": {
+       "est": 0.8675213675213675,
+       "lo": -1.4277777777777778,
+       "hi": 4.461538461538462,
+       "n_problems": 39,
+       "n_pairs": 117
+      },
+      "correct": {
+       "est": 0.017094017094017092,
+       "lo": 0.0,
+       "hi": 0.05128205128205128,
+       "n_problems": 39,
+       "n_pairs": 117
+      }
+     },
+     "one_step_voi - fixed_retry": {
+      "utility": {
+       "est": -2.085470085470085,
+       "lo": -5.172008547008546,
+       "hi": -0.17094017094017094,
+       "n_problems": 39,
+       "n_pairs": 117
+      },
+      "correct": {
+       "est": -0.008547008547008546,
+       "lo": -0.02564102564102564,
+       "hi": 0.0,
+       "n_problems": 39,
+       "n_pairs": 117
+      }
+     },
+     "pomdp - fixed_retry": {
+      "utility": {
+       "est": -1.1965811965811965,
+       "lo": -4.6410256410256405,
+       "hi": 1.1452991452991452,
+       "n_problems": 39,
+       "n_pairs": 117
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": -0.02564102564102564,
+       "hi": 0.02564102564102564,
+       "n_problems": 39,
+       "n_pairs": 117
+      }
+     },
+     "pomdp - one_step_voi": {
+      "utility": {
+       "est": 0.8888888888888891,
+       "lo": 0.0,
+       "hi": 2.5982905982905984,
+       "n_problems": 39,
+       "n_pairs": 117
+      },
+      "correct": {
+       "est": 0.008547008547008546,
+       "lo": 0.0,
+       "hi": 0.02564102564102564,
+       "n_problems": 39,
+       "n_pairs": 117
+      }
+     },
+     "one_step_voi - always_ask": {
+      "utility": {
+       "est": -2.952991452991453,
+       "lo": -7.429059829059829,
+       "hi": 0.025641025641025637,
+       "n_problems": 39,
+       "n_pairs": 117
+      },
+      "correct": {
+       "est": -0.02564102564102564,
+       "lo": -0.06837606837606837,
+       "hi": 0.0,
+       "n_problems": 39,
+       "n_pairs": 117
+      }
+     },
+     "one_step_voi - fixed_escalation": {
+      "utility": {
+       "est": -2.397435897435897,
+       "lo": -5.976068376068376,
+       "hi": 0.0,
+       "n_problems": 39,
+       "n_pairs": 117
+      },
+      "correct": {
+       "est": -0.017094017094017092,
+       "lo": -0.04273504273504273,
+       "hi": 0.0,
+       "n_problems": 39,
+       "n_pairs": 117
+      }
+     },
+     "pomdp - always_ask": {
+      "utility": {
+       "est": -2.0641025641025643,
+       "lo": -5.1030982905982905,
+       "hi": 0.025641025641025637,
+       "n_problems": 39,
+       "n_pairs": 117
+      },
+      "correct": {
+       "est": -0.017094017094017092,
+       "lo": -0.04273504273504273,
+       "hi": 0.0,
+       "n_problems": 39,
+       "n_pairs": 117
+      }
+     },
+     "pomdp - fixed_escalation": {
+      "utility": {
+       "est": -1.5085470085470085,
+       "lo": -4.401709401709401,
+       "hi": 0.047008547008547,
+       "n_problems": 39,
+       "n_pairs": 117
+      },
+      "correct": {
+       "est": -0.008547008547008546,
+       "lo": -0.02564102564102564,
+       "hi": 0.0,
+       "n_problems": 39,
+       "n_pairs": 117
+      }
+     }
+    },
+    "repriced_fixed": {
+     "fixed_retry": {
+      "est": 33.27350427350427,
+      "lo": 21.279487179487184,
+      "hi": 43.96485042735042,
+      "n_problems": 39
+     },
+     "fixed_escalation": {
+      "est": 33.401709401709404,
+      "lo": 21.24423076923077,
+      "hi": 43.927350427350426,
+      "n_problems": 39
+     },
+     "always_ask": {
+      "est": 32.333333333333336,
+      "lo": 20.0357905982906,
+      "hi": 42.872329059829056,
+      "n_problems": 39
+     }
+    }
+   },
+   "3.0": {
+    "policies": {
+     "fixed_retry": {
+      "correct": {
+       "est": 0.8596491228070174,
+       "lo": 0.7368421052631579,
+       "hi": 0.9649122807017543,
+       "n_problems": 38
+      },
+      "utility": {
+       "est": 33.05701754385965,
+       "lo": 20.335964912280705,
+       "hi": 44.43421052631579,
+       "n_problems": 38
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 38
+      },
+      "repairs": {
+       "est": 0.16666666666666669,
+       "lo": 0.0,
+       "hi": 0.40372807017543844,
+       "n_problems": 38
+      },
+      "tests": {
+       "est": 1.0789473684210527,
+       "lo": 1.0,
+       "hi": 1.192982456140351,
+       "n_problems": 38
+      },
+      "n_episodes": 114,
+      "visible_failures": 7,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "fixed_escalation": {
+      "correct": {
+       "est": 0.8596491228070174,
+       "lo": 0.7368421052631579,
+       "hi": 0.9649122807017543,
+       "n_problems": 38
+      },
+      "utility": {
+       "est": 31.995614035087723,
+       "lo": 17.688596491228072,
+       "hi": 44.43421052631579,
+       "n_problems": 38
+      },
+      "asks": {
+       "est": 0.05263157894736842,
+       "lo": 0.0,
+       "hi": 0.13157894736842105,
+       "n_problems": 38
+      },
+      "repairs": {
+       "est": 0.16666666666666669,
+       "lo": 0.0,
+       "hi": 0.40372807017543844,
+       "n_problems": 38
+      },
+      "tests": {
+       "est": 1.0964912280701753,
+       "lo": 1.0,
+       "hi": 1.2282894736842103,
+       "n_problems": 38
+      },
+      "n_episodes": 114,
+      "visible_failures": 7,
+      "asks_share_of_episodes": 0.05263157894736842,
+      "asks_share_of_visible_failures": 0.8571428571428571,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 0.0
+     },
+     "always_ask": {
+      "correct": {
+       "est": 0.8803418803418802,
+       "lo": 0.7692307692307693,
+       "hi": 0.9658119658119657,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 33.48717948717949,
+       "lo": 21.467094017094016,
+       "hi": 43.7292735042735,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.08547008547008546,
+       "lo": 0.008547008547008546,
+       "hi": 0.1794871794871795,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.15384615384615385,
+       "lo": 0.008547008547008546,
+       "hi": 0.35918803418803397,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.094017094017094,
+       "lo": 1.0085470085470085,
+       "hi": 1.205128205128205,
+       "n_problems": 39
+      },
+      "n_episodes": 115,
+      "visible_failures": 8,
+      "asks_share_of_episodes": 0.06956521739130435,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "one_step_voi": {
+      "correct": {
+       "est": 0.8596491228070174,
+       "lo": 0.7368421052631579,
+       "hi": 0.9649122807017543,
+       "n_problems": 38
+      },
+      "utility": {
+       "est": 32.978070175438596,
+       "lo": 20.1780701754386,
+       "hi": 44.35526315789474,
+       "n_problems": 38
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 38
+      },
+      "repairs": {
+       "est": 0.18421052631578946,
+       "lo": 0.0,
+       "hi": 0.42171052631578887,
+       "n_problems": 38
+      },
+      "tests": {
+       "est": 1.0789473684210527,
+       "lo": 1.0,
+       "hi": 1.192982456140351,
+       "n_problems": 38
+      },
+      "n_episodes": 114,
+      "visible_failures": 7,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "pomdp": {
+      "correct": {
+       "est": 0.8596491228070174,
+       "lo": 0.7368421052631579,
+       "hi": 0.9649122807017543,
+       "n_problems": 38
+      },
+      "utility": {
+       "est": 31.780701754385966,
+       "lo": 17.340350877192982,
+       "hi": 44.18421052631579,
+       "n_problems": 38
+      },
+      "asks": {
+       "est": 0.061403508771929814,
+       "lo": 0.0,
+       "hi": 0.14057017543859632,
+       "n_problems": 38
+      },
+      "repairs": {
+       "est": 0.18421052631578946,
+       "lo": 0.0,
+       "hi": 0.42171052631578887,
+       "n_problems": 38
+      },
+      "tests": {
+       "est": 1.0789473684210527,
+       "lo": 1.0,
+       "hi": 1.192982456140351,
+       "n_problems": 38
+      },
+      "n_episodes": 114,
+      "visible_failures": 7,
+      "asks_share_of_episodes": 0.06140350877192982,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     }
+    },
+    "differences": {
+     "fixed_escalation - fixed_retry": {
+      "utility": {
+       "est": -1.0614035087719298,
+       "lo": -2.671052631578947,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      }
+     },
+     "always_ask - fixed_retry": {
+      "utility": {
+       "est": 0.7324561403508771,
+       "lo": -1.3333333333333333,
+       "hi": 4.026315789473684,
+       "n_problems": 38,
+       "n_pairs": 114
+      },
+      "correct": {
+       "est": 0.017543859649122806,
+       "lo": 0.0,
+       "hi": 0.05263157894736842,
+       "n_problems": 38,
+       "n_pairs": 114
+      }
+     },
+     "one_step_voi - fixed_retry": {
+      "utility": {
+       "est": -0.07894736842105263,
+       "lo": -0.23684210526315788,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      }
+     },
+     "pomdp - fixed_retry": {
+      "utility": {
+       "est": -1.2763157894736843,
+       "lo": -3.0529605263157897,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      }
+     },
+     "pomdp - one_step_voi": {
+      "utility": {
+       "est": -1.1973684210526316,
+       "lo": -2.7411184210526316,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      }
+     },
+     "one_step_voi - always_ask": {
+      "utility": {
+       "est": -0.8114035087719298,
+       "lo": -4.105263157894737,
+       "hi": 1.175438596491228,
+       "n_problems": 38,
+       "n_pairs": 114
+      },
+      "correct": {
+       "est": -0.017543859649122806,
+       "lo": -0.05263157894736842,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      }
+     },
+     "one_step_voi - fixed_escalation": {
+      "utility": {
+       "est": 0.982456140350877,
+       "lo": -0.15789473684210525,
+       "hi": 2.583552631578947,
+       "n_problems": 38,
+       "n_pairs": 114
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      }
+     },
+     "pomdp - always_ask": {
+      "utility": {
+       "est": -2.0087719298245617,
+       "lo": -5.895175438596491,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      },
+      "correct": {
+       "est": -0.017543859649122806,
+       "lo": -0.05263157894736842,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      }
+     },
+     "pomdp - fixed_escalation": {
+      "utility": {
+       "est": -0.21491228070175436,
+       "lo": -0.75,
+       "hi": 0.07017543859649122,
+       "n_problems": 38,
+       "n_pairs": 114
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      }
+     }
+    },
+    "repriced_fixed": {
+     "fixed_retry": {
+      "est": 33.27350427350427,
+      "lo": 21.279487179487184,
+      "hi": 43.96485042735042,
+      "n_problems": 39
+     },
+     "fixed_escalation": {
+      "est": 32.8931623931624,
+      "lo": 20.05459401709402,
+      "hi": 43.782051282051285,
+      "n_problems": 39
+     },
+     "always_ask": {
+      "est": 31.60683760683761,
+      "lo": 18.725213675213677,
+      "hi": 42.74444444444445,
+      "n_problems": 39
+     }
+    }
+   },
+   "5.0": {
+    "policies": {
+     "fixed_retry": {
+      "correct": {
+       "est": 0.8596491228070174,
+       "lo": 0.7368421052631579,
+       "hi": 0.9649122807017543,
+       "n_problems": 38
+      },
+      "utility": {
+       "est": 33.05701754385965,
+       "lo": 20.335964912280705,
+       "hi": 44.43421052631579,
+       "n_problems": 38
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 38
+      },
+      "repairs": {
+       "est": 0.16666666666666669,
+       "lo": 0.0,
+       "hi": 0.40372807017543844,
+       "n_problems": 38
+      },
+      "tests": {
+       "est": 1.0789473684210527,
+       "lo": 1.0,
+       "hi": 1.192982456140351,
+       "n_problems": 38
+      },
+      "n_episodes": 114,
+      "visible_failures": 7,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "fixed_escalation": {
+      "correct": {
+       "est": 0.8596491228070174,
+       "lo": 0.7368421052631579,
+       "hi": 0.9649122807017543,
+       "n_problems": 38
+      },
+      "utility": {
+       "est": 31.504385964912284,
+       "lo": 16.73947368421053,
+       "hi": 44.43421052631579,
+       "n_problems": 38
+      },
+      "asks": {
+       "est": 0.05263157894736842,
+       "lo": 0.0,
+       "hi": 0.13157894736842105,
+       "n_problems": 38
+      },
+      "repairs": {
+       "est": 0.16666666666666669,
+       "lo": 0.0,
+       "hi": 0.40372807017543844,
+       "n_problems": 38
+      },
+      "tests": {
+       "est": 1.0789473684210527,
+       "lo": 1.0,
+       "hi": 1.192982456140351,
+       "n_problems": 38
+      },
+      "n_episodes": 114,
+      "visible_failures": 7,
+      "asks_share_of_episodes": 0.05263157894736842,
+      "asks_share_of_visible_failures": 0.8571428571428571,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 0.0
+     },
+     "always_ask": {
+      "correct": {
+       "est": 0.8717948717948718,
+       "lo": 0.769017094017094,
+       "hi": 0.9658119658119657,
+       "n_problems": 39
+      },
+      "utility": {
+       "est": 31.683760683760685,
+       "lo": 18.634188034188035,
+       "hi": 42.87179487179487,
+       "n_problems": 39
+      },
+      "asks": {
+       "est": 0.08547008547008546,
+       "lo": 0.008547008547008546,
+       "hi": 0.1794871794871795,
+       "n_problems": 39
+      },
+      "repairs": {
+       "est": 0.17094017094017094,
+       "lo": 0.008547008547008546,
+       "hi": 0.3933760683760682,
+       "n_problems": 39
+      },
+      "tests": {
+       "est": 1.1025641025641026,
+       "lo": 1.0085470085470085,
+       "hi": 1.222222222222222,
+       "n_problems": 39
+      },
+      "n_episodes": 115,
+      "visible_failures": 8,
+      "asks_share_of_episodes": 0.06956521739130435,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "one_step_voi": {
+      "correct": {
+       "est": 0.8596491228070174,
+       "lo": 0.7368421052631579,
+       "hi": 0.9649122807017543,
+       "n_problems": 38
+      },
+      "utility": {
+       "est": 32.96052631578947,
+       "lo": 20.142105263157895,
+       "hi": 44.35526315789474,
+       "n_problems": 38
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 38
+      },
+      "repairs": {
+       "est": 0.18421052631578946,
+       "lo": 0.0,
+       "hi": 0.42171052631578887,
+       "n_problems": 38
+      },
+      "tests": {
+       "est": 1.0877192982456139,
+       "lo": 1.0,
+       "hi": 1.219298245614035,
+       "n_problems": 38
+      },
+      "n_episodes": 114,
+      "visible_failures": 7,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "pomdp": {
+      "correct": {
+       "est": 0.8596491228070174,
+       "lo": 0.7368421052631579,
+       "hi": 0.9649122807017543,
+       "n_problems": 38
+      },
+      "utility": {
+       "est": 32.978070175438596,
+       "lo": 20.1780701754386,
+       "hi": 44.35526315789474,
+       "n_problems": 38
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 38
+      },
+      "repairs": {
+       "est": 0.18421052631578946,
+       "lo": 0.0,
+       "hi": 0.42171052631578887,
+       "n_problems": 38
+      },
+      "tests": {
+       "est": 1.0789473684210527,
+       "lo": 1.0,
+       "hi": 1.192982456140351,
+       "n_problems": 38
+      },
+      "n_episodes": 114,
+      "visible_failures": 7,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     }
+    },
+    "differences": {
+     "fixed_escalation - fixed_retry": {
+      "utility": {
+       "est": -1.5526315789473684,
+       "lo": -3.8815789473684212,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      }
+     },
+     "always_ask - fixed_retry": {
+      "utility": {
+       "est": -0.8552631578947368,
+       "lo": -2.8464912280701755,
+       "hi": 0.35964912280701755,
+       "n_problems": 38,
+       "n_pairs": 114
+      },
+      "correct": {
+       "est": 0.008771929824561403,
+       "lo": 0.0,
+       "hi": 0.02631578947368421,
+       "n_problems": 38,
+       "n_pairs": 114
+      }
+     },
+     "one_step_voi - fixed_retry": {
+      "utility": {
+       "est": -0.09649122807017543,
+       "lo": -0.2899122807017544,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      }
+     },
+     "pomdp - fixed_retry": {
+      "utility": {
+       "est": -0.07894736842105263,
+       "lo": -0.23684210526315788,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      }
+     },
+     "pomdp - one_step_voi": {
+      "utility": {
+       "est": 0.017543859649122806,
+       "lo": 0.0,
+       "hi": 0.05263157894736842,
+       "n_problems": 38,
+       "n_pairs": 114
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      }
+     },
+     "one_step_voi - always_ask": {
+      "utility": {
+       "est": 0.7587719298245613,
+       "lo": -0.35964912280701755,
+       "hi": 2.6359649122807016,
+       "n_problems": 38,
+       "n_pairs": 114
+      },
+      "correct": {
+       "est": -0.008771929824561403,
+       "lo": -0.02631578947368421,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      }
+     },
+     "one_step_voi - fixed_escalation": {
+      "utility": {
+       "est": 1.4561403508771928,
+       "lo": -0.15789473684210525,
+       "hi": 3.7675438596491224,
+       "n_problems": 38,
+       "n_pairs": 114
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      }
+     },
+     "pomdp - always_ask": {
+      "utility": {
+       "est": 0.7763157894736843,
+       "lo": -0.35964912280701755,
+       "hi": 2.68859649122807,
+       "n_problems": 38,
+       "n_pairs": 114
+      },
+      "correct": {
+       "est": -0.008771929824561403,
+       "lo": -0.02631578947368421,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      }
+     },
+     "pomdp - fixed_escalation": {
+      "utility": {
+       "est": 1.4736842105263157,
+       "lo": -0.15789473684210525,
+       "hi": 3.8026315789473686,
+       "n_problems": 38,
+       "n_pairs": 114
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 38,
+       "n_pairs": 114
+      }
+     }
+    },
+    "repriced_fixed": {
+     "fixed_retry": {
+      "est": 33.27350427350427,
+      "lo": 21.279487179487184,
+      "hi": 43.96485042735042,
+      "n_problems": 39
+     },
+     "fixed_escalation": {
+      "est": 32.294871794871796,
+      "lo": 18.7349358974359,
+      "hi": 43.611111111111114,
+      "n_problems": 39
+     },
+     "always_ask": {
+      "est": 30.752136752136757,
+      "lo": 17.230128205128203,
+      "hi": 42.185042735042735,
+      "n_problems": 39
+     }
+    }
+   }
+  }
+ }
+}

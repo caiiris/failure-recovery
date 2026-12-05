@@ -111,3 +111,23 @@ def test_reproducibility_counts_identical_episodes_across_cost_runs(raw):
     r = e6.reproducibility(episodes)
     assert r["fixed_retry"] == {"n": 2, "identical_episode": 1.0, "identical_first_code": 1.0, "same_correctness": 1.0}
     assert r["pomdp"]["identical_episode"] == 0.5 and r["pomdp"]["same_correctness"] == 0.5
+
+
+def test_a_task_cut_short_by_an_error_is_dropped_for_every_policy_and_cost(raw):
+    # P/0#1a loses its pomdp episode in the dearer run: the trajectory exists, the utility does not
+    run = next((raw / "human_cost_3").iterdir())
+    (run / "task000-rep0-pomdp" / "utility.json").unlink()
+    episodes, runs = e6.extract(raw)
+    assert len(episodes) == 11
+    assert runs[1]["unfinished_episodes"] == [{"task_id": "P/0#1a", "repeat": 0, "policy": "pomdp"}]
+    assert runs[0]["unfinished_episodes"] == []
+    assert e6.complete_tasks(episodes) == {"P/1#original"}
+    s = e6.summarize(episodes)
+    assert s["task_set"]["tasks_complete"] == 1 and s["task_set"]["tasks_incomplete"] == ["P/0#1a"]
+    assert s["task_set"]["incomplete_by_category"] == {"1a": 1} and s["n_tasks"] == 1 and s["n_episodes"] == 6
+    assert "damaged" not in s["strata"]
+    assert s["strata"]["all"]["0.5"]["policies"]["fixed_retry"]["correct"]["est"] == 1.0
+    everything = e6.summarize(episodes, complete_only=False)
+    assert everything["n_episodes"] == 11 and everything["task_set"]["tasks_incomplete"] == ["P/0#1a"]
+    assert everything["strata"]["all"]["0.5"]["policies"]["fixed_retry"]["correct"]["est"] == pytest.approx(0.5)
+    assert "1 incomplete" in e6.text_report(s)
