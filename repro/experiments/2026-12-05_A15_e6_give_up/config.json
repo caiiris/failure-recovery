@@ -1,0 +1,58 @@
+{
+  "id": "A15",
+  "title": "A15: E6 with a give-up action, offline from Q12 and Q13",
+  "date": "2026-12-05",
+  "owner": "iris",
+  "component": "analysis",
+  "status": "pilot",
+  "question": "Does E6's comparison of the planners against the fixed ask and repair rules hold once a give-up action is allowed in her cost column?",
+  "checks": "The controllers as run reproduce every recorded decision (0 mismatches in Q12 and Q13); a give-up ends the recorded episode and is scored exactly; policies that would take any other new action are left unscored (repro/tests/test_e6_give_up.py).",
+  "inputs": ["Q12", "Q13", "A14"],
+  "git": {
+    "commit": "3bbcb19",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    ".venv/bin/python -m repro.analysis.e6_give_up --out repro/experiments/2026-12-05_A15_e6_give_up/eval"
+  ],
+  "model": {
+    "name": "Qwen2.5-Coder-32B-Instruct (saved outputs only, no new calls)",
+    "snapshot": "as recorded in Q12 and Q13",
+    "serving": "none"
+  },
+  "hyperparameters": {
+    "budget": 7,
+    "max_repairs": 3,
+    "cost_column": "tara (R 100, C_ver 50, test 2, model call 4.5, rollback 2.75, paper units) with give-up added (value 0)",
+    "planning_units": "her units: submit 20 * P(correct) - 10, give up 0",
+    "human_costs": [0.5, 1.3, 3.0, 5.0],
+    "policies": ["fixed_retry", "fixed_escalation", "always_ask", "one_step_voi", "pomdp", "one_step_voi_rounds", "pomdp_rounds"],
+    "ask_rates": "repro/experiments/2026-12-05_A14_q12_decisions/eval/ask_rates_train.json",
+    "true_pass": 1.0
+  },
+  "data": {
+    "dataset": "HumanEvalComm with HumanEval+ tests, eval split",
+    "selection": "damaged descriptions; tasks complete at every human cost in each run",
+    "n_problems": null,
+    "split": "eval",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {
+    "tables": "eval/give_up_{Q12,Q13}.txt",
+    "json": "eval/give_up_{Q12,Q13}.json"
+  },
+  "compute": {
+    "where": "local",
+    "hardware": "CPU",
+    "host": "MacBook-Pro-5.local"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6"
+  },
+  "log_entry": "repro/EXPERIMENT_LOG.md, thread 6, 2026-12-05 13:58",
+  "supersedes": null,
+  "superseded_by": null
+}
