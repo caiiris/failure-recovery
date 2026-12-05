@@ -39,6 +39,12 @@ sets P(fixed | repair after asking) as helpful_repair = misleading_repair = P an
 also with --fitted-model (her fitter does not estimate it); record its origin with
 --ask-success-source.
 
+Measured priors: `evaluate --measured-priors FILE` gives the controllers train-split rates that
+were counted outside her fitter (repro/ask/hec_priors.py writes the file from Q9 for
+HumanEvalComm, where no `collect` run exists). The file must name the same task files, model
+and decoding, and tasks disjoint from the ones evaluated; the manifest and every trajectory
+record priors_source TRAIN_MEASURED and the file's contents.
+
 Differences from her CLI scripts, which hard-code DockerSandbox and the .env client:
   - runner: --backend harness (default; LCB: paper's subprocess runner; her datasets: her
     runner script as a plain subprocess) or docker (her container; not available on Modal)
@@ -207,6 +213,46 @@ def ask_priors(args) -> dict:
     return {"helpful_repair": args.ask_success, "misleading_repair": args.ask_success}
 
 
+MEASURED_KIND = "train_measured_rates_v1"
+MEASURED_REQUIRED = ("initial_correct", "false_pass", "repair_success")
+MEASURED_ALLOWED = MEASURED_REQUIRED + ("preserve_correct", "true_pass")
+
+
+def load_measured_priors(path: Path, split: dict, manifest_path: Path, eval_task_ids, model: str, decoding: dict):
+    """Rates counted on the train split outside her fitter (e.g. repro/ask/hec_priors.py).
+    Returns (Priors fields, the file's contents). Exits unless the file is for these task files,
+    this model and decoding, and its tasks are train tasks disjoint from the evaluated ones."""
+    data = json.loads(path.read_text())
+    problems = []
+    if data.get("kind") != MEASURED_KIND or data.get("split") != "train":
+        problems.append(f"not a {MEASURED_KIND} file for the train split")
+    if data.get("split_manifest_sha256") != sha256_file(manifest_path):
+        problems.append("measured on different task files (split manifest hash differs)")
+    measured_on = set(data.get("training_task_ids") or [])
+    if not measured_on or not measured_on <= set(split["train_task_ids"]) or measured_on & set(eval_task_ids):
+        problems.append("its tasks must be train tasks, disjoint from the evaluated tasks")
+    if data.get("requested_model") != model:
+        problems.append(f"measured with model {data.get('requested_model')!r}, evaluating {model!r}")
+    if data.get("decoding") != decoding:
+        problems.append(f"measured with decoding {data.get('decoding')}, evaluating with {decoding}")
+    parameters = data.get("parameters") or {}
+    if set(MEASURED_REQUIRED) - set(parameters) or set(parameters) - set(MEASURED_ALLOWED):
+        problems.append(f"parameters must include {MEASURED_REQUIRED} and only {MEASURED_ALLOWED}")
+    if problems:
+        sys.exit(f"--measured-priors {path}: " + "; ".join(problems))
+    return dict(parameters), data
+
+
+def mark_measured(directory: Path, source: str) -> None:
+    """Her runner labels a trajectory without her fitted model ASSUMED_NOT_FITTED. With measured
+    priors that is wrong, so the saved trajectory is relabelled (nothing else changes)."""
+    path = directory / "trajectory.json"
+    trace = json.loads(path.read_text())
+    trace["priors_source"] = "TRAIN_MEASURED"
+    trace["measured_priors_source"] = source
+    save_json(path, trace)
+
+
 def parallel(fn, items, workers):
     """Run fn(item) concurrently; return {item_key: exception} for failures."""
     errors = {}
@@ -333,6 +379,9 @@ def cmd_evaluate(args):
     agent = make_agent(args, kind, split)
     decoding = {"temperature": agent.temperature, "max_tokens": agent.max_tokens}
     priors_metadata = None
+    measured = None
+    if sum(map(bool, (args.fitted_model, args.measured_priors, args.allow_assumed_priors))) > 1:
+        sys.exit("pass one of --fitted-model, --measured-priors, --allow-assumed-priors")
     if args.fitted_model:
         from fit_real_model import load_fitted_parameters
         parameters, priors_metadata = load_fitted_parameters(
@@ -345,11 +394,19 @@ def cmd_evaluate(args):
         priors = priors_class(args.costs)(**parameters, human_cost=args.human_cost, human_reliability=args.human_reliability,
                         allow_human=args.ask_success is not None, max_repairs=args.max_repairs,
                         **ask_priors(args), **cost_priors(args.costs))
+    elif args.measured_priors:
+        parameters, measured = load_measured_priors(
+            args.measured_priors, split, args.tasks_dir / MANIFEST_FILE, [t["task_id"] for t in tasks],
+            agent.model, decoding)
+        priors = priors_class(args.costs)(**parameters, human_cost=args.human_cost, human_reliability=args.human_reliability,
+                        allow_human=args.ask_success is not None, max_repairs=args.max_repairs,
+                        **ask_priors(args), **cost_priors(args.costs))
     elif args.allow_assumed_priors:
         priors = priors_class(args.costs)(human_cost=args.human_cost, human_reliability=args.human_reliability,
                         max_repairs=args.max_repairs, **ask_priors(args), **cost_priors(args.costs))
     else:
-        sys.exit("evaluate needs --fitted-model (or --allow-assumed-priors for an uncalibrated pilot)")
+        sys.exit("evaluate needs --fitted-model, --measured-priors (train-split rates counted outside her "
+                 "fitter) or --allow-assumed-priors (an uncalibrated pilot)")
     has_hints = any(t.get("human_hint") for t in tasks)
     realistic = args.ask_user == "realistic" and has_hints
     if realistic and set(args.policies) & set(RESAMPLE_POLICIES):
@@ -380,8 +437,10 @@ def cmd_evaluate(args):
                 "primary_outcome": "passes_all_available_assertions", "settings": settings,
                 "tasks_sha256": sha256_file(public), "split_manifest": split,
                 "hidden_file_sha256": sha256_file(hidden), "sandbox": sandbox_meta, "priors": asdict(priors),
-                "priors_source": "TRAINING_FITTED" if priors_metadata else "ASSUMED_NOT_FITTED",
-                "fitted_model": priors_metadata, "requested_model": agent.model, "decoding": decoding,
+                "priors_source": ("TRAINING_FITTED" if priors_metadata else "TRAIN_MEASURED" if measured
+                                  else "ASSUMED_NOT_FITTED"),
+                "fitted_model": priors_metadata, "measured_priors": measured,
+                "requested_model": agent.model, "decoding": decoding,
                 "python_version": platform.python_version(), "source_sha256": source_hashes(),
                 "task_ids": [t["task_id"] for t in tasks],
                 "pairing": "same task IDs and requested seeds; policies share one initial generation per task/replicate",
@@ -438,6 +497,8 @@ def cmd_evaluate(args):
                                            directory, initial, initial_path.name, priors_metadata)
                 withheld = load_hidden_tests(hidden, {qid})[qid]
                 score = grade_submission(trace, withheld, sandbox, directory)
+                if measured:
+                    mark_measured(directory, str(args.measured_priors))
                 utility = paper_utility(trace, score["final"]["passed"], args.costs, ask_price(args, realistic))
                 save_json(directory / "utility.json", {"task_id": qid, "policy": policy, "repeat": repeat, **utility})
                 print(qid, policy, "correct=", score["final"]["passed"], "utility=", utility["utility"], flush=True)
@@ -539,6 +600,9 @@ def main():
     s.add_argument("--max-actions", type=int, default=7)
     s.add_argument("--fitted-model", type=Path)
     s.add_argument("--allow-assumed-priors", action="store_true")
+    s.add_argument("--measured-priors", type=Path,
+                   help="train-split rates counted outside her fitter (repro/ask/hec_priors.py); checked against "
+                        "the task files, model and decoding")
     s.add_argument("--human-cost", type=float, default=1.3)
     s.add_argument("--human-reliability", type=float, default=0.75)
     s.add_argument("--resample-success", type=float, default=None,

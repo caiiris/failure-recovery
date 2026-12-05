@@ -584,6 +584,17 @@ held-out problems). Run IDs `A<n>`; each `config.json` lists its input run IDs.
 - How to use: fit (c0, f, pi, r, q) on a dataset's training folds and call `regime_map.evaluate_world` to see which side of the thresholds it is on. Then score it for real with the cross-fitted replay. Placing our current datasets on the map is deliberately not done here.
 - Limits: two types only, exact rates given to the planners (no fold noise), no ASK, s fixed at 0.95, and wrong fresh draws fixable at the same pi (which makes RESAMPLE's reset assumption exactly true).
 
+**2026-12-04 21:25: A11, the regime map with ASK and the ask-threshold curve (synthetic; no model calls)**
+- Why: A10 had no ask action, so HumanEvalComm, the one setting where repair and asking both work, could not be placed on it. `repro/analysis/regime_map.py --ask` adds ask to the same exact evaluator. Run folder `2026-12-04_A11_ask_regime_map`, pilot.
+- Ask model, as in Tara's model and runner: one ask per episode; afterwards every repair fixes wrong code with probability `a`; price C_human plus one model call (the question call). The planners are told the true `a`. New policies in the map: `always_ask`, `fixed_escalation`, `one_step_voi_ask`, `pomdp_ask`, `pomdp_by_attempt_ask`. "Best fixed rule" is the best of the two baselines, fixed retry, always ask and fixed escalation, picked per cell (an oracle).
+- Checks: exact results match Monte Carlo through `costs.run_trajectory` for the five ask policies; with one repair the threshold equals R (a − p_1) − C_gen; a planner with an unaffordable ask equals the planner without ask (`repro/tests/test_regime_map.py`, 26 tests).
+- On the grid (576 cells per column; shares depend on the grid):
+  - **Depth matters once asking is in the model.** `pomdp_ask` − `one_step_voi_ask` is > 0 in 33% (`fast`) and 44% (`tara`) of cells, by up to 17.7 and 44.5 units. Without ask (A10) depth added at most 3.2. The one-step rule counts only the next repair; the POMDP counts every later repair that keeps the answer.
+  - `pomdp_ask` beats the best fixed rule in 22% (`fast`) and 43% (`tara`) of cells and is below it in 8–9% by at most 4.5; with per-round repair rates, 5.6% of cells.
+  - `slow`: nobody asks or repairs.
+- Threshold curve in the world with Q9's train rates (0.557 / 0.281 / 0.178), at the simulated user's a = 0.354: the one-step controller asks up to a human cost of 13 paper units (2.6 in her units, A5's corrected break-even) and the POMDP up to about 20 (4.0). Figure `eval/ask_threshold.png`, the one `paper/report.tex` has a TODO for.
+- Caveat that decides how to read it: the POMDP's higher threshold assumes the answer helps the 2nd and 3rd repair as much as the first, which Q9 did not measure. Q10 (another session, in progress) measures later rounds on the train split.
+
 ---
 
 ## Thread 7: ASK (human help, E6)

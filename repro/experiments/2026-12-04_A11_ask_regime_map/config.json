@@ -1,0 +1,130 @@
+{
+  "id": "A11",
+  "title": "ask regime map",
+  "date": "2026-12-04",
+  "owner": "iris",
+  "component": "analysis",
+  "status": "pilot",
+  "question": "In a synthetic world with an ask action (after asking, every repair fixes wrong code with probability a; ask costs C_human plus a question call), where is the option to ask worth anything, where does a planner beat the best fixed rule (baselines, fixed retry, always ask, fixed escalation), and at what human cost does a controller stop asking?",
+  "checks": "Exact evaluator with ask against Monte Carlo through the real runner (costs.run_trajectory, 15,000 episodes per ask policy, two columns); always_ask asks after exactly the visible failures; a planner with an unaffordable ask equals the planner without ask; with one repair the ask threshold is the closed form R(a - p1) - C_gen (repro/tests/test_regime_map.py, 26 tests). Failure: any of these off.",
+  "git": {
+    "commit": "2d67377",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    ".venv/bin/python -m repro.analysis.regime_map --ask --out repro/experiments/2026-12-04_A11_ask_regime_map/eval --threshold-world 0.557 0.281 0.178 --mark \"simulated user (Q9 train)=0.354\" --mark \"whole description (Q9 train)=0.670\""
+  ],
+  "model": {
+    "name": "none (synthetic worlds; the threshold world uses three rates measured in Q9)",
+    "snapshot": "",
+    "serving": "none"
+  },
+  "hyperparameters": {
+    "budget": 7,
+    "max_repairs": 3,
+    "preserve_correct_s": 0.95,
+    "true_pass": 1.0,
+    "ask_model": "one ask per episode; after it every repair fixes wrong code of either kind with probability a; price C_human + one model call (the question call)",
+    "grid": {
+      "c0": [
+        0.3,
+        0.6
+      ],
+      "f": [
+        0.05,
+        0.3
+      ],
+      "pi": [
+        0.25,
+        1.0
+      ],
+      "p1": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "gain_a_minus_p1": [
+        0.05,
+        0.1,
+        0.2,
+        0.4
+      ],
+      "c_human_paper_units": [
+        0,
+        2.5,
+        6.5,
+        15,
+        25,
+        50
+      ]
+    },
+    "cells_per_column": 576,
+    "cost_columns": [
+      "tara",
+      "fast",
+      "slow"
+    ],
+    "policies": [
+      "submit_untested",
+      "test_only",
+      "fixed_retry",
+      "one_step_voi",
+      "pomdp",
+      "pomdp_by_attempt",
+      "always_ask",
+      "fixed_escalation",
+      "one_step_voi_ask",
+      "pomdp_ask",
+      "pomdp_by_attempt_ask"
+    ],
+    "best_fixed_rule": "best of submit_untested, test_only, fixed_retry, always_ask, fixed_escalation, chosen per cell",
+    "threshold_world": {
+      "c0": 0.557,
+      "f": 0.281,
+      "constant_repair_rate": 0.178,
+      "source": "Q9 train, damaged descriptions (repro/ask/hec_priors.py)",
+      "a": "0.198 to 0.678 in steps of 0.02",
+      "bisection_tolerance": 0.05
+    },
+    "ties": "utilities within 1e-9 count as tied"
+  },
+  "data": {
+    "dataset": "none",
+    "selection": "hand-set grid; the threshold world's three rates are Q9's train-split rates",
+    "n_problems": null,
+    "split": "none",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {
+    "table": "eval/ask_map.txt",
+    "json": "eval/ask_map.json",
+    "figure": "eval/ask_threshold.png"
+  },
+  "compute": {
+    "where": "local",
+    "hardware": "CPU",
+    "host": "mac.lan"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.15.0",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "repro/EXPERIMENT_LOG.md, thread 6, 2026-12-04 21:25",
+  "supersedes": null,
+  "superseded_by": null,
+  "inputs": [
+    "Q9"
+  ],
+  "comparable_with": [
+    "A10",
+    "A5"
+  ]
+}

@@ -14,6 +14,7 @@ from repro.adapters.run import paper_utility
 from repro.analysis import regime_map as rm
 
 PROBLEM = {"task_id": "t", "split": "eval", "prompt": "", "visible_tests": ["x"]}
+ASK_PROBLEM = {**PROBLEM, "human_hint": "an answer"}
 
 
 class WorldAgent:
@@ -32,7 +33,10 @@ class WorldAgent:
 
     def repair_solution(self, problem, code, feedback, seed=None):
         w, state = self.world, code.split("#")[0]
-        nxt = {rm.G: {rm.G: w.s, rm.F: 1 - w.s}, rm.F: {rm.G: w.r, rm.F: 1 - w.r}, rm.U: {rm.U: 1.0}}[state]
+        table = {rm.G: {rm.G: w.s, rm.F: 1 - w.s}, rm.F: {rm.G: w.r, rm.F: 1 - w.r}, rm.U: {rm.U: 1.0}}
+        if feedback.get("simulated_human_hint"):  # the agent has asked
+            table.update({rm.F: {rm.G: w.a, rm.F: 1 - w.a}, rm.U: {rm.G: w.a, rm.U: 1 - w.a}})
+        nxt = table[state]
         return {"code": self.new(nxt)}
 
 
@@ -46,9 +50,11 @@ class WorldSandbox:
         return {"passed": passed, "feedback": ""}
 
 
-def sampled(policy, world, column, n, seed):
+def sampled(policy, world, column, n, seed, c_human=None):
     rng = random.Random(seed)
-    controller = rm.make_controller(policy, world, column)
+    controller = rm.make_controller(policy, world, column, c_human)
+    problem = PROBLEM if c_human is None else ASK_PROBLEM
+    price = None if c_human is None else rm.ask_price(column, c_human)
     if policy in rm.BASELINES:
         pytest.skip("baselines are not runner controllers")
     total, sq = 0.0, 0.0
@@ -59,11 +65,11 @@ def sampled(policy, world, column, n, seed):
             for i in range(n):
                 agent = WorldAgent(world, rng)
                 first = agent.new(world.draw(world.c0))
-                trace = costs.run_trajectory(PROBLEM, agent, WorldSandbox(world, rng), policy, controller.priors,
+                trace = costs.run_trajectory(problem, agent, WorldSandbox(world, rng), policy, controller.priors,
                                              rm.BUDGET, i, Path(tmp) / str(i), initial_generation={"code": first},
                                              controller=controller)
                 final = trace["versions"][trace["final_version"]]["code"]
-                u = paper_utility(trace, final.startswith(rm.G), column)["utility"]
+                u = paper_utility(trace, final.startswith(rm.G), column, price)["utility"]
                 total += u
                 sq += u * u
     finally:
@@ -145,3 +151,65 @@ def test_p1_thresholds():
             for pi, r, g in ((0.5, 0.2, 0.0), (0.5, 0.5, 1.0), (1.0, 0.5, 2.0))]
     t = rm.p1_thresholds(rows)
     assert t == [{"c0": 0.3, "f": 0.2, "q_over_c0": 1.0, "min_p1_win": 0.25, "max_p1_no_win": 0.1}]
+
+
+# ---------------------------------------------------------------- ask
+
+ASK_WORLD = rm.World(c0=0.35, f=0.25, pi=0.5, r=0.3, q=0.3, s=0.8, a=0.55)
+
+
+@pytest.mark.parametrize("policy", rm.ASK_FIXED + rm.ASK_PLANNERS)
+def test_exact_matches_sampling_through_the_real_runner_with_ask(policy):
+    for column, c_human in (("tara", 6.5), ("fast", 2.5)):
+        exact = rm.evaluate(rm.make_controller(policy, ASK_WORLD, column, c_human), ASK_WORLD, column, c_human=c_human)
+        assert exact["asks"] > 0.1, "the test must exercise the ask branch"
+        mean, se = sampled(policy, ASK_WORLD, column, 15000, seed=sum(map(ord, policy + column)), c_human=c_human)
+        assert abs(exact["utility"] - mean) < 4 * se + 1e-6, (policy, column, exact["utility"], mean, se)
+
+
+def test_always_ask_asks_after_every_visible_failure_and_only_then():
+    w = ASK_WORLD
+    for column in ("tara", "fast", "slow"):
+        out = rm.evaluate(rm.make_controller("always_ask", w, column, 6.5), w, column, c_human=6.5)
+        assert out["asks"] == pytest.approx((1 - w.c0) * (1 - w.f))
+
+
+def test_planner_with_an_unaffordable_ask_equals_the_planner_without_ask():
+    for column in ("tara", "fast", "slow"):
+        for base in ("one_step_voi", "pomdp", "pomdp_by_attempt"):
+            with_ask = rm.evaluate(rm.make_controller(base + "_ask", ASK_WORLD, column, 1e4), ASK_WORLD, column, c_human=1e4)
+            without = rm.evaluate(rm.make_controller(base, ASK_WORLD, column), ASK_WORLD, column)
+            assert with_ask["asks"] == 0 and with_ask["utility"] == pytest.approx(without["utility"])
+            assert without["asks"] == 0
+
+
+def test_ask_policies_need_a_human_cost_and_a_world_with_someone_to_ask():
+    with pytest.raises(ValueError):
+        rm.make_controller("pomdp_ask", ASK_WORLD, "tara")
+    with pytest.raises(ValueError):
+        rm.make_controller("pomdp_ask", rm.World(c0=0.3, f=0.2, pi=1.0, r=0.2, q=0.1), "tara", 5.0)
+
+
+def test_with_one_repair_the_threshold_is_the_closed_form(monkeypatch):
+    """After a visible failure with one repair left: ask iff R (a - p_1) > C_human + C_gen."""
+    monkeypatch.setattr(rm, "MAX_REPAIRS", 1)
+    w = rm.World(c0=0.5, f=0.2, pi=1.0, r=0.2, q=0.1, a=0.4)
+    want = 100 * (0.4 - 0.2) - 4.5
+    assert rm.one_repair_threshold(w, "tara") == pytest.approx(want)
+    for policy in ("one_step_voi_ask", "pomdp_ask"):
+        assert rm.ask_threshold(w, "tara", policy) == pytest.approx(want, abs=0.06)
+    assert rm.ask_threshold(rm.World(c0=0.5, f=0.2, pi=1.0, r=0.2, q=0.1, a=0.22), "tara", "pomdp_ask") == 0.0
+
+
+def test_ask_summary_and_gap_to_the_best_fixed_rule():
+    grid = {"c0": (0.3,), "f": (0.2,), "pi": (1.0,), "p1": (0.1,), "gain": (0.4,), "c_human": (0.0, 50.0)}
+    results = [rm.evaluate_ask_world(*cell) for cell in rm.ask_cells(grid, ("tara",))]
+    for r in results:
+        rules = {p: r["policies"][p]["utility"] for p in rm.FIXED_RULES}
+        assert r["best_fixed_rule"] == max(rules, key=rules.get)
+        assert max(r["policies"][p]["gap_to_best_fixed_rule"] for p in rm.FIXED_RULES) == pytest.approx(0.0)
+    cheap, dear = results
+    assert cheap["policies"]["pomdp_ask"]["asks"] > 0 and dear["policies"]["pomdp_ask"]["asks"] == 0
+    s = rm.summarize_ask(results)
+    assert s["tara"]["worlds"] == 2 and s["tara"]["policies"]["pomdp_ask"]["share_asks"] == 0.5
+    assert "== ask map, column tara" in rm.ask_text_report(s)

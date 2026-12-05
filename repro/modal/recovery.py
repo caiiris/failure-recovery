@@ -22,13 +22,17 @@ Stages (in order; "all" runs every stage):
 
 E6 (ASK on HumanEvalComm, repro/ask/HEC_SPEC.md): `e6_main` sends the locally built task files
 (gzipped; repro/data/ is not in the image and has no license to be uploaded elsewhere) and runs
-`evaluate` on the eval split once per human cost, with the realistic user by default. --priors is
-required and passed to evaluate as is ("--allow-assumed-priors" or "--fitted-model <path on the
-volume>"), so a run never falls back to Tara's default priors silently.
+`evaluate` on the eval split once per human cost, with the realistic user by default. One of
+--measured-priors (a local file from repro/ask/hec_priors.py, sent along and passed to evaluate
+as --measured-priors) or --priors (passed to evaluate as is: "--allow-assumed-priors" or
+"--fitted-model <path on the volume>") is required, so a run never falls back to Tara's default
+priors silently.
 
-  modal run --detach repro/modal/recovery.py::e6_main --priors "--fitted-model /results/<fit>/fitted_model.json" \
+  .venv/bin/python -m repro.ask.hec_priors --tasks-dir repro/data/humanevalcomm_tasks \
+      --model Qwen/Qwen2.5-Coder-32B-Instruct --out <run>/fit/measured_priors.json
+  modal run --detach repro/modal/recovery.py::e6_main --measured-priors <run>/fit/measured_priors.json \
       --out /results/e6_hec_realistic_32b
-  modal run --detach repro/modal/recovery.py::e6_main --priors "..." --ask-user hint --ask-success 0.670 \
+  modal run --detach repro/modal/recovery.py::e6_main --measured-priors ... --ask-user hint --ask-success 0.670 \
       --ask-success-source "Q9 train ask" --out /results/e6_hec_hint_32b
 """
 import os
@@ -129,28 +133,36 @@ E6_TASK_FILES = ("public_tasks.jsonl", "hidden_tests.jsonl", "split_manifest.jso
 
 
 @app.local_entrypoint()
-def e6_main(priors: str, out: str, tasks: str = "repro/data/humanevalcomm_tasks", ask_user: str = "realistic",
+def e6_main(out: str, priors: str = "", measured_priors: str = "", tasks: str = "repro/data/humanevalcomm_tasks",
+            ask_user: str = "realistic",
             ask_success: float = 0.354, ask_success_source: str = "Q9 train ask_q", human_costs: str = "0.5,1.3,3,5",
             policies: str = "fixed_retry,fixed_escalation,always_ask,one_step_voi,pomdp", repeats: int = 3,
             workers: int = 16, limit: int = 0, max_repairs: int = 3):
     import gzip
+    if bool(priors) == bool(measured_priors):
+        sys.exit("pass exactly one of --measured-priors <local file> or --priors \"<evaluate options>\"")
     files = {name: gzip.compress((Path(tasks) / name).read_bytes()) for name in E6_TASK_FILES}
+    measured = Path(measured_priors).read_bytes() if measured_priors else None
     e6.remote(files, priors, out, ask_user, ask_success, ask_success_source, human_costs, policies, repeats,
-              workers, limit, max_repairs)
+              workers, limit, max_repairs, measured)
 
 
 @app.function(gpu="A100-80GB", cpu=16, memory=65536, timeout=12 * 3600, retries=0,
               volumes={"/hf": hf_vol, "/results": res_vol})
 def e6(files: dict, priors: str, out: str, ask_user: str, ask_success: float, ask_success_source: str,
-       human_costs: str, policies: str, repeats: int, workers: int, limit: int, max_repairs: int):
+       human_costs: str, policies: str, repeats: int, workers: int, limit: int, max_repairs: int,
+       measured: bytes | None = None):
     import gzip
     import shlex
     out_dir = Path(out)
     tasks = out_dir / "tasks"
-    for sub in ("tasks", "logs", "eval"):
+    for sub in ("tasks", "logs", "eval", "fit"):
         (out_dir / sub).mkdir(parents=True, exist_ok=True)
     for name, data in files.items():
         (tasks / name).write_bytes(gzip.decompress(data))
+    if measured is not None:
+        (out_dir / "fit" / "measured_priors.json").write_bytes(measured)
+        priors = f"--measured-priors {out_dir / 'fit' / 'measured_priors.json'}"
     adapter = [sys.executable, "-m", "repro.adapters.run"]
     vllm = start_vllm(out_dir / "logs" / "vllm.log")
     try:

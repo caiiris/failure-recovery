@@ -1,0 +1,846 @@
+diff --git a/repro/EXPERIMENT_LOG.md b/repro/EXPERIMENT_LOG.md
+index b5c3a27..3ce3291 100644
+--- a/repro/EXPERIMENT_LOG.md
++++ b/repro/EXPERIMENT_LOG.md
+@@ -568,6 +568,24 @@ held-out problems). Run IDs `A<n>`; each `config.json` lists its input run IDs.
+ - Reading: post-release and in `slow`, A6's conclusion stands (the best policy is a trivial baseline). On pre-release problems in `tara` and `fast`, it was partly an artefact of the pooled repair rate and the charged extra RESAMPLE: there the attempt-indexed planner repairs and RESAMPLE leads, but none of these gains over the baselines is resolved.
+ - Next: add paired differences against the best baseline for every policy; commit and rerun as `final`.
+ 
++**2026-12-04 20:49: A8, offline replay on HumanEvalComm with ASK; A9, which visible signals predict that trying again pays (no model calls)**
++- A8 why: HumanEvalComm is the one benchmark where repair (17.7%) and asking (realistic user 35.4%, whole description 67.0%) are high enough for the controller to face a real choice (Q9). Same method as A6/A7 (cross-fitted rates, every policy on the same recorded outputs). Q9 recorded one call per failed attempt, so episodes allow one model call: test, then repair, ask-and-repair or fresh draw, then test and stop. Ask price = C_human + the question call, C_human swept 0 / 6.5 / 20 / 50. Run folder `2026-12-04_A8_hec_replay`.
++- A8 results (118 train problems, damaged descriptions):
++  - Without ask, the controllers repair once after a failure, which is what fixed retry does. `fast` +2.07 [+0.38, +3.71] over test once; her column +4.51 [+2.81, +6.24]. In `slow` they give up on everything, which is correct there (even after a visible pass, P(correct) ≈ 0.82 is worth less than C_ver 90). RESAMPLE is never chosen (fresh 4.3%).
++  - Realistic user: the planner asks only where asking pays. POMDP+ask − POMDP: `fast` +2.12 [+0.03, +4.37] at C_human 0, about 0 at 6.5, and it stops asking at 20, where always-ask loses −4.35 [−6.48, −2.08]. Her column +4.26 [+2.02, +6.76] at 0, +2.16 [−0.03, +4.52] at 6.5. The gain from this user is small, at most 2–4 points.
++  - Whole-description user: asking pays up to C_human 20 (`fast` +5.15 [+2.28, +8.21]; her column +7.78 [+4.68, +11.24]), not at 50.
++  - Placebo (intact descriptions): the planner never asks; always-ask loses (`fast` −1.12 [−1.80, −0.42]).
++  - Beyond reach (14 problems the model cannot solve from the intact description): repairing loses, −4.21 [−7.36, −0.36] in `fast`. With one pooled rate the controller still repairs there.
++  - POMDP = one-step VoI in every usable cell. Unusable: her column with the whole-description user at C_human 0, where the planners ask and then repair code that passed its visible tests (Q9 has no such repairs; 14–39% of episodes off-chain).
++- A9 why: the controllers use one rate per fold, so the fitted rates fix the same decision for every problem. A9 checks whether anything visible at the first failure splits attempts across the planner's repair threshold (her column 4.5%, `fast` 12.0–12.9%, `slow` never). Run folder `2026-12-04_A9_repair_signals`.
++- A9 results: **whether the problem's other samples passed their visible tests is the one strong signal.**
++  - First-repair success with 0 / 1 / 2 of the 2 other samples passing: lcb_pre 5.1% [0.0, 12.1] / 22.4% [7.9, 39.5] / 61.5% [34.6, 84.6]; q7 5.4% / 31.2% / 37.5%; HumanEvalComm 14.9% / 30.8% / 37.9%.
++  - On lcb_pre and q7 the "none pass" stratum (about two thirds of failures) is below the `fast` threshold and the rest are above it. So one pooled rate gives the wrong decision for part of the attempts there. On HumanEvalComm every stratum is above it; on post-release almost every failure is in "none pass".
++  - Asking on HumanEvalComm does not depend on agreement (`ask_q` 35.1 / 30.8 / 48.3%).
++  - Public-test pass fraction, code length and difficulty do not separate beyond noise. After a repair that returned the same code, the next repair works 0–1.9% (small n), the direction the two-type model predicts.
++- Interpretation. Where the help carries missing information (HumanEvalComm), the controller's ask decision follows the cost: it asks below a human cost of about 6.5 and stops by 20, which a fixed always-ask policy does not. Its value over the better fixed rule at each cost is small. The clearest place a controller could do better than a fixed rule is deciding per problem whether to keep trying, and agreement among samples is the visible signal for that. It needs extra samples up front (2 model calls), so a policy built on it has to be scored with those calls charged before any claim of a gain.
++- Limits: one call per episode on HumanEvalComm, and the train split only (HumanEval, likely contaminated; the placebo and reach split are the controls). The simulated user is the same 32B. A9 is descriptive, with five signals by four datasets. On LCB, the fresh-draw rate split by agreement is circular (the fresh draws are those samples) and is not used.
++
+ **2026-12-04 20:57: Evaluation framework, with no data used: replay additions and A10, a synthetic regime map**
+ - Why: A6/A7 run on a model whose repair has barely started working (post-release first repair 4–6%), so they cannot say whether planning or attempt-indexed rates would matter once repair works. Decision: build the tools to answer that, and do not calibrate them on or draw conclusions from these preliminary recordings. A7 is not rerun as `final` for the same reason; it stays `pilot`.
+ - `repro/analysis/replay.py` (code only, not run on data):
+diff --git a/repro/adapters/run.py b/repro/adapters/run.py
+index 9c65fbe..2d40cd5 100644
+--- a/repro/adapters/run.py
++++ b/repro/adapters/run.py
+@@ -39,6 +39,12 @@ sets P(fixed | repair after asking) as helpful_repair = misleading_repair = P an
+ also with --fitted-model (her fitter does not estimate it); record its origin with
+ --ask-success-source.
+ 
++Measured priors: `evaluate --measured-priors FILE` gives the controllers train-split rates that
++were counted outside her fitter (repro/ask/hec_priors.py writes the file from Q9 for
++HumanEvalComm, where no `collect` run exists). The file must name the same task files, model
++and decoding, and tasks disjoint from the ones evaluated; the manifest and every trajectory
++record priors_source TRAIN_MEASURED and the file's contents.
++
+ Differences from her CLI scripts, which hard-code DockerSandbox and the .env client:
+   - runner: --backend harness (default; LCB: paper's subprocess runner; her datasets: her
+     runner script as a plain subprocess) or docker (her container; not available on Modal)
+@@ -207,6 +213,46 @@ def ask_priors(args) -> dict:
+     return {"helpful_repair": args.ask_success, "misleading_repair": args.ask_success}
+ 
+ 
++MEASURED_KIND = "train_measured_rates_v1"
++MEASURED_REQUIRED = ("initial_correct", "false_pass", "repair_success")
++MEASURED_ALLOWED = MEASURED_REQUIRED + ("preserve_correct", "true_pass")
++
++
++def load_measured_priors(path: Path, split: dict, manifest_path: Path, eval_task_ids, model: str, decoding: dict):
++    """Rates counted on the train split outside her fitter (e.g. repro/ask/hec_priors.py).
++    Returns (Priors fields, the file's contents). Exits unless the file is for these task files,
++    this model and decoding, and its tasks are train tasks disjoint from the evaluated ones."""
++    data = json.loads(path.read_text())
++    problems = []
++    if data.get("kind") != MEASURED_KIND or data.get("split") != "train":
++        problems.append(f"not a {MEASURED_KIND} file for the train split")
++    if data.get("split_manifest_sha256") != sha256_file(manifest_path):
++        problems.append("measured on different task files (split manifest hash differs)")
++    measured_on = set(data.get("training_task_ids") or [])
++    if not measured_on or not measured_on <= set(split["train_task_ids"]) or measured_on & set(eval_task_ids):
++        problems.append("its tasks must be train tasks, disjoint from the evaluated tasks")
++    if data.get("requested_model") != model:
++        problems.append(f"measured with model {data.get('requested_model')!r}, evaluating {model!r}")
++    if data.get("decoding") != decoding:
++        problems.append(f"measured with decoding {data.get('decoding')}, evaluating with {decoding}")
++    parameters = data.get("parameters") or {}
++    if set(MEASURED_REQUIRED) - set(parameters) or set(parameters) - set(MEASURED_ALLOWED):
++        problems.append(f"parameters must include {MEASURED_REQUIRED} and only {MEASURED_ALLOWED}")
++    if problems:
++        sys.exit(f"--measured-priors {path}: " + "; ".join(problems))
++    return dict(parameters), data
++
++
++def mark_measured(directory: Path, source: str) -> None:
++    """Her runner labels a trajectory without her fitted model ASSUMED_NOT_FITTED. With measured
++    priors that is wrong, so the saved trajectory is relabelled (nothing else changes)."""
++    path = directory / "trajectory.json"
++    trace = json.loads(path.read_text())
++    trace["priors_source"] = "TRAIN_MEASURED"
++    trace["measured_priors_source"] = source
++    save_json(path, trace)
++
++
+ def parallel(fn, items, workers):
+     """Run fn(item) concurrently; return {item_key: exception} for failures."""
+     errors = {}
+@@ -333,6 +379,9 @@ def cmd_evaluate(args):
+     agent = make_agent(args, kind, split)
+     decoding = {"temperature": agent.temperature, "max_tokens": agent.max_tokens}
+     priors_metadata = None
++    measured = None
++    if sum(map(bool, (args.fitted_model, args.measured_priors, args.allow_assumed_priors))) > 1:
++        sys.exit("pass one of --fitted-model, --measured-priors, --allow-assumed-priors")
+     if args.fitted_model:
+         from fit_real_model import load_fitted_parameters
+         parameters, priors_metadata = load_fitted_parameters(
+@@ -345,11 +394,19 @@ def cmd_evaluate(args):
+         priors = priors_class(args.costs)(**parameters, human_cost=args.human_cost, human_reliability=args.human_reliability,
+                         allow_human=args.ask_success is not None, max_repairs=args.max_repairs,
+                         **ask_priors(args), **cost_priors(args.costs))
++    elif args.measured_priors:
++        parameters, measured = load_measured_priors(
++            args.measured_priors, split, args.tasks_dir / MANIFEST_FILE, [t["task_id"] for t in tasks],
++            agent.model, decoding)
++        priors = priors_class(args.costs)(**parameters, human_cost=args.human_cost, human_reliability=args.human_reliability,
++                        allow_human=args.ask_success is not None, max_repairs=args.max_repairs,
++                        **ask_priors(args), **cost_priors(args.costs))
+     elif args.allow_assumed_priors:
+         priors = priors_class(args.costs)(human_cost=args.human_cost, human_reliability=args.human_reliability,
+                         max_repairs=args.max_repairs, **ask_priors(args), **cost_priors(args.costs))
+     else:
+-        sys.exit("evaluate needs --fitted-model (or --allow-assumed-priors for an uncalibrated pilot)")
++        sys.exit("evaluate needs --fitted-model, --measured-priors (train-split rates counted outside her "
++                 "fitter) or --allow-assumed-priors (an uncalibrated pilot)")
+     has_hints = any(t.get("human_hint") for t in tasks)
+     realistic = args.ask_user == "realistic" and has_hints
+     if realistic and set(args.policies) & set(RESAMPLE_POLICIES):
+@@ -380,8 +437,10 @@ def cmd_evaluate(args):
+                 "primary_outcome": "passes_all_available_assertions", "settings": settings,
+                 "tasks_sha256": sha256_file(public), "split_manifest": split,
+                 "hidden_file_sha256": sha256_file(hidden), "sandbox": sandbox_meta, "priors": asdict(priors),
+-                "priors_source": "TRAINING_FITTED" if priors_metadata else "ASSUMED_NOT_FITTED",
+-                "fitted_model": priors_metadata, "requested_model": agent.model, "decoding": decoding,
++                "priors_source": ("TRAINING_FITTED" if priors_metadata else "TRAIN_MEASURED" if measured
++                                  else "ASSUMED_NOT_FITTED"),
++                "fitted_model": priors_metadata, "measured_priors": measured,
++                "requested_model": agent.model, "decoding": decoding,
+                 "python_version": platform.python_version(), "source_sha256": source_hashes(),
+                 "task_ids": [t["task_id"] for t in tasks],
+                 "pairing": "same task IDs and requested seeds; policies share one initial generation per task/replicate",
+@@ -438,6 +497,8 @@ def cmd_evaluate(args):
+                                            directory, initial, initial_path.name, priors_metadata)
+                 withheld = load_hidden_tests(hidden, {qid})[qid]
+                 score = grade_submission(trace, withheld, sandbox, directory)
++                if measured:
++                    mark_measured(directory, str(args.measured_priors))
+                 utility = paper_utility(trace, score["final"]["passed"], args.costs, ask_price(args, realistic))
+                 save_json(directory / "utility.json", {"task_id": qid, "policy": policy, "repeat": repeat, **utility})
+                 print(qid, policy, "correct=", score["final"]["passed"], "utility=", utility["utility"], flush=True)
+@@ -539,6 +600,9 @@ def main():
+     s.add_argument("--max-actions", type=int, default=7)
+     s.add_argument("--fitted-model", type=Path)
+     s.add_argument("--allow-assumed-priors", action="store_true")
++    s.add_argument("--measured-priors", type=Path,
++                   help="train-split rates counted outside her fitter (repro/ask/hec_priors.py); checked against "
++                        "the task files, model and decoding")
+     s.add_argument("--human-cost", type=float, default=1.3)
+     s.add_argument("--human-reliability", type=float, default=0.75)
+     s.add_argument("--resample-success", type=float, default=None,
+diff --git a/repro/analysis/regime_map.py b/repro/analysis/regime_map.py
+index b3c18ae..e3959cb 100644
+--- a/repro/analysis/regime_map.py
++++ b/repro/analysis/regime_map.py
+@@ -14,6 +14,8 @@ World (the two-type repair model, A4 / repair_fixability.py):
+   r        P(a repair fixes fixable wrong code); unfixable wrong code is never fixed
+   s        P(a repair keeps correct code correct); broken code is fixable (preserve_correct)
+   q        P(a fresh solution is correct); a wrong fresh solution is fixable with probability pi
++  a        P(a repair fixes wrong code | the agent has asked), for either kind of wrong code and
++           every later repair (Tara's ask model: the answer stays in every repair prompt)
+ pi = 1 is the constant-rate world of Tara's model, with repair_success r.
+ 
+ What the controllers are told, as if fitted on a large training set from this world:
+@@ -28,9 +30,19 @@ Policies: submit_untested and test_only (the simple baselines; test_only submits
+ otherwise gives up, or submits where give-up is off), fixed_retry, fixed_resample,
+ restart_cutoff1, one_step_voi, pomdp, pomdp_resample (pooled rate), and one_step_voi_by_attempt,
+ pomdp_by_attempt, pomdp_resample_by_attempt (per-round rates). Budget 7 actions, 3 model calls,
+-no ASK, cost columns as in repro/adapters/run.py.
+-
+-  .venv/bin/python -m repro.analysis.regime_map --out repro/experiments/<run>/eval
++cost columns as in repro/adapters/run.py.
++
++ASK (`--ask`, a second grid). One ask per episode, priced at C_human plus one model call (the
++agent's question call, as repro/adapters/run.py prices the realistic user). The planners are told
++the true a (helpful_repair = misleading_repair = a) and plan with that price. Policies added:
++always_ask (test; on a visible failure ask, then repair as fixed_retry), fixed_escalation (hers:
++ask after a failed repair), one_step_voi_ask, pomdp_ask, pomdp_by_attempt_ask. The ask map
++reports where the option to ask is worth anything, where a planner beats the best fixed rule
++(the best of the baselines, fixed_retry, always_ask and fixed_escalation, chosen per world), and
++where depth matters. `ask_threshold` gives, for one world, the largest C_human at which a
++controller ever asks, against a.
++
++  .venv/bin/python -m repro.analysis.regime_map --out repro/experiments/<run>/eval [--ask]
+ """
+ from __future__ import annotations
+ 
+@@ -55,6 +67,13 @@ BY_ATTEMPT = {"one_step_voi_by_attempt": "one_step_voi", "pomdp_by_attempt": "po
+               "pomdp_resample_by_attempt": "pomdp_resample"}
+ POLICIES = BASELINES + POOLED + tuple(BY_ATTEMPT)
+ PLANNERS = ("one_step_voi", "pomdp", "pomdp_resample") + tuple(BY_ATTEMPT)
++# The ask map. A policy named <planner>_ask is that planner with ASK available.
++ASK_FIXED = ("always_ask", "fixed_escalation")
++ASK_PLANNERS = ("one_step_voi_ask", "pomdp_ask", "pomdp_by_attempt_ask")
++NO_ASK = BASELINES + ("fixed_retry", "one_step_voi", "pomdp", "pomdp_by_attempt")
++ASK_MAP_POLICIES = NO_ASK + ASK_FIXED + ASK_PLANNERS
++FIXED_RULES = BASELINES + ("fixed_retry",) + ASK_FIXED
++TARA_SCALE = 5.0  # her cost units x5 = paper units in the tara column (INTEGRATION.md I15)
+ G, F, U = "good", "fixable", "unfixable"
+ PRUNE = 1e-14
+ TOLERANCE = 1e-9  # utilities closer than this are a tie
+@@ -68,6 +87,7 @@ class World:
+     r: float
+     q: float
+     s: float = 0.95
++    a: float = 0.0  # 0: there is nobody to ask
+ 
+     def wrong(self, mass: float) -> dict:
+         return {F: mass * self.pi, U: mass * (1 - self.pi)}
+@@ -108,29 +128,67 @@ class TestOnly(SubmitUntested):
+         return "give_up" if getattr(self.priors, "allow_give_up", False) else "submit"
+ 
+ 
+-def planner_priors(world: World, column: str):
+-    return priors_class(column)(initial_correct=world.c0, repair_success=min(max(world.pooled(), 1e-6), 1 - 1e-6),
+-                                preserve_correct=world.s, false_pass=world.f, true_pass=1.0, allow_human=False,
+-                                max_repairs=MAX_REPAIRS, **cost_priors(column))
++class AlwaysAsk(costs.GiveUpController):
++    """Test; submit on a visible pass; on a visible failure ask once, then repair as fixed_retry
++    (repro/adapters/ask_policies.py's always_ask, with give-up where the column allows it)."""
++
++    def __init__(self, priors, break_ties=False):
++        super().__init__("fixed_retry", priors, True, break_ties)
++
++    def choose(self, belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history):
++        if remaining and tested and not feedback["passed"] and not asked:
++            return "ask"
++        return super().choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
++
++
++def clip(x: float) -> float:
++    return min(max(x, 1e-6), 1 - 1e-6)
++
++
++def ask_price(column: str, c_human: float) -> float:
++    """Paper units: the human's time plus the agent's question call."""
++    return c_human + COST_COLUMNS[column]["model_call"]
+ 
+ 
+-def make_controller(policy: str, world: World, column: str):
+-    p = planner_priors(world, column)
++def planner_priors(world: World, column: str, c_human: float | None = None):
++    """What a planner is told. With c_human (paper units) ASK is allowed, at the true rate a."""
++    ask = {}
++    if c_human is not None:
++        if not world.a > 0:
++            raise ValueError("an ask policy needs a world with a > 0")
++        scale = TARA_SCALE if column == "tara" else 1.0
++        ask = {"helpful_repair": clip(world.a), "misleading_repair": clip(world.a), "human_reliability": 0.5,
++               "human_cost": ask_price(column, c_human) / scale}
++    return priors_class(column)(initial_correct=world.c0, repair_success=clip(world.pooled()),
++                                preserve_correct=world.s, false_pass=world.f, true_pass=1.0,
++                                allow_human=c_human is not None, max_repairs=MAX_REPAIRS, **ask, **cost_priors(column))
++
++
++def make_controller(policy: str, world: World, column: str, c_human: float | None = None):
++    """`c_human` is needed by, and only used for, the ask policies (ASK_FIXED, ASK_PLANNERS)."""
++    asks = policy in ASK_FIXED or policy in ASK_PLANNERS
++    if asks and c_human is None:
++        raise ValueError(policy + " needs c_human")
++    p = planner_priors(world, column, c_human if asks else None)
+     if policy == "submit_untested":
+         return SubmitUntested(p)
+     if policy == "test_only":
+         return TestOnly(p)
+-    q, ties = min(max(world.q, 1e-6), 1 - 1e-6), default_break_ties(column)
+-    if policy in BY_ATTEMPT:
+-        rates = tuple(min(max(x, 1e-6), 1 - 1e-6) for x in world.by_round())
+-        return ar.make_controller(BY_ATTEMPT[policy], p, rates, False, q, None, ties)
+-    return costs.make_controller(policy, p, False, q, None, ties)
++    q, ties = clip(world.q), default_break_ties(column)
++    if policy == "always_ask":
++        return AlwaysAsk(p, ties)
++    base = policy.removesuffix("_ask") if policy in ASK_PLANNERS else policy
++    if base in BY_ATTEMPT:
++        rates = tuple(clip(x) for x in world.by_round())
++        return ar.make_controller(BY_ATTEMPT[base], p, rates, asks, q, None, ties)
++    return costs.make_controller(base, p, asks, q, None, ties)
+ 
+ 
+ # ---------------------------------------------------------------- exact evaluation
+ 
+-def transition(dist: dict, action: str, world: World) -> dict:
+-    """Hidden (original, current) after a repair or a fresh solution; masses, not normalized."""
++def transition(dist: dict, action: str, world: World, asked: bool = False) -> dict:
++    """Hidden (original, current) after a repair or a fresh solution; masses, not normalized.
++    After an ask, a repair fixes either kind of wrong code with probability a."""
+     out = {}
+ 
+     def add(o, c, m):
+@@ -138,7 +196,9 @@ def transition(dist: dict, action: str, world: World) -> dict:
+             out[(o, c)] = out.get((o, c), 0.0) + m
+ 
+     for (o, c), m in dist.items():
+-        if action == "debug":
++        if action == "debug" and asked:
++            nxt = {G: {G: world.s, F: 1 - world.s}, F: {G: world.a, F: 1 - world.a}, U: {G: world.a, U: 1 - world.a}}[c]
++        elif action == "debug":
+             nxt = {G: {G: world.s, F: 1 - world.s}, F: {G: world.r, F: 1 - world.r}, U: {U: 1.0}}[c]
+         else:  # resample
+             nxt = world.draw(world.q)
+@@ -147,22 +207,23 @@ def transition(dist: dict, action: str, world: World) -> dict:
+     return out
+ 
+ 
+-def evaluate(controller, world: World, column: str, budget: int = BUDGET) -> dict:
+-    """Expected utility, P(correct submission), P(give up), expected model calls and tests."""
++def evaluate(controller, world: World, column: str, budget: int = BUDGET, c_human: float = 0.0) -> dict:
++    """Expected utility, P(correct submission), P(give up), expected model calls (repairs and fresh
++    solutions; the question call of an ask is in its price, not counted here), tests and asks."""
+     price = COST_COLUMNS[column]
+     prices = {"test": price["test"], "debug": price["model_call"], "resample": price["model_call"],
+-              "rollback": price["rollback"]}
++              "rollback": price["rollback"], "ask": ask_price(column, c_human)}
+     priors = controller.priors
+     first = world.draw(world.c0)
+     dist0 = {(o, o): m for o, m in first.items()}
+-    totals = {"utility": 0.0, "correct": 0.0, "gave_up": 0.0, "calls": 0.0, "tests": 0.0}
++    totals = {"utility": 0.0, "correct": 0.0, "gave_up": 0.0, "calls": 0.0, "tests": 0.0, "asks": 0.0}
+ 
+     def node(dist, step, belief, tested, feedback, original_tested, original_feedback,
+-             changed, rolled_back, history, spent):
++             changed, rolled_back, history, spent, asked=False):
+         mass = sum(dist.values())
+         if mass <= PRUNE:
+             return
+-        action = controller.choose(belief, budget - step, tested, changed, rolled_back, False,
++        action = controller.choose(belief, budget - step, tested, changed, rolled_back, asked,
+                                    original_tested, feedback, history)
+         if action in ("submit", "give_up"):
+             good = sum(m for (o, c), m in dist.items() if c == G)
+@@ -173,6 +234,7 @@ def evaluate(controller, world: World, column: str, budget: int = BUDGET) -> dic
+             calls = sum(e["action"] in ("debug", "resample") for e in history)
+             totals["calls"] += mass * calls
+             totals["tests"] += mass * sum(e["action"] == "test" for e in history)
++            totals["asks"] += mass * asked
+             return
+         if step >= budget:
+             raise RuntimeError("controller acted with no budget left")
+@@ -193,22 +255,27 @@ def evaluate(controller, world: World, column: str, budget: int = BUDGET) -> dic
+                 fb = {"passed": passed}
+                 node(sub, step + 1, test_belief(belief, passed, priors), True, fb,
+                      original_tested or not changed, fb if not changed else original_feedback,
+-                     changed, rolled_back, history2, spent2)
++                     changed, rolled_back, history2, spent2, asked)
+         elif action == "debug":
+             update = getattr(controller, "repair_update", None)
+-            b2 = update(belief, False, history) if update else repair_belief(belief, priors, False)
+-            node(transition(dist, "debug", world), step + 1, b2, False, None, original_tested, original_feedback,
+-                 True, rolled_back, history2, spent2)
++            b2 = update(belief, asked, history) if update else repair_belief(belief, priors, asked)
++            node(transition(dist, "debug", world, asked), step + 1, b2, False, None, original_tested,
++                 original_feedback, True, rolled_back, history2, spent2, asked)
+         elif action == "resample":
+             b2 = rs.resample_belief(belief, controller.resample_success)
+             node(transition(dist, "resample", world), step + 1, b2, False, None, original_tested,
+-                 original_feedback, True, rolled_back, history2, spent2)
++                 original_feedback, True, rolled_back, history2, spent2, asked)
++        elif action == "ask":
++            if asked or not world.a > 0:
++                raise RuntimeError("illegal ask")
++            node(dist, step + 1, belief, tested, feedback, original_tested, original_feedback,
++                 changed, rolled_back, history2, spent2, True)
+         elif action == "rollback":
+             back = {}
+             for (o, c), m in dist.items():
+                 back[(o, o)] = back.get((o, o), 0.0) + m
+             node(back, step + 1, rollback_belief(belief), original_tested, original_feedback, original_tested,
+-                 original_feedback, False, True, history2, spent2)
++                 original_feedback, False, True, history2, spent2, asked)
+         else:
+             raise ValueError("unexpected action " + action)
+ 
+@@ -356,12 +423,192 @@ def plot(results: list[dict], path: Path, policy: str = "pomdp_by_attempt", f: f
+     plt.close(fig)
+ 
+ 
++# ---------------------------------------------------------------- the ask map
++
++ASK_GRID = {
++    "c0": (0.3, 0.6),
++    "f": (0.05, 0.3),
++    "pi": (0.25, 1.0),               # 1: repair success is constant; 0.25: it decays
++    "p1": (0.05, 0.1, 0.2),          # first-repair rate pi * r without asking
++    "gain": (0.05, 0.1, 0.2, 0.4),   # a - p1
++    "c_human": (0.0, 2.5, 6.5, 15.0, 25.0, 50.0),  # paper units, before the question call
++}
++ASK_PAIRS = {"pomdp_ask - pomdp": ("pomdp_ask", "pomdp"),
++             "pomdp_ask - always_ask": ("pomdp_ask", "always_ask"),
++             "pomdp_ask - one_step_voi_ask": ("pomdp_ask", "one_step_voi_ask"),
++             "pomdp_by_attempt_ask - pomdp_ask": ("pomdp_by_attempt_ask", "pomdp_ask")}
++
++
++def evaluate_ask_world(world: World, column: str, c_human: float, policies=ASK_MAP_POLICIES) -> dict:
++    """Every policy's exact expectations in one world at one human cost, with each policy's gap
++    to the best fixed rule (the best of FIXED_RULES in this world, so an oracle choice of rule)."""
++    out = {p: evaluate(make_controller(p, world, column, c_human), world, column, c_human=c_human) for p in policies}
++    rules = [p for p in FIXED_RULES if p in out]
++    best = max(rules, key=lambda p: out[p]["utility"])
++    top = max(v["utility"] for v in out.values())
++    for p in out:
++        out[p]["gap_to_best_fixed_rule"] = out[p]["utility"] - out[best]["utility"]
++    return {"world": asdict(world), "column": column, "c_human": c_human, "ask_price": ask_price(column, c_human),
++            "repair_by_round": list(world.by_round()), "best_fixed_rule": best,
++            "best_policies": [p for p in out if out[p]["utility"] >= top - TOLERANCE], "policies": out}
++
++
++def ask_cells(grid=ASK_GRID, columns=COLUMNS):
++    for column, c0, f, pi, p1, gain, c in itertools.product(columns, grid["c0"], grid["f"], grid["pi"], grid["p1"],
++                                                            grid["gain"], grid["c_human"]):
++        yield World(c0=c0, f=f, pi=pi, r=p1 / pi, q=0.25 * c0, a=p1 + gain), column, c
++
++
++def _one_ask(args):
++    return evaluate_ask_world(*args)
++
++
++def summarize_ask(results: list[dict]) -> dict:
++    out = {}
++    for column in sorted({r["column"] for r in results}):
++        rows = [r for r in results if r["column"] == column]
++        col = {"worlds": len(rows), "policies": {}, "pairs": {}}
++        for p in rows[0]["policies"]:
++            gaps = [r["policies"][p]["gap_to_best_fixed_rule"] for r in rows]
++            col["policies"][p] = {
++                "share_beats_best_fixed_rule": sum(g > TOLERANCE for g in gaps) / len(rows),
++                "share_below_best_fixed_rule": sum(g < -TOLERANCE for g in gaps) / len(rows),
++                "max_gap": max(gaps), "min_gap": min(gaps), "mean_gap": sum(gaps) / len(gaps),
++                "best_in_share": sum(p in r["best_policies"] for r in rows) / len(rows),
++                "share_asks": sum(r["policies"][p]["asks"] > TOLERANCE for r in rows) / len(rows)}
++        for name, (a, b) in ASK_PAIRS.items():
++            d = [r["policies"][a]["utility"] - r["policies"][b]["utility"] for r in rows]
++            col["pairs"][name] = {"share_positive": sum(x > TOLERANCE for x in d) / len(d),
++                                  "share_negative": sum(x < -TOLERANCE for x in d) / len(d),
++                                  "max": max(d), "min": min(d)}
++        col["best_fixed_rule"] = {p: sum(r["best_fixed_rule"] == p for r in rows) / len(rows) for p in FIXED_RULES}
++        out[column] = col
++    return out
++
++
++def ask_text_report(summary: dict) -> str:
++    lines = []
++    for column, col in summary.items():
++        lines.append(f"== ask map, column {column} ({col['worlds']} world-by-human-cost cells)")
++        lines.append("  best fixed rule: " + ", ".join(f"{p} {100 * s:.1f}%" for p, s in col["best_fixed_rule"].items()))
++        lines.append(f"  {'policy':24s} beats / below best fixed rule   best (ties count)   asks in   gap min / mean / max")
++        for p, s in col["policies"].items():
++            lines.append(f"  {p:24s} {100 * s['share_beats_best_fixed_rule']:5.1f}% / {100 * s['share_below_best_fixed_rule']:5.1f}%"
++                         f"              {100 * s['best_in_share']:6.1f}%         {100 * s['share_asks']:5.1f}%"
++                         f"   {s['min_gap']:7.2f} / {s['mean_gap']:6.2f} / {s['max_gap']:6.2f}")
++        for name, s in col["pairs"].items():
++            lines.append(f"  {name:36s} >0 in {100 * s['share_positive']:5.1f}%, <0 in "
++                         f"{100 * s['share_negative']:5.1f}%, range [{s['min']:.2f}, {s['max']:.2f}]")
++    return "\n".join(lines) + "\n"
++
++
++def ask_threshold(world: World, column: str, policy: str, high: float = 100.0, tolerance: float = 0.05) -> float:
++    """The largest C_human (paper units, before the question call) at which `policy` asks with
++    positive probability in this world; 0.0 if it does not ask even for free. By bisection:
++    a planner asks less as asking gets dearer."""
++    def asks(c):
++        return evaluate(make_controller(policy, world, column, c), world, column, c_human=c)["asks"] > TOLERANCE
++    if not asks(0.0):
++        return 0.0
++    if asks(high):
++        return high
++    low = 0.0
++    while high - low > tolerance:
++        mid = (low + high) / 2
++        low, high = (mid, high) if asks(mid) else (low, mid)
++    return low
++
++
++def one_repair_threshold(world: World, column: str) -> float:
++    """Closed form with one repair after a visible failure: ask iff R (a - p_1) > C_human + C_gen."""
++    c = COST_COLUMNS[column]
++    return max(0.0, c["reward"] * (world.a - world.pi * world.r) - c["model_call"])
++
++
++def threshold_curves(base: World, columns=("tara", "fast"), policies=("one_step_voi_ask", "pomdp_ask"),
++                     a_values=None) -> dict:
++    """For each column: a -> largest C_human at which each policy asks, in `base` with a varied."""
++    p1 = base.pi * base.r
++    a_values = a_values or [round(p1 + 0.02 * k, 4) for k in range(1, 26) if p1 + 0.02 * k < 0.99]
++    out = {}
++    for column in columns:
++        rows = []
++        for a in a_values:
++            w = World(c0=base.c0, f=base.f, pi=base.pi, r=base.r, q=base.q, s=base.s, a=a)
++            rows.append({"a": a, "one_repair_formula": one_repair_threshold(w, column),
++                         **{p: ask_threshold(w, column, p) for p in policies}})
++        out[column] = rows
++    return out
++
++
++def plot_thresholds(curves: dict, path: Path, title: str, marks: dict | None = None) -> None:
++    import matplotlib
++    matplotlib.use("Agg")
++    import matplotlib.pyplot as plt
++    fig, axes = plt.subplots(1, len(curves), figsize=(5.2 * len(curves), 3.8), squeeze=False)
++    for ax, (column, rows) in zip(axes[0], curves.items()):
++        x = [r["a"] for r in rows]
++        for key, style in (("one_repair_formula", "k:"), ("one_step_voi_ask", "C0-"), ("pomdp_ask", "C1-")):
++            if key in rows[0]:
++                ax.plot(x, [r[key] for r in rows], style, label=key.replace("_", " "))
++        for label, value in (marks or {}).items():
++            ax.axvline(value, color="gray", lw=0.8, ls="--")
++            ax.text(value, ax.get_ylim()[1], " " + label, rotation=90, va="top", fontsize=7, color="gray")
++        c = COST_COLUMNS[column]
++        ax.set_title(f"{column} column (C_ver {c['verify']:g}, model call {c['model_call']:g})", fontsize=9)
++        ax.set_xlabel("P(repair fixes wrong code after asking), a")
++        ax.set_ylabel("largest human cost at which it asks (paper units)")
++        ax.legend(fontsize=7)
++    fig.suptitle(title, fontsize=9)
++    fig.tight_layout()
++    fig.savefig(path, dpi=130)
++    plt.close(fig)
++
++
++def main_ask(args) -> None:
++    todo = list(ask_cells())
++    with ProcessPoolExecutor(args.workers) as pool:
++        results = list(pool.map(_one_ask, todo, chunksize=8))
++    summary = summarize_ask(results)
++    base = World(c0=args.threshold_world[0], f=args.threshold_world[1], pi=1.0, r=args.threshold_world[2], q=0.05)
++    curves = threshold_curves(base)
++    payload = {"budget": BUDGET, "max_repairs": MAX_REPAIRS, "grid": ASK_GRID, "columns": COLUMNS,
++               "cost_columns": {c: COST_COLUMNS[c] for c in COLUMNS}, "ask_price": "C_human + one model call",
++               "summary": summary, "threshold_world": asdict(base), "threshold_curves": curves, "worlds": results}
++    (args.out / "ask_map.json").write_text(json.dumps(payload, indent=1) + "\n")
++    report = ask_text_report(summary)
++    report += f"\nlargest C_human at which a controller asks, world c0 {base.c0:g}, f {base.f:g}, constant repair rate {base.r:g}:\n"
++    for column, rows in curves.items():
++        report += f"  column {column}:  a   one-repair formula   one_step_voi_ask   pomdp_ask\n"
++        for r in rows:
++            report += (f"    {r['a']:.2f}   {r['one_repair_formula']:8.2f}   {r['one_step_voi_ask']:8.2f}   "
++                       f"{r['pomdp_ask']:8.2f}\n")
++    (args.out / "ask_map.txt").write_text(report)
++    plot_thresholds(curves, args.out / "ask_threshold.png",
++                    f"When the controller asks (first-try correct {base.c0:g}, false pass {base.f:g}, "
++                    f"plain repair {base.r:g}, up to {MAX_REPAIRS} repairs)", args.marks)
++    print(report)
++
++
++def mark(text: str) -> tuple[str, float]:
++    label, _, value = text.rpartition("=")
++    return label, float(value)
++
++
+ def main() -> None:
+     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+     ap.add_argument("--out", type=Path, required=True)
+     ap.add_argument("--workers", type=int, default=8)
++    ap.add_argument("--ask", action="store_true", help="the ask map and the ask-threshold curves instead of the main map")
++    ap.add_argument("--threshold-world", type=float, nargs=3, default=(0.5, 0.2, 0.2), metavar=("C0", "F", "P1"),
++                    help="world for the ask-threshold curves: first-try correct, false pass, constant repair rate")
++    ap.add_argument("--mark", type=mark, action="append", default=[], metavar="LABEL=A",
++                    help="vertical line on the threshold figure at a measured rate a (repeatable)")
+     args = ap.parse_args()
++    args.marks = dict(args.mark)
+     args.out.mkdir(parents=True, exist_ok=True)
++    if args.ask:
++        return main_ask(args)
+     todo = list(cells())
+     with ProcessPoolExecutor(args.workers) as pool:
+         results = list(pool.map(_one, todo, chunksize=8))
+diff --git a/repro/modal/ask_pilot.py b/repro/modal/ask_pilot.py
+index 41f6603..bd9946a 100644
+--- a/repro/modal/ask_pilot.py
++++ b/repro/modal/ask_pilot.py
+@@ -167,3 +167,43 @@ def hec(files: dict, out: str, samples: int, workers: int, limit: int):
+     finally:
+         vllm.kill()
+         res_vol.commit()
++
++
++@app.local_entrypoint()
++def rounds_main(q9: str = "repro/experiments/2026-12-04_Q9_hec_ask_train_t07_32b/eval/trajectories.jsonl",
++                tasks: str = "repro/data/humanevalcomm_tasks", out: str = "/results/ask_hec_q10_rounds_32b",
++                workers: int = 32, limit: int = 0):
++    """Q10 (repro/ask/hec_rounds.py): later rounds for Q9's failed attempts."""
++    import gzip
++    import json
++    rows = [l for l in Path(q9).read_text().splitlines()
++            if l.strip() and json.loads(l).get("status") == "ok" and json.loads(l)["repairs"]]
++    files = {name: gzip.compress((Path(tasks) / name).read_bytes()) for name in TASK_FILES}
++    files["q9_failed.jsonl"] = gzip.compress(("\n".join(rows) + "\n").encode())
++    rounds.remote(files, out, workers, limit)
++
++
++@app.function(gpu="A100-80GB", cpu=16, memory=65536, timeout=6 * 3600, retries=0,
++              volumes={"/hf": hf_vol, "/results": res_vol})
++def rounds(files: dict, out: str, workers: int, limit: int):
++    import gzip
++    out_dir = Path(out)
++    for sub in ("eval", "logs", "tasks"):
++        (out_dir / sub).mkdir(parents=True, exist_ok=True)
++    for name, data in files.items():
++        (out_dir / ("eval" if name == "q9_failed.jsonl" else "tasks") / name).write_bytes(gzip.decompress(data))
++    q9 = out_dir / "eval" / "q9_failed.jsonl"
++    common = ["--q9", q9, "--tasks-dir", out_dir / "tasks", "--limit", limit]
++    pilot = [sys.executable, "-m", "repro.ask.hec_rounds"]
++    sh(*pilot, "verify", *common, "--out", out_dir / "eval" / "verify_container.json", "--workers", 16, check=False)
++    res_vol.commit()
++    vllm = start_vllm(out_dir / "logs" / "vllm.log")
++    try:
++        cmd = [*pilot, "run", *common, "--out", out_dir / "eval" / "rounds.jsonl", "--model", MODEL,
++               "--base-url", f"http://127.0.0.1:{PORT}/v1", "--workers", workers]
++        sh(*cmd, check=False)
++        res_vol.commit()
++        sh(*cmd, check=False)  # retry pass: redoes only failed rows
++    finally:
++        vllm.kill()
++        res_vol.commit()
+diff --git a/repro/modal/recovery.py b/repro/modal/recovery.py
+index ec96f08..77470c5 100644
+--- a/repro/modal/recovery.py
++++ b/repro/modal/recovery.py
+@@ -22,13 +22,17 @@ Stages (in order; "all" runs every stage):
+ 
+ E6 (ASK on HumanEvalComm, repro/ask/HEC_SPEC.md): `e6_main` sends the locally built task files
+ (gzipped; repro/data/ is not in the image and has no license to be uploaded elsewhere) and runs
+-`evaluate` on the eval split once per human cost, with the realistic user by default. --priors is
+-required and passed to evaluate as is ("--allow-assumed-priors" or "--fitted-model <path on the
+-volume>"), so a run never falls back to Tara's default priors silently.
+-
+-  modal run --detach repro/modal/recovery.py::e6_main --priors "--fitted-model /results/<fit>/fitted_model.json" \
++`evaluate` on the eval split once per human cost, with the realistic user by default. One of
++--measured-priors (a local file from repro/ask/hec_priors.py, sent along and passed to evaluate
++as --measured-priors) or --priors (passed to evaluate as is: "--allow-assumed-priors" or
++"--fitted-model <path on the volume>") is required, so a run never falls back to Tara's default
++priors silently.
++
++  .venv/bin/python -m repro.ask.hec_priors --tasks-dir repro/data/humanevalcomm_tasks \
++      --model Qwen/Qwen2.5-Coder-32B-Instruct --out <run>/fit/measured_priors.json
++  modal run --detach repro/modal/recovery.py::e6_main --measured-priors <run>/fit/measured_priors.json \
+       --out /results/e6_hec_realistic_32b
+-  modal run --detach repro/modal/recovery.py::e6_main --priors "..." --ask-user hint --ask-success 0.670 \
++  modal run --detach repro/modal/recovery.py::e6_main --measured-priors ... --ask-user hint --ask-success 0.670 \
+       --ask-success-source "Q9 train ask" --out /results/e6_hec_hint_32b
+ """
+ import os
+@@ -129,28 +133,36 @@ E6_TASK_FILES = ("public_tasks.jsonl", "hidden_tests.jsonl", "split_manifest.jso
+ 
+ 
+ @app.local_entrypoint()
+-def e6_main(priors: str, out: str, tasks: str = "repro/data/humanevalcomm_tasks", ask_user: str = "realistic",
++def e6_main(out: str, priors: str = "", measured_priors: str = "", tasks: str = "repro/data/humanevalcomm_tasks",
++            ask_user: str = "realistic",
+             ask_success: float = 0.354, ask_success_source: str = "Q9 train ask_q", human_costs: str = "0.5,1.3,3,5",
+             policies: str = "fixed_retry,fixed_escalation,always_ask,one_step_voi,pomdp", repeats: int = 3,
+             workers: int = 16, limit: int = 0, max_repairs: int = 3):
+     import gzip
++    if bool(priors) == bool(measured_priors):
++        sys.exit("pass exactly one of --measured-priors <local file> or --priors \"<evaluate options>\"")
+     files = {name: gzip.compress((Path(tasks) / name).read_bytes()) for name in E6_TASK_FILES}
++    measured = Path(measured_priors).read_bytes() if measured_priors else None
+     e6.remote(files, priors, out, ask_user, ask_success, ask_success_source, human_costs, policies, repeats,
+-              workers, limit, max_repairs)
++              workers, limit, max_repairs, measured)
+ 
+ 
+ @app.function(gpu="A100-80GB", cpu=16, memory=65536, timeout=12 * 3600, retries=0,
+               volumes={"/hf": hf_vol, "/results": res_vol})
+ def e6(files: dict, priors: str, out: str, ask_user: str, ask_success: float, ask_success_source: str,
+-       human_costs: str, policies: str, repeats: int, workers: int, limit: int, max_repairs: int):
++       human_costs: str, policies: str, repeats: int, workers: int, limit: int, max_repairs: int,
++       measured: bytes | None = None):
+     import gzip
+     import shlex
+     out_dir = Path(out)
+     tasks = out_dir / "tasks"
+-    for sub in ("tasks", "logs", "eval"):
++    for sub in ("tasks", "logs", "eval", "fit"):
+         (out_dir / sub).mkdir(parents=True, exist_ok=True)
+     for name, data in files.items():
+         (tasks / name).write_bytes(gzip.decompress(data))
++    if measured is not None:
++        (out_dir / "fit" / "measured_priors.json").write_bytes(measured)
++        priors = f"--measured-priors {out_dir / 'fit' / 'measured_priors.json'}"
+     adapter = [sys.executable, "-m", "repro.adapters.run"]
+     vllm = start_vllm(out_dir / "logs" / "vllm.log")
+     try:
+diff --git a/repro/tests/test_regime_map.py b/repro/tests/test_regime_map.py
+index 1847b89..a8db8da 100644
+--- a/repro/tests/test_regime_map.py
++++ b/repro/tests/test_regime_map.py
+@@ -14,6 +14,7 @@ from repro.adapters.run import paper_utility
+ from repro.analysis import regime_map as rm
+ 
+ PROBLEM = {"task_id": "t", "split": "eval", "prompt": "", "visible_tests": ["x"]}
++ASK_PROBLEM = {**PROBLEM, "human_hint": "an answer"}
+ 
+ 
+ class WorldAgent:
+@@ -32,7 +33,10 @@ class WorldAgent:
+ 
+     def repair_solution(self, problem, code, feedback, seed=None):
+         w, state = self.world, code.split("#")[0]
+-        nxt = {rm.G: {rm.G: w.s, rm.F: 1 - w.s}, rm.F: {rm.G: w.r, rm.F: 1 - w.r}, rm.U: {rm.U: 1.0}}[state]
++        table = {rm.G: {rm.G: w.s, rm.F: 1 - w.s}, rm.F: {rm.G: w.r, rm.F: 1 - w.r}, rm.U: {rm.U: 1.0}}
++        if feedback.get("simulated_human_hint"):  # the agent has asked
++            table.update({rm.F: {rm.G: w.a, rm.F: 1 - w.a}, rm.U: {rm.G: w.a, rm.U: 1 - w.a}})
++        nxt = table[state]
+         return {"code": self.new(nxt)}
+ 
+ 
+@@ -46,9 +50,11 @@ class WorldSandbox:
+         return {"passed": passed, "feedback": ""}
+ 
+ 
+-def sampled(policy, world, column, n, seed):
++def sampled(policy, world, column, n, seed, c_human=None):
+     rng = random.Random(seed)
+-    controller = rm.make_controller(policy, world, column)
++    controller = rm.make_controller(policy, world, column, c_human)
++    problem = PROBLEM if c_human is None else ASK_PROBLEM
++    price = None if c_human is None else rm.ask_price(column, c_human)
+     if policy in rm.BASELINES:
+         pytest.skip("baselines are not runner controllers")
+     total, sq = 0.0, 0.0
+@@ -59,11 +65,11 @@ def sampled(policy, world, column, n, seed):
+             for i in range(n):
+                 agent = WorldAgent(world, rng)
+                 first = agent.new(world.draw(world.c0))
+-                trace = costs.run_trajectory(PROBLEM, agent, WorldSandbox(world, rng), policy, controller.priors,
++                trace = costs.run_trajectory(problem, agent, WorldSandbox(world, rng), policy, controller.priors,
+                                              rm.BUDGET, i, Path(tmp) / str(i), initial_generation={"code": first},
+                                              controller=controller)
+                 final = trace["versions"][trace["final_version"]]["code"]
+-                u = paper_utility(trace, final.startswith(rm.G), column)["utility"]
++                u = paper_utility(trace, final.startswith(rm.G), column, price)["utility"]
+                 total += u
+                 sq += u * u
+     finally:
+@@ -145,3 +151,65 @@ def test_p1_thresholds():
+             for pi, r, g in ((0.5, 0.2, 0.0), (0.5, 0.5, 1.0), (1.0, 0.5, 2.0))]
+     t = rm.p1_thresholds(rows)
+     assert t == [{"c0": 0.3, "f": 0.2, "q_over_c0": 1.0, "min_p1_win": 0.25, "max_p1_no_win": 0.1}]
++
++
++# ---------------------------------------------------------------- ask
++
++ASK_WORLD = rm.World(c0=0.35, f=0.25, pi=0.5, r=0.3, q=0.3, s=0.8, a=0.55)
++
++
++@pytest.mark.parametrize("policy", rm.ASK_FIXED + rm.ASK_PLANNERS)
++def test_exact_matches_sampling_through_the_real_runner_with_ask(policy):
++    for column, c_human in (("tara", 6.5), ("fast", 2.5)):
++        exact = rm.evaluate(rm.make_controller(policy, ASK_WORLD, column, c_human), ASK_WORLD, column, c_human=c_human)
++        assert exact["asks"] > 0.1, "the test must exercise the ask branch"
++        mean, se = sampled(policy, ASK_WORLD, column, 15000, seed=sum(map(ord, policy + column)), c_human=c_human)
++        assert abs(exact["utility"] - mean) < 4 * se + 1e-6, (policy, column, exact["utility"], mean, se)
++
++
++def test_always_ask_asks_after_every_visible_failure_and_only_then():
++    w = ASK_WORLD
++    for column in ("tara", "fast", "slow"):
++        out = rm.evaluate(rm.make_controller("always_ask", w, column, 6.5), w, column, c_human=6.5)
++        assert out["asks"] == pytest.approx((1 - w.c0) * (1 - w.f))
++
++
++def test_planner_with_an_unaffordable_ask_equals_the_planner_without_ask():
++    for column in ("tara", "fast", "slow"):
++        for base in ("one_step_voi", "pomdp", "pomdp_by_attempt"):
++            with_ask = rm.evaluate(rm.make_controller(base + "_ask", ASK_WORLD, column, 1e4), ASK_WORLD, column, c_human=1e4)
++            without = rm.evaluate(rm.make_controller(base, ASK_WORLD, column), ASK_WORLD, column)
++            assert with_ask["asks"] == 0 and with_ask["utility"] == pytest.approx(without["utility"])
++            assert without["asks"] == 0
++
++
++def test_ask_policies_need_a_human_cost_and_a_world_with_someone_to_ask():
++    with pytest.raises(ValueError):
++        rm.make_controller("pomdp_ask", ASK_WORLD, "tara")
++    with pytest.raises(ValueError):
++        rm.make_controller("pomdp_ask", rm.World(c0=0.3, f=0.2, pi=1.0, r=0.2, q=0.1), "tara", 5.0)
++
++
++def test_with_one_repair_the_threshold_is_the_closed_form(monkeypatch):
++    """After a visible failure with one repair left: ask iff R (a - p_1) > C_human + C_gen."""
++    monkeypatch.setattr(rm, "MAX_REPAIRS", 1)
++    w = rm.World(c0=0.5, f=0.2, pi=1.0, r=0.2, q=0.1, a=0.4)
++    want = 100 * (0.4 - 0.2) - 4.5
++    assert rm.one_repair_threshold(w, "tara") == pytest.approx(want)
++    for policy in ("one_step_voi_ask", "pomdp_ask"):
++        assert rm.ask_threshold(w, "tara", policy) == pytest.approx(want, abs=0.06)
++    assert rm.ask_threshold(rm.World(c0=0.5, f=0.2, pi=1.0, r=0.2, q=0.1, a=0.22), "tara", "pomdp_ask") == 0.0
++
++
++def test_ask_summary_and_gap_to_the_best_fixed_rule():
++    grid = {"c0": (0.3,), "f": (0.2,), "pi": (1.0,), "p1": (0.1,), "gain": (0.4,), "c_human": (0.0, 50.0)}
++    results = [rm.evaluate_ask_world(*cell) for cell in rm.ask_cells(grid, ("tara",))]
++    for r in results:
++        rules = {p: r["policies"][p]["utility"] for p in rm.FIXED_RULES}
++        assert r["best_fixed_rule"] == max(rules, key=rules.get)
++        assert max(r["policies"][p]["gap_to_best_fixed_rule"] for p in rm.FIXED_RULES) == pytest.approx(0.0)
++    cheap, dear = results
++    assert cheap["policies"]["pomdp_ask"]["asks"] > 0 and dear["policies"]["pomdp_ask"]["asks"] == 0
++    s = rm.summarize_ask(results)
++    assert s["tara"]["worlds"] == 2 and s["tara"]["policies"]["pomdp_ask"]["share_asks"] == 0.5
++    assert "== ask map, column tara" in rm.ask_text_report(s)
+
+# untracked files:
+repro/analysis/repair_signals.py
+repro/analysis/replay_hec.py
+repro/analysis/replay_ppo.py
+repro/ask/hec_priors.py
+repro/ask/hec_rounds.py
+repro/experiments/2026-12-04_A8_hec_replay/code.diff
+repro/experiments/2026-12-04_A8_hec_replay/config.json
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_damaged_ask.json
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_damaged_ask.png
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_damaged_ask.txt
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_damaged_ask_q.json
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_damaged_ask_q.png
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_damaged_ask_q.txt
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_original_ask.json
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_original_ask.png
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_original_ask.txt
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_original_ask_q.json
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_original_ask_q.png
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_original_ask_q.txt
+repro/experiments/2026-12-04_A8_hec_replay/results.md
+repro/experiments/2026-12-04_A9_repair_signals/code.diff
+repro/experiments/2026-12-04_A9_repair_signals/config.json
+repro/experiments/2026-12-04_A9_repair_signals/eval/repair_signals.json
+repro/experiments/2026-12-04_A9_repair_signals/eval/repair_signals.txt
+repro/experiments/2026-12-04_A9_repair_signals/results.md
+repro/experiments/2026-12-04_Q11_e6_hec_eval_smoke_32b/code.diff
+repro/experiments/2026-12-04_Q11_e6_hec_eval_smoke_32b/config.json
+repro/experiments/2026-12-04_Q11_e6_hec_eval_smoke_32b/fit/measured_priors.json
+repro/experiments/2026-12-04_Q11_e6_hec_eval_smoke_32b/logs/modal_launch.log
+repro/experiments/2026-12-04_Q11_e6_hec_eval_smoke_32b/results.md
+repro/rl/__init__.py
+repro/rl/env.py
+repro/rl/policy.py
+repro/rl/train_ppo.py
+repro/tests/test_hec_rounds.py
+repro/tests/test_measured_priors.py
+repro/tests/test_replay_hec.py
+repro/tests/test_rl_env.py
