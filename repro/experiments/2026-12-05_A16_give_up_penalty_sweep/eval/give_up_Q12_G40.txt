@@ -1,0 +1,53 @@
+== Q12: give-up added to her column, worth -40 (paper units; complete tasks, damaged descriptions; 95% bootstrap over problems)
+
+-- human cost 0.5
+  always_ask           as run   17.86   with give-up   18.35 [  5.96,  29.72]   {'same': 420, 'gave_up': 15}
+  fixed_escalation     as run   16.07   with give-up   16.61 [  3.88,  28.25]   {'same': 416, 'gave_up': 19}
+  fixed_retry          as run   13.10   with give-up   14.33 [  1.93,  25.87]   {'same': 393, 'gave_up': 42}
+  one_step_voi         as run   16.23   with give-up    not scoreable (leaves the recording)   {'same': 415, 'gave_up': 18, 'off_recording': 2}
+      off recording    2: submit -> test, untested, asked, 3 repairs
+  pomdp                as run   15.64   with give-up    not scoreable (leaves the recording)   {'same': 413, 'gave_up': 20, 'off_recording': 2}
+      off recording    2: submit -> test, untested, asked, 3 repairs
+  test_and_quit        as run   15.56   with give-up   15.56 [  4.12,  26.43]   {}
+    always_ask - fixed_escalation               +1.74 [ +0.24,  +3.50]
+    always_ask - fixed_retry                    +4.03 [ +0.92,  +7.76]
+    fixed_escalation - fixed_retry              +2.28 [ -0.01,  +5.27]
+
+-- human cost 1.3
+  always_ask           as run   16.39   with give-up   16.94 [  4.36,  28.60]   {'same': 418, 'gave_up': 17}
+  fixed_escalation     as run   16.73   with give-up   17.10 [  4.47,  28.65]   {'same': 422, 'gave_up': 13}
+  fixed_retry          as run   13.21   with give-up   14.38 [  2.06,  25.83]   {'same': 395, 'gave_up': 40}
+  one_step_voi         as run   15.06   with give-up    not scoreable (leaves the recording)   {'same': 415, 'off_recording': 2, 'gave_up': 18}
+      off recording    2: submit -> test, untested, asked, 3 repairs
+  pomdp                as run   15.90   with give-up    not scoreable (leaves the recording)   {'same': 417, 'gave_up': 16, 'off_recording': 2}
+      off recording    2: submit -> test, untested, asked, 3 repairs
+  test_and_quit        as run   15.33   with give-up   15.33 [  3.88,  26.35]   {}
+    always_ask - fixed_escalation               -0.16 [ -1.53,  +1.11]
+    always_ask - fixed_retry                    +2.56 [ +0.29,  +5.21]
+    fixed_escalation - fixed_retry              +2.72 [ +0.43,  +5.50]
+
+-- human cost 3
+  always_ask           as run   14.55   with give-up   15.18 [  2.33,  26.98]   {'same': 414, 'gave_up': 21}
+  fixed_escalation     as run   14.08   with give-up   14.62 [  1.41,  26.97]   {'same': 415, 'gave_up': 20}
+  fixed_retry          as run   12.82   with give-up   14.07 [  1.59,  25.72]   {'same': 392, 'gave_up': 43}
+  one_step_voi         as run   12.29   with give-up    not scoreable (leaves the recording)   {'same': 387, 'gave_up': 23, 'off_recording': 25}
+      off recording   25: submit -> test, untested, not asked, 3 repairs
+  pomdp                as run   15.11   with give-up    not scoreable (leaves the recording)   {'same': 419, 'gave_up': 13, 'off_recording': 3}
+      off recording    3: submit -> test, untested, asked, 3 repairs
+  test_and_quit        as run   15.19   with give-up   15.19 [  3.67,  26.39]   {}
+    always_ask - fixed_escalation               +0.56 [ -2.17,  +2.76]
+    always_ask - fixed_retry                    +1.11 [ -1.39,  +3.77]
+    fixed_escalation - fixed_retry              +0.55 [ -1.59,  +2.81]
+
+-- human cost 5
+  always_ask           as run   13.78   with give-up   14.31 [  0.91,  26.54]   {'same': 420, 'gave_up': 15}
+  fixed_escalation     as run   14.57   with give-up   14.89 [  1.46,  27.24]   {'same': 423, 'gave_up': 12}
+  fixed_retry          as run   12.91   with give-up   14.13 [  1.81,  25.73]   {'same': 393, 'gave_up': 42}
+  one_step_voi         as run   12.84   with give-up    not scoreable (leaves the recording)   {'same': 388, 'gave_up': 27, 'off_recording': 20}
+      off recording   20: submit -> test, untested, not asked, 3 repairs
+  pomdp                as run   12.52   with give-up    not scoreable (leaves the recording)   {'same': 385, 'gave_up': 25, 'off_recording': 25}
+      off recording   25: submit -> test, untested, not asked, 3 repairs
+  test_and_quit        as run   15.39   with give-up   15.39 [  4.02,  26.39]   {}
+    always_ask - fixed_escalation               -0.58 [ -2.29,  +0.88]
+    always_ask - fixed_retry                    +0.17 [ -2.77,  +3.18]
+    fixed_escalation - fixed_retry              +0.76 [ -2.29,  +3.58]

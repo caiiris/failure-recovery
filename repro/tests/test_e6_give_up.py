@@ -42,6 +42,32 @@ def test_planner_with_give_up_quits_at_the_first_visible_failure_unless_the_huma
     assert walk("pomdp", ep, human_cost=1.4)["status"] == "same"
 
 
+def test_penalty_prices_the_give_up_in_planning_and_scoring():
+    import pytest
+    from repro.adapters.costs import PaperPriors
+    with pytest.raises(ValueError):
+        PaperPriors(**PRIORS, give_up_value=1.0)
+    events = [{"action": "test", "passed": False}] + [x for i in range(3) for x in (
+        {"action": "debug"}, {"action": "test", "passed": False})] + [{"action": "submit"}]
+    ep = episode("fixed_retry", events, ["a", "b", "c", "d"], utility=-50 - 4 * 2 - 3 * 4.5)
+    priors = Priors(**PRIORS)
+    as_run, with_give_up = g.controllers("fixed_retry", PRIORS, RATES, penalty=20)
+    assert g.walk(ep, as_run, with_give_up, priors, penalty=20)["utility"] == -(4 * 2 + 3 * 4.5) - 20
+    pomdp = episode("pomdp", [{"action": "test", "passed": False}, {"action": "ask"}, {"action": "debug"},
+                              {"action": "test", "passed": True}, {"action": "debug"},
+                              {"action": "test", "passed": True}, {"action": "submit"}], ["a", "b", "c"], 0.0)
+    two = {**PRIORS, "human_cost": 2.2}
+    as_run, with_give_up = g.controllers("pomdp", two, RATES, penalty=50)  # = submitting failing code
+    assert g.walk(pomdp, as_run, with_give_up, Priors(**two), penalty=50)["status"] == "same"
+
+
+def test_test_and_quit_is_scored_from_the_first_attempt():
+    first = {"events": [{"action": "test", "passed": True}], "initial_correct": True}
+    assert g.test_and_quit(first, 30) == 48.0
+    assert g.test_and_quit({**first, "initial_correct": False}, 30) == -52.0
+    assert g.test_and_quit({"events": [{"action": "test", "passed": False}], "initial_correct": False}, 30) == -32.0
+
+
 def test_a_recorded_action_her_controller_would_not_take_is_a_mismatch():
     r = walk("pomdp", episode("pomdp", [{"action": "submit"}], ["a"], utility=0.0))
     assert r["status"] == "mismatch" and r["as_run"] == "test"

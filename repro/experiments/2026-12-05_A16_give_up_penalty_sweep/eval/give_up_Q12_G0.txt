@@ -1,0 +1,70 @@
+== Q12: give-up added to her column, worth -0 (paper units; complete tasks, damaged descriptions; 95% bootstrap over problems)
+
+-- human cost 0.5
+  always_ask           as run   17.86   with give-up   20.33 [  8.57,  30.92]   {'same': 420, 'gave_up': 15}
+  fixed_escalation     as run   16.07   with give-up   18.76 [  7.16,  29.65]   {'same': 416, 'gave_up': 19}
+  fixed_retry          as run   13.10   with give-up   19.22 [  8.61,  29.35]   {'same': 393, 'gave_up': 42}
+  one_step_voi         as run   16.23   with give-up   21.45 [ 11.41,  30.68]   {'same': 383, 'gave_up': 52}
+  pomdp                as run   15.64   with give-up    not scoreable (leaves the recording)   {'same': 404, 'off_recording': 5, 'gave_up': 26}
+      off recording    5: submit -> test, untested, asked, 3 repairs
+  test_and_quit        as run   21.45   with give-up   21.45 [ 11.41,  30.68]   {}
+    always_ask - fixed_escalation               +1.57 [ +0.02,  +3.08]
+    always_ask - fixed_retry                    +1.11 [ -1.36,  +3.96]
+    always_ask - one_step_voi                   -1.13 [ -4.32,  +1.70]
+    fixed_escalation - fixed_retry              -0.45 [ -3.02,  +2.03]
+    fixed_escalation - one_step_voi             -2.69 [ -6.36,  +0.01]
+    fixed_retry - one_step_voi                  -2.24 [ -3.88,  -0.84]
+
+-- human cost 1.3
+  always_ask           as run   16.39   with give-up   19.13 [  7.54,  29.93]   {'same': 418, 'gave_up': 17}
+  fixed_escalation     as run   16.73   with give-up   18.59 [  6.80,  29.53]   {'same': 422, 'gave_up': 13}
+  fixed_retry          as run   13.21   with give-up   19.04 [  8.35,  29.18]   {'same': 395, 'gave_up': 40}
+  one_step_voi         as run   15.06   with give-up   20.98 [ 10.82,  30.52]   {'same': 385, 'gave_up': 50}
+  pomdp                as run   15.90   with give-up   20.98 [ 10.82,  30.52]   {'same': 385, 'gave_up': 50}
+  test_and_quit        as run   20.98   with give-up   20.98 [ 10.82,  30.52]   {}
+    always_ask - fixed_escalation               +0.54 [ -0.65,  +1.89]
+    always_ask - fixed_retry                    +0.09 [ -1.96,  +2.08]
+    always_ask - one_step_voi                   -1.85 [ -4.78,  +0.54]
+    always_ask - pomdp                          -1.85 [ -4.78,  +0.54]
+    fixed_escalation - fixed_retry              -0.45 [ -3.16,  +1.71]
+    fixed_escalation - one_step_voi             -2.39 [ -6.30,  +0.37]
+    fixed_escalation - pomdp                    -2.39 [ -6.30,  +0.37]
+    fixed_retry - one_step_voi                  -1.95 [ -3.43,  -0.65]
+    fixed_retry - pomdp                         -1.95 [ -3.43,  -0.65]
+    one_step_voi - pomdp                        +0.00 [ +0.00,  +0.00]
+
+-- human cost 3
+  always_ask           as run   14.55   with give-up   17.70 [  5.48,  28.86]   {'same': 414, 'gave_up': 21}
+  fixed_escalation     as run   14.08   with give-up   16.82 [  4.64,  28.43]   {'same': 415, 'gave_up': 20}
+  fixed_retry          as run   12.82   with give-up   19.09 [  8.45,  29.22]   {'same': 392, 'gave_up': 43}
+  one_step_voi         as run   12.29   with give-up   21.18 [ 11.09,  30.57]   {'same': 382, 'gave_up': 53}
+  pomdp                as run   15.11   with give-up   21.18 [ 11.09,  30.57]   {'same': 382, 'gave_up': 53}
+  test_and_quit        as run   21.18   with give-up   21.18 [ 11.09,  30.57]   {}
+    always_ask - fixed_escalation               +0.88 [ -1.04,  +2.69]
+    always_ask - fixed_retry                    -1.39 [ -4.60,  +1.12]
+    always_ask - one_step_voi                   -3.47 [ -7.90,  -0.44]
+    always_ask - pomdp                          -3.47 [ -7.90,  -0.44]
+    fixed_escalation - fixed_retry              -2.26 [ -5.39,  +0.13]
+    fixed_escalation - one_step_voi             -4.35 [ -8.82,  -0.84]
+    fixed_escalation - pomdp                    -4.35 [ -8.82,  -0.84]
+    fixed_retry - one_step_voi                  -2.09 [ -3.70,  -0.76]
+    fixed_retry - pomdp                         -2.09 [ -3.70,  -0.76]
+    one_step_voi - pomdp                        +0.00 [ +0.00,  +0.00]
+
+-- human cost 5
+  always_ask           as run   13.78   with give-up   16.40 [  3.94,  28.00]   {'same': 420, 'gave_up': 15}
+  fixed_escalation     as run   14.57   with give-up   16.20 [  3.22,  27.88]   {'same': 423, 'gave_up': 12}
+  fixed_retry          as run   12.91   with give-up   19.03 [  8.37,  29.16]   {'same': 393, 'gave_up': 42}
+  one_step_voi         as run   12.84   with give-up   21.28 [ 11.22,  30.68]   {'same': 383, 'gave_up': 52}
+  pomdp                as run   12.52   with give-up   21.28 [ 11.22,  30.68]   {'same': 383, 'gave_up': 52}
+  test_and_quit        as run   21.28   with give-up   21.28 [ 11.22,  30.68]   {}
+    always_ask - fixed_escalation               +0.20 [ -1.60,  +2.64]
+    always_ask - fixed_retry                    -2.63 [ -5.83,  +0.04]
+    always_ask - one_step_voi                   -4.88 [ -9.14,  -1.63]
+    always_ask - pomdp                          -4.88 [ -9.14,  -1.63]
+    fixed_escalation - fixed_retry              -2.84 [ -7.66,  +0.42]
+    fixed_escalation - one_step_voi             -5.09 [-11.17,  -1.08]
+    fixed_escalation - pomdp                    -5.09 [-11.17,  -1.08]
+    fixed_retry - one_step_voi                  -2.25 [ -3.83,  -0.90]
+    fixed_retry - pomdp                         -2.25 [ -3.83,  -0.90]
+    one_step_voi - pomdp                        +0.00 [ +0.00,  +0.00]

@@ -4,10 +4,11 @@ Same behaviour as repro/patches/0001-cost-vector-and-give-up.patch (INTEGRATION.
 without editing src/: repro/tests/test_costs.py checks that every decision matches the patched
 module on the patch's own grid. Her code stays runnable as the reference.
 
-  PaperPriors       her Priors plus reward (20), verify_cost (10) and allow_give_up (False);
+  PaperPriors       her Priors plus reward (20), verify_cost (10), allow_give_up (False) and
+                    give_up_value (0, the paper's; negative prices leaving a task unsolved);
                     submitting is worth reward * P(correct) - verify_cost. With the defaults this
                     is her 20 * P - 10, and every decision is hers.
-  GiveUpController  her Controller with "give_up" (value 0, ends the episode, no submission) as
+  GiveUpController  her Controller with "give_up" (give_up_value, ends the episode, no submission) as
                     one more terminal choice for the planner and one-step VoI; fixed policies give
                     up instead of submitting when repairs or actions are spent and tests still
                     fail, and submit on a public pass whatever the budget.
@@ -38,9 +39,12 @@ class PaperPriors(Priors):
     reward: float = 20.0
     verify_cost: float = 10.0
     allow_give_up: bool = False
+    give_up_value: float = 0.0
 
     def __post_init__(self):
         super().__post_init__()
+        if not math.isfinite(self.give_up_value) or self.give_up_value > 0:
+            raise ValueError("give_up_value must be zero or negative")
         if not math.isfinite(self.verify_cost) or self.verify_cost < 0:
             raise ValueError("verify_cost must be nonnegative")
         if not math.isfinite(self.reward) or self.reward <= 0:
@@ -68,9 +72,13 @@ class GiveUpController(Controller):
     def allow_give_up(self) -> bool:
         return bool(getattr(self.priors, "allow_give_up", False))
 
+    @property
+    def give_up_value(self) -> float:
+        return float(getattr(self.priors, "give_up_value", 0.0))
+
     def stop_value(self, belief):
         submit = paper_value(belief, self.priors)
-        return max(submit, 0.0) if self.allow_give_up else submit
+        return max(submit, self.give_up_value) if self.allow_give_up else submit
 
     def final_stop(self, belief, feedback=None):
         """The choice when no action is left. Fixed policies keep their gate (submit on a public
@@ -90,7 +98,7 @@ class GiveUpController(Controller):
         if action == "submit":
             return paper_value(belief, self.priors)
         if action == "give_up":
-            return 0.0
+            return self.give_up_value
         return super().action_value(action, belief, h, tested, changed, rolled_back, asked,
                                     original_tested, repairs_left)
 
@@ -104,7 +112,7 @@ class GiveUpController(Controller):
     def terminal_choices(self, belief, remaining, changed, rolled_back, asked, tested, repairs_left):
         choices = [(paper_value(belief, self.priors), "submit")]
         if self.allow_give_up:
-            choices.append((0.0, "give_up"))
+            choices.append((self.give_up_value, "give_up"))
         if remaining > 0:
             if tested and repairs_left > 0:
                 choices.append((self.stop_value(repair_belief(belief, self.priors, asked))

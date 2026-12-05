@@ -51,10 +51,12 @@ class AlwaysAskGiveUp(GiveUpController):
         return super().choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
 
 
-def controllers(policy: str, priors: dict, rates: dict) -> tuple:
-    """(as run, with give-up). As run is her controller in her column, exactly as the runner made it."""
+def controllers(policy: str, priors: dict, rates: dict, penalty: float = 0.0) -> tuple:
+    """(as run, with give-up). As run is her controller in her column, exactly as the runner made it.
+    `penalty` (paper units) is what leaving the task unsolved costs: give-up is worth -penalty."""
     hers = Priors(**priors)
-    paper = PaperPriors(**priors, reward=20.0, verify_cost=10.0, allow_give_up=True)
+    paper = PaperPriors(**priors, reward=20.0, verify_cost=10.0, allow_give_up=True,
+                        give_up_value=-penalty / live.TARA_SCALE)
     if policy == "always_ask":
         return AlwaysAskController(hers, True), AlwaysAskGiveUp(paper, True)
     if policy.endswith("_rounds"):
@@ -66,7 +68,7 @@ def controllers(policy: str, priors: dict, rates: dict) -> tuple:
     return Controller(policy, hers, True), GiveUpController(policy, paper, True)
 
 
-def walk(ep: dict, as_run, with_give_up, priors: Priors) -> dict:
+def walk(ep: dict, as_run, with_give_up, priors: Priors, penalty: float = 0.0) -> dict:
     """Follow the recorded episode; see the module docstring."""
     codes = [v["code"] for v in ep["versions"]]
     original = code = codes[0]
@@ -95,7 +97,7 @@ def walk(ep: dict, as_run, with_give_up, priors: Priors) -> dict:
             return {"status": "mismatch", "step": step, "recorded": recorded, "as_run": mine}
         alt = with_give_up.choose(b_new, *state)
         if alt == "give_up":
-            return {"status": "gave_up", "step": step, "utility": -spent, "correct": False,
+            return {"status": "gave_up", "step": step, "utility": -spent - penalty, "correct": False,
                     "p_correct": b_new[1] + b_new[3], "current_passed": feedback["passed"] if feedback else None}
         if alt != recorded:
             return {"status": "off_recording", "step": step, "recorded": recorded, "new": alt, "asked": asked,
@@ -129,7 +131,7 @@ def walk(ep: dict, as_run, with_give_up, priors: Priors) -> dict:
     raise AssertionError("unreachable")
 
 
-def run_one(name: str, path: Path, rates: dict) -> dict:
+def run_one(name: str, path: Path, rates: dict, penalty: float = 0.0) -> dict:
     episodes = live.read_episodes(path / "episodes.jsonl.gz")
     priors_by_cost = {r["human_cost"]: r["priors"] for r in json.loads((path / "runs.json").read_text())}
     kept = live.complete_tasks(episodes)
@@ -138,11 +140,22 @@ def run_one(name: str, path: Path, rates: dict) -> dict:
         if e["task_id"] not in kept or e["category"] == "original":
             continue
         pr = priors_by_cost[e["human_cost"]]
-        as_run, with_give_up = controllers(e["policy"], pr, rates)
-        r = walk(e, as_run, with_give_up, Priors(**pr))
+        as_run, with_give_up = controllers(e["policy"], pr, rates, penalty)
+        r = walk(e, as_run, with_give_up, Priors(**pr), penalty)
         rows.append({**{k: e[k] for k in ("human_cost", "policy", "task_id", "problem_id", "repeat")},
-                     "utility_as_run": e["utility"], **r})
-    return summarize(name, rows)
+                     "utility_as_run": e["utility"], "test_and_quit": test_and_quit(e, penalty), **r})
+    return {**summarize(name, rows), "penalty": penalty}
+
+
+def test_and_quit(e: dict, penalty: float) -> float | None:
+    """The fixed rule "test once, submit on a pass, give up on a failure" on this episode's first
+    attempt, exactly (her column, paper units). None if the episode did not start with a test."""
+    first = e["events"][0]
+    if first["action"] != "test":
+        return None
+    if not first["passed"]:
+        return -PRICE["test"] - penalty
+    return 100.0 * e["initial_correct"] - 50.0 - PRICE["test"]
 
 
 def summarize(name: str, rows: list[dict]) -> dict:
@@ -164,8 +177,15 @@ def summarize(name: str, rows: list[dict]) -> dict:
                      "utility_as_run": live.estimate(live.by_problem(rs, lambda r: r["utility_as_run"]))}
             if status["off_recording"] == 0 and status["mismatch"] == 0:
                 entry["utility_give_up"] = live.estimate(live.by_problem(scored, lambda r: r["utility"]))
+                if policy in FIXED_RULES and all(r["test_and_quit"] is not None for r in rs):
+                    entry["minus_test_and_quit"] = live.estimate(live.by_problem(
+                        rs, lambda r: r["utility"] - r["test_and_quit"]))
+            if policy == "fixed_retry" and all(r["test_and_quit"] is not None for r in rs):
+                cell["test_and_quit"] = {"utility_give_up": live.estimate(live.by_problem(rs, lambda r: r["test_and_quit"])),
+                                         "episodes": len(rs), "status": {}, "off_recording": {},
+                                         "utility_as_run": live.estimate(live.by_problem(rs, lambda r: r["test_and_quit"]))}
             cell[policy] = entry
-        scoreable = [p for p, v in cell.items() if "utility_give_up" in v]
+        scoreable = [p for p, v in cell.items() if "utility_give_up" in v and p != "test_and_quit"]
         diffs = {}
         for a in scoreable:
             for b in scoreable:
@@ -176,8 +196,8 @@ def summarize(name: str, rows: list[dict]) -> dict:
 
 
 def text(summary: dict) -> str:
-    lines = [f"== {summary['run']}: give-up added to her column (paper units; complete tasks, damaged descriptions; "
-             "95% bootstrap over problems)"]
+    lines = [f"== {summary['run']}: give-up added to her column, worth -{summary.get('penalty', 0):g} (paper units; "
+             "complete tasks, damaged descriptions; 95% bootstrap over problems)"]
     for cost, cell in summary["cells"].items():
         lines.append(f"\n-- human cost {cost}")
         for p, v in sorted(cell["policies"].items()):
@@ -192,19 +212,70 @@ def text(summary: dict) -> str:
     return "\n".join(lines)
 
 
+def sweep_text(results: list[dict]) -> str:
+    """Per human cost: each policy's utility by penalty, and the best scoreable planner minus each
+    fixed rule."""
+    name = results[0]["run"]
+    lines = [f"== {name}: utility with give-up worth -G (paper units), by G; '-' = not scoreable"]
+    for cost in results[0]["cells"]:
+        lines.append(f"\n-- human cost {cost}")
+        policies = sorted(results[0]["cells"][cost]["policies"])
+        lines.append("  " + f"{'policy':20s}" + "".join(f"{'G=' + format(r['penalty'], 'g'):>9s}" for r in results))
+        for p in policies:
+            row = []
+            for r in results:
+                g = r["cells"][cost]["policies"][p].get("utility_give_up")
+                row.append(f"{g['est']:9.2f}" if g else f"{'-':>9s}")
+            lines.append(f"  {p:20s}" + "".join(row))
+        lines.append("  planner (one_step_voi) minus rule, by G:")
+        for rule in FIXED_RULES:
+            row = []
+            for r in results:
+                d = r["cells"][cost]["paired_give_up"].get(f"{rule} - one_step_voi")
+                row.append(f"{-d['est']:+.2f} [{-d['hi']:+.2f}, {-d['lo']:+.2f}]" if d else "-")
+            lines.append(f"    - {rule:18s} " + "   ".join(f"G={r['penalty']:g}: {x}" for r, x in zip(results, row)))
+        lines.append("  each rule minus 'test once, give up on a failure' (same episodes, exact), by G:")
+        for rule in FIXED_RULES:
+            row = []
+            for r in results:
+                d = r["cells"][cost]["policies"][rule].get("minus_test_and_quit")
+                row.append(f"{d['est']:+.2f} [{d['lo']:+.2f}, {d['hi']:+.2f}]" if d else "-")
+            lines.append(f"    {rule:20s} " + "   ".join(f"G={r['penalty']:g}: {x}" for r, x in zip(results, row)))
+        lines.append("  planner actions, gave up / followed recording / left it:")
+        for p in ("one_step_voi", "pomdp", "one_step_voi_rounds", "pomdp_rounds"):
+            if p in results[0]["cells"][cost]["policies"]:
+                lines.append(f"    {p:20s} " + "  ".join(
+                    f"G={r['penalty']:g}: " + "/".join(str(r["cells"][cost]["policies"][p]["status"].get(k, 0))
+                                                       for k in ("gave_up", "same", "off_recording")) for r in results))
+    return "\n".join(lines)
+
+
+FIXED_RULES = ("always_ask", "fixed_escalation", "fixed_retry")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--runs", nargs="+", default=list(RUNS))
     ap.add_argument("--rates", type=Path, default=RATES)
+    ap.add_argument("--penalties", type=float, nargs="+", default=[0.0],
+                    help="what leaving a task unsolved costs, paper units; give-up is worth -penalty. "
+                         "50 (= C_ver) makes give-up no better than submitting failing code, i.e. no give-up")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     rates = load_ask_rates(args.rates)
     args.out.mkdir(parents=True, exist_ok=True)
+    sweep = len(args.penalties) > 1 or args.penalties != [0.0]
     for name in args.runs:
-        s = run_one(name, RUNS[name], rates)
-        (args.out / f"give_up_{name}.json").write_text(json.dumps(s, indent=1))
-        (args.out / f"give_up_{name}.txt").write_text(text(s) + "\n")
-        print(text(s))
+        results = []
+        for penalty in args.penalties:
+            s = run_one(name, RUNS[name], rates, penalty)
+            stem = f"give_up_{name}" + (f"_G{penalty:g}" if sweep else "")
+            (args.out / f"{stem}.json").write_text(json.dumps(s, indent=1))
+            (args.out / f"{stem}.txt").write_text(text(s) + "\n")
+            results.append(s)
+        if sweep:
+            (args.out / f"sweep_{name}.txt").write_text(sweep_text(results) + "\n")
+            print(sweep_text(results))
 
 
 if __name__ == "__main__":

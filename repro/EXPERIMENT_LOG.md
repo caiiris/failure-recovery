@@ -462,6 +462,31 @@ Scope: `always_verify`, `best_of_3`, `gate(syntax)`, `gate(public tests)`, `fixe
 - A6's status `done` is not an allowed status; A6 is now `superseded` by A7 (only `status`, `superseded_by` and a note at the top of its `results.md` changed). `pytest repro/tests` passes again.
 - Not a bug, no change: A4's rates use the hint pilots' label (one hidden test held out), A6/A7 the strict label. They differ only in round 1 pre-release (15.8% against 13.9%, all on problem 3395). Both are correct for their stated label.
 
+**2026-12-05 14:05: E1 redefined: one live protocol, all actions, every dataset, reported per dataset; what blocks it (no runs)**
+- Decision (Iris; Tara and the team to confirm): E1 is no longer "her three policies on post-release LCB". It is one live run design applied to each dataset, with every action available, the same policies, budget, cost column and analysis, and rates measured on that dataset's own train split. Results are reported per dataset and never pooled (repair fixes about 5% of failures on post-release LCB and 18% on HumanEvalComm; asking adds nothing on LCB and 17 points on HumanEvalComm, so pooled rates would be wrong for both). `PROJECT_PLAN.md`: Experiments table, Next steps 2, Handoff table.
+- Why: so far each action was studied on a different set, and only ask has run live.
+  - Verify gates: LCB medium, 207 problems, replay (F1).
+  - Repair: post-release LCB 4.8% (104 attempts, 39 problems, Q2/Q5); pre-release 15.8% (Q6); LCB v2 17.5% in 2 rounds (Q7); HumanEvalComm train 17.8% (Q9). Policies on LCB only in replay (A7).
+  - Fresh attempt: replay only (A7, A8). Rollback: its rate (keeping correct code correct) never measured, her default 0.95; allowed in Q12 and Q13 and chosen 0 times in 29,738 episodes. Give-up: offline only (A15). Ask: HumanEvalComm, live (Q12, Q13), her cost column only.
+- Blockers, code (all in `repro/adapters/`, `src/` unchanged):
+  1. No runner has every action. Today: her runner (repair, rollback, hint ask), `resample.py` (adds fresh attempt), `realistic_user.py` (adds the realistic user), `costs.py` (adds give-up, paper columns). `run.py evaluate` exits on "realistic user + resample policies" and on "paper column + ask". Needed: one runner with test, repair, rollback, fresh attempt, ask (realistic user) and give-up.
+  2. No controller plans over every action. `ResampleController` (fresh attempt), `GiveUpController` (give-up), `AskRateController` (rates by round and since the ask, on top of give-up) are separate; the combined planner needs fresh attempt added to the round-indexed one, and the count of repairs since the last fresh attempt in its state (`attempt_rates.py` has this for the replay).
+  3. The repeated-repair fix (01:50, thread 7) is only in `realistic_user.py`; her runner and `resample.py` still raise and drop the task. Q12 lost 11 to 19 of 219 tasks per run that way.
+  4. `pomdp_rounds` repairs a passing first attempt once give-up is on (A15: its false-pass rate for repaired code was measured on repairs of failing code). Fix before it runs with give-up.
+  5. Launcher: `recovery.py::run` (LCB: collect, fit, evaluate) and `::e6` (HumanEvalComm) take different arguments; one entry point per dataset with the same policies and flags, launched as deployed calls (`e6_spawn.py`).
+  - `ask_rates.py` and `costs.py` have another session's uncommitted changes (A16); the combined runner waits for those or is coordinated with them.
+- Blockers, measurements (GPU):
+  6. LCB train rates do not exist for the E1 set: `collect` + `fit` on post-release LCB's 77 train problems has only run as a 20-problem smoke (R3). It also gives rollback's rate there and repair by round.
+  7. HumanEvalComm: rollback's rate is her default (Q9 had no checkpoint probes); fresh attempt 4.3% and the round rates exist (Q9, Q10).
+- Blockers, decisions:
+  8. Cost column. Her column has ask and no give-up; the paper columns have give-up and no ask price. A15: with give-up the HumanEvalComm conclusion reverses (planners quit at the first failure and beat the ask rules). One column, with give-up either on or off, has to be chosen for every dataset, or both reported.
+  9. LCB set: post-release only (26 held-out; expected result "nothing pays", A6/A7) or also a set where repair works (pre-release medium, 162 problems, contamination caveat; or Q7's 235).
+  10. Ask on LCB: its tasks have no hint, so ask is not available there. Proposed: keep it unavailable and say so, since no user knows more than the statement (Q2, Q4: hints from a hidden test did not help).
+  11. One human cost (proposed 1.3, her default) instead of four, to keep the run affordable.
+  12. Tara: agreement to the redefinition, to a combined runner that copies her loop, and to the restored belief.
+- Blockers, budget: the old Modal workspace is out of credits; a new one (`iriscai`) is connected, credit unknown, image and model weights not yet built there. Rough size: Q13 cost $12.42 for 44 minutes on four GPUs (219 tasks, 7 policies, 3 repeats, four human costs).
+- Limit that the redesign does not remove: 26 and 39 held-out problems. Q13 could not separate policies within 2 utility points; expect the same on LCB.
+
 ---
 
 ## Thread 5: POMDP controllers, simulator and fitter (Tara, `src/`)
@@ -712,6 +737,14 @@ held-out problems). Run IDs `A<n>`; each `config.json` lists its input run IDs.
 - `pomdp_rounds` is not scoreable: at a passing first attempt it would repair (6.69 against 6.36 for submitting). Its model gives every repaired version the 0.068 false-pass rate, which was measured on repairs of failing code, so "repair, then test" looks like a cleaner test. That needs fixing before it runs with give-up.
 - Interpretation: in her column, asking pays on HumanEvalComm only because there is no way to stop. With give-up, the planners reduce to "test once, give up on a failure", and that beats the ask and repair rules on these episodes. A13's fast column (C_ver 5, train, offline) still found asking after a failed repair worth it, so whether asking pays depends on C_ver against the exit. The 13:38 report proposal ("matches the best fixed rule") holds only without give-up.
 - Limits: offline; her column only; the realistic-user runner has no give-up action (a live run would need it wired); the same pilot limits as Q12 and Q13.
+
+**2026-12-05 14:05: A16, give-up priced from 0 to 50 (offline from Q12 and Q13): whether asking beats quitting depends on what an unsolved task costs (no GPU)**
+- Why: A15 used the paper's give-up value of 0, but leaving a task unsolved may cost something. Give-up is priced at −G paper units, swept over G = 0, 10, 20, 30, 40, 50 in planning and scoring (`PaperPriors.give_up_value`, default 0; `e6_give_up.py --penalties`). G = 50 (= C_ver) is her column without give-up, and every policy there reproduces its as-run utility. Each ask or repair rule is compared exactly with "test once, give up on a failure", the rule the planners turn into, on its own episodes. `experiments/2026-12-05_A16_give_up_penalty_sweep/results.md`.
+- Each rule minus test-and-quit grows linearly with G (ask rules +0.08 to +0.12 per unit). Q13, always ask: −1.66, −0.08, +2.30 at G = 0, 20, 50 for human cost 0.5, and −5.51, −3.59, −0.71 at cost 5. Fixed escalation at cost 0.5: −2.98 [−6.88, −0.03] at G = 0 and +2.77 [+0.15, +5.58] at G = 50.
+- Asking draws even with quitting at about G = 20–30 for human costs 0.5 and 1.3, about 40 at cost 3, and above 50 at cost 5 (Q13 point estimates; Q12 similar). Only the ends are resolved: quitting wins at G = 0 (and at cost 5 up to G = 10); fixed escalation wins at G = 50 for cost 0.5. Most of the range is not resolved with 36–39 problems.
+- One-step VoI quits at the first failure up to G = 30 (20 at cost 0.5) and starts to try at 40. Her POMDP and `pomdp_rounds` leave the recording at most G values and are not scored there.
+- Interpretation: E6 has no single answer to "does asking pay". It depends on what an unsolved task costs against a reviewed wrong answer, with a crossover near G = 20–30 when the human is cheap. Q12/Q13 (no give-up) and A15 (give-up at 0) are the two ends of this scale. The report should state G as an assumption or show E6 as a function of G.
+- Limits: as A15 (offline, her column only, no live give-up, simulated user, pilot runs).
 
 **2026-12-04 21:41: Handoff: repair success is the main open problem (no runs; needs an owner and a team decision)**
 - Why (raised by Iris): E1 is code-ready but should not run yet. On its set (post-release LCB medium) a first repair fixes 4–6% of visible failures (A4; A7's folds 0.04–0.06), and later rounds less. Break-even for a repair is about 10% in `fast` (A6) and 4.5% at her costs (thread 4). Below it, every controller reduces to submit, test once or give up (A6, A7), so E1 would reproduce A6/A7 offline at GPU cost, and E3 (repair dynamics), E4 (restart) and E7 (PPO vs planning) would compare policies that all avoid repair. The 20:57 decision (do not draw conclusions from these recordings) applies to all of them, including the E7 plan at 21:35.

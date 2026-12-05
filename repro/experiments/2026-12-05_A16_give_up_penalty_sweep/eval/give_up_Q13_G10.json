@@ -1,0 +1,987 @@
+{
+ "run": "Q13",
+ "cells": {
+  "0.5": {
+   "policies": {
+    "always_ask": {
+     "episodes": 426,
+     "status": {
+      "same": 398,
+      "gave_up": 28
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 16.653163580246915,
+      "lo": 4.261089891975308,
+      "hi": 28.296124614197527,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 19.17168209876543,
+      "lo": 7.227119984567904,
+      "hi": 30.164523533950614,
+      "n_problems": 36
+     },
+     "minus_test_and_quit": {
+      "est": -0.8653549382716048,
+      "lo": -3.1810185185185182,
+      "hi": 1.1510378086419744,
+      "n_problems": 36
+     }
+    },
+    "fixed_escalation": {
+     "episodes": 426,
+     "status": {
+      "same": 413,
+      "gave_up": 13
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 17.12932098765432,
+      "lo": 4.430993441358025,
+      "hi": 29.52556520061728,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 18.20339506172839,
+      "lo": 5.837418981481481,
+      "hi": 30.083300540123457,
+      "n_problems": 36
+     },
+     "minus_test_and_quit": {
+      "est": -1.8336419753086421,
+      "lo": -5.167849151234567,
+      "hi": 0.8752642746913578,
+      "n_problems": 36
+     }
+    },
+    "test_and_quit": {
+     "utility_give_up": {
+      "est": 20.037037037037038,
+      "lo": 8.63425925925926,
+      "hi": 30.551620370370365,
+      "n_problems": 36
+     },
+     "episodes": 426,
+     "status": {},
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 20.037037037037038,
+      "lo": 8.63425925925926,
+      "hi": 30.551620370370365,
+      "n_problems": 36
+     }
+    },
+    "fixed_retry": {
+     "episodes": 426,
+     "status": {
+      "same": 382,
+      "gave_up": 44
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 14.19891975308642,
+      "lo": 1.4549170524691362,
+      "hi": 26.208427854938257,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 18.377932098765434,
+      "lo": 6.445443672839506,
+      "hi": 29.371095679012345,
+      "n_problems": 36
+     },
+     "minus_test_and_quit": {
+      "est": -1.659104938271605,
+      "lo": -3.373474151234568,
+      "hi": -0.1639814814814818,
+      "n_problems": 36
+     }
+    },
+    "one_step_voi": {
+     "episodes": 426,
+     "status": {
+      "same": 365,
+      "gave_up": 61
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 15.850540123456788,
+      "lo": 2.8218923611111113,
+      "hi": 27.807864583333334,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 20.037037037037038,
+      "lo": 8.63425925925926,
+      "hi": 30.551620370370365,
+      "n_problems": 36
+     }
+    },
+    "one_step_voi_rounds": {
+     "episodes": 426,
+     "status": {
+      "same": 365,
+      "gave_up": 61
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 16.403240740740742,
+      "lo": 3.9358005401234566,
+      "hi": 28.148476080246912,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 20.037037037037038,
+      "lo": 8.63425925925926,
+      "hi": 30.551620370370365,
+      "n_problems": 36
+     }
+    },
+    "pomdp": {
+     "episodes": 426,
+     "status": {
+      "same": 388,
+      "off_recording": 9,
+      "gave_up": 29
+     },
+     "off_recording": {
+      "submit -> test, untested, asked, 3 repairs": 9
+     },
+     "utility_as_run": {
+      "est": 15.642283950617282,
+      "lo": 2.880748456790123,
+      "hi": 27.38036844135802,
+      "n_problems": 36
+     }
+    },
+    "pomdp_rounds": {
+     "episodes": 426,
+     "status": {
+      "off_recording": 414,
+      "gave_up": 12
+     },
+     "off_recording": {
+      "submit -> debug, pass, not asked, 0 repairs": 365,
+      "submit -> debug, pass, not asked, 1 repairs": 13,
+      "submit -> test, untested, asked, 2 repairs": 36
+     },
+     "utility_as_run": {
+      "est": 15.648611111111109,
+      "lo": 3.0100810185185187,
+      "hi": 27.862204861111106,
+      "n_problems": 36
+     }
+    }
+   },
+   "paired_give_up": {
+    "always_ask - fixed_escalation": {
+     "est": 0.9682870370370372,
+     "lo": -0.8335937499999999,
+     "hi": 2.8857291666666667,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "always_ask - fixed_retry": {
+     "est": 0.79375,
+     "lo": -1.1311747685185185,
+     "hi": 2.4765104166666663,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "always_ask - one_step_voi": {
+     "est": -0.8653549382716048,
+     "lo": -3.1810185185185182,
+     "hi": 1.1510378086419744,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "always_ask - one_step_voi_rounds": {
+     "est": -0.8653549382716048,
+     "lo": -3.1810185185185182,
+     "hi": 1.1510378086419744,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_escalation - fixed_retry": {
+     "est": -0.174537037037037,
+     "lo": -2.597094907407408,
+     "hi": 1.9319907407407402,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_escalation - one_step_voi": {
+     "est": -1.8336419753086421,
+     "lo": -5.167849151234567,
+     "hi": 0.8752642746913578,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_escalation - one_step_voi_rounds": {
+     "est": -1.8336419753086421,
+     "lo": -5.167849151234567,
+     "hi": 0.8752642746913578,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_retry - one_step_voi": {
+     "est": -1.659104938271605,
+     "lo": -3.373474151234568,
+     "hi": -0.1639814814814818,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_retry - one_step_voi_rounds": {
+     "est": -1.659104938271605,
+     "lo": -3.373474151234568,
+     "hi": -0.1639814814814818,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "one_step_voi - one_step_voi_rounds": {
+     "est": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n_problems": 36,
+     "n_pairs": 426
+    }
+   }
+  },
+  "1.3": {
+   "policies": {
+    "always_ask": {
+     "episodes": 426,
+     "status": {
+      "same": 404,
+      "gave_up": 22
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 16.661342592592593,
+      "lo": 3.89985725308642,
+      "hi": 28.437997685185184,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 18.704552469135805,
+      "lo": 6.441290509259259,
+      "hi": 29.86881172839506,
+      "n_problems": 36
+     },
+     "minus_test_and_quit": {
+      "est": -1.4065586419753084,
+      "lo": -4.459537037037037,
+      "hi": 1.3566030092592591,
+      "n_problems": 36
+     }
+    },
+    "fixed_escalation": {
+     "episodes": 426,
+     "status": {
+      "same": 404,
+      "gave_up": 22
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 16.341512345679014,
+      "lo": 3.6710706018518517,
+      "hi": 28.488769290123454,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 18.193364197530865,
+      "lo": 5.803989197530865,
+      "hi": 29.811587577160488,
+      "n_problems": 36
+     },
+     "minus_test_and_quit": {
+      "est": -1.917746913580247,
+      "lo": -4.907625385802469,
+      "hi": 0.6657407407407406,
+      "n_problems": 36
+     }
+    },
+    "test_and_quit": {
+     "utility_give_up": {
+      "est": 20.11111111111111,
+      "lo": 8.710185185185185,
+      "hi": 30.623842592592585,
+      "n_problems": 36
+     },
+     "episodes": 426,
+     "status": {},
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 20.11111111111111,
+      "lo": 8.710185185185185,
+      "hi": 30.623842592592585,
+      "n_problems": 36
+     }
+    },
+    "fixed_retry": {
+     "episodes": 426,
+     "status": {
+      "same": 382,
+      "gave_up": 44
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 14.205015432098767,
+      "lo": 1.207297453703705,
+      "hi": 26.341705246913566,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 18.36550925925926,
+      "lo": 6.1408449074074065,
+      "hi": 29.388883101851842,
+      "n_problems": 36
+     },
+     "minus_test_and_quit": {
+      "est": -1.7456018518518521,
+      "lo": -3.579837962962963,
+      "hi": -0.1945138888888891,
+      "n_problems": 36
+     }
+    },
+    "one_step_voi": {
+     "episodes": 426,
+     "status": {
+      "same": 364,
+      "gave_up": 62
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 15.921219135802469,
+      "lo": 2.6810667438271607,
+      "hi": 27.743348765432096,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 20.11111111111111,
+      "lo": 8.710185185185185,
+      "hi": 30.623842592592585,
+      "n_problems": 36
+     }
+    },
+    "one_step_voi_rounds": {
+     "episodes": 426,
+     "status": {
+      "same": 364,
+      "gave_up": 62
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 16.468904320987654,
+      "lo": 4.181167052469137,
+      "hi": 28.171983024691354,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 20.11111111111111,
+      "lo": 8.710185185185185,
+      "hi": 30.623842592592585,
+      "n_problems": 36
+     }
+    },
+    "pomdp": {
+     "episodes": 426,
+     "status": {
+      "same": 390,
+      "off_recording": 8,
+      "gave_up": 28
+     },
+     "off_recording": {
+      "submit -> test, untested, asked, 3 repairs": 8
+     },
+     "utility_as_run": {
+      "est": 14.99266975308642,
+      "lo": 2.5323109567901247,
+      "hi": 27.027527006172836,
+      "n_problems": 36
+     }
+    },
+    "pomdp_rounds": {
+     "episodes": 426,
+     "status": {
+      "off_recording": 419,
+      "gave_up": 7
+     },
+     "off_recording": {
+      "submit -> debug, pass, not asked, 0 repairs": 364,
+      "submit -> debug, pass, not asked, 1 repairs": 14,
+      "submit -> test, untested, asked, 2 repairs": 41
+     },
+     "utility_as_run": {
+      "est": 15.116435185185184,
+      "lo": 2.2616145833333343,
+      "hi": 27.15966435185184,
+      "n_problems": 36
+     }
+    }
+   },
+   "paired_give_up": {
+    "always_ask - fixed_escalation": {
+     "est": 0.5111882716049384,
+     "lo": -1.3401581790123456,
+     "hi": 2.5929513888888884,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "always_ask - fixed_retry": {
+     "est": 0.3390432098765433,
+     "lo": -2.297806712962963,
+     "hi": 2.8107561728395063,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "always_ask - one_step_voi": {
+     "est": -1.4065586419753084,
+     "lo": -4.459537037037037,
+     "hi": 1.3566030092592591,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "always_ask - one_step_voi_rounds": {
+     "est": -1.4065586419753084,
+     "lo": -4.459537037037037,
+     "hi": 1.3566030092592591,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_escalation - fixed_retry": {
+     "est": -0.17214506172839508,
+     "lo": -2.3072376543209874,
+     "hi": 1.61451774691358,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_escalation - one_step_voi": {
+     "est": -1.917746913580247,
+     "lo": -4.907625385802469,
+     "hi": 0.6657407407407406,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_escalation - one_step_voi_rounds": {
+     "est": -1.917746913580247,
+     "lo": -4.907625385802469,
+     "hi": 0.6657407407407406,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_retry - one_step_voi": {
+     "est": -1.7456018518518521,
+     "lo": -3.579837962962963,
+     "hi": -0.1945138888888891,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_retry - one_step_voi_rounds": {
+     "est": -1.7456018518518521,
+     "lo": -3.579837962962963,
+     "hi": -0.1945138888888891,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "one_step_voi - one_step_voi_rounds": {
+     "est": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n_problems": 36,
+     "n_pairs": 426
+    }
+   }
+  },
+  "3": {
+   "policies": {
+    "always_ask": {
+     "episodes": 426,
+     "status": {
+      "same": 403,
+      "gave_up": 23
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 15.160956790123457,
+      "lo": 2.128935185185186,
+      "hi": 27.257218364197534,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 17.333796296296295,
+      "lo": 5.073337191358025,
+      "hi": 28.391516203703706,
+      "n_problems": 36
+     },
+     "minus_test_and_quit": {
+      "est": -2.6847222222222222,
+      "lo": -6.083213734567901,
+      "hi": 0.07265817901234531,
+      "n_problems": 36
+     }
+    },
+    "fixed_escalation": {
+     "episodes": 426,
+     "status": {
+      "same": 409,
+      "gave_up": 17
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 15.41010802469136,
+      "lo": 2.5207831790123456,
+      "hi": 27.73087962962963,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 17.07060185185185,
+      "lo": 4.8098206018518495,
+      "hi": 28.710063657407407,
+      "n_problems": 36
+     },
+     "minus_test_and_quit": {
+      "est": -2.9479166666666665,
+      "lo": -6.597019675925926,
+      "hi": -0.13280671296296295,
+      "n_problems": 36
+     }
+    },
+    "test_and_quit": {
+     "utility_give_up": {
+      "est": 20.01851851851852,
+      "lo": 8.619907407407409,
+      "hi": 30.611805555555556,
+      "n_problems": 36
+     },
+     "episodes": 426,
+     "status": {},
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 20.01851851851852,
+      "lo": 8.619907407407409,
+      "hi": 30.611805555555556,
+      "n_problems": 36
+     }
+    },
+    "fixed_retry": {
+     "episodes": 426,
+     "status": {
+      "same": 380,
+      "gave_up": 46
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 13.555324074074074,
+      "lo": 0.38171296296296225,
+      "hi": 25.738877314814804,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 17.882484567901233,
+      "lo": 5.9477912808641955,
+      "hi": 28.847814429012338,
+      "n_problems": 36
+     },
+     "minus_test_and_quit": {
+      "est": -2.136033950617284,
+      "lo": -3.937756558641975,
+      "hi": -0.46701967592592597,
+      "n_problems": 36
+     }
+    },
+    "one_step_voi": {
+     "episodes": 426,
+     "status": {
+      "same": 365,
+      "gave_up": 61
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 13.759336419753087,
+      "lo": 0.901504629629629,
+      "hi": 26.09264660493827,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 20.01851851851852,
+      "lo": 8.619907407407409,
+      "hi": 30.611805555555556,
+      "n_problems": 36
+     }
+    },
+    "one_step_voi_rounds": {
+     "episodes": 426,
+     "status": {
+      "same": 365,
+      "gave_up": 61
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 15.842361111111112,
+      "lo": 3.8289911265432095,
+      "hi": 27.47519097222221,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 20.01851851851852,
+      "lo": 8.619907407407409,
+      "hi": 30.611805555555556,
+      "n_problems": 36
+     }
+    },
+    "pomdp": {
+     "episodes": 426,
+     "status": {
+      "same": 365,
+      "off_recording": 61
+     },
+     "off_recording": {
+      "ask -> debug, fail, not asked, 0 repairs": 61
+     },
+     "utility_as_run": {
+      "est": 14.408641975308642,
+      "lo": 1.4645138888888878,
+      "hi": 26.86824459876543,
+      "n_problems": 36
+     }
+    },
+    "pomdp_rounds": {
+     "episodes": 426,
+     "status": {
+      "off_recording": 376,
+      "gave_up": 50
+     },
+     "off_recording": {
+      "submit -> debug, pass, not asked, 0 repairs": 365,
+      "submit -> debug, pass, not asked, 1 repairs": 11
+     },
+     "utility_as_run": {
+      "est": 14.841743827160492,
+      "lo": 1.711221064814815,
+      "hi": 27.48294753086419,
+      "n_problems": 36
+     }
+    }
+   },
+   "paired_give_up": {
+    "always_ask - fixed_escalation": {
+     "est": 0.2631944444444445,
+     "lo": -0.9790142746913578,
+     "hi": 1.3817457561728392,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "always_ask - fixed_retry": {
+     "est": -0.5486882716049384,
+     "lo": -3.2237789351851855,
+     "hi": 1.7221990740740736,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "always_ask - one_step_voi": {
+     "est": -2.6847222222222222,
+     "lo": -6.083213734567901,
+     "hi": 0.07265817901234531,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "always_ask - one_step_voi_rounds": {
+     "est": -2.6847222222222222,
+     "lo": -6.083213734567901,
+     "hi": 0.07265817901234531,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_escalation - fixed_retry": {
+     "est": -0.8118827160493827,
+     "lo": -3.2602681327160488,
+     "hi": 1.2400212191358018,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_escalation - one_step_voi": {
+     "est": -2.9479166666666665,
+     "lo": -6.597019675925926,
+     "hi": -0.13280671296296295,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_escalation - one_step_voi_rounds": {
+     "est": -2.9479166666666665,
+     "lo": -6.597019675925926,
+     "hi": -0.13280671296296295,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_retry - one_step_voi": {
+     "est": -2.136033950617284,
+     "lo": -3.937756558641975,
+     "hi": -0.46701967592592597,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_retry - one_step_voi_rounds": {
+     "est": -2.136033950617284,
+     "lo": -3.937756558641975,
+     "hi": -0.46701967592592597,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "one_step_voi - one_step_voi_rounds": {
+     "est": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n_problems": 36,
+     "n_pairs": 426
+    }
+   }
+  },
+  "5": {
+   "policies": {
+    "always_ask": {
+     "episodes": 426,
+     "status": {
+      "same": 405,
+      "gave_up": 21
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 13.648225308641976,
+      "lo": -0.10362268518518379,
+      "hi": 26.49879822530864,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 15.487731481481482,
+      "lo": 2.529878472222223,
+      "hi": 27.421180555555555,
+      "n_problems": 36
+     },
+     "minus_test_and_quit": {
+      "est": -4.549305555555556,
+      "lo": -9.222552083333332,
+      "hi": -0.6487847222222225,
+      "n_problems": 36
+     }
+    },
+    "fixed_escalation": {
+     "episodes": 426,
+     "status": {
+      "same": 407,
+      "gave_up": 19
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 13.318132716049384,
+      "lo": -0.3827546296296293,
+      "hi": 26.40807484567901,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 14.98479938271605,
+      "lo": 1.9714621913580244,
+      "hi": 27.409851466049382,
+      "n_problems": 36
+     },
+     "minus_test_and_quit": {
+      "est": -5.0522376543209875,
+      "lo": -9.726693672839508,
+      "hi": -1.133684413580247,
+      "n_problems": 36
+     }
+    },
+    "test_and_quit": {
+     "utility_give_up": {
+      "est": 20.037037037037038,
+      "lo": 8.63425925925926,
+      "hi": 30.551620370370365,
+      "n_problems": 36
+     },
+     "episodes": 426,
+     "status": {},
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 20.037037037037038,
+      "lo": 8.63425925925926,
+      "hi": 30.551620370370365,
+      "n_problems": 36
+     }
+    },
+    "fixed_retry": {
+     "episodes": 426,
+     "status": {
+      "same": 382,
+      "gave_up": 44
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 14.44567901234568,
+      "lo": 1.7809702932098774,
+      "hi": 26.42881558641974,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 18.65555555555555,
+      "lo": 6.6650578703703705,
+      "hi": 29.544039351851854,
+      "n_problems": 36
+     },
+     "minus_test_and_quit": {
+      "est": -1.3814814814814815,
+      "lo": -2.9778125,
+      "hi": 0.06473379629629585,
+      "n_problems": 36
+     }
+    },
+    "one_step_voi": {
+     "episodes": 426,
+     "status": {
+      "same": 365,
+      "gave_up": 61
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 13.65949074074074,
+      "lo": 0.7972839506172826,
+      "hi": 25.957499999999992,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 20.037037037037038,
+      "lo": 8.63425925925926,
+      "hi": 30.551620370370365,
+      "n_problems": 36
+     }
+    },
+    "one_step_voi_rounds": {
+     "episodes": 426,
+     "status": {
+      "same": 365,
+      "gave_up": 61
+     },
+     "off_recording": {},
+     "utility_as_run": {
+      "est": 15.124305555555557,
+      "lo": 2.4451929012345675,
+      "hi": 27.258258101851847,
+      "n_problems": 36
+     },
+     "utility_give_up": {
+      "est": 20.037037037037038,
+      "lo": 8.63425925925926,
+      "hi": 30.551620370370365,
+      "n_problems": 36
+     }
+    },
+    "pomdp": {
+     "episodes": 426,
+     "status": {
+      "same": 376,
+      "gave_up": 48,
+      "off_recording": 2
+     },
+     "off_recording": {
+      "submit -> test, untested, not asked, 3 repairs": 2
+     },
+     "utility_as_run": {
+      "est": 14.015972222222224,
+      "lo": 1.0212692901234575,
+      "hi": 26.506442901234568,
+      "n_problems": 36
+     }
+    },
+    "pomdp_rounds": {
+     "episodes": 426,
+     "status": {
+      "off_recording": 410,
+      "gave_up": 16
+     },
+     "off_recording": {
+      "submit -> debug, pass, not asked, 0 repairs": 365,
+      "submit -> test, untested, not asked, 1 repairs": 45
+     },
+     "utility_as_run": {
+      "est": 15.299074074074074,
+      "lo": 2.7047241512345677,
+      "hi": 27.266246141975305,
+      "n_problems": 36
+     }
+    }
+   },
+   "paired_give_up": {
+    "always_ask - fixed_escalation": {
+     "est": 0.5029320987654322,
+     "lo": -1.1934567901234567,
+     "hi": 2.1288425925925925,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "always_ask - fixed_retry": {
+     "est": -3.1678240740740744,
+     "lo": -6.976684027777778,
+     "hi": 0.16729745370370255,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "always_ask - one_step_voi": {
+     "est": -4.549305555555556,
+     "lo": -9.222552083333332,
+     "hi": -0.6487847222222225,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "always_ask - one_step_voi_rounds": {
+     "est": -4.549305555555556,
+     "lo": -9.222552083333332,
+     "hi": -0.6487847222222225,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_escalation - fixed_retry": {
+     "est": -3.6707561728395057,
+     "lo": -7.205368441358026,
+     "hi": -0.6111439043209878,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_escalation - one_step_voi": {
+     "est": -5.0522376543209875,
+     "lo": -9.726693672839508,
+     "hi": -1.133684413580247,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_escalation - one_step_voi_rounds": {
+     "est": -5.0522376543209875,
+     "lo": -9.726693672839508,
+     "hi": -1.133684413580247,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_retry - one_step_voi": {
+     "est": -1.3814814814814815,
+     "lo": -2.9778125,
+     "hi": 0.06473379629629585,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "fixed_retry - one_step_voi_rounds": {
+     "est": -1.3814814814814815,
+     "lo": -2.9778125,
+     "hi": 0.06473379629629585,
+     "n_problems": 36,
+     "n_pairs": 426
+    },
+    "one_step_voi - one_step_voi_rounds": {
+     "est": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "n_problems": 36,
+     "n_pairs": 426
+    }
+   }
+  }
+ },
+ "penalty": 10.0
+}
