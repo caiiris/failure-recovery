@@ -1,0 +1,2218 @@
+{
+ "human_costs": [
+  1.3,
+  3.0
+ ],
+ "policies": [
+  "fixed_retry",
+  "fixed_escalation",
+  "always_ask",
+  "one_step_voi",
+  "pomdp"
+ ],
+ "bootstrap": 1000,
+ "seed": 42,
+ "n_episodes": 120,
+ "n_problems": 3,
+ "n_tasks": 12,
+ "reproducibility": {
+  "always_ask": {
+   "n": 12,
+   "identical_episode": 0.8333333333333334,
+   "identical_first_code": 0.8333333333333334,
+   "same_correctness": 0.9166666666666666
+  },
+  "fixed_escalation": {
+   "n": 12,
+   "identical_episode": 0.75,
+   "identical_first_code": 0.8333333333333334,
+   "same_correctness": 0.9166666666666666
+  },
+  "fixed_retry": {
+   "n": 12,
+   "identical_episode": 0.8333333333333334,
+   "identical_first_code": 0.8333333333333334,
+   "same_correctness": 1.0
+  },
+  "one_step_voi": {
+   "n": 12,
+   "identical_episode": 0.75,
+   "identical_first_code": 0.8333333333333334,
+   "same_correctness": 0.8333333333333334
+  },
+  "pomdp": {
+   "n": 12,
+   "identical_episode": 0.75,
+   "identical_first_code": 0.8333333333333334,
+   "same_correctness": 1.0
+  }
+ },
+ "strata": {
+  "all": {
+   "1.3": {
+    "policies": {
+     "fixed_retry": {
+      "correct": {
+       "est": 0.7999999999999999,
+       "lo": 0.4000000000000001,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 26.666666666666668,
+       "lo": -16.0,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.26666666666666666,
+       "lo": 0.0,
+       "hi": 0.8000000000000002,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.0666666666666667,
+       "lo": 1.0,
+       "hi": 1.2,
+       "n_problems": 3
+      },
+      "n_episodes": 12,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "fixed_escalation": {
+      "correct": {
+       "est": 0.8666666666666667,
+       "lo": 0.6,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 32.766666666666666,
+       "lo": 2.3,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.06666666666666667,
+       "lo": 0.0,
+       "hi": 0.20000000000000004,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.19999999999999998,
+       "lo": 0.0,
+       "hi": 0.6,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.1333333333333333,
+       "lo": 1.0,
+       "hi": 1.3999999999999997,
+       "n_problems": 3
+      },
+      "n_episodes": 12,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.08333333333333333,
+      "asks_share_of_visible_failures": 0.5,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 0.0
+     },
+     "always_ask": {
+      "correct": {
+       "est": 0.8666666666666667,
+       "lo": 0.6,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 31.866666666666664,
+       "lo": -0.4000000000000001,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.13333333333333333,
+       "lo": 0.0,
+       "hi": 0.4000000000000001,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.26666666666666666,
+       "lo": 0.0,
+       "hi": 0.8000000000000002,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.0666666666666667,
+       "lo": 1.0,
+       "hi": 1.2,
+       "n_problems": 3
+      },
+      "n_episodes": 12,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.16666666666666666,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "one_step_voi": {
+      "correct": {
+       "est": 0.9333333333333332,
+       "lo": 0.8000000000000002,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 37.800000000000004,
+       "lo": 17.4,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.13333333333333333,
+       "lo": 0.0,
+       "hi": 0.4000000000000001,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.39999999999999997,
+       "lo": 0.0,
+       "hi": 1.2,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.1333333333333333,
+       "lo": 1.0,
+       "hi": 1.3999999999999997,
+       "n_problems": 3
+      },
+      "n_episodes": 12,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.16666666666666666,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "pomdp": {
+      "correct": {
+       "est": 0.8666666666666667,
+       "lo": 0.6,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 31.133333333333336,
+       "lo": -2.6,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.13333333333333333,
+       "lo": 0.0,
+       "hi": 0.4000000000000001,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.39999999999999997,
+       "lo": 0.0,
+       "hi": 1.2,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.1333333333333333,
+       "lo": 1.0,
+       "hi": 1.3999999999999997,
+       "n_problems": 3
+      },
+      "n_episodes": 12,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.16666666666666666,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     }
+    },
+    "differences": {
+     "fixed_escalation - fixed_retry": {
+      "utility": {
+       "est": 6.1000000000000005,
+       "lo": 0.0,
+       "hi": 18.3,
+       "n_problems": 3,
+       "n_pairs": 12
+      },
+      "correct": {
+       "est": 0.06666666666666667,
+       "lo": 0.0,
+       "hi": 0.20000000000000004,
+       "n_problems": 3,
+       "n_pairs": 12
+      }
+     },
+     "always_ask - fixed_retry": {
+      "utility": {
+       "est": 5.2,
+       "lo": 0.0,
+       "hi": 15.6,
+       "n_problems": 3,
+       "n_pairs": 12
+      },
+      "correct": {
+       "est": 0.06666666666666667,
+       "lo": 0.0,
+       "hi": 0.20000000000000004,
+       "n_problems": 3,
+       "n_pairs": 12
+      }
+     },
+     "one_step_voi - fixed_retry": {
+      "utility": {
+       "est": 11.133333333333333,
+       "lo": 0.0,
+       "hi": 33.4,
+       "n_problems": 3,
+       "n_pairs": 12
+      },
+      "correct": {
+       "est": 0.13333333333333333,
+       "lo": 0.0,
+       "hi": 0.4000000000000001,
+       "n_problems": 3,
+       "n_pairs": 12
+      }
+     },
+     "pomdp - fixed_retry": {
+      "utility": {
+       "est": 4.466666666666667,
+       "lo": 0.0,
+       "hi": 13.4,
+       "n_problems": 3,
+       "n_pairs": 12
+      },
+      "correct": {
+       "est": 0.06666666666666667,
+       "lo": 0.0,
+       "hi": 0.20000000000000004,
+       "n_problems": 3,
+       "n_pairs": 12
+      }
+     },
+     "pomdp - one_step_voi": {
+      "utility": {
+       "est": -6.666666666666667,
+       "lo": -20.0,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 12
+      },
+      "correct": {
+       "est": -0.06666666666666667,
+       "lo": -0.20000000000000004,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 12
+      }
+     },
+     "one_step_voi - always_ask": {
+      "utility": {
+       "est": 5.933333333333334,
+       "lo": 0.0,
+       "hi": 17.8,
+       "n_problems": 3,
+       "n_pairs": 12
+      },
+      "correct": {
+       "est": 0.06666666666666667,
+       "lo": 0.0,
+       "hi": 0.20000000000000004,
+       "n_problems": 3,
+       "n_pairs": 12
+      }
+     },
+     "one_step_voi - fixed_escalation": {
+      "utility": {
+       "est": 5.033333333333333,
+       "lo": 0.0,
+       "hi": 15.1,
+       "n_problems": 3,
+       "n_pairs": 12
+      },
+      "correct": {
+       "est": 0.06666666666666667,
+       "lo": 0.0,
+       "hi": 0.20000000000000004,
+       "n_problems": 3,
+       "n_pairs": 12
+      }
+     },
+     "pomdp - always_ask": {
+      "utility": {
+       "est": -0.7333333333333334,
+       "lo": -2.2,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 12
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 12
+      }
+     },
+     "pomdp - fixed_escalation": {
+      "utility": {
+       "est": -1.6333333333333335,
+       "lo": -4.9,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 12
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 12
+      }
+     }
+    },
+    "repriced_fixed": {
+     "fixed_retry": {
+      "est": 26.666666666666668,
+      "lo": -16.0,
+      "hi": 48.0,
+      "n_problems": 3
+     },
+     "fixed_escalation": {
+      "est": 32.766666666666666,
+      "lo": 2.3,
+      "hi": 48.0,
+      "n_problems": 3
+     },
+     "always_ask": {
+      "est": 31.866666666666664,
+      "lo": -0.4000000000000001,
+      "hi": 48.0,
+      "n_problems": 3
+     }
+    }
+   },
+   "3.0": {
+    "policies": {
+     "fixed_retry": {
+      "correct": {
+       "est": 0.7999999999999999,
+       "lo": 0.4000000000000001,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 26.666666666666668,
+       "lo": -16.0,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.26666666666666666,
+       "lo": 0.0,
+       "hi": 0.8000000000000002,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.0666666666666667,
+       "lo": 1.0,
+       "hi": 1.2,
+       "n_problems": 3
+      },
+      "n_episodes": 12,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "fixed_escalation": {
+      "correct": {
+       "est": 0.7999999999999999,
+       "lo": 0.4000000000000001,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 25.366666666666664,
+       "lo": -19.9,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.06666666666666667,
+       "lo": 0.0,
+       "hi": 0.20000000000000004,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.26666666666666666,
+       "lo": 0.0,
+       "hi": 0.8000000000000002,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.0666666666666667,
+       "lo": 1.0,
+       "hi": 1.2,
+       "n_problems": 3
+      },
+      "n_episodes": 12,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.08333333333333333,
+      "asks_share_of_visible_failures": 0.5,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 0.0
+     },
+     "always_ask": {
+      "correct": {
+       "est": 0.7999999999999999,
+       "lo": 0.4000000000000001,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 24.066666666666666,
+       "lo": -23.8,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.13333333333333333,
+       "lo": 0.0,
+       "hi": 0.4000000000000001,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.26666666666666666,
+       "lo": 0.0,
+       "hi": 0.8000000000000002,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.0666666666666667,
+       "lo": 1.0,
+       "hi": 1.2,
+       "n_problems": 3
+      },
+      "n_episodes": 12,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.16666666666666666,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "one_step_voi": {
+      "correct": {
+       "est": 0.7999999999999999,
+       "lo": 0.4000000000000001,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 26.233333333333334,
+       "lo": -17.3,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.3333333333333333,
+       "lo": 0.0,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.1333333333333333,
+       "lo": 1.0,
+       "hi": 1.3999999999999997,
+       "n_problems": 3
+      },
+      "n_episodes": 12,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "pomdp": {
+      "correct": {
+       "est": 0.8666666666666667,
+       "lo": 0.6,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 30.133333333333336,
+       "lo": -5.599999999999999,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.13333333333333333,
+       "lo": 0.0,
+       "hi": 0.4000000000000001,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.39999999999999997,
+       "lo": 0.0,
+       "hi": 1.2,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.0666666666666667,
+       "lo": 1.0,
+       "hi": 1.2,
+       "n_problems": 3
+      },
+      "n_episodes": 12,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.16666666666666666,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     }
+    },
+    "differences": {
+     "fixed_escalation - fixed_retry": {
+      "utility": {
+       "est": -1.3,
+       "lo": -3.9,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 12
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 12
+      }
+     },
+     "always_ask - fixed_retry": {
+      "utility": {
+       "est": -2.6,
+       "lo": -7.8,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 12
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 12
+      }
+     },
+     "one_step_voi - fixed_retry": {
+      "utility": {
+       "est": -0.43333333333333335,
+       "lo": -1.3,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 12
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 12
+      }
+     },
+     "pomdp - fixed_retry": {
+      "utility": {
+       "est": 3.466666666666667,
+       "lo": 0.0,
+       "hi": 10.4,
+       "n_problems": 3,
+       "n_pairs": 12
+      },
+      "correct": {
+       "est": 0.06666666666666667,
+       "lo": 0.0,
+       "hi": 0.20000000000000004,
+       "n_problems": 3,
+       "n_pairs": 12
+      }
+     },
+     "pomdp - one_step_voi": {
+      "utility": {
+       "est": 3.9,
+       "lo": 0.0,
+       "hi": 11.699999999999998,
+       "n_problems": 3,
+       "n_pairs": 12
+      },
+      "correct": {
+       "est": 0.06666666666666667,
+       "lo": 0.0,
+       "hi": 0.20000000000000004,
+       "n_problems": 3,
+       "n_pairs": 12
+      }
+     },
+     "one_step_voi - always_ask": {
+      "utility": {
+       "est": 2.1666666666666665,
+       "lo": 0.0,
+       "hi": 6.5,
+       "n_problems": 3,
+       "n_pairs": 12
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 12
+      }
+     },
+     "one_step_voi - fixed_escalation": {
+      "utility": {
+       "est": 0.8666666666666667,
+       "lo": 0.0,
+       "hi": 2.6,
+       "n_problems": 3,
+       "n_pairs": 12
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 12
+      }
+     },
+     "pomdp - always_ask": {
+      "utility": {
+       "est": 6.066666666666666,
+       "lo": 0.0,
+       "hi": 18.2,
+       "n_problems": 3,
+       "n_pairs": 12
+      },
+      "correct": {
+       "est": 0.06666666666666667,
+       "lo": 0.0,
+       "hi": 0.20000000000000004,
+       "n_problems": 3,
+       "n_pairs": 12
+      }
+     },
+     "pomdp - fixed_escalation": {
+      "utility": {
+       "est": 4.766666666666667,
+       "lo": 0.0,
+       "hi": 14.300000000000002,
+       "n_problems": 3,
+       "n_pairs": 12
+      },
+      "correct": {
+       "est": 0.06666666666666667,
+       "lo": 0.0,
+       "hi": 0.20000000000000004,
+       "n_problems": 3,
+       "n_pairs": 12
+      }
+     }
+    },
+    "repriced_fixed": {
+     "fixed_retry": {
+      "est": 26.666666666666668,
+      "lo": -16.0,
+      "hi": 48.0,
+      "n_problems": 3
+     },
+     "fixed_escalation": {
+      "est": 32.199999999999996,
+      "lo": 0.6,
+      "hi": 48.0,
+      "n_problems": 3
+     },
+     "always_ask": {
+      "est": 30.733333333333334,
+      "lo": -3.7999999999999994,
+      "hi": 48.0,
+      "n_problems": 3
+     }
+    }
+   }
+  },
+  "damaged": {
+   "1.3": {
+    "policies": {
+     "fixed_retry": {
+      "correct": {
+       "est": 0.75,
+       "lo": 0.25,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 21.333333333333332,
+       "lo": -32.0,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.3333333333333333,
+       "lo": 0.0,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.0833333333333333,
+       "lo": 1.0,
+       "hi": 1.25,
+       "n_problems": 3
+      },
+      "n_episodes": 10,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "fixed_escalation": {
+      "correct": {
+       "est": 0.8333333333333334,
+       "lo": 0.5,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 28.958333333333332,
+       "lo": -9.125,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.08333333333333333,
+       "lo": 0.0,
+       "hi": 0.25,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.25,
+       "lo": 0.0,
+       "hi": 0.75,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.1666666666666667,
+       "lo": 1.0,
+       "hi": 1.5,
+       "n_problems": 3
+      },
+      "n_episodes": 10,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.1,
+      "asks_share_of_visible_failures": 0.5,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 0.0
+     },
+     "always_ask": {
+      "correct": {
+       "est": 0.8333333333333334,
+       "lo": 0.5,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 27.833333333333332,
+       "lo": -12.5,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.16666666666666666,
+       "lo": 0.0,
+       "hi": 0.5,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.3333333333333333,
+       "lo": 0.0,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.0833333333333333,
+       "lo": 1.0,
+       "hi": 1.25,
+       "n_problems": 3
+      },
+      "n_episodes": 10,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.2,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "one_step_voi": {
+      "correct": {
+       "est": 0.9166666666666666,
+       "lo": 0.75,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 35.25,
+       "lo": 9.75,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.16666666666666666,
+       "lo": 0.0,
+       "hi": 0.5,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.5,
+       "lo": 0.0,
+       "hi": 1.5,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.1666666666666667,
+       "lo": 1.0,
+       "hi": 1.5,
+       "n_problems": 3
+      },
+      "n_episodes": 10,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.2,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "pomdp": {
+      "correct": {
+       "est": 0.8333333333333334,
+       "lo": 0.5,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 26.916666666666668,
+       "lo": -15.25,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.16666666666666666,
+       "lo": 0.0,
+       "hi": 0.5,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.5,
+       "lo": 0.0,
+       "hi": 1.5,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.1666666666666667,
+       "lo": 1.0,
+       "hi": 1.5,
+       "n_problems": 3
+      },
+      "n_episodes": 10,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.2,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     }
+    },
+    "differences": {
+     "fixed_escalation - fixed_retry": {
+      "utility": {
+       "est": 7.625,
+       "lo": 0.0,
+       "hi": 22.875,
+       "n_problems": 3,
+       "n_pairs": 10
+      },
+      "correct": {
+       "est": 0.08333333333333333,
+       "lo": 0.0,
+       "hi": 0.25,
+       "n_problems": 3,
+       "n_pairs": 10
+      }
+     },
+     "always_ask - fixed_retry": {
+      "utility": {
+       "est": 6.5,
+       "lo": 0.0,
+       "hi": 19.5,
+       "n_problems": 3,
+       "n_pairs": 10
+      },
+      "correct": {
+       "est": 0.08333333333333333,
+       "lo": 0.0,
+       "hi": 0.25,
+       "n_problems": 3,
+       "n_pairs": 10
+      }
+     },
+     "one_step_voi - fixed_retry": {
+      "utility": {
+       "est": 13.916666666666666,
+       "lo": 0.0,
+       "hi": 41.75,
+       "n_problems": 3,
+       "n_pairs": 10
+      },
+      "correct": {
+       "est": 0.16666666666666666,
+       "lo": 0.0,
+       "hi": 0.5,
+       "n_problems": 3,
+       "n_pairs": 10
+      }
+     },
+     "pomdp - fixed_retry": {
+      "utility": {
+       "est": 5.583333333333333,
+       "lo": 0.0,
+       "hi": 16.75,
+       "n_problems": 3,
+       "n_pairs": 10
+      },
+      "correct": {
+       "est": 0.08333333333333333,
+       "lo": 0.0,
+       "hi": 0.25,
+       "n_problems": 3,
+       "n_pairs": 10
+      }
+     },
+     "pomdp - one_step_voi": {
+      "utility": {
+       "est": -8.333333333333334,
+       "lo": -25.0,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 10
+      },
+      "correct": {
+       "est": -0.08333333333333333,
+       "lo": -0.25,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 10
+      }
+     },
+     "one_step_voi - always_ask": {
+      "utility": {
+       "est": 7.416666666666667,
+       "lo": 0.0,
+       "hi": 22.25,
+       "n_problems": 3,
+       "n_pairs": 10
+      },
+      "correct": {
+       "est": 0.08333333333333333,
+       "lo": 0.0,
+       "hi": 0.25,
+       "n_problems": 3,
+       "n_pairs": 10
+      }
+     },
+     "one_step_voi - fixed_escalation": {
+      "utility": {
+       "est": 6.291666666666667,
+       "lo": 0.0,
+       "hi": 18.875,
+       "n_problems": 3,
+       "n_pairs": 10
+      },
+      "correct": {
+       "est": 0.08333333333333333,
+       "lo": 0.0,
+       "hi": 0.25,
+       "n_problems": 3,
+       "n_pairs": 10
+      }
+     },
+     "pomdp - always_ask": {
+      "utility": {
+       "est": -0.9166666666666666,
+       "lo": -2.75,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 10
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 10
+      }
+     },
+     "pomdp - fixed_escalation": {
+      "utility": {
+       "est": -2.0416666666666665,
+       "lo": -6.125,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 10
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 10
+      }
+     }
+    },
+    "repriced_fixed": {
+     "fixed_retry": {
+      "est": 21.333333333333332,
+      "lo": -32.0,
+      "hi": 48.0,
+      "n_problems": 3
+     },
+     "fixed_escalation": {
+      "est": 28.958333333333332,
+      "lo": -9.125,
+      "hi": 48.0,
+      "n_problems": 3
+     },
+     "always_ask": {
+      "est": 27.833333333333332,
+      "lo": -12.5,
+      "hi": 48.0,
+      "n_problems": 3
+     }
+    }
+   },
+   "3.0": {
+    "policies": {
+     "fixed_retry": {
+      "correct": {
+       "est": 0.75,
+       "lo": 0.25,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 21.333333333333332,
+       "lo": -32.0,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.3333333333333333,
+       "lo": 0.0,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.0833333333333333,
+       "lo": 1.0,
+       "hi": 1.25,
+       "n_problems": 3
+      },
+      "n_episodes": 10,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "fixed_escalation": {
+      "correct": {
+       "est": 0.75,
+       "lo": 0.25,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 19.708333333333332,
+       "lo": -36.875,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.08333333333333333,
+       "lo": 0.0,
+       "hi": 0.25,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.3333333333333333,
+       "lo": 0.0,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.0833333333333333,
+       "lo": 1.0,
+       "hi": 1.25,
+       "n_problems": 3
+      },
+      "n_episodes": 10,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.1,
+      "asks_share_of_visible_failures": 0.5,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 0.0
+     },
+     "always_ask": {
+      "correct": {
+       "est": 0.75,
+       "lo": 0.25,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 18.083333333333332,
+       "lo": -41.75,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.16666666666666666,
+       "lo": 0.0,
+       "hi": 0.5,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.3333333333333333,
+       "lo": 0.0,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.0833333333333333,
+       "lo": 1.0,
+       "hi": 1.25,
+       "n_problems": 3
+      },
+      "n_episodes": 10,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.2,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     },
+     "one_step_voi": {
+      "correct": {
+       "est": 0.75,
+       "lo": 0.25,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 20.791666666666668,
+       "lo": -33.625,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.4166666666666667,
+       "lo": 0.0,
+       "hi": 1.25,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.1666666666666667,
+       "lo": 1.0,
+       "hi": 1.5,
+       "n_problems": 3
+      },
+      "n_episodes": 10,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": 0.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "pomdp": {
+      "correct": {
+       "est": 0.8333333333333334,
+       "lo": 0.5,
+       "hi": 1.0,
+       "n_problems": 3
+      },
+      "utility": {
+       "est": 25.666666666666668,
+       "lo": -19.0,
+       "hi": 48.0,
+       "n_problems": 3
+      },
+      "asks": {
+       "est": 0.16666666666666666,
+       "lo": 0.0,
+       "hi": 0.5,
+       "n_problems": 3
+      },
+      "repairs": {
+       "est": 0.5,
+       "lo": 0.0,
+       "hi": 1.5,
+       "n_problems": 3
+      },
+      "tests": {
+       "est": 1.0833333333333333,
+       "lo": 1.0,
+       "hi": 1.25,
+       "n_problems": 3
+      },
+      "n_episodes": 10,
+      "visible_failures": 2,
+      "asks_share_of_episodes": 0.2,
+      "asks_share_of_visible_failures": 1.0,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": 1.0
+     }
+    },
+    "differences": {
+     "fixed_escalation - fixed_retry": {
+      "utility": {
+       "est": -1.625,
+       "lo": -4.875,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 10
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 10
+      }
+     },
+     "always_ask - fixed_retry": {
+      "utility": {
+       "est": -3.25,
+       "lo": -9.75,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 10
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 10
+      }
+     },
+     "one_step_voi - fixed_retry": {
+      "utility": {
+       "est": -0.5416666666666666,
+       "lo": -1.625,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 10
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 10
+      }
+     },
+     "pomdp - fixed_retry": {
+      "utility": {
+       "est": 4.333333333333333,
+       "lo": 0.0,
+       "hi": 13.0,
+       "n_problems": 3,
+       "n_pairs": 10
+      },
+      "correct": {
+       "est": 0.08333333333333333,
+       "lo": 0.0,
+       "hi": 0.25,
+       "n_problems": 3,
+       "n_pairs": 10
+      }
+     },
+     "pomdp - one_step_voi": {
+      "utility": {
+       "est": 4.875,
+       "lo": 0.0,
+       "hi": 14.625,
+       "n_problems": 3,
+       "n_pairs": 10
+      },
+      "correct": {
+       "est": 0.08333333333333333,
+       "lo": 0.0,
+       "hi": 0.25,
+       "n_problems": 3,
+       "n_pairs": 10
+      }
+     },
+     "one_step_voi - always_ask": {
+      "utility": {
+       "est": 2.7083333333333335,
+       "lo": 0.0,
+       "hi": 8.125,
+       "n_problems": 3,
+       "n_pairs": 10
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 10
+      }
+     },
+     "one_step_voi - fixed_escalation": {
+      "utility": {
+       "est": 1.0833333333333333,
+       "lo": 0.0,
+       "hi": 3.25,
+       "n_problems": 3,
+       "n_pairs": 10
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 3,
+       "n_pairs": 10
+      }
+     },
+     "pomdp - always_ask": {
+      "utility": {
+       "est": 7.583333333333333,
+       "lo": 0.0,
+       "hi": 22.75,
+       "n_problems": 3,
+       "n_pairs": 10
+      },
+      "correct": {
+       "est": 0.08333333333333333,
+       "lo": 0.0,
+       "hi": 0.25,
+       "n_problems": 3,
+       "n_pairs": 10
+      }
+     },
+     "pomdp - fixed_escalation": {
+      "utility": {
+       "est": 5.958333333333333,
+       "lo": 0.0,
+       "hi": 17.875,
+       "n_problems": 3,
+       "n_pairs": 10
+      },
+      "correct": {
+       "est": 0.08333333333333333,
+       "lo": 0.0,
+       "hi": 0.25,
+       "n_problems": 3,
+       "n_pairs": 10
+      }
+     }
+    },
+    "repriced_fixed": {
+     "fixed_retry": {
+      "est": 21.333333333333332,
+      "lo": -32.0,
+      "hi": 48.0,
+      "n_problems": 3
+     },
+     "fixed_escalation": {
+      "est": 28.25,
+      "lo": -11.25,
+      "hi": 48.0,
+      "n_problems": 3
+     },
+     "always_ask": {
+      "est": 26.416666666666668,
+      "lo": -16.75,
+      "hi": 48.0,
+      "n_problems": 3
+     }
+    }
+   }
+  },
+  "original": {
+   "1.3": {
+    "policies": {
+     "fixed_retry": {
+      "correct": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "utility": {
+       "est": 48.0,
+       "lo": 48.0,
+       "hi": 48.0,
+       "n_problems": 2
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "repairs": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "tests": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "n_episodes": 2,
+      "visible_failures": 0,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": null,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "fixed_escalation": {
+      "correct": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "utility": {
+       "est": 48.0,
+       "lo": 48.0,
+       "hi": 48.0,
+       "n_problems": 2
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "repairs": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "tests": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "n_episodes": 2,
+      "visible_failures": 0,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": null,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "always_ask": {
+      "correct": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "utility": {
+       "est": 48.0,
+       "lo": 48.0,
+       "hi": 48.0,
+       "n_problems": 2
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "repairs": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "tests": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "n_episodes": 2,
+      "visible_failures": 0,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": null,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "one_step_voi": {
+      "correct": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "utility": {
+       "est": 48.0,
+       "lo": 48.0,
+       "hi": 48.0,
+       "n_problems": 2
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "repairs": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "tests": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "n_episodes": 2,
+      "visible_failures": 0,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": null,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "pomdp": {
+      "correct": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "utility": {
+       "est": 48.0,
+       "lo": 48.0,
+       "hi": 48.0,
+       "n_problems": 2
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "repairs": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "tests": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "n_episodes": 2,
+      "visible_failures": 0,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": null,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     }
+    },
+    "differences": {
+     "fixed_escalation - fixed_retry": {
+      "utility": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      }
+     },
+     "always_ask - fixed_retry": {
+      "utility": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      }
+     },
+     "one_step_voi - fixed_retry": {
+      "utility": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      }
+     },
+     "pomdp - fixed_retry": {
+      "utility": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      }
+     },
+     "pomdp - one_step_voi": {
+      "utility": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      }
+     },
+     "one_step_voi - always_ask": {
+      "utility": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      }
+     },
+     "one_step_voi - fixed_escalation": {
+      "utility": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      }
+     },
+     "pomdp - always_ask": {
+      "utility": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      }
+     },
+     "pomdp - fixed_escalation": {
+      "utility": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      }
+     }
+    },
+    "repriced_fixed": {
+     "fixed_retry": {
+      "est": 48.0,
+      "lo": 48.0,
+      "hi": 48.0,
+      "n_problems": 2
+     },
+     "fixed_escalation": {
+      "est": 48.0,
+      "lo": 48.0,
+      "hi": 48.0,
+      "n_problems": 2
+     },
+     "always_ask": {
+      "est": 48.0,
+      "lo": 48.0,
+      "hi": 48.0,
+      "n_problems": 2
+     }
+    }
+   },
+   "3.0": {
+    "policies": {
+     "fixed_retry": {
+      "correct": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "utility": {
+       "est": 48.0,
+       "lo": 48.0,
+       "hi": 48.0,
+       "n_problems": 2
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "repairs": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "tests": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "n_episodes": 2,
+      "visible_failures": 0,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": null,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "fixed_escalation": {
+      "correct": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "utility": {
+       "est": 48.0,
+       "lo": 48.0,
+       "hi": 48.0,
+       "n_problems": 2
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "repairs": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "tests": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "n_episodes": 2,
+      "visible_failures": 0,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": null,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "always_ask": {
+      "correct": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "utility": {
+       "est": 48.0,
+       "lo": 48.0,
+       "hi": 48.0,
+       "n_problems": 2
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "repairs": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "tests": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "n_episodes": 2,
+      "visible_failures": 0,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": null,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "one_step_voi": {
+      "correct": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "utility": {
+       "est": 48.0,
+       "lo": 48.0,
+       "hi": 48.0,
+       "n_problems": 2
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "repairs": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "tests": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "n_episodes": 2,
+      "visible_failures": 0,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": null,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     },
+     "pomdp": {
+      "correct": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "utility": {
+       "est": 48.0,
+       "lo": 48.0,
+       "hi": 48.0,
+       "n_problems": 2
+      },
+      "asks": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "repairs": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2
+      },
+      "tests": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0,
+       "n_problems": 2
+      },
+      "n_episodes": 2,
+      "visible_failures": 0,
+      "asks_share_of_episodes": 0.0,
+      "asks_share_of_visible_failures": null,
+      "asks_without_visible_failure": 0,
+      "asks_before_first_repair": null
+     }
+    },
+    "differences": {
+     "fixed_escalation - fixed_retry": {
+      "utility": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      }
+     },
+     "always_ask - fixed_retry": {
+      "utility": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      }
+     },
+     "one_step_voi - fixed_retry": {
+      "utility": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      }
+     },
+     "pomdp - fixed_retry": {
+      "utility": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      }
+     },
+     "pomdp - one_step_voi": {
+      "utility": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      }
+     },
+     "one_step_voi - always_ask": {
+      "utility": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      }
+     },
+     "one_step_voi - fixed_escalation": {
+      "utility": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      }
+     },
+     "pomdp - always_ask": {
+      "utility": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      }
+     },
+     "pomdp - fixed_escalation": {
+      "utility": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      },
+      "correct": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0,
+       "n_problems": 2,
+       "n_pairs": 2
+      }
+     }
+    },
+    "repriced_fixed": {
+     "fixed_retry": {
+      "est": 48.0,
+      "lo": 48.0,
+      "hi": 48.0,
+      "n_problems": 2
+     },
+     "fixed_escalation": {
+      "est": 48.0,
+      "lo": 48.0,
+      "hi": 48.0,
+      "n_problems": 2
+     },
+     "always_ask": {
+      "est": 48.0,
+      "lo": 48.0,
+      "hi": 48.0,
+      "n_problems": 2
+     }
+    }
+   }
+  }
+ }
+}

@@ -2,7 +2,7 @@
 
 Decision I17 in [`repro/INTEGRATION.md`](../INTEGRATION.md), taken 2026-12-03. This file is the
 place to read why, what we read, and how the ask experiments are controlled. Status:
-**Q9 (12-04, T = 0.7) done: `ask_q` − `none` = +17.7 [11.5, 24.3] points, above the 6.5 bar** (ceiling `ask` +49.3). Q8 (T = 0.2 by mistake) is superseded. See `repro/experiments/2026-12-04_Q9_hec_ask_train_t07_32b/results.md`. E6 proper: code ready, not run, one blocker (section 5b).
+**Q9 (12-04, T = 0.7) done: `ask_q` − `none` = +17.7 [11.5, 24.3] points, above the 6.5 bar** (ceiling `ask` +49.3). Q8 (T = 0.2 by mistake) is superseded. See `repro/experiments/2026-12-04_Q9_hec_ask_train_t07_32b/results.md`. E6 proper: smoke done (Q11), full run Q12 launched 12-04 21:30 (section 5b).
 
 ## 1. The decision
 
@@ -166,7 +166,8 @@ roughly 5,000 short calls: on the order of an hour of one A100-80GB including vL
 
 ## 5b. E6 proper (eval split): how to run
 
-Status 12-04: code ready, not run. Details in `EXPERIMENT_LOG.md` thread 7, 16:37 to 17:19.
+Status 12-04, 21:40: smoke passed (Q11), full run launched (Q12, running). Details in
+`EXPERIMENT_LOG.md` thread 7, 16:37 to 17:19 and 21:40.
 
 - **User: the realistic one.** `evaluate --ask-user realistic --ask-success 0.354` (Q9's
   `ask_q` protocol, `repro/adapters/realistic_user.py`). The default `--ask-user hint` hands over
@@ -175,12 +176,17 @@ Status 12-04: code ready, not run. Details in `EXPERIMENT_LOG.md` thread 7, 16:3
 - **Policies:** `fixed_retry` (never ask), `fixed_escalation` (ask after a failed repair),
   `always_ask` (ask at the first visible failure, `repro/adapters/ask_policies.py`),
   `one_step_voi`, `pomdp`.
-- **Launch:** `modal run --detach repro/modal/recovery.py::e6_main --priors "<...>" --out /results/<name>`.
+- **Priors: measured on the train split** (blocker resolved 12-04).
+  `python -m repro.ask.hec_priors --tasks-dir repro/data/humanevalcomm_tasks --model <model> --out <run>/fit/measured_priors.json`
+  writes Q9's train rates (first-try correct 0.557, false pass 0.281, plain repair 0.178) with
+  their counts, the split hash and the train task ids. `evaluate --measured-priors <file>` refuses
+  the file if the split, model, decoding or task disjointness does not match.
+- **Launch:** `modal run --detach repro/modal/recovery.py::e6_main --measured-priors <file> --out /results/<name>`.
   It sends the local task files and runs `evaluate` on the 219 eval tasks once per human cost
-  (0.5, 1.3, 3, 5) with `--repeats 3`. Needs a go-ahead for Modal credits.
-- **Blocker:** `--priors` must give the controller Q9's measured rates, and no option does
-  that yet (`--fitted-model` needs a collect and fit on the train split; `--allow-assumed-priors`
-  is Tara's defaults).
+  (0.5, 1.3, 3, 5) with `--repeats 3`. Needs Modal client 1.7 or later.
+- **Analysis:** `python -m repro.analysis.e6_live extract --raw <download>/eval --out <run>/eval/episodes.jsonl.gz`,
+  then `summarize`. The raw trajectories contain HumanEvalComm's descriptions and stay out of the
+  repository; `extract` keeps actions, codes, questions, answers and outcomes only.
 - **What 39 problems can show** (Q9's train trajectories resampled at eval size): the gain from
   asking on the fix rate is resolved (+17.5 [6.5, 29.8] points), but utility differences between
   policies are not (always vs never ask: +0.36 [−0.23, +1.07] per episode at human cost 1.3).

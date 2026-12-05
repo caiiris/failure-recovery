@@ -1,0 +1,163 @@
+Note that running a local entrypoint in detached mode only keeps the last triggered Modal function alive after the parent process has been killed or disconnected.
+✓ Initialized. View run at 
+https://modal.com/apps/kittysnowball43/main/ap-U6r4PInI3at3qwll2lsJL5
+Building image im-tbPFITnlhjbJA8AmjFoGnH
+
+=> Step 0: FROM base
+
+=> Step 1: ENV HF_HOME=/hf
+
+=> Step 2: ENV HF_HUB_OFFLINE=1
+Saving image...
+Image saved, took 2.55s
+
+Built image im-tbPFITnlhjbJA8AmjFoGnH in 3.91s
+
+
+✓ Created objects.
+├── ✓ Uploaded <home-path-redacted>/Desktop/CS 
+│   Classes/CS238/failure-recovery/repro/modal/recovery.py
+├── ✓ Uploaded <home-path-redacted>/Desktop/CS 
+│   Classes/CS238/failure-recovery/data/fixtures
+├── ✓ Uploaded <home-path-redacted>/Desktop/CS 
+│   Classes/CS238/failure-recovery/scripts
+├── ✓ Uploaded <home-path-redacted>/Desktop/CS 
+│   Classes/CS238/failure-recovery/src
+├── ✓ Uploaded <home-path-redacted>/Desktop/CS 
+│   Classes/CS238/failure-recovery/repro
+├── ✓ Created Function run.
+└── ✓ Created Function e6.
+vllm up after 280s
++ /usr/local/bin/python -m repro.adapters.run evaluate --tasks-dir /results/e6_hec_eval_smoke_q11/tasks --out /results/e6_hec_eval_smoke_q11/eval/human_cost_1.3 --model Qwen/Qwen2.5-Coder-32B-Instruct --base-url http://127.0.0.1:8000/v1 --workers 16 --max-repairs 3 --limit 12 --repeats 1 --measured-priors /results/e6_hec_eval_smoke_q11/fit/measured_priors.json --ask-user realistic --ask-success 0.354 --ask-success-source Q9 train ask_q --human-cost 1.3 --policies fixed_retry fixed_escalation always_ask one_step_voi pomdp
+HumanEval/104#original fixed_retry correct= True utility= 48.0
+HumanEval/104#1c always_ask correct= True utility= 48.0
+HumanEval/1#1p always_ask correct= True utility= 48.0
+HumanEval/1#1a fixed_retry correct= True utility= 48.0
+HumanEval/1#2ac one_step_voi correct= True utility= 48.0
+HumanEval/1#original fixed_retry correct= True utility= 48.0
+HumanEval/1#1c fixed_escalation correct= True utility= 48.0
+HumanEval/1#2ap pomdp correct= True utility= 48.0
+HumanEval/104#2ac pomdp correct= False utility= -52.0
+HumanEval/104#1c one_step_voi correct= True utility= 48.0
+HumanEval/104#original fixed_escalation correct= True utility= 48.0
+HumanEval/1#1p one_step_voi correct= True utility= 48.0
+HumanEval/1#1a fixed_escalation correct= True utility= 48.0
+HumanEval/105#1a fixed_escalation correct= True utility= 48.0
+HumanEval/1#original fixed_escalation correct= True utility= 48.0
+HumanEval/1#2ac pomdp correct= True utility= 48.0
+HumanEval/1#1c always_ask correct= True utility= 48.0
+HumanEval/1#2ap fixed_retry correct= True utility= 48.0
+HumanEval/104#2ac fixed_retry correct= False utility= -52.0
+HumanEval/104#1c pomdp correct= True utility= 48.0
+HumanEval/104#original always_ask correct= True utility= 48.0
+HumanEval/1#1p pomdp correct= True utility= 48.0
+HumanEval/1#1a always_ask correct= True utility= 48.0
+HumanEval/1#original always_ask correct= True utility= 48.0
+HumanEval/1#2ac fixed_retry correct= True utility= 48.0
+HumanEval/105#1a always_ask correct= True utility= 48.0
+HumanEval/1#1c one_step_voi correct= True utility= 48.0
+HumanEval/1#2ap fixed_escalation correct= True utility= 48.0
+HumanEval/104#2ac fixed_escalation correct= False utility= -52.0
+HumanEval/104#1c fixed_retry correct= True utility= 48.0
+HumanEval/104#original one_step_voi correct= True utility= 48.0
+HumanEval/1#1p fixed_retry correct= True utility= 48.0
+HumanEval/1#1a one_step_voi correct= True utility= 48.0
+HumanEval/1#original one_step_voi correct= True utility= 48.0
+HumanEval/1#2ac fixed_escalation correct= True utility= 48.0
+HumanEval/105#1a one_step_voi correct= True utility= 48.0
+HumanEval/1#1c pomdp correct= True utility= 48.0
+HumanEval/1#2ap always_ask correct= True utility= 48.0
+HumanEval/104#1a fixed_escalation correct= False utility= -58.5
+HumanEval/104#2ac always_ask correct= False utility= -52.0
+HumanEval/104#1c fixed_escalation correct= True utility= 48.0
+HumanEval/104#original pomdp correct= True utility= 48.0
+HumanEval/1#1p fixed_escalation correct= True utility= 48.0
+HumanEval/1#1a pomdp correct= True utility= 48.0
+HumanEval/1#2ac always_ask correct= True utility= 48.0
+HumanEval/1#original pomdp correct= True utility= 48.0
+HumanEval/1#1c fixed_retry correct= True utility= 48.0
+HumanEval/1#2ap one_step_voi correct= True utility= 48.0
+HumanEval/105#1a pomdp correct= True utility= 48.0
+HumanEval/104#2ac one_step_voi correct= False utility= -52.0
+HumanEval/105#1a fixed_retry correct= True utility= 48.0
+HumanEval/104#1p one_step_voi correct= True utility= 21.5
+HumanEval/104#1a always_ask correct= True utility= 30.5
+HumanEval/104#1p pomdp correct= False utility= -78.5
+HumanEval/104#1a one_step_voi correct= True utility= 21.5
+HumanEval/104#1p fixed_retry correct= False utility= -65.5
+HumanEval/104#1a pomdp correct= True utility= 21.5
+HumanEval/104#1a fixed_retry correct= False utility= -58.5
+HumanEval/104#1p fixed_escalation correct= True utility= 26.0
+HumanEval/104#1p always_ask correct= False utility= -76.5
+12/12 eval tasks finished -> /results/e6_hec_eval_smoke_q11/eval/human_cost_1.3/20261205T052312.982653Z
+summarize with: python src/summarize_real.py /results/e6_hec_eval_smoke_q11/eval/human_cost_1.3/20261205T052312.982653Z
++ /usr/local/bin/python src/summarize_real.py /results/e6_hec_eval_smoke_q11/eval/human_cost_1.3/20261205T052312.982653Z
+Measured real-Qwen summaries saved to /results/e6_hec_eval_smoke_q11/eval/human_cost_1.3/20261205T052312.982653Z/analysis
++ /usr/local/bin/python -m repro.adapters.run evaluate --tasks-dir /results/e6_hec_eval_smoke_q11/tasks --out /results/e6_hec_eval_smoke_q11/eval/human_cost_3 --model Qwen/Qwen2.5-Coder-32B-Instruct --base-url http://127.0.0.1:8000/v1 --workers 16 --max-repairs 3 --limit 12 --repeats 1 --measured-priors /results/e6_hec_eval_smoke_q11/fit/measured_priors.json --ask-user realistic --ask-success 0.354 --ask-success-source Q9 train ask_q --human-cost 3 --policies fixed_retry fixed_escalation always_ask one_step_voi pomdp
+HumanEval/104#1c always_ask correct= True utility= 48.0
+HumanEval/104#original fixed_retry correct= True utility= 48.0
+HumanEval/1#1p always_ask correct= True utility= 48.0
+HumanEval/1#2ac one_step_voi correct= True utility= 48.0
+HumanEval/1#1a fixed_retry correct= True utility= 48.0
+HumanEval/1#original fixed_retry correct= True utility= 48.0
+HumanEval/1#1c fixed_escalation correct= True utility= 48.0
+HumanEval/1#2ap pomdp correct= True utility= 48.0
+HumanEval/104#2ac pomdp correct= False utility= -52.0
+HumanEval/104#original fixed_escalation correct= True utility= 48.0
+HumanEval/104#1c one_step_voi correct= True utility= 48.0
+HumanEval/1#1p one_step_voi correct= True utility= 48.0
+HumanEval/105#1a fixed_escalation correct= True utility= 48.0
+HumanEval/1#2ac pomdp correct= True utility= 48.0
+HumanEval/1#1a fixed_escalation correct= True utility= 48.0
+HumanEval/1#original fixed_escalation correct= True utility= 48.0
+HumanEval/1#2ap fixed_retry correct= True utility= 48.0
+HumanEval/1#1c always_ask correct= True utility= 48.0
+HumanEval/104#2ac fixed_retry correct= False utility= -52.0
+HumanEval/104#original always_ask correct= True utility= 48.0
+HumanEval/104#1c pomdp correct= True utility= 48.0
+HumanEval/1#1p pomdp correct= True utility= 48.0
+HumanEval/1#2ac fixed_retry correct= True utility= 48.0
+HumanEval/105#1a always_ask correct= True utility= 48.0
+HumanEval/1#1a always_ask correct= True utility= 48.0
+HumanEval/1#original always_ask correct= True utility= 48.0
+HumanEval/1#2ap fixed_escalation correct= True utility= 48.0
+HumanEval/1#1c one_step_voi correct= True utility= 48.0
+HumanEval/104#2ac fixed_escalation correct= False utility= -52.0
+HumanEval/104#original one_step_voi correct= True utility= 48.0
+HumanEval/104#1c fixed_retry correct= True utility= 48.0
+HumanEval/1#1p fixed_retry correct= True utility= 48.0
+HumanEval/1#2ac fixed_escalation correct= True utility= 48.0
+HumanEval/104#1a fixed_escalation correct= False utility= -58.5
+HumanEval/105#1a one_step_voi correct= True utility= 48.0
+HumanEval/1#1a one_step_voi correct= True utility= 48.0
+HumanEval/1#original one_step_voi correct= True utility= 48.0
+HumanEval/1#2ap always_ask correct= True utility= 48.0
+HumanEval/1#1c pomdp correct= True utility= 48.0
+HumanEval/104#2ac always_ask correct= False utility= -52.0
+HumanEval/104#original pomdp correct= True utility= 48.0
+HumanEval/104#1c fixed_escalation correct= True utility= 48.0
+HumanEval/1#1p fixed_escalation correct= True utility= 48.0
+HumanEval/1#2ac always_ask correct= True utility= 48.0
+HumanEval/105#1a pomdp correct= True utility= 48.0
+HumanEval/1#1a pomdp correct= True utility= 48.0
+HumanEval/1#2ap one_step_voi correct= True utility= 48.0
+HumanEval/1#original pomdp correct= True utility= 48.0
+HumanEval/1#1c fixed_retry correct= True utility= 48.0
+HumanEval/104#2ac one_step_voi correct= False utility= -52.0
+HumanEval/105#1a fixed_retry correct= True utility= 48.0
+HumanEval/104#1a always_ask correct= False utility= -78.0
+HumanEval/104#1p one_step_voi correct= False utility= -65.5
+HumanEval/104#1a one_step_voi correct= False utility= -65.0
+HumanEval/104#1p pomdp correct= False utility= -85.0
+HumanEval/104#1a pomdp correct= True utility= 13.0
+HumanEval/104#1p fixed_retry correct= False utility= -65.5
+HumanEval/104#1a fixed_retry correct= False utility= -58.5
+HumanEval/104#1p fixed_escalation correct= False utility= -85.0
+HumanEval/104#1p always_ask correct= False utility= -85.0
+12/12 eval tasks finished -> /results/e6_hec_eval_smoke_q11/eval/human_cost_3/20261205T052600.077828Z
+summarize with: python src/summarize_real.py /results/e6_hec_eval_smoke_q11/eval/human_cost_3/20261205T052600.077828Z
++ /usr/local/bin/python src/summarize_real.py /results/e6_hec_eval_smoke_q11/eval/human_cost_3/20261205T052600.077828Z
+Measured real-Qwen summaries saved to /results/e6_hec_eval_smoke_q11/eval/human_cost_3/20261205T052600.077828Z/analysis
+Runner terminated.
+✓ App completed. View run at 
+https://modal.com/apps/kittysnowball43/main/ap-U6r4PInI3at3qwll2lsJL5
