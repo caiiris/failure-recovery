@@ -166,7 +166,8 @@ roughly 5,000 short calls: on the order of an hour of one A100-80GB including vL
 
 ## 5b. E6 proper (eval split): how to run
 
-Status 12-04, 21:40: smoke passed (Q11), full run launched (Q12, running). Details in
+Status 12-04, 21:40: smoke passed (Q11), full run launched (Q12, running). **To finish Q12,
+follow "Handoff" in `repro/experiments/2026-12-04_Q12_e6_hec_eval_32b/results.md`.** Details in
 `EXPERIMENT_LOG.md` thread 7, 16:37 to 17:19 and 21:40.
 
 - **User: the realistic one.** `evaluate --ask-user realistic --ask-success 0.354` (Q9's
