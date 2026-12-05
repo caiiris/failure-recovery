@@ -1,0 +1,370 @@
+17235 episodes, 219 tasks, 39 problems; 95% bootstrap over problems (B = 1000)
+task set: every finished episode (tasks cut short by an error included); 175 of 219 tasks complete, 44 incomplete (in 15 problems; by category {'1a': 8, '1c': 4, '1p': 7, '2ac': 12, '2ap': 2, '2cp': 4, '3acp': 1, 'original': 6}); 17235 finished episodes
+reproducibility of each policy's episodes across the human-cost runs (same seeds):
+  always_ask         n  628  identical episode  71.0%  identical first code  84.2%  same correctness  94.1%
+  fixed_escalation   n  629  identical episode  70.3%  identical first code  83.9%  same correctness  94.3%
+  fixed_retry        n  632  identical episode  71.7%  identical first code  84.0%  same correctness  97.5%
+  one_step_voi       n  624  identical episode  68.4%  identical first code  84.1%  same correctness  92.8%
+  one_step_voi_rounds n  629  identical episode  67.9%  identical first code  83.8%  same correctness  93.2%
+  pomdp              n  627  identical episode  67.9%  identical first code  84.1%  same correctness  91.7%
+  pomdp_rounds       n  629  identical episode  67.7%  identical first code  83.8%  same correctness  93.5%
+
+== all, human cost 0.5 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         67.7 [ 56.5,  78.0]    12.80 [   0.79,   23.96]   0.000   0.519        0.0 /   0.0 /     - / 0
+  fixed_escalation    72.9 [ 61.9,  83.2]    17.14 [   4.91,   28.47]   0.161   0.463       14.7 /  77.6 /   0.0 / 0
+  always_ask          72.9 [ 61.8,  82.8]    17.07 [   4.81,   28.15]   0.205   0.419       19.1 / 100.0 / 100.0 / 0
+  one_step_voi        71.8 [ 60.7,  82.2]    15.16 [   2.92,   26.74]   0.205   0.602       18.9 / 100.0 / 100.0 / 0
+  pomdp               71.8 [ 61.0,  81.6]    15.18 [   3.08,   26.25]   0.204   0.602       18.9 / 100.0 / 100.0 / 0
+  one_step_voi_rounds  71.6 [ 60.7,  81.6]    17.09 [   5.68,   27.77]   0.205   0.241       18.9 / 100.0 / 100.0 / 0
+  pomdp_rounds        70.7 [ 59.5,  81.2]    15.53 [   3.41,   26.70]   0.157   0.402       14.2 /  76.3 /   0.0 / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility    4.23 [   1.89,    6.98]   correct   5.1 [  2.7,   7.9]   pairs 611
+    always_ask - fixed_retry           utility    3.77 [   0.97,    6.86]   correct   4.6 [  1.9,   7.8]   pairs 608
+    one_step_voi - fixed_retry         utility    2.10 [  -0.07,    4.38]   correct   3.8 [  1.7,   6.2]   pairs 606
+    pomdp - fixed_retry                utility    1.92 [  -0.19,    4.14]   correct   3.6 [  1.4,   5.9]   pairs 606
+    one_step_voi_rounds - fixed_retry  utility    3.44 [   1.36,    5.92]   correct   3.0 [  1.0,   5.3]   pairs 607
+    pomdp_rounds - fixed_retry         utility    2.62 [   0.76,    4.74]   correct   2.9 [  1.1,   5.0]   pairs 609
+    pomdp - one_step_voi               utility   -0.17 [  -1.07,    0.80]   correct  -0.2 [ -1.1,   0.7]   pairs 610
+    pomdp_rounds - one_step_voi_rounds utility   -1.31 [  -3.67,    0.68]   correct  -0.6 [ -2.8,   1.3]   pairs 608
+    pomdp_rounds - pomdp               utility    0.64 [  -1.44,    2.68]   correct  -0.7 [ -2.8,   1.1]   pairs 607
+    one_step_voi_rounds - one_step_voi utility    1.47 [   0.18,    2.76]   correct  -0.6 [ -1.7,   0.5]   pairs 608
+    one_step_voi - always_ask          utility   -1.54 [  -2.76,   -0.43]   correct  -0.7 [ -1.8,   0.2]   pairs 610
+    one_step_voi - fixed_escalation    utility   -1.90 [  -3.78,   -0.29]   correct  -1.0 [ -2.8,   0.5]   pairs 608
+    pomdp - always_ask                 utility   -1.70 [  -2.91,   -0.62]   correct  -0.9 [ -1.9,   0.0]   pairs 608
+    pomdp - fixed_escalation           utility   -2.02 [  -4.07,   -0.05]   correct  -1.2 [ -3.0,   0.7]   pairs 606
+    one_step_voi_rounds - always_ask   utility   -0.35 [  -1.66,    0.97]   correct  -1.6 [ -3.0,  -0.4]   pairs 608
+    one_step_voi_rounds - fixed_escalation utility   -0.40 [  -2.53,    1.71]   correct  -1.6 [ -3.8,   0.3]   pairs 607
+    pomdp_rounds - always_ask          utility   -1.30 [  -3.74,    1.05]   correct  -1.9 [ -4.2,   0.3]   pairs 607
+    pomdp_rounds - fixed_escalation    utility   -1.76 [  -3.42,   -0.38]   correct  -2.3 [ -3.9,  -0.9]   pairs 608
+  fixed policies repriced from the first cost run: fixed_retry   12.80 [   0.79,   23.96]; fixed_escalation   17.14 [   4.91,   28.47]; always_ask   17.07 [   4.81,   28.15]
+
+== all, human cost 1.3 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         67.6 [ 56.2,  78.2]    12.47 [   0.58,   23.77]   0.000   0.544        0.0 /   0.0 /     - / 0
+  fixed_escalation    71.7 [ 60.8,  82.0]    15.09 [   2.69,   26.69]   0.164   0.482       16.0 /  78.1 /   0.0 / 0
+  always_ask          72.3 [ 60.9,  82.7]    15.53 [   3.13,   27.15]   0.208   0.436       20.3 / 100.0 / 100.0 / 0
+  one_step_voi        72.1 [ 61.2,  82.2]    14.56 [   2.26,   26.21]   0.208   0.610       20.0 / 100.0 / 100.0 / 0
+  pomdp               72.0 [ 61.3,  82.0]    14.34 [   2.13,   25.82]   0.211   0.619       20.4 / 100.0 / 100.0 / 0
+  one_step_voi_rounds  70.6 [ 59.3,  81.1]    15.17 [   2.98,   26.73]   0.213   0.241       20.8 / 100.0 / 100.0 / 0
+  pomdp_rounds        70.3 [ 59.0,  80.9]    14.24 [   1.91,   25.91]   0.168   0.410       16.3 /  78.5 /   0.0 / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility    2.05 [   0.02,    4.08]   correct   3.6 [  1.4,   6.0]   pairs 622
+    always_ask - fixed_retry           utility    2.21 [  -0.02,    4.78]   correct   4.0 [  1.8,   6.6]   pairs 618
+    one_step_voi - fixed_retry         utility    1.45 [  -0.57,    3.62]   correct   4.0 [  1.8,   6.5]   pairs 617
+    pomdp - fixed_retry                utility    1.29 [  -1.34,    4.00]   correct   3.9 [  1.4,   6.8]   pairs 620
+    one_step_voi_rounds - fixed_retry  utility    2.05 [  -0.22,    4.52]   correct   2.4 [  0.2,   4.9]   pairs 622
+    pomdp_rounds - fixed_retry         utility    1.46 [   0.25,    2.76]   correct   2.4 [  1.2,   3.8]   pairs 624
+    pomdp - one_step_voi               utility   -0.41 [  -1.81,    0.88]   correct  -0.4 [ -1.8,   0.9]   pairs 619
+    pomdp_rounds - one_step_voi_rounds utility   -0.80 [  -3.21,    1.43]   correct  -0.2 [ -2.5,   1.9]   pairs 624
+    pomdp_rounds - pomdp               utility   -0.10 [  -2.48,    2.26]   correct  -1.8 [ -4.2,   0.4]   pairs 622
+    one_step_voi_rounds - one_step_voi utility    0.64 [  -1.11,    2.43]   correct  -1.5 [ -3.4,   0.3]   pairs 618
+    one_step_voi - always_ask          utility   -0.64 [  -2.34,    1.08]   correct   0.1 [ -1.5,   1.8]   pairs 617
+    one_step_voi - fixed_escalation    utility   -0.85 [  -2.51,    1.11]   correct   0.2 [ -1.4,   2.1]   pairs 618
+    pomdp - always_ask                 utility   -1.54 [  -3.11,   -0.16]   correct  -0.7 [ -2.2,   0.7]   pairs 618
+    pomdp - fixed_escalation           utility   -1.21 [  -3.17,    1.13]   correct  -0.2 [ -1.9,   2.1]   pairs 619
+    one_step_voi_rounds - always_ask   utility   -0.30 [  -1.65,    0.98]   correct  -1.6 [ -2.9,  -0.6]   pairs 617
+    one_step_voi_rounds - fixed_escalation utility    0.27 [  -2.02,    3.13]   correct  -0.9 [ -3.2,   2.0]   pairs 619
+    pomdp_rounds - always_ask          utility   -0.90 [  -3.08,    1.13]   correct  -1.8 [ -3.9,   0.1]   pairs 618
+    pomdp_rounds - fixed_escalation    utility   -0.50 [  -2.76,    1.80]   correct  -1.1 [ -3.4,   1.2]   pairs 621
+  fixed policies repriced from the first cost run: fixed_retry   12.80 [   0.79,   23.96]; fixed_escalation   16.50 [   4.05,   28.04]; always_ask   16.25 [   3.88,   27.54]
+
+== all, human cost 3.0 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         67.3 [ 56.8,  78.0]    12.34 [   0.67,   23.87]   0.000   0.522        0.0 /   0.0 /     - / 0
+  fixed_escalation    72.0 [ 61.3,  82.0]    14.21 [   2.02,   25.97]   0.160   0.461       16.0 /  83.0 /   0.0 / 0
+  always_ask          72.2 [ 61.8,  81.9]    14.02 [   1.89,   25.68]   0.195   0.411       19.2 / 100.0 / 100.0 / 0
+  one_step_voi        68.1 [ 57.8,  78.9]    12.96 [   1.66,   24.51]   0.000   0.581        0.0 /   0.0 /     - / 0
+  pomdp               72.4 [ 62.0,  82.0]    13.37 [   1.26,   24.84]   0.200   0.579       19.6 / 100.0 / 100.0 / 0
+  one_step_voi_rounds  68.8 [ 58.2,  79.5]    14.81 [   3.88,   26.03]   0.042   0.251        4.3 /  21.6 /   0.0 / 0
+  pomdp_rounds        71.1 [ 60.6,  81.6]    13.76 [   1.46,   25.65]   0.166   0.405       16.5 /  82.2 /   0.0 / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility    1.37 [  -0.41,    3.15]   correct   4.2 [  2.2,   6.6]   pairs 580
+    always_ask - fixed_retry           utility    1.44 [  -1.09,    3.95]   correct   4.5 [  1.8,   7.3]   pairs 577
+    one_step_voi - fixed_retry         utility    0.27 [  -0.71,    1.30]   correct   0.4 [ -0.5,   1.4]   pairs 577
+    pomdp - fixed_retry                utility    0.74 [  -1.28,    2.85]   correct   4.6 [  2.2,   7.3]   pairs 581
+    one_step_voi_rounds - fixed_retry  utility    2.50 [   1.33,    3.83]   correct   1.4 [  0.3,   2.6]   pairs 581
+    pomdp_rounds - fixed_retry         utility    1.54 [  -0.48,    3.77]   correct   3.8 [  1.7,   6.5]   pairs 583
+    pomdp - one_step_voi               utility    0.37 [  -1.74,    2.51]   correct   4.2 [  1.6,   6.9]   pairs 581
+    pomdp_rounds - one_step_voi_rounds utility   -0.92 [  -3.12,    1.16]   correct   2.5 [  0.3,   5.3]   pairs 585
+    pomdp_rounds - pomdp               utility    0.64 [  -1.47,    2.75]   correct  -1.0 [ -3.1,   0.9]   pairs 583
+    one_step_voi_rounds - one_step_voi utility    2.19 [   0.84,    3.66]   correct   1.0 [ -0.4,   2.5]   pairs 580
+    one_step_voi - always_ask          utility   -0.96 [  -3.21,    1.37]   correct  -4.0 [ -6.6,  -1.6]   pairs 579
+    one_step_voi - fixed_escalation    utility   -1.16 [  -3.25,    1.04]   correct  -3.7 [ -6.2,  -1.5]   pairs 577
+    pomdp - always_ask                 utility   -0.60 [  -1.84,    0.54]   correct   0.2 [ -0.9,   1.3]   pairs 579
+    pomdp - fixed_escalation           utility   -0.70 [  -2.50,    1.54]   correct   0.4 [ -1.1,   2.4]   pairs 578
+    one_step_voi_rounds - always_ask   utility    0.96 [  -1.28,    3.51]   correct  -3.2 [ -5.7,  -0.9]   pairs 579
+    one_step_voi_rounds - fixed_escalation utility    0.94 [  -0.80,    2.99]   correct  -2.8 [ -4.6,  -1.2]   pairs 578
+    pomdp_rounds - always_ask          utility    0.01 [  -2.08,    2.12]   correct  -0.9 [ -2.9,   1.0]   pairs 578
+    pomdp_rounds - fixed_escalation    utility    0.15 [  -1.45,    1.70]   correct  -0.5 [ -2.1,   0.9]   pairs 579
+  fixed policies repriced from the first cost run: fixed_retry   12.80 [   0.79,   23.96]; fixed_escalation   15.13 [   2.17,   27.02]; always_ask   14.51 [   1.90,   26.15]
+
+== all, human cost 5.0 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         66.4 [ 55.1,  77.0]    11.03 [  -1.27,   22.51]   0.000   0.579        0.0 /   0.0 /     - / 0
+  fixed_escalation    70.6 [ 59.3,  81.0]    10.40 [  -3.40,   22.98]   0.177   0.516       17.2 /  76.9 /   0.0 / 0
+  always_ask          72.0 [ 60.7,  82.2]    10.43 [  -3.28,   22.86]   0.230   0.477       22.6 / 100.0 / 100.0 / 0
+  one_step_voi        66.0 [ 54.6,  76.4]    10.32 [  -1.93,   21.83]   0.000   0.672        0.0 /   0.0 /     - / 0
+  pomdp               65.6 [ 54.4,  75.9]     9.93 [  -2.34,   21.32]   0.000   0.674        0.0 /   0.0 /     - / 0
+  one_step_voi_rounds  65.7 [ 54.5,  76.5]    12.51 [   0.96,   23.57]   0.000   0.275        0.0 /   0.0 /     - / 0
+  pomdp_rounds        65.7 [ 54.4,  76.5]    12.51 [   1.04,   23.57]   0.000   0.273        0.0 /   0.0 /     - / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility   -0.71 [  -3.38,    1.73]   correct   4.2 [  2.0,   6.7]   pairs 637
+    always_ask - fixed_retry           utility   -0.94 [  -4.19,    1.88]   correct   5.2 [  2.4,   8.3]   pairs 637
+    one_step_voi - fixed_retry         utility   -1.04 [  -2.43,    0.12]   correct  -0.7 [ -1.9,   0.3]   pairs 636
+    pomdp - fixed_retry                utility   -1.22 [  -2.28,   -0.20]   correct  -0.9 [ -1.8,  -0.0]   pairs 634
+    one_step_voi_rounds - fixed_retry  utility    1.41 [   0.21,    2.72]   correct  -0.7 [ -1.6,   0.2]   pairs 636
+    pomdp_rounds - fixed_retry         utility    1.18 [   0.07,    2.49]   correct  -0.9 [ -1.9,  -0.2]   pairs 637
+    pomdp - one_step_voi               utility   -0.20 [  -1.14,    0.70]   correct  -0.2 [ -1.2,   0.7]   pairs 637
+    pomdp_rounds - one_step_voi_rounds utility   -0.24 [  -0.80,    0.30]   correct  -0.2 [ -0.8,   0.3]   pairs 637
+    pomdp_rounds - pomdp               utility    2.34 [   1.10,    3.64]   correct  -0.0 [ -1.0,   0.9]   pairs 634
+    one_step_voi_rounds - one_step_voi utility    2.39 [   0.89,    3.92]   correct  -0.0 [ -1.3,   1.3]   pairs 635
+    one_step_voi - always_ask          utility   -0.16 [  -3.05,    3.18]   correct  -6.0 [ -9.0,  -3.2]   pairs 639
+    one_step_voi - fixed_escalation    utility   -0.44 [  -3.34,    2.60]   correct  -4.9 [ -7.8,  -2.5]   pairs 635
+    pomdp - always_ask                 utility   -0.45 [  -3.36,    2.83]   correct  -6.3 [ -9.6,  -3.4]   pairs 637
+    pomdp - fixed_escalation           utility   -0.75 [  -3.51,    2.28]   correct  -5.2 [ -8.1,  -2.8]   pairs 633
+    one_step_voi_rounds - always_ask   utility    2.33 [  -0.84,    6.32]   correct  -5.8 [ -9.0,  -2.9]   pairs 636
+    one_step_voi_rounds - fixed_escalation utility    2.10 [  -1.07,    5.60]   correct  -4.7 [ -7.5,  -2.3]   pairs 633
+    pomdp_rounds - always_ask          utility    2.11 [  -1.15,    6.29]   correct  -6.0 [ -9.1,  -3.0]   pairs 634
+    pomdp_rounds - fixed_escalation    utility    1.96 [  -1.06,    5.57]   correct  -4.8 [ -7.6,  -2.5]   pairs 633
+  fixed policies repriced from the first cost run: fixed_retry   12.80 [   0.79,   23.96]; fixed_escalation   13.52 [   0.13,   25.80]; always_ask   12.47 [  -0.65,   24.61]
+
+== damaged, human cost 0.5 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         63.1 [ 51.9,  73.8]     7.63 [  -4.56,   19.34]   0.000   0.611        0.0 /   0.0 /     - / 0
+  fixed_escalation    69.7 [ 58.1,  80.3]    13.29 [   0.45,   24.96]   0.189   0.536       16.9 /  78.5 /   0.0 / 0
+  always_ask          69.4 [ 57.8,  79.7]    13.04 [   0.56,   24.48]   0.237   0.485       21.7 / 100.0 / 100.0 / 0
+  one_step_voi        68.2 [ 56.6,  78.9]    10.74 [  -2.40,   22.94]   0.239   0.698       21.5 / 100.0 / 100.0 / 0
+  pomdp               68.2 [ 56.8,  78.8]    10.85 [  -1.94,   22.62]   0.237   0.696       21.4 / 100.0 / 100.0 / 0
+  one_step_voi_rounds  67.7 [ 56.1,  78.4]    12.79 [   0.42,   23.98]   0.237   0.279       21.4 / 100.0 / 100.0 / 0
+  pomdp_rounds        66.9 [ 55.3,  77.7]    11.18 [  -1.59,   22.94]   0.186   0.465       16.4 /  77.9 /   0.0 / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility    5.64 [   2.63,    9.20]   correct   6.6 [  3.5,  10.2]   pairs 495
+    always_ask - fixed_retry           utility    4.78 [   1.58,    8.60]   correct   5.7 [  2.5,   9.4]   pairs 492
+    one_step_voi - fixed_retry         utility    2.88 [   0.25,    5.71]   correct   4.8 [  2.2,   7.7]   pairs 490
+    pomdp - fixed_retry                utility    2.61 [   0.22,    5.18]   correct   4.5 [  2.1,   7.1]   pairs 490
+    one_step_voi_rounds - fixed_retry  utility    4.34 [   1.78,    7.48]   correct   3.8 [  1.3,   6.7]   pairs 491
+    pomdp_rounds - fixed_retry         utility    3.45 [   1.11,    6.18]   correct   3.8 [  1.5,   6.4]   pairs 493
+    pomdp - one_step_voi               utility   -0.21 [  -1.31,    0.99]   correct  -0.2 [ -1.3,   0.9]   pairs 494
+    pomdp_rounds - one_step_voi_rounds utility   -1.13 [  -4.13,    1.15]   correct  -0.3 [ -3.2,   2.0]   pairs 491
+    pomdp_rounds - pomdp               utility    0.75 [  -1.80,    3.14]   correct  -0.8 [ -3.4,   1.3]   pairs 490
+    one_step_voi_rounds - one_step_voi utility    1.76 [   0.24,    3.37]   correct  -0.7 [ -2.1,   0.8]   pairs 492
+    one_step_voi - always_ask          utility   -1.90 [  -3.43,   -0.54]   correct  -0.9 [ -2.3,   0.2]   pairs 494
+    one_step_voi - fixed_escalation    utility   -2.53 [  -4.80,   -0.54]   correct  -1.5 [ -3.6,   0.4]   pairs 492
+    pomdp - always_ask                 utility   -2.09 [  -3.69,   -0.72]   correct  -1.2 [ -2.5,   0.0]   pairs 492
+    pomdp - fixed_escalation           utility   -2.66 [  -4.95,   -0.67]   correct  -1.7 [ -3.8,   0.2]   pairs 490
+    one_step_voi_rounds - always_ask   utility   -0.57 [  -2.20,    0.96]   correct  -2.0 [ -3.6,  -0.5]   pairs 492
+    one_step_voi_rounds - fixed_escalation utility   -0.77 [  -3.13,    1.59]   correct  -2.2 [ -4.7,   0.1]   pairs 491
+    pomdp_rounds - always_ask          utility   -1.54 [  -4.10,    1.05]   correct  -2.2 [ -4.7,   0.3]   pairs 491
+    pomdp_rounds - fixed_escalation    utility   -2.44 [  -4.68,   -0.56]   correct  -3.0 [ -5.3,  -1.2]   pairs 492
+  fixed policies repriced from the first cost run: fixed_retry    7.63 [  -4.56,   19.34]; fixed_escalation   13.29 [   0.45,   24.96]; always_ask   13.04 [   0.56,   24.48]
+
+== damaged, human cost 1.3 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         63.1 [ 51.4,  74.4]     7.53 [  -4.92,   19.52]   0.000   0.632        0.0 /   0.0 /     - / 0
+  fixed_escalation    68.4 [ 56.9,  79.2]    11.02 [  -1.82,   23.11]   0.192   0.553       18.5 /  79.7 /   0.0 / 0
+  always_ask          68.3 [ 56.4,  79.3]    10.86 [  -2.45,   23.17]   0.238   0.504       23.0 / 100.0 / 100.0 / 0
+  one_step_voi        68.6 [ 57.1,  79.2]    10.24 [  -2.41,   22.48]   0.240   0.702       22.8 / 100.0 / 100.0 / 0
+  pomdp               68.4 [ 57.3,  78.6]     9.84 [  -3.05,   21.66]   0.243   0.713       23.1 / 100.0 / 100.0 / 0
+  one_step_voi_rounds  66.9 [ 54.9,  78.0]    10.98 [  -1.81,   22.69]   0.245   0.280       23.6 / 100.0 / 100.0 / 0
+  pomdp_rounds        66.3 [ 54.3,  77.3]     9.59 [  -3.17,   22.07]   0.197   0.473       18.9 /  80.0 /   0.0 / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility    2.73 [   0.21,    5.49]   correct   4.5 [  1.8,   7.5]   pairs 505
+    always_ask - fixed_retry           utility    2.33 [  -0.42,    5.73]   correct   4.3 [  1.4,   7.8]   pairs 501
+    one_step_voi - fixed_retry         utility    2.21 [  -0.26,    4.92]   correct   5.1 [  2.5,   8.2]   pairs 501
+    pomdp - fixed_retry                utility    1.70 [  -1.46,    5.08]   correct   4.7 [  1.4,   8.4]   pairs 503
+    one_step_voi_rounds - fixed_retry  utility    2.64 [  -0.17,    5.87]   correct   3.0 [  0.2,   6.4]   pairs 505
+    pomdp_rounds - fixed_retry         utility    1.71 [  -0.15,    3.51]   correct   2.8 [  1.0,   4.7]   pairs 507
+    pomdp - one_step_voi               utility   -0.50 [  -2.20,    1.07]   correct  -0.5 [ -2.2,   1.1]   pairs 503
+    pomdp_rounds - one_step_voi_rounds utility   -1.21 [  -4.08,    1.50]   correct  -0.5 [ -3.3,   2.0]   pairs 507
+    pomdp_rounds - pomdp               utility   -0.36 [  -3.23,    2.30]   correct  -2.3 [ -5.2,   0.3]   pairs 505
+    one_step_voi_rounds - one_step_voi utility    0.94 [  -0.92,    2.94]   correct  -1.5 [ -3.5,   0.5]   pairs 502
+    one_step_voi - always_ask          utility   -0.45 [  -2.65,    1.61]   correct   0.4 [ -1.6,   2.5]   pairs 501
+    one_step_voi - fixed_escalation    utility   -1.00 [  -3.13,    1.38]   correct   0.1 [ -1.9,   2.4]   pairs 502
+    pomdp - always_ask                 utility   -1.60 [  -3.56,    0.11]   correct  -0.7 [ -2.5,   1.0]   pairs 501
+    pomdp - fixed_escalation           utility   -1.79 [  -4.60,    1.25]   correct  -0.6 [ -3.2,   2.3]   pairs 502
+    one_step_voi_rounds - always_ask   utility    0.01 [  -1.60,    1.53]   correct  -1.5 [ -3.0,  -0.3]   pairs 500
+    one_step_voi_rounds - fixed_escalation utility    0.35 [  -3.11,    4.39]   correct  -1.0 [ -4.4,   3.1]   pairs 502
+    pomdp_rounds - always_ask          utility   -0.92 [  -3.62,    1.54]   correct  -1.9 [ -4.6,   0.6]   pairs 501
+    pomdp_rounds - fixed_escalation    utility   -0.83 [  -4.20,    2.53]   correct  -1.6 [ -4.9,   1.8]   pairs 504
+  fixed policies repriced from the first cost run: fixed_retry    7.63 [  -4.56,   19.34]; fixed_escalation   12.53 [  -0.58,   24.43]; always_ask   12.09 [  -0.61,   23.78]
+
+== damaged, human cost 3.0 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         63.3 [ 52.2,  74.8]     7.85 [  -4.67,   20.23]   0.000   0.595        0.0 /   0.0 /     - / 0
+  fixed_escalation    68.9 [ 57.9,  79.3]    10.23 [  -2.55,   22.66]   0.186   0.522       18.4 /  84.6 /   0.0 / 0
+  always_ask          68.8 [ 57.8,  79.2]     9.91 [  -2.67,   22.38]   0.219   0.468       21.8 / 100.0 / 100.0 / 0
+  one_step_voi        64.2 [ 53.3,  75.7]     8.62 [  -3.63,   21.22]   0.000   0.655        0.0 /   0.0 /     - / 0
+  pomdp               69.0 [ 57.9,  79.3]     9.03 [  -3.44,   21.30]   0.225   0.653       22.1 / 100.0 / 100.0 / 0
+  one_step_voi_rounds  65.0 [ 53.7,  76.4]    10.70 [  -0.85,   22.68]   0.052   0.287        5.2 /  23.4 /   0.0 / 0
+  pomdp_rounds        68.0 [ 56.7,  79.1]     9.91 [  -2.81,   22.62]   0.191   0.456       18.9 /  83.5 /   0.0 / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility    1.91 [  -0.21,    4.00]   correct   5.2 [  2.7,   8.1]   pairs 475
+    always_ask - fixed_retry           utility    1.94 [  -0.97,    4.81]   correct   5.3 [  2.2,   8.7]   pairs 472
+    one_step_voi - fixed_retry         utility    0.43 [  -0.80,    1.68]   correct   0.5 [ -0.7,   1.8]   pairs 472
+    pomdp - fixed_retry                utility    0.87 [  -1.34,    2.92]   correct   5.2 [  2.5,   8.1]   pairs 475
+    one_step_voi_rounds - fixed_retry  utility    2.89 [   1.55,    4.40]   correct   1.8 [  0.4,   3.2]   pairs 475
+    pomdp_rounds - fixed_retry         utility    2.18 [  -0.21,    4.95]   correct   4.7 [  2.0,   8.1]   pairs 477
+    pomdp - one_step_voi               utility    0.20 [  -2.09,    2.41]   correct   4.5 [  1.7,   7.5]   pairs 476
+    pomdp_rounds - one_step_voi_rounds utility   -0.68 [  -3.11,    1.80]   correct   3.1 [  0.4,   6.6]   pairs 478
+    pomdp_rounds - pomdp               utility    1.12 [  -1.30,    3.50]   correct  -0.7 [ -3.1,   1.4]   pairs 477
+    one_step_voi_rounds - one_step_voi utility    2.44 [   0.80,    4.16]   correct   1.2 [ -0.5,   3.1]   pairs 475
+    one_step_voi - always_ask          utility   -1.17 [  -3.87,    1.52]   correct  -4.6 [ -7.6,  -1.7]   pairs 474
+    one_step_voi - fixed_escalation    utility   -1.52 [  -3.97,    0.97]   correct  -4.6 [ -7.6,  -1.8]   pairs 472
+    pomdp - always_ask                 utility   -0.98 [  -2.43,    0.30]   correct  -0.1 [ -1.4,   1.1]   pairs 474
+    pomdp - fixed_escalation           utility   -1.18 [  -2.96,    0.59]   correct  -0.1 [ -1.6,   1.3]   pairs 473
+    one_step_voi_rounds - always_ask   utility    0.91 [  -1.68,    3.76]   correct  -3.6 [ -6.5,  -1.1]   pairs 474
+    one_step_voi_rounds - fixed_escalation utility    0.73 [  -1.10,    2.88]   correct  -3.4 [ -5.7,  -1.5]   pairs 473
+    pomdp_rounds - always_ask          utility    0.12 [  -2.36,    2.63]   correct  -0.9 [ -3.3,   1.5]   pairs 473
+    pomdp_rounds - fixed_escalation    utility    0.18 [  -1.79,    2.01]   correct  -0.6 [ -2.5,   1.1]   pairs 474
+  fixed policies repriced from the first cost run: fixed_retry    7.63 [  -4.56,   19.34]; fixed_escalation   10.93 [  -2.61,   23.23]; always_ask   10.08 [  -3.05,   22.39]
+
+== damaged, human cost 5.0 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         61.8 [ 50.2,  72.9]     5.93 [  -6.82,   17.90]   0.000   0.671        0.0 /   0.0 /     - / 0
+  fixed_escalation    67.1 [ 55.4,  77.9]     5.59 [  -8.89,   19.02]   0.205   0.593       19.7 /  77.4 /   0.0 / 0
+  always_ask          68.5 [ 56.8,  79.1]     5.48 [  -8.82,   18.74]   0.265   0.551       25.8 / 100.0 / 100.0 / 0
+  one_step_voi        61.3 [ 49.6,  72.3]     5.06 [  -7.70,   17.21]   0.000   0.774        0.0 /   0.0 /     - / 0
+  pomdp               60.7 [ 49.0,  71.7]     4.50 [  -8.30,   16.45]   0.000   0.775        0.0 /   0.0 /     - / 0
+  one_step_voi_rounds  61.0 [ 49.4,  72.3]     7.59 [  -4.12,   19.13]   0.000   0.318        0.0 /   0.0 /     - / 0
+  pomdp_rounds        60.9 [ 49.3,  72.0]     7.49 [  -4.53,   18.95]   0.000   0.316        0.0 /   0.0 /     - / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility   -0.40 [  -3.42,    2.55]   correct   5.2 [  2.5,   8.5]   pairs 520
+    always_ask - fixed_retry           utility   -0.89 [  -4.17,    2.10]   correct   6.2 [  3.1,   9.5]   pairs 520
+    one_step_voi - fixed_retry         utility   -1.25 [  -3.04,    0.20]   correct  -0.9 [ -2.4,   0.4]   pairs 519
+    pomdp - fixed_retry                utility   -1.52 [  -2.91,   -0.23]   correct  -1.2 [ -2.5,  -0.1]   pairs 517
+    one_step_voi_rounds - fixed_retry  utility    1.58 [   0.22,    3.03]   correct  -0.8 [ -2.1,   0.3]   pairs 519
+    pomdp_rounds - fixed_retry         utility    1.27 [  -0.07,    2.74]   correct  -1.2 [ -2.4,  -0.2]   pairs 520
+    pomdp - one_step_voi               utility   -0.31 [  -1.58,    0.89]   correct  -0.3 [ -1.6,   0.9]   pairs 520
+    pomdp_rounds - one_step_voi_rounds utility   -0.32 [  -1.04,    0.36]   correct  -0.3 [ -1.1,   0.3]   pairs 520
+    pomdp_rounds - pomdp               utility    2.69 [   1.22,    4.23]   correct  -0.0 [ -1.2,   1.2]   pairs 517
+    one_step_voi_rounds - one_step_voi utility    2.72 [   0.90,    4.60]   correct  -0.0 [ -1.7,   1.7]   pairs 518
+    one_step_voi - always_ask          utility   -0.43 [  -3.58,    3.02]   correct  -7.2 [-10.5,  -4.0]   pairs 522
+    one_step_voi - fixed_escalation    utility   -0.98 [  -4.59,    2.69]   correct  -6.2 [ -9.8,  -3.1]   pairs 518
+    pomdp - always_ask                 utility   -0.87 [  -3.96,    2.55]   correct  -7.6 [-11.1,  -4.4]   pairs 520
+    pomdp - fixed_escalation           utility   -1.43 [  -4.82,    2.10]   correct  -6.6 [-10.3,  -3.6]   pairs 516
+    one_step_voi_rounds - always_ask   utility    2.40 [  -1.14,    6.31]   correct  -7.0 [-10.6,  -3.8]   pairs 519
+    one_step_voi_rounds - fixed_escalation utility    1.94 [  -1.60,    5.69]   correct  -6.0 [ -9.4,  -2.9]   pairs 516
+    pomdp_rounds - always_ask          utility    2.11 [  -1.34,    6.28]   correct  -7.3 [-10.9,  -3.9]   pairs 517
+    pomdp_rounds - fixed_escalation    utility    1.74 [  -1.61,    5.65]   correct  -6.1 [ -9.6,  -3.2]   pairs 516
+  fixed policies repriced from the first cost run: fixed_retry    7.63 [  -4.56,   19.34]; fixed_escalation    9.04 [  -4.93,   21.87]; always_ask    7.71 [  -5.89,   20.44]
+
+== original, human cost 0.5 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         86.3 [ 75.2,  96.6]    33.27 [  21.28,   43.96]   0.000   0.188        0.0 /   0.0 /     - / 0
+  fixed_escalation    86.3 [ 75.2,  96.6]    32.80 [  20.03,   43.69]   0.060   0.197        5.2 /  66.7 /   0.0 / 0
+  always_ask          86.8 [ 75.6,  96.2]    33.14 [  21.45,   43.19]   0.085   0.179        7.8 / 100.0 / 100.0 / 0
+  one_step_voi        86.8 [ 75.6,  96.2]    32.83 [  21.01,   42.97]   0.085   0.256        7.8 / 100.0 / 100.0 / 0
+  pomdp               86.3 [ 75.2,  95.7]    32.40 [  20.31,   42.87]   0.085   0.256        8.5 / 100.0 / 100.0 / 0
+  one_step_voi_rounds  87.2 [ 76.1,  96.6]    34.12 [  22.71,   43.54]   0.085   0.103        8.5 / 100.0 / 100.0 / 0
+  pomdp_rounds        86.3 [ 75.2,  96.6]    33.06 [  20.80,   43.86]   0.051   0.162        5.1 /  60.0 /   0.0 / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility   -0.47 [  -1.13,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 116
+    always_ask - fixed_retry           utility   -0.13 [  -3.51,    3.41]   correct   0.4 [ -2.6,   3.8]   pairs 116
+    one_step_voi - fixed_retry         utility   -0.44 [  -4.07,    2.98]   correct   0.4 [ -2.6,   3.8]   pairs 116
+    pomdp - fixed_retry                utility   -0.44 [  -4.07,    2.98]   correct   0.4 [ -2.6,   3.8]   pairs 116
+    one_step_voi_rounds - fixed_retry  utility    0.42 [  -3.04,    4.15]   correct   0.4 [ -2.6,   3.8]   pairs 116
+    pomdp_rounds - fixed_retry         utility   -0.25 [  -0.63,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 116
+    pomdp - one_step_voi               utility    0.00 [   0.00,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 116
+    pomdp_rounds - one_step_voi_rounds utility   -1.06 [  -5.86,    2.97]   correct  -0.9 [ -5.1,   2.6]   pairs 117
+    pomdp_rounds - pomdp               utility    0.66 [  -2.17,    4.07]   correct   0.0 [ -2.6,   2.6]   pairs 117
+    one_step_voi_rounds - one_step_voi utility    0.86 [   0.09,    1.84]   correct   0.0 [  0.0,   0.0]   pairs 116
+    one_step_voi - always_ask          utility   -0.31 [  -0.72,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 116
+    one_step_voi - fixed_escalation    utility    0.03 [  -3.52,    3.74]   correct   0.4 [ -2.6,   3.8]   pairs 116
+    pomdp - always_ask                 utility   -0.31 [  -0.72,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 116
+    pomdp - fixed_escalation           utility    0.03 [  -3.52,    3.74]   correct   0.4 [ -2.6,   3.8]   pairs 116
+    one_step_voi_rounds - always_ask   utility    0.55 [   0.02,    1.43]   correct   0.0 [  0.0,   0.0]   pairs 116
+    one_step_voi_rounds - fixed_escalation utility    0.89 [  -2.55,    4.70]   correct   0.4 [ -2.6,   3.8]   pairs 116
+    pomdp_rounds - always_ask          utility   -0.12 [  -4.07,    3.44]   correct  -0.4 [ -3.8,   2.6]   pairs 116
+    pomdp_rounds - fixed_escalation    utility    0.23 [   0.00,    0.61]   correct   0.0 [  0.0,   0.0]   pairs 116
+  fixed policies repriced from the first cost run: fixed_retry   33.27 [  21.28,   43.96]; fixed_escalation   32.80 [  20.03,   43.69]; always_ask   33.14 [  21.45,   43.19]
+
+== original, human cost 1.3 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         86.3 [ 75.2,  96.6]    33.26 [  21.19,   43.96]   0.000   0.188        0.0 /   0.0 /     - / 0
+  fixed_escalation    86.3 [ 75.2,  96.6]    32.69 [  19.91,   43.80]   0.051   0.188        5.1 /  60.0 /   0.0 / 0
+  always_ask          88.0 [ 76.9,  96.6]    34.10 [  22.46,   44.06]   0.085   0.171        8.5 / 100.0 / 100.0 / 0
+  one_step_voi        86.8 [ 75.6,  96.2]    32.49 [  20.36,   42.87]   0.085   0.256        7.8 / 100.0 / 100.0 / 0
+  pomdp               87.2 [ 76.1,  96.6]    32.94 [  21.08,   43.23]   0.085   0.248        8.5 / 100.0 / 100.0 / 0
+  one_step_voi_rounds  86.3 [ 75.2,  95.7]    33.00 [  21.28,   42.94]   0.085   0.085        8.5 / 100.0 / 100.0 / 0
+  pomdp_rounds        87.2 [ 76.9,  96.6]    33.71 [  21.78,   44.19]   0.051   0.162        5.1 /  60.0 /   0.0 / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility   -0.56 [  -1.41,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 117
+    always_ask - fixed_retry           utility    0.85 [  -1.47,    4.48]   correct   1.7 [  0.0,   5.1]   pairs 117
+    one_step_voi - fixed_retry         utility   -0.77 [  -4.56,    2.48]   correct   0.4 [ -2.6,   3.8]   pairs 116
+    pomdp - fixed_retry                utility   -0.32 [  -4.40,    3.95]   correct   0.9 [ -2.6,   5.1]   pairs 117
+    one_step_voi_rounds - fixed_retry  utility   -0.26 [  -3.33,    2.49]   correct   0.0 [ -2.6,   2.6]   pairs 117
+    pomdp_rounds - fixed_retry         utility    0.46 [  -0.58,    1.95]   correct   0.9 [  0.0,   2.6]   pairs 117
+    pomdp - one_step_voi               utility    0.00 [   0.00,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 116
+    pomdp_rounds - one_step_voi_rounds utility    0.71 [  -0.86,    3.33]   correct   0.9 [  0.0,   2.6]   pairs 117
+    pomdp_rounds - pomdp               utility    0.78 [  -2.06,    4.33]   correct   0.0 [ -2.6,   2.6]   pairs 117
+    one_step_voi_rounds - one_step_voi utility   -0.34 [  -2.74,    1.35]   correct  -1.3 [ -3.8,   0.0]   pairs 116
+    one_step_voi - always_ask          utility   -1.15 [  -3.23,    0.00]   correct  -0.9 [ -2.6,   0.0]   pairs 116
+    one_step_voi - fixed_escalation    utility   -0.21 [  -4.19,    3.68]   correct   0.4 [ -2.6,   3.8]   pairs 116
+    pomdp - always_ask                 utility   -1.17 [  -3.26,    0.00]   correct  -0.9 [ -2.6,   0.0]   pairs 117
+    pomdp - fixed_escalation           utility    0.24 [  -4.05,    5.06]   correct   0.9 [ -2.6,   5.1]   pairs 117
+    one_step_voi_rounds - always_ask   utility   -1.10 [  -3.29,    0.63]   correct  -1.7 [ -4.3,   0.0]   pairs 117
+    one_step_voi_rounds - fixed_escalation utility    0.31 [  -3.00,    3.41]   correct   0.0 [ -2.6,   2.6]   pairs 117
+    pomdp_rounds - always_ask          utility   -0.39 [  -2.65,    1.22]   correct  -0.9 [ -2.6,   0.0]   pairs 117
+    pomdp_rounds - fixed_escalation    utility    1.02 [   0.00,    2.88]   correct   0.9 [  0.0,   2.6]   pairs 117
+  fixed policies repriced from the first cost run: fixed_retry   33.27 [  21.28,   43.96]; fixed_escalation   32.56 [  19.78,   43.62]; always_ask   32.80 [  20.79,   43.05]
+
+== original, human cost 3.0 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         85.2 [ 73.1,  94.4]    32.05 [  19.35,   42.44]   0.000   0.204        0.0 /   0.0 /     - / 0
+  fixed_escalation    85.2 [ 73.1,  94.4]    30.92 [  16.90,   42.27]   0.056   0.204        4.8 /  62.5 /   0.0 / 0
+  always_ask          86.6 [ 75.5,  95.8]    31.75 [  18.96,   42.44]   0.093   0.176        7.6 / 100.0 / 100.0 / 0
+  one_step_voi        85.2 [ 73.1,  94.4]    31.68 [  18.82,   42.44]   0.000   0.278        0.0 /   0.0 /     - / 0
+  pomdp               87.0 [ 75.9,  96.3]    31.81 [  19.03,   42.44]   0.093   0.264        8.5 / 100.0 / 100.0 / 0
+  one_step_voi_rounds  85.6 [ 75.7,  94.6]    33.18 [  23.06,   42.47]   0.000   0.090        0.0 /   0.0 /     - / 0
+  pomdp_rounds        85.6 [ 75.7,  94.6]    31.58 [  19.91,   42.42]   0.054   0.171        5.6 /  66.7 /   0.0 / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility   -1.13 [  -2.83,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 105
+    always_ask - fixed_retry           utility   -0.29 [  -2.53,    2.27]   correct   1.4 [  0.0,   4.2]   pairs 105
+    one_step_voi - fixed_retry         utility   -0.37 [  -1.05,    0.04]   correct   0.0 [  0.0,   0.0]   pairs 105
+    pomdp - fixed_retry                utility   -0.23 [  -3.08,    3.17]   correct   1.9 [  0.0,   5.6]   pairs 106
+    one_step_voi_rounds - fixed_retry  utility    0.72 [   0.02,    1.71]   correct   0.0 [  0.0,   0.0]   pairs 106
+    pomdp_rounds - fixed_retry         utility   -0.92 [  -2.34,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 106
+    pomdp - one_step_voi               utility    1.06 [  -2.44,    6.26]   correct   2.8 [  0.0,   8.3]   pairs 105
+    pomdp_rounds - one_step_voi_rounds utility   -1.60 [  -3.91,   -0.02]   correct   0.0 [  0.0,   0.0]   pairs 107
+    pomdp_rounds - pomdp               utility   -0.69 [  -5.17,    2.47]   correct  -1.9 [ -5.6,   0.0]   pairs 106
+    one_step_voi_rounds - one_step_voi utility    1.09 [   0.10,    2.24]   correct   0.0 [  0.0,   0.0]   pairs 105
+    one_step_voi - always_ask          utility   -0.08 [  -2.52,    1.93]   correct  -1.4 [ -4.2,   0.0]   pairs 105
+    one_step_voi - fixed_escalation    utility    0.76 [  -0.70,    2.56]   correct   0.0 [  0.0,   0.0]   pairs 105
+    pomdp - always_ask                 utility    0.98 [  -0.65,    3.76]   correct   1.4 [  0.0,   4.2]   pairs 105
+    pomdp - fixed_escalation           utility    1.82 [  -2.27,    8.27]   correct   2.8 [  0.0,   8.3]   pairs 105
+    one_step_voi_rounds - always_ask   utility    1.01 [  -1.33,    3.67]   correct  -1.4 [ -4.2,   0.0]   pairs 105
+    one_step_voi_rounds - fixed_escalation utility    1.85 [   0.02,    4.53]   correct   0.0 [  0.0,   0.0]   pairs 105
+    pomdp_rounds - always_ask          utility   -0.67 [  -4.30,    1.81]   correct  -1.4 [ -4.2,   0.0]   pairs 105
+    pomdp_rounds - fixed_escalation    utility    0.17 [   0.00,    0.47]   correct   0.0 [  0.0,   0.0]   pairs 105
+  fixed policies repriced from the first cost run: fixed_retry   33.27 [  21.28,   43.96]; fixed_escalation   32.05 [  18.77,   43.43]; always_ask   32.07 [  19.60,   42.80]
+
+== original, human cost 5.0 (her units; x5 paper units, plus the question call)
+  policy             correct % [95% CI]       utility [95% CI]             asks/ep  repairs/ep  asks: % of episodes / % of visible failures / % before first repair / n without a failure
+  fixed_retry         86.3 [ 75.2,  96.6]    33.24 [  21.04,   43.98]   0.000   0.188        0.0 /   0.0 /     - / 0
+  fixed_escalation    86.3 [ 75.2,  96.6]    31.49 [  17.54,   43.16]   0.060   0.197        6.0 /  70.0 /   0.0 / 0
+  always_ask          87.2 [ 76.1,  96.6]    31.68 [  18.60,   42.87]   0.085   0.171        8.5 / 100.0 / 100.0 / 0
+  one_step_voi        86.3 [ 75.2,  96.6]    32.97 [  20.62,   43.63]   0.000   0.248        0.0 /   0.0 /     - / 0
+  pomdp               86.3 [ 75.2,  96.6]    32.97 [  20.62,   43.63]   0.000   0.248        0.0 /   0.0 /     - / 0
+  one_step_voi_rounds  86.3 [ 75.2,  96.6]    33.90 [  22.37,   44.31]   0.000   0.094        0.0 /   0.0 /     - / 0
+  pomdp_rounds        86.3 [ 75.2,  96.6]    33.90 [  22.37,   44.31]   0.000   0.094        0.0 /   0.0 /     - / 0
+  paired differences (utility in paper units; correct in points):
+    fixed_escalation - fixed_retry     utility   -1.75 [  -4.14,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 117
+    always_ask - fixed_retry           utility   -1.56 [  -6.20,    2.18]   correct   0.9 [ -2.6,   5.1]   pairs 117
+    one_step_voi - fixed_retry         utility   -0.27 [  -0.83,    0.10]   correct   0.0 [  0.0,   0.0]   pairs 117
+    pomdp - fixed_retry                utility   -0.27 [  -0.83,    0.10]   correct   0.0 [  0.0,   0.0]   pairs 117
+    one_step_voi_rounds - fixed_retry  utility    0.66 [   0.02,    1.70]   correct   0.0 [  0.0,   0.0]   pairs 117
+    pomdp_rounds - fixed_retry         utility    0.66 [   0.02,    1.70]   correct   0.0 [  0.0,   0.0]   pairs 117
+    pomdp - one_step_voi               utility    0.00 [   0.00,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 117
+    pomdp_rounds - one_step_voi_rounds utility    0.00 [   0.00,    0.00]   correct   0.0 [  0.0,   0.0]   pairs 117
+    pomdp_rounds - pomdp               utility    0.93 [   0.09,    1.97]   correct   0.0 [  0.0,   0.0]   pairs 117
+    one_step_voi_rounds - one_step_voi utility    0.93 [   0.09,    1.97]   correct   0.0 [  0.0,   0.0]   pairs 117
+    one_step_voi - always_ask          utility    1.29 [  -2.18,    5.46]   correct  -0.9 [ -5.1,   2.6]   pairs 117
+    one_step_voi - fixed_escalation    utility    1.48 [  -0.14,    3.80]   correct   0.0 [  0.0,   0.0]   pairs 117
+    pomdp - always_ask                 utility    1.29 [  -2.18,    5.46]   correct  -0.9 [ -5.1,   2.6]   pairs 117
+    pomdp - fixed_escalation           utility    1.48 [  -0.14,    3.80]   correct   0.0 [  0.0,   0.0]   pairs 117
+    one_step_voi_rounds - always_ask   utility    2.22 [  -1.52,    7.18]   correct  -0.9 [ -5.1,   2.6]   pairs 117
+    one_step_voi_rounds - fixed_escalation utility    2.41 [   0.02,    5.62]   correct   0.0 [  0.0,   0.0]   pairs 117
+    pomdp_rounds - always_ask          utility    2.22 [  -1.52,    7.18]   correct  -0.9 [ -5.1,   2.6]   pairs 117
+    pomdp_rounds - fixed_escalation    utility    2.41 [   0.02,    5.62]   correct   0.0 [  0.0,   0.0]   pairs 117
+  fixed policies repriced from the first cost run: fixed_retry   33.27 [  21.28,   43.96]; fixed_escalation   31.45 [  17.48,   43.16]; always_ask   31.22 [  17.71,   42.42]

@@ -1,0 +1,21 @@
+{
+ "app": "fr-e6-q13",
+ "calls": {
+  "0.5": {
+   "call_id": "fc-01M92SNM2PCAFW0FVZ766MBJK6",
+   "out": "/results/e6_hec_eval_q13_32b/cost_0.5"
+  },
+  "1.3": {
+   "call_id": "fc-01M92SNN2RCRHYN8FBEPKS7R35",
+   "out": "/results/e6_hec_eval_q13_32b/cost_1.3"
+  },
+  "3": {
+   "call_id": "fc-01M92SNNQ4S15T4H7Q12SEG29F",
+   "out": "/results/e6_hec_eval_q13_32b/cost_3"
+  },
+  "5": {
+   "call_id": "fc-01M92SNPA309AM3M7Z0DG5NN1R",
+   "out": "/results/e6_hec_eval_q13_32b/cost_5"
+  }
+ }
+}

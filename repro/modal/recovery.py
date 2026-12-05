@@ -137,21 +137,22 @@ def e6_main(out: str, priors: str = "", measured_priors: str = "", tasks: str = 
             ask_user: str = "realistic",
             ask_success: float = 0.354, ask_success_source: str = "Q9 train ask_q", human_costs: str = "0.5,1.3,3,5",
             policies: str = "fixed_retry,fixed_escalation,always_ask,one_step_voi,pomdp", repeats: int = 3,
-            workers: int = 16, limit: int = 0, max_repairs: int = 3):
+            workers: int = 16, limit: int = 0, max_repairs: int = 3, ask_rates: str = ""):
     import gzip
     if bool(priors) == bool(measured_priors):
         sys.exit("pass exactly one of --measured-priors <local file> or --priors \"<evaluate options>\"")
     files = {name: gzip.compress((Path(tasks) / name).read_bytes()) for name in E6_TASK_FILES}
     measured = Path(measured_priors).read_bytes() if measured_priors else None
+    rates = Path(ask_rates).read_bytes() if ask_rates else None  # for the *_rounds policies
     e6.remote(files, priors, out, ask_user, ask_success, ask_success_source, human_costs, policies, repeats,
-              workers, limit, max_repairs, measured)
+              workers, limit, max_repairs, measured, rates)
 
 
 @app.function(gpu="A100-80GB", cpu=16, memory=65536, timeout=12 * 3600, retries=0,
               volumes={"/hf": hf_vol, "/results": res_vol})
 def e6(files: dict, priors: str, out: str, ask_user: str, ask_success: float, ask_success_source: str,
        human_costs: str, policies: str, repeats: int, workers: int, limit: int, max_repairs: int,
-       measured: bytes | None = None):
+       measured: bytes | None = None, ask_rates: bytes | None = None):
     import gzip
     import shlex
     out_dir = Path(out)
@@ -163,6 +164,9 @@ def e6(files: dict, priors: str, out: str, ask_user: str, ask_success: float, as
     if measured is not None:
         (out_dir / "fit" / "measured_priors.json").write_bytes(measured)
         priors = f"--measured-priors {out_dir / 'fit' / 'measured_priors.json'}"
+    if ask_rates is not None:
+        (out_dir / "fit" / "ask_rates.json").write_bytes(ask_rates)
+        priors += f" --ask-rates {out_dir / 'fit' / 'ask_rates.json'}"
     adapter = [sys.executable, "-m", "repro.adapters.run"]
     vllm = start_vllm(out_dir / "logs" / "vllm.log")
     try:

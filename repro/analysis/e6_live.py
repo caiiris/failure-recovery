@@ -49,7 +49,7 @@ from repro.analysis.replay import BOOT, SEED, boot_mean
 
 TARA_SCALE = 5.0
 FIXED = ("fixed_retry", "fixed_escalation", "always_ask")
-PLANNERS = ("one_step_voi", "pomdp")
+PLANNERS = ("one_step_voi", "pomdp", "one_step_voi_rounds", "pomdp_rounds")  # *_rounds: repro/adapters/ask_rates.py
 METRICS = ("correct", "utility", "asks", "repairs", "tests")
 
 
@@ -76,6 +76,8 @@ def episode_row(directory: Path, human_cost: float, manifest: dict) -> dict:
             row["passed"] = bool(e["observation"]["passed"])
         if e["action"] == "debug":
             row["same_code"] = e.get("same_code")
+            if e.get("revisited_version") is not None:  # the repair returned an earlier version
+                row["revisited_version"] = e["revisited_version"]
         if e["action"] == "ask":
             obs = e["observation"]
             row.update(hint=obs.get("hint"), user=obs.get("user"), answer_chars=obs.get("answer_chars"),
@@ -260,7 +262,9 @@ def summarize(episodes: list[dict], complete_only: bool = True) -> dict:
                                                    if asked else None))
                 cell["policies"][p] = m
             pairs = [(p, "fixed_retry") for p in policies if p != "fixed_retry"]
-            pairs += [("pomdp", "one_step_voi")] + [(p, f) for p in PLANNERS for f in ("always_ask", "fixed_escalation")]
+            pairs += [("pomdp", "one_step_voi"), ("pomdp_rounds", "one_step_voi_rounds"), ("pomdp_rounds", "pomdp"),
+                      ("one_step_voi_rounds", "one_step_voi")]
+            pairs += [(p, f) for p in PLANNERS for f in ("always_ask", "fixed_escalation")]
             for a, b in pairs:
                 if here.get(a) and here.get(b):
                     cell["differences"][f"{a} - {b}"] = {

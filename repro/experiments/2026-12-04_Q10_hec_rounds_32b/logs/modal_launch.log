@@ -4,17 +4,17 @@ https://modal.com/apps/kittysnowball43/main/ap-mtnnQB7IVzdnB9Q8Hx16bP
 
 
 ✓ Created objects.
-├── 🔨 Created mount /Users/kittysnowball/Desktop/CS 
+├── 🔨 Created mount <home-path-redacted>/Desktop/CS 
 │   Classes/CS238/failure-recovery/repro/modal/ask_pilot.py
-├── 🔨 Created mount /Users/kittysnowball/Desktop/CS 
+├── 🔨 Created mount <home-path-redacted>/Desktop/CS 
 │   Classes/CS238/failure-recovery/external/human-eval-comm/Benchmark/HumanEval_
 │   new.jsonl
-├── 🔨 Created mount /Users/kittysnowball/Desktop/CS 
+├── 🔨 Created mount <home-path-redacted>/Desktop/CS 
 │   Classes/CS238/failure-recovery/external/human-eval-comm/Benchmark/HumanEvalC
 │   omm.jsonl
-├── 🔨 Created mount /Users/kittysnowball/Desktop/CS 
+├── 🔨 Created mount <home-path-redacted>/Desktop/CS 
 │   Classes/CS238/failure-recovery/src
-├── 🔨 Created mount /Users/kittysnowball/Desktop/CS 
+├── 🔨 Created mount <home-path-redacted>/Desktop/CS 
 │   Classes/CS238/failure-recovery/repro
 ├── 🔨 Created function run.
 ├── 🔨 Created function comm.

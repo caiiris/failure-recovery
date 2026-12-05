@@ -225,3 +225,32 @@ def test_evaluate_always_ask_with_the_hint_user(tmp_path, monkeypatch):
     trace = json.loads((run_dir / "task000-rep0-always_ask" / "trajectory.json").read_text())
     assert [e["action"] for e in trace["events"][1:3]] == ["test", "ask"]
     assert "simulated_hint_draw_for_analysis_only" in trace
+
+
+class CyclingAgent(FakeAgent):
+    """Repairs return bad1, bad2, bad1: the third repair gives back an earlier version."""
+    def repair_solution(self, problem, code, visible_feedback, seed=None):
+        self.calls.append(("repair", seed))
+        self.hints.append(visible_feedback["simulated_human_hint"])
+        return {"code": ["bad1", "bad2", "bad1"][len(self.hints) - 1], "model": "fake"}
+
+
+@pytest.mark.parametrize("policy", ["fixed_retry", "always_ask", "pomdp"])
+def test_a_repair_that_returns_an_earlier_version_restores_its_belief(tmp_path, policy):
+    priors = Priors(max_repairs=3, initial_correct=0.5, repair_success=0.6, false_pass=0.3, human_cost=0.1,
+                    helpful_repair=0.6, misleading_repair=0.6)
+    hers = pytest.raises(RuntimeError, run_real.run_trajectory, PROBLEM, CyclingAgent(), FakeSandbox(), "fixed_retry",
+                         priors, 7, 238, tmp_path / "hers", initial_generation={"code": "bad0", "model": "fake"})
+    assert "revisited" in str(hers.value)
+    trace = run(policy, tmp_path / "ours", CyclingAgent(), FakeUser(), priors)
+    assert trace["status"] == "submitted"
+    events = trace["events"][1:]
+    back = [e for e in events if e.get("revisited_version") is not None]
+    assert len(back) == 1 and back[0]["revisited_version"] == 1 and back[0]["action"] == "debug"
+    assert trace["versions"][back[0]["version_after"]]["code"] == trace["versions"][1]["code"] == "bad1"
+    # the belief is the one held when bad1 was last current: just before the repair that left it
+    left = next(e for e in events if e["action"] == "debug" and e["version_before"] == 1)
+    assert back[0]["belief_correct_after"] == pytest.approx(left["belief_correct_before"])
+    # bad1's visible failure is still known, so it is not tested again
+    after = events[events.index(back[0]) + 1:]
+    assert "test" not in [e["action"] for e in after]

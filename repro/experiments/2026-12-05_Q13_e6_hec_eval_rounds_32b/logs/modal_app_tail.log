@@ -1,0 +1,103 @@
+2026-12-05 02:32:03-08:00 HumanEval/82#2ap pomdp_rounds correct= False utility= -56.5
+2026-12-05 02:32:03-08:00 HumanEval/87#1c one_step_voi correct= True utility= 48.0
+2026-12-05 02:32:03-08:00 HumanEval/82#2ac one_step_voi correct= True utility= 48.0
+2026-12-05 02:32:04-08:00 HumanEval/82#1a fixed_retry correct= True utility= 48.0
+2026-12-05 02:32:04-08:00 HumanEval/87#1a pomdp correct= False utility= -78.5
+2026-12-05 02:32:04-08:00 HumanEval/82#1c fixed_escalation correct= True utility= 48.0
+2026-12-05 02:32:04-08:00 HumanEval/82#original pomdp correct= True utility= 48.0
+2026-12-05 02:32:04-08:00 HumanEval/147#1a pomdp_rounds correct= True utility= 17.5
+2026-12-05 02:32:05-08:00 HumanEval/82#2cp one_step_voi_rounds correct= True utility= 48.0
+2026-12-05 02:32:06-08:00 HumanEval/82#1p one_step_voi correct= True utility= 48.0
+2026-12-05 02:32:06-08:00 HumanEval/87#1c pomdp correct= True utility= 48.0
+2026-12-05 02:32:06-08:00 HumanEval/19#2ac pomdp_rounds correct= True utility= 41.5
+2026-12-05 02:32:07-08:00 HumanEval/82#1a fixed_escalation correct= True utility= 48.0
+2026-12-05 02:32:07-08:00 HumanEval/82#1c always_ask correct= True utility= 48.0
+2026-12-05 02:32:07-08:00 HumanEval/82#original one_step_voi_rounds correct= True utility= 48.0
+2026-12-05 02:32:07-08:00 HumanEval/54#1a one_step_voi correct= False utility= -65.5
+2026-12-05 02:32:07-08:00 HumanEval/87#1c one_step_voi_rounds correct= True utility= 48.0
+2026-12-05 02:32:07-08:00 HumanEval/153#1a pomdp_rounds correct= False utility= -82.5
+2026-12-05 02:32:08-08:00 HumanEval/98#1p pomdp correct= False utility= -65.5
+2026-12-05 02:32:08-08:00 HumanEval/82#original pomdp_rounds correct= True utility= 48.0
+2026-12-05 02:32:08-08:00 HumanEval/87#1c pomdp_rounds correct= True utility= 48.0
+2026-12-05 02:32:08-08:00 HumanEval/82#original fixed_retry correct= True utility= 48.0
+2026-12-05 02:32:08-08:00 HumanEval/53#2ac fixed_escalation correct= False utility= -58.5
+2026-12-05 02:32:09-08:00 HumanEval/87#1c fixed_retry correct= True utility= 48.0
+2026-12-05 02:32:09-08:00 HumanEval/98#1a pomdp_rounds correct= True utility= 43.5
+2026-12-05 02:32:09-08:00 HumanEval/154#2cp pomdp correct= False utility= -89.0
+2026-12-05 02:32:09-08:00 HumanEval/87#1c fixed_escalation correct= True utility= 48.0
+2026-12-05 02:32:10-08:00 HumanEval/87#1c always_ask correct= True utility= 48.0
+2026-12-05 02:32:10-08:00 HumanEval/54#2ac always_ask correct= False utility= -97.0
+2026-12-05 02:32:11-08:00 HumanEval/98#2ac pomdp_rounds correct= True utility= 43.5
+2026-12-05 02:32:12-08:00 HumanEval/82#2ap fixed_retry correct= False utility= -58.5
+2026-12-05 02:32:12-08:00 HumanEval/54#2ac pomdp correct= False utility= -74.5
+2026-12-05 02:32:12-08:00 HumanEval/153#2ac always_ask correct= True utility= 22.0
+2026-12-05 02:32:12-08:00 HumanEval/82#2ac one_step_voi_rounds correct= True utility= 48.0
+2026-12-05 02:32:13-08:00 HumanEval/82#2ac pomdp_rounds correct= True utility= 48.0
+2026-12-05 02:32:14-08:00 HumanEval/82#2ac fixed_retry correct= True utility= 48.0
+2026-12-05 02:32:14-08:00 HumanEval/90#2ac fixed_escalation correct= True utility= 41.5
+2026-12-05 02:32:14-08:00 HumanEval/82#2ac fixed_escalation correct= True utility= 48.0
+2026-12-05 02:32:15-08:00 HumanEval/147#1a always_ask correct= False utility= -97.0
+2026-12-05 02:32:15-08:00 HumanEval/82#2ac always_ask correct= True utility= 48.0
+2026-12-05 02:32:15-08:00 HumanEval/82#2cp fixed_retry correct= True utility= 48.0
+2026-12-05 02:32:15-08:00 HumanEval/87#original one_step_voi_rounds correct= True utility= 48.0
+2026-12-05 02:32:16-08:00 HumanEval/147#2ap one_step_voi_rounds correct= False utility= -56.5
+2026-12-05 02:32:16-08:00 HumanEval/147#1p one_step_voi_rounds correct= False utility= -61.0
+2026-12-05 02:32:17-08:00 HumanEval/82#2ac one_step_voi correct= True utility= 48.0
+2026-12-05 02:32:17-08:00 HumanEval/82#2cp fixed_escalation correct= True utility= 48.0
+2026-12-05 02:32:17-08:00 HumanEval/87#original pomdp_rounds correct= True utility= 48.0
+2026-12-05 02:32:17-08:00 HumanEval/82#3acp pomdp_rounds correct= True utility= 19.5
+2026-12-05 02:32:17-08:00 HumanEval/154#1p one_step_voi_rounds correct= False utility= -63.5
+2026-12-05 02:32:18-08:00 HumanEval/82#2ac pomdp correct= True utility= 48.0
+2026-12-05 02:32:18-08:00 HumanEval/147#2ap always_ask correct= True utility= 34.5
+2026-12-05 02:32:18-08:00 HumanEval/87#1c pomdp correct= True utility= 48.0
+2026-12-05 02:32:18-08:00 HumanEval/87#2ac fixed_retry correct= False utility= -69.5
+2026-12-05 02:32:19-08:00 HumanEval/82#2cp always_ask correct= False utility= -52.0
+2026-12-05 02:32:20-08:00 HumanEval/98#1a one_step_voi_rounds correct= True utility= 27.5
+2026-12-05 02:32:20-08:00 HumanEval/82#2ap fixed_escalation correct= False utility= -58.5
+2026-12-05 02:32:21-08:00 Traceback (most recent call last):
+2026-12-05 02:32:21-08:00   File "<frozen runpy>", line 198, in _run_module_as_main
+2026-12-05 02:32:21-08:00   File "<frozen runpy>", line 88, in _run_code
+2026-12-05 02:32:21-08:00   File "/proj/repro/adapters/run.py", line 647, in <module>
+2026-12-05 02:32:21-08:00     main()
+2026-12-05 02:32:21-08:00   File "/proj/repro/adapters/run.py", line 643, in main
+2026-12-05 02:32:21-08:00     args.func(args)
+2026-12-05 02:32:21-08:00   File "/proj/repro/adapters/run.py", line 513, in cmd_evaluate
+2026-12-05 02:32:21-08:00     errors = parallel(evaluate_one, [(t["task_id"], i, t) for i, t in enumerate(tasks)], args.workers)
+2026-12-05 02:32:21-08:00              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-05 02:32:21-08:00   File "/proj/repro/adapters/run.py", line 262, in parallel
+2026-12-05 02:32:21-08:00     for fut in as_completed(futures):
+2026-12-05 02:32:21-08:00                ^^^^^^^^^^^^^^^^^^^^^
+2026-12-05 02:32:21-08:00   File "/usr/local/lib/python3.12/concurrent/futures/_base.py", line 243, in as_completed
+2026-12-05 02:32:21-08:00     waiter.event.wait(wait_timeout)
+2026-12-05 02:32:21-08:00   File "/usr/local/lib/python3.12/threading.py", line 655, in wait
+2026-12-05 02:32:21-08:00     signaled = self._cond.wait(timeout)
+2026-12-05 02:32:21-08:00                ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-05 02:32:21-08:00   File "/usr/local/lib/python3.12/threading.py", line 355, in wait
+2026-12-05 02:32:21-08:00     waiter.acquire()
+2026-12-05 02:32:21-08:00 KeyboardInterrupt
+2026-12-05 02:32:23-08:00 HumanEval/82#3acp pomdp correct= False utility= -67.5
+2026-12-05 02:32:24-08:00 HumanEval/82#2ap fixed_escalation correct= False utility= -76.5
+2026-12-05 02:32:25-08:00 HumanEval/87#2ac fixed_retry correct= False utility= -71.5
+2026-12-05 02:32:25-08:00 HumanEval/54#original one_step_voi_rounds correct= False utility= -72.5
+2026-12-05 02:32:25-08:00 HumanEval/98#1a fixed_retry correct= True utility= 41.5
+2026-12-05 02:32:26-08:00 Traceback (most recent call last):
+2026-12-05 02:32:26-08:00   File "<frozen runpy>", line 198, in _run_module_as_main
+2026-12-05 02:32:26-08:00   File "<frozen runpy>", line 88, in _run_code
+2026-12-05 02:32:26-08:00   File "/proj/repro/adapters/run.py", line 647, in <module>
+2026-12-05 02:32:26-08:00     main()
+2026-12-05 02:32:26-08:00   File "/proj/repro/adapters/run.py", line 643, in main
+2026-12-05 02:32:26-08:00     args.func(args)
+2026-12-05 02:32:26-08:00   File "/proj/repro/adapters/run.py", line 513, in cmd_evaluate
+2026-12-05 02:32:26-08:00     errors = parallel(evaluate_one, [(t["task_id"], i, t) for i, t in enumerate(tasks)], args.workers)
+2026-12-05 02:32:26-08:00              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-05 02:32:26-08:00   File "/proj/repro/adapters/run.py", line 262, in parallel
+2026-12-05 02:32:26-08:00     for fut in as_completed(futures):
+2026-12-05 02:32:26-08:00                ^^^^^^^^^^^^^^^^^^^^^
+2026-12-05 02:32:26-08:00   File "/usr/local/lib/python3.12/concurrent/futures/_base.py", line 243, in as_completed
+2026-12-05 02:32:26-08:00     waiter.event.wait(wait_timeout)
+2026-12-05 02:32:26-08:00   File "/usr/local/lib/python3.12/threading.py", line 655, in wait
+2026-12-05 02:32:26-08:00     signaled = self._cond.wait(timeout)
+2026-12-05 02:32:26-08:00                ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-05 02:32:26-08:00   File "/usr/local/lib/python3.12/threading.py", line 355, in wait
+2026-12-05 02:32:26-08:00     waiter.acquire()
+2026-12-05 02:32:26-08:00 KeyboardInterrupt

@@ -1,0 +1,23 @@
+{
+ "plain": [
+  0.17810760667903525,
+  0.05623471882640587,
+  0.024
+ ],
+ "ask_first": 0.33434420015163,
+ "ask_later": 0.051597051597051594,
+ "false_pass_repaired": 0.06790992258972554,
+ "counts": {
+  "plain": [
+   537,
+   407,
+   373
+  ],
+  "ask_first": 1317,
+  "ask_later": 812,
+  "false_pass_repaired": 2840
+ },
+ "smoothing": "Beta(1,1)",
+ "user": "realistic (ask_q)",
+ "source": "Q9 + Q10 train, damaged descriptions, all 118 problems (repro.analysis.replay_hec_rounds.fit_rates)"
+}

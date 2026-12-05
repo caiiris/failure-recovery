@@ -20,6 +20,12 @@ unchanged (repro/tests/test_realistic_user.py checks it is identical when no ask
 `user_mode="hint"` answers ASK exactly as her runner does (the task's `human_hint`, with the
 reliability draw). It exists so that policies her code does not know (repro/adapters/
 ask_policies.py, e.g. always_ask) can also run with the whole-description user.
+
+One more difference from her runner, for every policy: when a repair returns an earlier version
+of the code other than the original, hers raises ("Repair revisited a non-original version"),
+and `evaluate` then drops the rest of the task. In Q12 that removed 11 to 19 of 219 tasks per
+run, the ones with the most failures. Here the belief goes back to the one held when that
+version was last current, the event records `revisited_version`, and the episode continues.
 """
 from __future__ import annotations
 
@@ -112,6 +118,8 @@ def run_trajectory(problem, agent, sandbox, policy, priors, budget, seed, output
         history = []
         feedback_cache = {}
         seen_codes = {digest(code)}
+        last_belief = {}     # code digest -> belief when that code was last the current version
+        version_of = {digest(code): 0}
         rolled_back = False
         asked = False
         hint = ""
@@ -122,6 +130,7 @@ def run_trajectory(problem, agent, sandbox, policy, priors, budget, seed, output
             changed = code != original
             original_tested = digest(original) in feedback_cache
             feedback = feedback_cache.get(fingerprint)
+            last_belief[fingerprint] = belief
             action = controller.choose(belief, budget - step, tested, changed,
                                        rolled_back, asked, original_tested, feedback, history)
             event = {"step": step, "action": action, "version_before": version,
@@ -160,12 +169,20 @@ def run_trajectory(problem, agent, sandbox, policy, priors, budget, seed, output
                 event["same_code"] = new_code == code
                 if new_code == original and new_code != code:
                     belief = rollback_belief(belief)
+                elif new_code != code and digest(new_code) in seen_codes:
+                    # The repair returned an earlier version other than the original. Her runner
+                    # raises here (the belief has no state for it), which drops the task. The
+                    # code is the same, so its correctness is the same: go back to the belief
+                    # held when that version was last current, which includes its visible-test
+                    # result. Evidence gathered on versions since then is not carried back
+                    # (an approximation; it could only lower that belief slightly).
+                    belief = last_belief[digest(new_code)]
+                    event["revisited_version"] = version_of[digest(new_code)]
                 elif new_code != code:
-                    if digest(new_code) in seen_codes:
-                        raise RuntimeError("Repair revisited a non-original version; unsupported belief history")
                     belief = update(belief, asked, history) if update else repair_belief(belief, priors, asked)
                 code = new_code
                 seen_codes.add(digest(code))
+                version_of.setdefault(digest(code), new_version)
                 version = new_version
             elif action == "rollback":
                 if not changed or rolled_back:
