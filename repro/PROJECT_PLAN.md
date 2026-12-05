@@ -217,7 +217,7 @@ figures and the report. E6 (ask) and E8 come after, as time allows.
 ## Open decisions
 
 - [x] D5: shared grader passes test inputs through a file instead of argv, for the baseline and the adapter (12-02; Tara to confirm for her own runs).
-- [x] Cost vector for Tara's controller, give-up action, rollback cost (`INTEGRATION.md` I12–I15). Decided 12-02 21:35: paper units, three columns (fast, slow, Tara ×5), give-up in paper columns, rollback 0 (`INTEGRATION.md` section 3). Tara to review; implementation pending.
+- [x] Cost vector for Tara's controller, give-up action, rollback cost (`INTEGRATION.md` I12–I15). Decided 12-02 21:35: paper units, three columns (fast, slow, Tara ×5), give-up in paper columns, rollback 0 (`INTEGRATION.md` section 3). Tara to review. Implemented 12-04 as a wrapper (`repro/adapters/costs.py`, `--costs fast|slow`); first results in A6.
 - [ ] Owner for the restart lineage (E4). The paper's Bayesian controllers: Megha, A1 (offline on F1, 12-03).
 - [ ] Owner for E7 (PPO); whether it trains in Tara's simulator or a new wrapper around the fitted model.
 - [x] ASK stays in scope, done later as E6 (12-02).

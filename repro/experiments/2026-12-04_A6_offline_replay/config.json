@@ -1,0 +1,72 @@
+{
+  "id": "A6",
+  "title": "A6: Offline replay of the controllers over saved model outputs, cross-fitted",
+  "date": "2026-12-04",
+  "owner": "iris",
+  "component": "analysis",
+  "status": "done",
+  "question": "Run through the same saved first attempts, repair chains and fresh draws, with rates fitted on other problems, which policies do best under each cost column, and does give-up change the post-release result?",
+  "checks": "Whether simulation-only findings (submit untested at post-release rates, rollback only via a tie, POMDP = one-step VoI) hold on real model outputs. Failure: a controller that differs from the trivial baselines and beats them with a CI above 0.",
+  "inputs": ["Q7", "F1", "Q5", "Q6"],
+  "git": {
+    "commit": "933a102",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    ".venv/bin/python -m repro.analysis.replay --out repro/experiments/2026-12-04_A6_offline_replay/eval --datasets q7",
+    ".venv/bin/python -m repro.analysis.replay --out repro/experiments/2026-12-04_A6_offline_replay/eval --datasets lcb_post lcb_pre"
+  ],
+  "model": {
+    "name": "Qwen2.5-Coder-32B-Instruct (saved outputs only, no new calls)",
+    "snapshot": "as recorded in Q7, F1, Q5, Q6",
+    "serving": "none"
+  },
+  "hyperparameters": {
+    "budget": 7,
+    "max_repairs": 3,
+    "folds": 5,
+    "seed": 42,
+    "bootstrap": 1000,
+    "chain_condition": "multi_none",
+    "max_fresh_draws": 2,
+    "label": "strict (public pass in recording and all private tests on regrade)",
+    "fitted": ["initial_correct", "false_pass", "repair_success", "resample_success"],
+    "true_pass": 1.0,
+    "cost_columns": ["tara", "fast", "slow"],
+    "break_ties": {"tara": false, "fast": true, "slow": true},
+    "policies": ["fixed_retry", "fixed_rollback", "one_step_voi", "pomdp", "fixed_resample", "one_step_voi_resample", "pomdp_resample", "restart_cutoff1", "restart_cutoff2", "restart_luby"],
+    "baselines": ["submit_untested", "test_only"]
+  },
+  "data": {
+    "dataset": "LiveCodeBench (saved generations and repair chains)",
+    "selection": "q7: Q7's 235 problems (all difficulties, all pre-release); lcb_post: F1 medium with contest_date > 2024-11-12; lcb_pre: F1 medium otherwise",
+    "n_problems": {"q7": 235, "lcb_post": 45, "lcb_pre": 162},
+    "split": "5-fold cross-fitting over problems",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {
+    "tables": "eval/replay_{q7,lcb_post,lcb_pre}.txt",
+    "json": "eval/replay_{q7,lcb_post,lcb_pre}.json",
+    "plots": "eval/replay_{q7,lcb_post,lcb_pre}.png",
+    "regrade_cache": "eval/strict_cache_{q7,lcb_post,lcb_pre}.json"
+  },
+  "compute": {
+    "where": "local",
+    "hardware": "CPU",
+    "host": "MacBook-Pro-5.local"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "repro/EXPERIMENT_LOG.md, thread 6, 2026-12-04 20:28",
+  "supersedes": null,
+  "superseded_by": null
+}

@@ -134,11 +134,17 @@ Rules that follow:
    code on a grid of beliefs and states, all costs ×5 give the same decisions, and
    give-up happens in the slow column.
 2. Adapter (`repro/adapters/run.py evaluate`), done: `--costs fast|slow|tara`
-   (default `tara`, works today with her unscaled defaults; `fast` and `slow` exit with
-   a message until the patch is applied), and `utility.json` per episode with the
-   utility above in paper units.
+   (default `tara`, her unscaled defaults) and `utility.json` per episode with the
+   utility above in paper units. Since 12-04, `fast` and `slow` run without the patch
+   through `repro/adapters/costs.py`, which subclasses her `Priors` and `Controller`
+   with the patch's reward, verify cost and give-up (`src/` untouched;
+   `repro/tests/test_costs.py` checks the decisions match the patch on a grid). Exact
+   ties go to the cheaper action in these two columns (`--break-ties`), so free
+   rollback is not chosen by name order. Paper columns cannot yet be combined with
+   realistic-user or ASK policies.
 3. Collection and fitting do not depend on costs, so E1's collection and fit run
-   without either; only evaluation in the paper columns waits for the patch.
+   without either. Evaluation in the paper columns no longer waits for the patch; the
+   patch is still for Tara to review if she wants it in `src/`.
 
 Where human help fits: her `ask` does not reveal correctness; it raises the next
 repair's success rate (default 0.40 → 0.75·0.65 + 0.25·0.20 ≈ 0.54). It is a better,

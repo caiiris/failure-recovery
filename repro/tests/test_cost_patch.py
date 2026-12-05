@@ -73,12 +73,13 @@ def test_give_up_in_the_slow_column(patched):
     assert pomdp.choose(failed, 0, True, False, False, False, True, {"passed": False}, []) == "give_up"
 
 
-def test_unpatched_src_refuses_paper_columns():
-    if "reward" in original.Priors.__dataclass_fields__:
-        pytest.skip("src/ already has the patch")
-    assert cost_priors("tara") == {}
-    with pytest.raises(SystemExit):
-        cost_priors("slow")
+def test_paper_columns_build_with_the_wrapper_priors():
+    from repro.adapters.costs import PaperPriors
+    from repro.adapters.run import priors_class
+    assert cost_priors("tara") == {} and priors_class("tara") is original.Priors
+    for column in ("fast", "slow"):
+        priors = priors_class(column)(**cost_priors(column))
+        assert isinstance(priors, PaperPriors) and priors.allow_give_up and priors.reward == 100.0
 
 
 def trace(actions, gave_up=False):
