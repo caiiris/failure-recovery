@@ -4,9 +4,9 @@
   "date": "2026-12-04",
   "owner": "iris",
   "component": "ask",
-  "status": "running",
+  "status": "pilot",
   "question": "Within Q9's own failed episodes, how often do a second and third repair succeed with no hint, with the same hint, or with a hint first asked for after a plain repair fails?",
-  "checks": "local regrade of Q9 labels 2785/2785; container regrade 2784/2785 (HumanEval/39 timing); smoke run 13/13 ok; 3 unit tests",
+  "checks": "local regrade of Q9 labels 2785/2785; container regrade 2784/2785 (HumanEval/39 timing); smoke run 13/13 ok; 3 unit tests; full run 557/557 ok, in-run regrade all match, trees complete, 27/3702 truncated, 51/813 user answers unparsed",
   "git": {
     "commit": "2d67377",
     "branch": "main",
@@ -14,7 +14,8 @@
     "diff_file": "code.diff"
   },
   "command": [
-    "MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run --detach repro/modal/ask_pilot.py::rounds_main"
+    "MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run --detach repro/modal/ask_pilot.py::rounds_main",
+    ".venv/bin/python -m repro.analysis.hec_rounds_summary --rounds repro/experiments/2026-12-04_Q10_hec_rounds_32b/eval/rounds.jsonl --out repro/experiments/2026-12-04_Q10_hec_rounds_32b/eval/summary"
   ],
   "model": {
     "name": "Qwen/Qwen2.5-Coder-32B-Instruct",
@@ -39,15 +40,17 @@
     "split_manifest_sha256": ""
   },
   "outputs": {
-    "eval/rounds.jsonl": "one row per attempt with its new nodes (pending)",
+    "eval/rounds.jsonl": "one row per attempt with its new nodes",
     "eval/verify_local.json": "regrade",
     "eval/verify_container.json": "regrade in container",
-    "eval/smoke/rounds.jsonl": "smoke run"
+    "eval/smoke/rounds.jsonl": "smoke run",
+    "eval/summary.txt": "per-round success by path, per-node rates, paired differences"
   },
   "compute": {
     "where": "Modal",
     "hardware": "A100-80GB",
-    "host": "mac.lan"
+    "host": "mac.lan",
+    "runtime": "launched 21:30, finished 22:27 PST (regrade ~6 min, vLLM start 210 s)"
   },
   "environment": {
     "python": "3.11.16",

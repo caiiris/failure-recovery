@@ -1,0 +1,66 @@
+== damaged: 537 failed attempts, 86 problems
+  correct after round 1 / 2 / 3, by path:
+    none            17.7% [ 12.8,  23.9]    21.8% [ 15.7,  28.9]    23.3% [ 16.9,  30.6]
+    ask_q first     35.4% [ 28.4,  42.6]    39.1% [ 31.6,  46.8]    39.9% [ 32.5,  47.7]
+    ask first       67.0% [ 57.6,  77.0]    70.2% [ 60.5,  80.5]    70.9% [ 61.3,  80.8]
+    ask_q after 1   17.7% [ 12.8,  23.9]    41.0% [ 33.2,  49.1]    44.1% [ 36.5,  52.0]
+    ask after 1     17.7% [ 12.8,  23.9]    65.9% [ 56.8,  75.3]    67.2% [ 57.7,  76.7]
+    ask_q after 2   17.7% [ 12.8,  23.9]    21.8% [ 15.7,  28.9]    45.1% [ 37.2,  53.7]
+    ask after 2     17.7% [ 12.8,  23.9]    21.8% [ 15.7,  28.9]    64.6% [ 55.7,  74.2]
+  per node, P(correct | parent failed its visible tests):
+    N2    (from N1 )   5.4% [  2.8,   8.7]  n 407
+    N3    (from N2 )   2.1% [  0.7,   4.0]  n 373
+    Q2    (from Q1 )   6.8% [  3.3,  11.6]  n 295
+    Q3    (from Q2 )   1.6% [  0.4,   3.2]  n 258
+    C2    (from C1 )  12.7% [  6.5,  23.9]  n 134
+    C3    (from C2 )   3.7% [  0.8,   8.9]  n 107
+    NQ2   (from N1 )  30.7% [ 23.4,  38.7]  n 407
+    NQ3   (from NQ2)   6.6% [  3.9,   9.9]  n 259
+    NC2   (from N1 )  63.6% [ 51.5,  76.9]  n 407
+    NC3   (from NC2)   6.0% [  2.0,  13.1]  n 117
+    NNQ3  (from N2 )  33.5% [ 25.9,  42.6]  n 373
+    NNC3  (from N2 )  61.7% [ 49.9,  74.2]  n 373
+  paired differences:
+    ask_q after 1 - none, after 3 rounds     +20.9 [+15.1, +27.1] points
+    ask after 1 - none, after 3 rounds       +43.9 [+34.4, +53.3] points
+    ask_q first - none, after 3 rounds       +16.6 [+10.1, +23.4] points
+    ask first - none, after 3 rounds         +47.7 [+37.9, +57.4] points
+    ask_q first - ask_q after 1, after 3 rounds  -4.3 [ -8.7,  +0.0] points
+    ask_q after 1 - ask_q after 2, after 3 rounds  -0.9 [ -4.7,  +2.8] points
+  measured vs Tara's constant-rate model (Q9 round-1 rates; false pass of repair outputs 0.086), correct after round 1 / 2 / 3:
+    none           measured 17.7 / 21.8 / 23.3   model 17.7 / 31.0 / 41.0   check (formula, measured rates) 17.7 / 21.8 / 23.2
+    ask_q first    measured 35.4 / 39.1 / 39.9   model 35.4 / 56.3 / 68.6   check (formula, measured rates) 35.4 / 39.4 / 40.2
+    ask first      measured 67.0 / 70.2 / 70.9   model 67.0 / 87.2 / 93.3   check (formula, measured rates) 67.0 / 70.9 / 71.8
+    ask_q after 1  measured 17.7 / 41.0 / 44.1   model 17.7 / 44.3 / 60.0   check (formula, measured rates) 17.7 / 40.8 / 43.9
+    ask after 1    measured 17.7 / 65.9 / 67.2   model 17.7 / 68.1 / 83.3   check (formula, measured rates) 17.7 / 65.6 / 67.1
+    ask_q after 2  measured 17.7 / 21.8 / 45.1   model 17.7 / 31.0 / 51.0   check (formula, measured rates) 17.7 / 21.8 / 43.6
+    ask after 2    measured 17.7 / 21.8 / 64.6   model 17.7 / 31.0 / 68.9   check (formula, measured rates) 17.7 / 21.8 / 61.9
+== original: 20 failed attempts, 7 problems
+  correct after round 1 / 2 / 3, by path:
+    none             5.0% [  0.0,  15.0]    10.0% [  0.0,  30.0]    10.0% [  0.0,  30.0]
+    ask_q first     15.0% [  0.0,  26.4]    15.0% [  0.0,  26.4]    20.0% [  5.0,  33.3]
+    ask first        5.0% [  0.0,  15.0]     5.0% [  0.0,  15.0]     5.0% [  0.0,  15.0]
+    ask_q after 1    5.0% [  0.0,  15.0]    20.0% [  4.8,  38.1]    35.0% [  4.8,  66.7]
+    ask after 1      5.0% [  0.0,  15.0]     5.0% [  0.0,  15.0]    10.0% [  0.0,  30.0]
+    ask_q after 2    5.0% [  0.0,  15.0]    10.0% [  0.0,  30.0]    35.0% [  4.8,  66.7]
+    ask after 2      5.0% [  0.0,  15.0]    10.0% [  0.0,  30.0]    10.0% [  0.0,  30.0]
+  per node, P(correct | parent failed its visible tests):
+    N2    (from N1 )   5.6% [  0.0,  18.8]  n 18
+    N3    (from N2 )   0.0% [  0.0,   0.0]  n 15
+    Q2    (from Q1 )   0.0% [  0.0,   0.0]  n 15
+    Q3    (from Q2 )   7.1% [  0.0,  23.1]  n 14
+    C2    (from C1 )   0.0% [  0.0,   0.0]  n 17
+    C3    (from C2 )   0.0% [  0.0,   0.0]  n 17
+    NQ2   (from N1 )  16.7% [  4.8,  31.2]  n 18
+    NQ3   (from NQ2)  21.4% [  0.0,  55.6]  n 14
+    NC2   (from N1 )   0.0% [  0.0,   0.0]  n 18
+    NC3   (from NC2)   6.2% [  0.0,  21.4]  n 16
+    NNQ3  (from N2 )  33.3% [  5.9,  71.4]  n 15
+    NNC3  (from N2 )   0.0% [  0.0,   0.0]  n 15
+  paired differences:
+    ask_q after 1 - none, after 3 rounds     +25.0 [ +4.8, +52.4] points
+    ask after 1 - none, after 3 rounds        +0.0 [ +0.0,  +0.0] points
+    ask_q first - none, after 3 rounds       +10.0 [ -9.5, +30.0] points
+    ask first - none, after 3 rounds          -5.0 [-15.0,  +0.0] points
+    ask_q first - ask_q after 1, after 3 rounds -15.0 [-42.9, +15.8] points
+    ask_q after 1 - ask_q after 2, after 3 rounds  +0.0 [ +0.0,  +0.0] points

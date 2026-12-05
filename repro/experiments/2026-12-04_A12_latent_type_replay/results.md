@@ -92,6 +92,15 @@ with one; q7 0.769 vs 0.763 against 0.840 vs 0.769; HumanEvalComm 0.633 vs 0.614
 0.577). Brier score is better with two types on q7, HumanEvalComm and lcb_post, worse on lcb_pre
 (0.125 vs 0.111).
 
+**HumanEvalComm with Q10** (`eval/latent_hec_q10.{txt,json}`; plain-repair chains extended to
+3 rounds, 3 model calls, no ask): the conclusion does not change. In `fast`, `latent_2` and
+`pomdp_by_attempt` both repair once and stop, 52.75 [46.22, 58.54], +2.07 [0.38, 3.71] over the
+better baseline; repairing up to three times (`fixed_retry`) gets 49.56, because rounds 2 and 3 fix
+5.4% and 2.1% (Q10). Her column: `latent_2` − `pomdp_by_attempt` −0.45 [−1.52, 0.59]. Held-out
+likelihood, 2 types − 1: +4.72 [4.21, 5.24]. Free siblings in `slow`: −5.94 [−9.59, −2.95], as
+before. `latent_2` off-chain 1.5% of episodes in her column (24 requests, all recorded repairs that
+returned an earlier version, which the runner does not accept; `fixed_retry` has 45), 0% in `fast`.
+
 ## Checks
 
 - Unit tests `repro/tests/test_latent_type.py` (10 pass): EM recovers simulated parameters
@@ -112,8 +121,8 @@ with one; q7 0.769 vs 0.763 against 0.840 vs 0.769; HumanEvalComm 0.633 vs 0.614
 
 ## Caveats
 
-- HumanEvalComm has one model call per failure here. Multi-step paths need Q10 (rerun with
-  `--q10` once it is in).
+- HumanEvalComm: the main tables use Q9's one call per failure; the Q10 rerun above adds plain
+  rounds 2–3 but no ask (the latent controller has no ask action).
 - Fresh draws are the problem's other first attempts (at most 2), as in A7; the controller is told
   how many remain.
 - Two types and two repair rates per type; three types were not tried.

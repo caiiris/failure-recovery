@@ -215,6 +215,46 @@ temperature (+46.6 vs +49.3), so the T = 0.2 mistake did not change its conclusi
 - Not yet possible: giving the controller Q9's measured rates (initial correct 0.558, plain
   repair 0.177, false pass 0.280); her defaults are 0.3 / 0.4 / 0.4.
 
+**Q10 (12-04): an answer helps one repair, and asking later loses nothing. This differs from
+her model.** Q10 continued Q9's 537 failed damaged-description attempts for up to 3 repairs, along
+every order of repairing and asking (same model, prompts, grader and seeds; one ask per episode,
+the answer kept in every later prompt, as in her runner).
+- Her model (`src/real_policies.py`, `repair_belief`): after an ask, every later repair fixes
+  wrong code with the same probability, `human_reliability × helpful_repair + (1 −
+  human_reliability) × misleading_repair`. Without an ask, every repair uses `repair_success`.
+- Measured, P(repair fixes it | the code before it failed its visible tests):
+
+  | Repair | No answer | Realistic user's answer | Whole description |
+  |---|---|---|---|
+  | first after the answer, when that is round 1 / 2 / 3 (no answer: plain repair at round 1 / 2 / 3) | 17.7% / 5.4% / 2.1% | 35.4% / 30.7% / 33.5% | 67.0% / 63.6% / 61.7% |
+  | second after the answer | | 6.8% [3.3, 11.6] (Q2), 6.6% (NQ3) | 12.7% (C2), 6.0% (NC3) |
+  | third after the answer | | 1.6% (Q3) | 3.7% (C3) |
+  | her model, any repair after an ask | | 0.354 if set to Q9's rate (defaults give 0.5375) | 0.670 if set to Q8/Q9's rate |
+
+  The answer helps the repair right after it as much whenever it comes, and then stops helping:
+  the next repair is back near the plain later-round rate.
+- Consequence for the controller's decisions. Correct after 3 rounds (`repro/experiments/2026-12-04_Q10_hec_rounds_32b/eval/summary.png`):
+
+  | Path | Measured | Her model, with Q9's round-1 rates |
+  |---|---|---|
+  | plain repair only | 23.3% | 41.0% |
+  | ask at once, then repair | 39.9% | 68.6% |
+  | repair, then ask if it failed | 44.1% | 60.0% |
+
+  Her model says asking at once beats asking after a failed repair, by 8.6 points; measured, it
+  does not (−4.3 [−8.7, 0.0]). So with constant rates her model rates asking at once higher than
+  asking later, and values an ask too highly (it counts the answer on every later repair); a
+  planner using it would lean toward asking early. Her planner itself was not run on these rates. Measured, "repair first, ask if that
+  fails" is as good at the end and skips the ask for the 17.7% that plain repair fixes.
+  (Same formula fed the measured rates reproduces the measured curves within 2.7 points.)
+- What to change, as a wrapper (`src/` unchanged), like `repro/adapters/attempt_rates.py` for plain
+  repair: index the rate after an ask by repairs since the ask, `a_1` for the first repair after
+  it (0.31–0.35 realistic user, 0.62–0.67 whole description) and the plain later-round rate after
+  that (0.05–0.07). A11's higher ask threshold for the POMDP rested on the constant rate and
+  should be rerun with these rates.
+- Limits: train split (HumanEval, likely seen in training); the user is the same 32B; the
+  intact-description control has 20 failed attempts, too few for rates.
+
 The plan before the decision (kept for the record):
 
 - Cost C_human as its own axis, swept against C_ver; prediction: asking pays only when
@@ -283,7 +323,8 @@ What they do not test, as starting points for what to try next:
 - **More than one repair round**, and whether help after a second failure behaves
   differently. Partly tested in Q5 (no help given): 3 code-only rounds reach 5.8%; 3 rounds
   in one chat with reasoning reach 9.1%, not significantly better. Help after a second
-  failure is still untested.
+  failure: tested on HumanEvalComm in Q10 (12-04, above): the first repair after the answer
+  works as well after one or two failed repairs as at once.
 - **Restart instead of repair.** If failed attempts are mostly wrong algorithms, a fresh
   sample may beat any repair, with or without help (E4, RESAMPLE).
 - **Using the negative result.** Fitting the hint rates from Q2/Q4 instead of assuming
