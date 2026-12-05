@@ -1,0 +1,488 @@
+recording: {"problems": 118, "first_attempts": 1686, "visible_failures": 537, "visible_failures_with_nodes": 537, "nodes": {"C1": 537, "C2": 134, "C3": 107, "N1": 537, "N2": 407, "N3": 373, "NC2": 407, "NC3": 117, "NNC3": 373, "NNQ3": 373, "NQ2": 407, "NQ3": 259, "Q1": 537, "Q2": 295, "Q3": 258}, "missing_children_of_visible_failures": 0}
+user: ask
+fitted rates per fold (train folds):
+  fold 0: initial 0.568, false_pass 0.269, her repair 0.181, her ask 0.620; by round: plain 0.181 / 0.062 / 0.017, first after ask 0.589, later after ask 0.082
+  fold 1: initial 0.549, false_pass 0.262, her repair 0.182, her ask 0.657; by round: plain 0.182 / 0.054 / 0.026, first after ask 0.639, later after ask 0.087
+  fold 2: initial 0.545, false_pass 0.287, her repair 0.164, her ask 0.690; by round: plain 0.164 / 0.041 / 0.028, first after ask 0.661, later after ask 0.076
+  fold 3: initial 0.556, false_pass 0.289, her repair 0.185, her ask 0.680; by round: plain 0.185 / 0.066 / 0.023, first after ask 0.653, later after ask 0.078
+  fold 4: initial 0.570, false_pass 0.297, her repair 0.181, her ask 0.702; by round: plain 0.181 / 0.062 / 0.029, first after ask 0.681, later after ask 0.082
+
+== all attempts, column fast (118 problems)
+  policy                     utility [95% CI]             upper    correct  gave_up  tests  repairs  asks  off_chain  ask after 0/1/2 failed repairs (of failed first attempts)
+  fixed_retry                  49.56 [  42.08,   55.99]    52.24   62.9%   21.4%   1.51   0.79   0.00     2.8%     0.0 /  0.0 /  0.0%
+  pomdp                        48.94 [  41.53,   55.37]    53.40   62.9%   21.4%   1.51   0.85   0.00     9.0%     0.0 /  0.0 /  0.0%
+  pomdp_rounds                 52.75 [  46.22,   58.54]    52.75   61.0%   24.3%   1.26   0.32   0.00     0.0%     0.0 /  0.0 /  0.0%
+  always_ask@0                 63.95 [  57.66,   69.89]    64.35   78.0%    6.3%   1.37   0.47   0.32     0.4%    100.0 /  0.0 /  0.0%
+  fixed_escalation@0           61.95 [  55.51,   67.75]    62.05   77.0%    6.2%   1.51   0.64   0.24     0.1%     0.0 / 75.8 /  0.0%
+  pomdp_ask@0                  63.95 [  57.66,   69.89]    64.35   78.0%    6.3%   1.37   0.47   0.32     0.4%    100.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@0           64.38 [  58.57,   69.99]    64.38   76.7%    8.2%   1.30   0.32   0.32     0.0%    100.0 /  0.0 /  0.0%
+  always_ask@6.5               61.85 [  55.34,   67.92]    62.25   78.0%    6.3%   1.37   0.47   0.32     0.4%    100.0 /  0.0 /  0.0%
+  fixed_escalation@6.5         60.36 [  53.71,   66.34]    60.47   77.0%    6.2%   1.51   0.64   0.24     0.1%     0.0 / 75.8 /  0.0%
+  pomdp_ask@6.5                61.85 [  55.34,   67.92]    62.25   78.0%    6.3%   1.37   0.47   0.32     0.4%    100.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@6.5         62.27 [  56.30,   68.01]    62.27   76.7%    8.2%   1.30   0.32   0.32     0.0%    100.0 /  0.0 /  0.0%
+  always_ask@20                57.47 [  50.11,   64.17]    57.88   78.0%    6.3%   1.37   0.47   0.32     0.4%    100.0 /  0.0 /  0.0%
+  fixed_escalation@20          57.08 [  49.82,   63.55]    57.18   77.0%    6.2%   1.51   0.64   0.24     0.1%     0.0 / 75.8 /  0.0%
+  pomdp_ask@20                 57.47 [  50.11,   64.17]    57.88   78.0%    6.3%   1.37   0.47   0.32     0.4%    100.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@20          57.90 [  51.14,   64.09]    57.90   76.7%    8.2%   1.30   0.32   0.32     0.0%    100.0 /  0.0 /  0.0%
+  always_ask@50                47.76 [  39.25,   55.30]    48.16   78.0%    6.3%   1.37   0.47   0.32     0.4%    100.0 /  0.0 /  0.0%
+  fixed_escalation@50          49.77 [  41.00,   57.24]    49.88   77.0%    6.2%   1.51   0.64   0.24     0.1%     0.0 / 75.8 /  0.0%
+  pomdp_ask@50                 47.39 [  39.70,   54.01]    51.68   64.6%   19.7%   1.49   0.81   0.06     8.8%    17.5 /  0.0 /  0.0%
+  pomdp_ask_rounds@50          52.75 [  46.22,   58.54]    52.75   61.0%   24.3%   1.26   0.32   0.00     0.0%     0.0 /  0.0 /  0.0%
+  submit_untested              50.06 [  43.80,   55.56]    50.06   55.1%    0.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  test_only                    50.68 [  44.66,   55.96]    50.68   55.1%   32.4%   1.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  paired utility differences:
+    pomdp_rounds - pomdp                                    3.81 [   2.58,    5.08]
+    pomdp_rounds - fixed_retry                              3.19 [   1.97,    4.47]
+    pomdp_rounds - test_only                                2.07 [   0.38,    3.71]
+    pomdp_ask_rounds@0 - pomdp_ask@0                        0.42 [  -0.41,    1.34]
+    pomdp_ask_rounds@0 - pomdp_rounds                      11.63 [   8.41,   15.21]
+    pomdp_ask@0 - pomdp                                    15.01 [  11.21,   19.29]
+    always_ask@0 - fixed_escalation@0                       2.01 [   0.99,    3.04]
+    pomdp_ask_rounds@0 - fixed_escalation@0                 2.43 [   1.21,    3.82]
+    pomdp_ask_rounds@0 - always_ask@0                       0.42 [  -0.41,    1.34]
+    pomdp_ask_rounds@6.5 - pomdp_ask@6.5                    0.42 [  -0.41,    1.34]
+    pomdp_ask_rounds@6.5 - pomdp_rounds                     9.53 [   6.43,   12.94]
+    pomdp_ask@6.5 - pomdp                                  12.91 [   9.26,   16.98]
+    always_ask@6.5 - fixed_escalation@6.5                   1.48 [   0.45,    2.53]
+    pomdp_ask_rounds@6.5 - fixed_escalation@6.5             1.91 [   0.67,    3.34]
+    pomdp_ask_rounds@6.5 - always_ask@6.5                   0.42 [  -0.41,    1.34]
+    pomdp_ask_rounds@20 - pomdp_ask@20                      0.42 [  -0.41,    1.34]
+    pomdp_ask_rounds@20 - pomdp_rounds                      5.15 [   2.28,    8.21]
+    pomdp_ask@20 - pomdp                                    8.54 [   5.05,   12.29]
+    always_ask@20 - fixed_escalation@20                     0.40 [  -0.66,    1.53]
+    pomdp_ask_rounds@20 - fixed_escalation@20               0.82 [  -0.54,    2.34]
+    pomdp_ask_rounds@20 - always_ask@20                     0.42 [  -0.41,    1.34]
+    pomdp_ask_rounds@50 - pomdp_ask@50                      5.35 [   3.43,    7.49]
+    pomdp_ask_rounds@50 - pomdp_rounds                      0.00 [   0.00,    0.00]
+    pomdp_ask@50 - pomdp                                   -1.55 [  -3.35,   -0.10]
+    always_ask@50 - fixed_escalation@50                    -2.01 [  -3.48,   -0.59]
+    pomdp_ask_rounds@50 - fixed_escalation@50               2.97 [  -0.18,    6.65]
+    pomdp_ask_rounds@50 - always_ask@50                     4.99 [   1.51,    8.61]
+  conservative: utility minus the other policy's upper bound (off-chain episodes counted as correct):
+    pomdp_rounds - upper(pomdp)                            -0.66 [  -2.31,    0.97]
+    pomdp_rounds - upper(fixed_retry)                       0.51 [  -0.79,    1.83]
+    pomdp_rounds - upper(test_only)                         2.07 [   0.38,    3.71]
+    pomdp_ask_rounds@0 - upper(pomdp_ask@0)                 0.02 [  -0.76,    0.90]
+    pomdp_ask_rounds@0 - upper(pomdp_rounds)               11.63 [   8.41,   15.21]
+    pomdp_ask@0 - upper(pomdp)                             10.55 [   7.04,   14.52]
+    always_ask@0 - upper(fixed_escalation@0)                1.90 [   0.84,    2.92]
+    pomdp_ask_rounds@0 - upper(fixed_escalation@0)          2.32 [   1.08,    3.69]
+    pomdp_ask_rounds@0 - upper(always_ask@0)                0.02 [  -0.76,    0.90]
+    pomdp_ask_rounds@6.5 - upper(pomdp_ask@6.5)             0.02 [  -0.76,    0.90]
+    pomdp_ask_rounds@6.5 - upper(pomdp_rounds)              9.53 [   6.43,   12.94]
+    pomdp_ask@6.5 - upper(pomdp)                            8.44 [   5.11,   12.24]
+    always_ask@6.5 - upper(fixed_escalation@6.5)            1.38 [   0.32,    2.42]
+    pomdp_ask_rounds@6.5 - upper(fixed_escalation@6.5)      1.80 [   0.53,    3.20]
+    pomdp_ask_rounds@6.5 - upper(always_ask@6.5)            0.02 [  -0.76,    0.90]
+    pomdp_ask_rounds@20 - upper(pomdp_ask@20)               0.02 [  -0.76,    0.90]
+    pomdp_ask_rounds@20 - upper(pomdp_rounds)               5.15 [   2.28,    8.21]
+    pomdp_ask@20 - upper(pomdp)                             4.07 [   0.84,    7.53]
+    always_ask@20 - upper(fixed_escalation@20)              0.29 [  -0.85,    1.39]
+    pomdp_ask_rounds@20 - upper(fixed_escalation@20)        0.72 [  -0.65,    2.23]
+    pomdp_ask_rounds@20 - upper(always_ask@20)              0.02 [  -0.76,    0.90]
+    pomdp_ask_rounds@50 - upper(pomdp_ask@50)               1.06 [  -1.21,    3.46]
+    pomdp_ask_rounds@50 - upper(pomdp_rounds)               0.00 [   0.00,    0.00]
+    pomdp_ask@50 - upper(pomdp)                            -6.01 [  -8.35,   -4.02]
+    always_ask@50 - upper(fixed_escalation@50)             -2.12 [  -3.57,   -0.70]
+    pomdp_ask_rounds@50 - upper(fixed_escalation@50)        2.87 [  -0.28,    6.54]
+    pomdp_ask_rounds@50 - upper(always_ask@50)              4.58 [   1.24,    7.96]
+
+== all attempts, column slow (118 problems)
+  policy                     utility [95% CI]             upper    correct  gave_up  tests  repairs  asks  off_chain  ask after 0/1/2 failed repairs (of failed first attempts)
+  fixed_retry                 -18.76 [ -23.53,  -14.57]   -18.47   62.9%   21.4%   1.51   0.79   0.00     2.8%     0.0 /  0.0 /  0.0%
+  pomdp                         0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  pomdp_rounds                  0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  always_ask@0                -17.05 [ -21.82,  -12.48]   -17.00   78.0%    6.3%   1.37   0.47   0.32     0.4%    100.0 /  0.0 /  0.0%
+  fixed_escalation@0          -19.27 [ -24.56,  -14.85]   -19.25   77.0%    6.2%   1.51   0.64   0.24     0.1%     0.0 / 75.8 /  0.0%
+  pomdp_ask@0                   0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@0            0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  always_ask@6.5              -19.15 [ -24.22,  -14.57]   -19.11   78.0%    6.3%   1.37   0.47   0.32     0.4%    100.0 /  0.0 /  0.0%
+  fixed_escalation@6.5        -20.85 [ -26.35,  -16.27]   -20.84   77.0%    6.2%   1.51   0.64   0.24     0.1%     0.0 / 75.8 /  0.0%
+  pomdp_ask@6.5                 0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@6.5          0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  always_ask@20               -23.52 [ -28.59,  -18.81]   -23.48   78.0%    6.3%   1.37   0.47   0.32     0.4%    100.0 /  0.0 /  0.0%
+  fixed_escalation@20         -24.13 [ -29.93,  -19.18]   -24.12   77.0%    6.2%   1.51   0.64   0.24     0.1%     0.0 / 75.8 /  0.0%
+  pomdp_ask@20                  0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@20           0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  always_ask@50               -33.24 [ -39.69,  -27.24]   -33.20   78.0%    6.3%   1.37   0.47   0.32     0.4%    100.0 /  0.0 /  0.0%
+  fixed_escalation@50         -31.44 [ -38.36,  -25.46]   -31.43   77.0%    6.2%   1.51   0.64   0.24     0.1%     0.0 / 75.8 /  0.0%
+  pomdp_ask@50                  0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@50           0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  submit_untested             -34.94 [ -41.20,  -29.44]   -34.94   55.1%    0.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  test_only                    -7.80 [ -11.66,   -4.63]    -7.80   55.1%   32.4%   1.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  paired utility differences:
+    pomdp_rounds - pomdp                                    0.00 [   0.00,    0.00]
+    pomdp_rounds - fixed_retry                             18.76 [  14.57,   23.53]
+    pomdp_rounds - test_only                                7.80 [   4.63,   11.66]
+    pomdp_ask_rounds@0 - pomdp_ask@0                        0.00 [   0.00,    0.00]
+    pomdp_ask_rounds@0 - pomdp_rounds                       0.00 [   0.00,    0.00]
+    pomdp_ask@0 - pomdp                                     0.00 [   0.00,    0.00]
+    always_ask@0 - fixed_escalation@0                       2.22 [   1.28,    3.23]
+    pomdp_ask_rounds@0 - fixed_escalation@0                19.27 [  14.85,   24.56]
+    pomdp_ask_rounds@0 - always_ask@0                      17.05 [  12.48,   21.82]
+    pomdp_ask_rounds@6.5 - pomdp_ask@6.5                    0.00 [   0.00,    0.00]
+    pomdp_ask_rounds@6.5 - pomdp_rounds                     0.00 [   0.00,    0.00]
+    pomdp_ask@6.5 - pomdp                                   0.00 [   0.00,    0.00]
+    always_ask@6.5 - fixed_escalation@6.5                   1.70 [   0.75,    2.72]
+    pomdp_ask_rounds@6.5 - fixed_escalation@6.5            20.85 [  16.27,   26.35]
+    pomdp_ask_rounds@6.5 - always_ask@6.5                  19.15 [  14.57,   24.22]
+    pomdp_ask_rounds@20 - pomdp_ask@20                      0.00 [   0.00,    0.00]
+    pomdp_ask_rounds@20 - pomdp_rounds                      0.00 [   0.00,    0.00]
+    pomdp_ask@20 - pomdp                                    0.00 [   0.00,    0.00]
+    always_ask@20 - fixed_escalation@20                     0.61 [  -0.45,    1.69]
+    pomdp_ask_rounds@20 - fixed_escalation@20              24.13 [  19.18,   29.93]
+    pomdp_ask_rounds@20 - always_ask@20                    23.52 [  18.81,   28.59]
+    pomdp_ask_rounds@50 - pomdp_ask@50                      0.00 [   0.00,    0.00]
+    pomdp_ask_rounds@50 - pomdp_rounds                      0.00 [   0.00,    0.00]
+    pomdp_ask@50 - pomdp                                    0.00 [   0.00,    0.00]
+    always_ask@50 - fixed_escalation@50                    -1.80 [  -3.22,   -0.44]
+    pomdp_ask_rounds@50 - fixed_escalation@50              31.44 [  25.46,   38.36]
+    pomdp_ask_rounds@50 - always_ask@50                    33.24 [  27.24,   39.69]
+  conservative: utility minus the other policy's upper bound (off-chain episodes counted as correct):
+    pomdp_rounds - upper(pomdp)                             0.00 [   0.00,    0.00]
+    pomdp_rounds - upper(fixed_retry)                      18.47 [  14.27,   23.20]
+    pomdp_rounds - upper(test_only)                         7.80 [   4.63,   11.66]
+    pomdp_ask_rounds@0 - upper(pomdp_ask@0)                 0.00 [   0.00,    0.00]
+    pomdp_ask_rounds@0 - upper(pomdp_rounds)                0.00 [   0.00,    0.00]
+    pomdp_ask@0 - upper(pomdp)                              0.00 [   0.00,    0.00]
+    always_ask@0 - upper(fixed_escalation@0)                2.21 [   1.27,    3.23]
+    pomdp_ask_rounds@0 - upper(fixed_escalation@0)         19.25 [  14.84,   24.56]
+    pomdp_ask_rounds@0 - upper(always_ask@0)               17.00 [  12.46,   21.78]
+    pomdp_ask_rounds@6.5 - upper(pomdp_ask@6.5)             0.00 [   0.00,    0.00]
+    pomdp_ask_rounds@6.5 - upper(pomdp_rounds)              0.00 [   0.00,    0.00]
+    pomdp_ask@6.5 - upper(pomdp)                            0.00 [   0.00,    0.00]
+    always_ask@6.5 - upper(fixed_escalation@6.5)            1.68 [   0.73,    2.71]
+    pomdp_ask_rounds@6.5 - upper(fixed_escalation@6.5)     20.84 [  16.25,   26.35]
+    pomdp_ask_rounds@6.5 - upper(always_ask@6.5)           19.11 [  14.56,   24.17]
+    pomdp_ask_rounds@20 - upper(pomdp_ask@20)               0.00 [   0.00,    0.00]
+    pomdp_ask_rounds@20 - upper(pomdp_rounds)               0.00 [   0.00,    0.00]
+    pomdp_ask@20 - upper(pomdp)                             0.00 [   0.00,    0.00]
+    always_ask@20 - upper(fixed_escalation@20)              0.60 [  -0.45,    1.68]
+    pomdp_ask_rounds@20 - upper(fixed_escalation@20)       24.12 [  19.16,   29.91]
+    pomdp_ask_rounds@20 - upper(always_ask@20)             23.48 [  18.78,   28.55]
+    pomdp_ask_rounds@50 - upper(pomdp_ask@50)               0.00 [   0.00,    0.00]
+    pomdp_ask_rounds@50 - upper(pomdp_rounds)               0.00 [   0.00,    0.00]
+    pomdp_ask@50 - upper(pomdp)                             0.00 [   0.00,    0.00]
+    always_ask@50 - upper(fixed_escalation@50)             -1.81 [  -3.24,   -0.47]
+    pomdp_ask_rounds@50 - upper(fixed_escalation@50)       31.43 [  25.46,   38.36]
+    pomdp_ask_rounds@50 - upper(always_ask@50)             33.20 [  27.20,   39.63]
+
+== all attempts, column tara (118 problems)
+  policy                     utility [95% CI]             upper    correct  gave_up  tests  repairs  asks  off_chain  ask after 0/1/2 failed repairs (of failed first attempts)
+  fixed_retry                   6.33 [  -0.57,   12.43]     9.15   62.9%    0.0%   1.51   0.79   0.00     2.8%     0.0 /  0.0 /  0.0%
+  pomdp                         5.72 [  -1.21,   11.74]    11.65   62.9%    0.0%   1.40   0.97   0.00    12.9%     0.0 /  0.0 /  0.0%
+  pomdp_rounds                  7.38 [   0.79,   13.15]     7.38   61.1%    0.0%   1.00   0.38   0.00     0.0%     0.0 /  0.0 /  0.0%
+  always_ask@0                 21.64 [  15.78,   27.30]    22.07   78.0%    0.0%   1.37   0.47   0.32     0.4%    100.0 /  0.0 /  0.0%
+  fixed_escalation@0           19.97 [  14.08,   25.47]    20.08   77.0%    0.0%   1.51   0.64   0.24     0.1%     0.0 / 75.8 /  0.0%
+  pomdp_ask@0                   8.43 [   2.85,   13.66]    30.02   78.0%    0.0%   1.34   2.74   1.00    92.2%    100.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@0           16.01 [  10.36,   21.39]    28.42   76.4%    0.0%   1.06   1.25   0.59    56.6%    79.0 / 21.0 /  0.0%
+  always_ask@6.5               19.54 [  13.50,   25.47]    19.96   78.0%    0.0%   1.37   0.47   0.32     0.4%    100.0 /  0.0 /  0.0%
+  fixed_escalation@6.5         18.39 [  12.24,   23.94]    18.50   77.0%    0.0%   1.51   0.64   0.24     0.1%     0.0 / 75.8 /  0.0%
+  pomdp_ask@6.5                13.59 [   7.75,   19.25]    28.30   78.0%    0.0%   1.34   1.81   0.32    79.2%    100.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@6.5         16.94 [  11.07,   22.62]    24.09   76.4%    0.0%   1.06   0.83   0.32    41.4%    79.0 / 21.0 /  0.0%
+  always_ask@20                15.17 [   8.67,   21.18]    15.59   78.0%    0.0%   1.37   0.47   0.32     0.4%    100.0 /  0.0 /  0.0%
+  fixed_escalation@20          15.10 [   8.50,   21.02]    15.21   77.0%    0.0%   1.51   0.64   0.24     0.1%     0.0 / 75.8 /  0.0%
+  pomdp_ask@20                 14.13 [   7.51,   20.24]    17.06   78.0%    0.0%   1.34   0.71   0.32    24.6%    100.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@20          14.25 [   7.80,   20.23]    15.55   76.4%    0.0%   1.06   0.46   0.32     2.0%    79.0 / 15.6 /  5.4%
+  always_ask@50                 5.45 [  -2.48,   12.43]     5.87   78.0%    0.0%   1.37   0.47   0.32     0.4%    100.0 /  0.0 /  0.0%
+  fixed_escalation@50           7.79 [  -0.05,   14.69]     7.91   77.0%    0.0%   1.51   0.64   0.24     0.1%     0.0 / 75.8 /  0.0%
+  pomdp_ask@50                  5.06 [  -2.51,   11.85]     9.07   67.5%    0.0%   1.43   0.91   0.10    10.2%     0.0 / 31.5 /  0.0%
+  pomdp_ask_rounds@50           6.78 [  -1.38,   13.59]     6.78   72.0%    0.0%   1.20   0.55   0.19     0.0%     0.0 / 60.1 /  0.0%
+  submit_untested               5.06 [  -1.20,   10.56]     5.06   55.1%    0.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  test_only                     3.06 [  -3.20,    8.56]     3.06   55.1%    0.0%   1.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  paired utility differences:
+    pomdp_rounds - pomdp                                    1.65 [   0.76,    2.54]
+    pomdp_rounds - fixed_retry                              1.05 [   0.10,    2.02]
+    pomdp_rounds - test_only                                4.32 [   2.55,    6.18]
+    pomdp_ask_rounds@0 - pomdp_ask@0                        7.57 [   6.57,    8.66]
+    pomdp_ask_rounds@0 - pomdp_rounds                       8.63 [   4.93,   12.84]
+    pomdp_ask@0 - pomdp                                     2.71 [  -1.65,    7.39]
+    always_ask@0 - fixed_escalation@0                       1.67 [   0.70,    2.64]
+    pomdp_ask_rounds@0 - fixed_escalation@0                -3.96 [  -5.25,   -2.57]
+    pomdp_ask_rounds@0 - always_ask@0                      -5.64 [  -6.62,   -4.59]
+    pomdp_ask_rounds@6.5 - pomdp_ask@6.5                    3.35 [   2.42,    4.27]
+    pomdp_ask_rounds@6.5 - pomdp_rounds                     9.56 [   6.26,   13.41]
+    pomdp_ask@6.5 - pomdp                                   7.86 [   4.20,   11.90]
+    always_ask@6.5 - fixed_escalation@6.5                   1.15 [   0.19,    2.13]
+    pomdp_ask_rounds@6.5 - fixed_escalation@6.5            -1.45 [  -2.52,   -0.27]
+    pomdp_ask_rounds@6.5 - always_ask@6.5                  -2.60 [  -3.38,   -1.79]
+    pomdp_ask_rounds@20 - pomdp_ask@20                      0.12 [  -0.63,    0.92]
+    pomdp_ask_rounds@20 - pomdp_rounds                      6.87 [   3.82,   10.27]
+    pomdp_ask@20 - pomdp                                    8.40 [   5.17,   11.91]
+    always_ask@20 - fixed_escalation@20                     0.07 [  -0.96,    1.10]
+    pomdp_ask_rounds@20 - fixed_escalation@20              -0.85 [  -1.97,    0.38]
+    pomdp_ask_rounds@20 - always_ask@20                    -0.91 [  -1.67,   -0.17]
+    pomdp_ask_rounds@50 - pomdp_ask@50                      1.72 [  -0.13,    3.47]
+    pomdp_ask_rounds@50 - pomdp_rounds                     -0.59 [  -3.49,    2.12]
+    pomdp_ask@50 - pomdp                                   -0.66 [  -2.82,    1.39]
+    always_ask@50 - fixed_escalation@50                    -2.34 [  -3.72,   -1.05]
+    pomdp_ask_rounds@50 - fixed_escalation@50              -1.01 [  -2.06,   -0.06]
+    pomdp_ask_rounds@50 - always_ask@50                     1.33 [  -0.34,    3.06]
+  conservative: utility minus the other policy's upper bound (off-chain episodes counted as correct):
+    pomdp_rounds - upper(pomdp)                            -4.28 [  -6.05,   -2.56]
+    pomdp_rounds - upper(fixed_retry)                      -1.78 [  -3.24,   -0.35]
+    pomdp_rounds - upper(test_only)                         4.32 [   2.55,    6.18]
+    pomdp_ask_rounds@0 - upper(pomdp_ask@0)               -14.01 [ -18.56,   -9.91]
+    pomdp_ask_rounds@0 - upper(pomdp_rounds)                8.63 [   4.93,   12.84]
+    pomdp_ask@0 - upper(pomdp)                             -3.22 [  -6.93,    0.84]
+    always_ask@0 - upper(fixed_escalation@0)                1.56 [   0.55,    2.52]
+    pomdp_ask_rounds@0 - upper(fixed_escalation@0)         -4.08 [  -5.38,   -2.70]
+    pomdp_ask_rounds@0 - upper(always_ask@0)               -6.06 [  -7.06,   -5.08]
+    pomdp_ask_rounds@6.5 - upper(pomdp_ask@6.5)           -11.36 [ -15.42,   -7.91]
+    pomdp_ask_rounds@6.5 - upper(pomdp_rounds)              9.56 [   6.26,   13.41]
+    pomdp_ask@6.5 - upper(pomdp)                            1.93 [  -1.33,    5.65]
+    always_ask@6.5 - upper(fixed_escalation@6.5)            1.04 [   0.03,    2.01]
+    pomdp_ask_rounds@6.5 - upper(fixed_escalation@6.5)     -1.56 [  -2.68,   -0.39]
+    pomdp_ask_rounds@6.5 - upper(always_ask@6.5)           -3.03 [  -3.80,   -2.22]
+    pomdp_ask_rounds@20 - upper(pomdp_ask@20)              -2.81 [  -4.20,   -1.46]
+    pomdp_ask_rounds@20 - upper(pomdp_rounds)               6.87 [   3.82,   10.27]
+    pomdp_ask@20 - upper(pomdp)                             2.48 [  -0.56,    5.83]
+    always_ask@20 - upper(fixed_escalation@20)             -0.05 [  -1.05,    0.94]
+    pomdp_ask_rounds@20 - upper(fixed_escalation@20)       -0.96 [  -2.07,    0.22]
+    pomdp_ask_rounds@20 - upper(always_ask@20)             -1.34 [  -2.13,   -0.50]
+    pomdp_ask_rounds@50 - upper(pomdp_ask@50)              -2.29 [  -4.51,   -0.15]
+    pomdp_ask_rounds@50 - upper(pomdp_rounds)              -0.59 [  -3.49,    2.12]
+    pomdp_ask@50 - upper(pomdp)                            -6.59 [  -9.55,   -3.78]
+    always_ask@50 - upper(fixed_escalation@50)             -2.46 [  -3.83,   -1.18]
+    pomdp_ask_rounds@50 - upper(fixed_escalation@50)       -1.12 [  -2.19,   -0.14]
+    pomdp_ask_rounds@50 - upper(always_ask@50)              0.91 [  -0.80,    2.61]
+
+== first attempt failed its visible tests, column fast (86 problems)
+  policy                     utility [95% CI]             upper    correct  gave_up  tests  repairs  asks  off_chain  ask after 0/1/2 failed repairs (of failed first attempts)
+  fixed_retry                   6.80 [  -2.23,   16.45]    13.03   33.7%   54.3%   2.48   2.22   0.00     6.6%     0.0 /  0.0 /  0.0%
+  pomdp                         3.92 [  -4.75,   13.15]    17.73   33.7%   54.3%   2.48   2.51   0.00    35.3%     0.0 /  0.0 /  0.0%
+  pomdp_rounds                 13.88 [   7.27,   21.53]    13.88   27.5%   64.1%   1.83   1.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  always_ask@0                 48.82 [  40.71,   56.68]    49.74   78.4%   12.6%   2.11   1.31   1.00     1.0%    100.0 /  0.0 /  0.0%
+  fixed_escalation@0           43.39 [  35.71,   50.69]    43.94   74.5%   11.9%   2.49   1.78   0.64     0.6%     0.0 / 75.8 /  0.0%
+  pomdp_ask@0                  48.82 [  40.71,   56.68]    49.74   78.4%   12.6%   2.11   1.31   1.00     1.0%    100.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@0           48.57 [  41.66,   55.48]    48.57   74.7%   17.6%   1.96   1.00   1.00     0.0%    100.0 /  0.0 /  0.0%
+  always_ask@6.5               42.32 [  34.21,   50.18]    43.24   78.4%   12.6%   2.11   1.31   1.00     1.0%    100.0 /  0.0 /  0.0%
+  fixed_escalation@6.5         39.22 [  31.31,   46.73]    39.78   74.5%   11.9%   2.49   1.78   0.64     0.6%     0.0 / 75.8 /  0.0%
+  pomdp_ask@6.5                42.32 [  34.21,   50.18]    43.24   78.4%   12.6%   2.11   1.31   1.00     1.0%    100.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@6.5         42.07 [  35.16,   48.98]    42.07   74.7%   17.6%   1.96   1.00   1.00     0.0%    100.0 /  0.0 /  0.0%
+  always_ask@20                28.82 [  20.71,   36.68]    29.74   78.4%   12.6%   2.11   1.31   1.00     1.0%    100.0 /  0.0 /  0.0%
+  fixed_escalation@20          30.57 [  22.37,   38.85]    31.12   74.5%   11.9%   2.49   1.78   0.64     0.6%     0.0 / 75.8 /  0.0%
+  pomdp_ask@20                 28.82 [  20.71,   36.68]    29.74   78.4%   12.6%   2.11   1.31   1.00     1.0%    100.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@20          28.57 [  21.66,   35.48]    28.57   74.7%   17.6%   1.96   1.00   1.00     0.0%    100.0 /  0.0 /  0.0%
+  always_ask@50                -1.18 [  -9.29,    6.68]    -0.26   78.4%   12.6%   2.11   1.31   1.00     1.0%    100.0 /  0.0 /  0.0%
+  fixed_escalation@50          11.33 [   1.85,   21.23]    11.89   74.5%   11.9%   2.49   1.78   0.64     0.6%     0.0 / 75.8 /  0.0%
+  pomdp_ask@50                 -1.59 [ -10.22,    7.85]    11.71   39.0%   48.9%   2.42   2.38   0.20    34.8%    17.5 /  0.0 /  0.0%
+  pomdp_ask_rounds@50          13.88 [   7.27,   21.53]    13.88   27.5%   64.1%   1.83   1.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  submit_untested              -5.00 [  -5.00,   -5.00]    -5.00    0.0%    0.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  test_only                    -1.00 [  -1.00,   -1.00]    -1.00    0.0%  100.0%   1.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  paired utility differences:
+    pomdp_rounds - pomdp                                    9.96 [   6.99,   13.07]
+    pomdp_rounds - fixed_retry                              7.08 [   3.85,   10.34]
+    pomdp_rounds - test_only                               14.88 [   8.27,   22.53]
+    pomdp_ask_rounds@0 - pomdp_ask@0                       -0.25 [  -2.34,    1.72]
+    pomdp_ask_rounds@0 - pomdp_rounds                      34.69 [  26.95,   42.75]
+    pomdp_ask@0 - pomdp                                    44.90 [  35.48,   54.55]
+    always_ask@0 - fixed_escalation@0                       5.43 [   1.81,    9.36]
+    pomdp_ask_rounds@0 - fixed_escalation@0                 5.18 [   1.26,    9.06]
+    pomdp_ask_rounds@0 - always_ask@0                      -0.25 [  -2.34,    1.72]
+    pomdp_ask_rounds@6.5 - pomdp_ask@6.5                   -0.25 [  -2.34,    1.72]
+    pomdp_ask_rounds@6.5 - pomdp_rounds                    28.19 [  20.45,   36.25]
+    pomdp_ask@6.5 - pomdp                                  38.40 [  28.98,   48.05]
+    always_ask@6.5 - fixed_escalation@6.5                   3.10 [  -0.69,    7.04]
+    pomdp_ask_rounds@6.5 - fixed_escalation@6.5             2.85 [  -1.31,    6.96]
+    pomdp_ask_rounds@6.5 - always_ask@6.5                  -0.25 [  -2.34,    1.72]
+    pomdp_ask_rounds@20 - pomdp_ask@20                     -0.25 [  -2.34,    1.72]
+    pomdp_ask_rounds@20 - pomdp_rounds                     14.69 [   6.95,   22.75]
+    pomdp_ask@20 - pomdp                                   24.90 [  15.48,   34.55]
+    always_ask@20 - fixed_escalation@20                    -1.75 [  -6.02,    2.67]
+    pomdp_ask_rounds@20 - fixed_escalation@20              -2.00 [  -6.61,    2.49]
+    pomdp_ask_rounds@20 - always_ask@20                    -0.25 [  -2.34,    1.72]
+    pomdp_ask_rounds@50 - pomdp_ask@50                     15.47 [  11.22,   19.98]
+    pomdp_ask_rounds@50 - pomdp_rounds                      0.00 [   0.00,    0.00]
+    pomdp_ask@50 - pomdp                                   -5.51 [ -10.81,   -0.76]
+    always_ask@50 - fixed_escalation@50                   -12.51 [ -18.53,   -6.59]
+    pomdp_ask_rounds@50 - fixed_escalation@50               2.55 [  -3.54,    8.62]
+    pomdp_ask_rounds@50 - always_ask@50                    15.06 [   6.41,   23.71]
+  conservative: utility minus the other policy's upper bound (off-chain episodes counted as correct):
+    pomdp_rounds - upper(pomdp)                            -3.85 [  -9.25,    1.13]
+    pomdp_rounds - upper(fixed_retry)                       0.85 [  -2.58,    4.33]
+    pomdp_rounds - upper(test_only)                        14.88 [   8.27,   22.53]
+    pomdp_ask_rounds@0 - upper(pomdp_ask@0)                -1.17 [  -3.09,    0.77]
+    pomdp_ask_rounds@0 - upper(pomdp_rounds)               34.69 [  26.95,   42.75]
+    pomdp_ask@0 - upper(pomdp)                             31.09 [  20.90,   40.90]
+    always_ask@0 - upper(fixed_escalation@0)                4.88 [   1.08,    8.92]
+    pomdp_ask_rounds@0 - upper(fixed_escalation@0)          4.63 [   0.69,    8.60]
+    pomdp_ask_rounds@0 - upper(always_ask@0)               -1.17 [  -3.09,    0.77]
+    pomdp_ask_rounds@6.5 - upper(pomdp_ask@6.5)            -1.17 [  -3.09,    0.77]
+    pomdp_ask_rounds@6.5 - upper(pomdp_rounds)             28.19 [  20.45,   36.25]
+    pomdp_ask@6.5 - upper(pomdp)                           24.59 [  14.40,   34.40]
+    always_ask@6.5 - upper(fixed_escalation@6.5)            2.55 [  -1.42,    6.84]
+    pomdp_ask_rounds@6.5 - upper(fixed_escalation@6.5)      2.29 [  -1.79,    6.28]
+    pomdp_ask_rounds@6.5 - upper(always_ask@6.5)           -1.17 [  -3.09,    0.77]
+    pomdp_ask_rounds@20 - upper(pomdp_ask@20)              -1.17 [  -3.09,    0.77]
+    pomdp_ask_rounds@20 - upper(pomdp_rounds)              14.69 [   6.95,   22.75]
+    pomdp_ask@20 - upper(pomdp)                            11.09 [   0.90,   20.90]
+    always_ask@20 - upper(fixed_escalation@20)             -2.30 [  -6.76,    2.40]
+    pomdp_ask_rounds@20 - upper(fixed_escalation@20)       -2.55 [  -7.16,    1.92]
+    pomdp_ask_rounds@20 - upper(always_ask@20)             -1.17 [  -3.09,    0.77]
+    pomdp_ask_rounds@50 - upper(pomdp_ask@50)               2.17 [  -4.10,    8.43]
+    pomdp_ask_rounds@50 - upper(pomdp_rounds)               0.00 [   0.00,    0.00]
+    pomdp_ask@50 - upper(pomdp)                           -19.32 [ -26.19,  -13.34]
+    always_ask@50 - upper(fixed_escalation@50)            -13.06 [ -19.32,   -7.09]
+    pomdp_ask_rounds@50 - upper(fixed_escalation@50)        1.99 [  -3.67,    8.03]
+    pomdp_ask_rounds@50 - upper(always_ask@50)             14.14 [   5.66,   22.59]
+
+== first attempt failed its visible tests, column slow (86 problems)
+  policy                     utility [95% CI]             upper    correct  gave_up  tests  repairs  asks  off_chain  ask after 0/1/2 failed repairs (of failed first attempts)
+  fixed_retry                 -34.49 [ -39.65,  -29.69]   -33.84   33.7%   54.3%   2.48   2.22   0.00     6.6%     0.0 /  0.0 /  0.0%
+  pomdp                         0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  pomdp_rounds                  0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  always_ask@0                -27.53 [ -32.33,  -22.97]   -27.44   78.4%   12.6%   2.11   1.31   1.00     1.0%    100.0 /  0.0 /  0.0%
+  fixed_escalation@0          -34.01 [ -39.25,  -28.99]   -33.95   74.5%   11.9%   2.49   1.78   0.64     0.6%     0.0 / 75.8 /  0.0%
+  pomdp_ask@0                   0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@0            0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  always_ask@6.5              -34.03 [ -38.83,  -29.47]   -33.94   78.4%   12.6%   2.11   1.31   1.00     1.0%    100.0 /  0.0 /  0.0%
+  fixed_escalation@6.5        -38.17 [ -43.57,  -33.02]   -38.12   74.5%   11.9%   2.49   1.78   0.64     0.6%     0.0 / 75.8 /  0.0%
+  pomdp_ask@6.5                 0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@6.5          0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  always_ask@20               -47.53 [ -52.33,  -42.97]   -47.44   78.4%   12.6%   2.11   1.31   1.00     1.0%    100.0 /  0.0 /  0.0%
+  fixed_escalation@20         -46.83 [ -52.77,  -40.94]   -46.77   74.5%   11.9%   2.49   1.78   0.64     0.6%     0.0 / 75.8 /  0.0%
+  pomdp_ask@20                  0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@20           0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  always_ask@50               -77.53 [ -82.33,  -72.97]   -77.44   78.4%   12.6%   2.11   1.31   1.00     1.0%    100.0 /  0.0 /  0.0%
+  fixed_escalation@50         -66.06 [ -73.49,  -58.35]   -66.01   74.5%   11.9%   2.49   1.78   0.64     0.6%     0.0 / 75.8 /  0.0%
+  pomdp_ask@50                  0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@50           0.00 [   0.00,    0.00]     0.00    0.0%  100.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  submit_untested             -90.00 [ -90.00,  -90.00]   -90.00    0.0%    0.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  test_only                    -2.00 [  -2.00,   -2.00]    -2.00    0.0%  100.0%   1.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  paired utility differences:
+    pomdp_rounds - pomdp                                    0.00 [   0.00,    0.00]
+    pomdp_rounds - fixed_retry                             34.49 [  29.69,   39.65]
+    pomdp_rounds - test_only                                2.00 [   2.00,    2.00]
+    pomdp_ask_rounds@0 - pomdp_ask@0                        0.00 [   0.00,    0.00]
+    pomdp_ask_rounds@0 - pomdp_rounds                       0.00 [   0.00,    0.00]
+    pomdp_ask@0 - pomdp                                     0.00 [   0.00,    0.00]
+    always_ask@0 - fixed_escalation@0                       6.48 [   3.02,   10.14]
+    pomdp_ask_rounds@0 - fixed_escalation@0                34.01 [  28.99,   39.25]
+    pomdp_ask_rounds@0 - always_ask@0                      27.53 [  22.97,   32.33]
+    pomdp_ask_rounds@6.5 - pomdp_ask@6.5                    0.00 [   0.00,    0.00]
+    pomdp_ask_rounds@6.5 - pomdp_rounds                     0.00 [   0.00,    0.00]
+    pomdp_ask@6.5 - pomdp                                   0.00 [   0.00,    0.00]
+    always_ask@6.5 - fixed_escalation@6.5                   4.14 [   0.58,    7.86]
+    pomdp_ask_rounds@6.5 - fixed_escalation@6.5            38.17 [  33.02,   43.57]
+    pomdp_ask_rounds@6.5 - always_ask@6.5                  34.03 [  29.47,   38.83]
+    pomdp_ask_rounds@20 - pomdp_ask@20                      0.00 [   0.00,    0.00]
+    pomdp_ask_rounds@20 - pomdp_rounds                      0.00 [   0.00,    0.00]
+    pomdp_ask@20 - pomdp                                    0.00 [   0.00,    0.00]
+    always_ask@20 - fixed_escalation@20                    -0.70 [  -4.69,    3.50]
+    pomdp_ask_rounds@20 - fixed_escalation@20              46.83 [  40.94,   52.77]
+    pomdp_ask_rounds@20 - always_ask@20                    47.53 [  42.97,   52.33]
+    pomdp_ask_rounds@50 - pomdp_ask@50                      0.00 [   0.00,    0.00]
+    pomdp_ask_rounds@50 - pomdp_rounds                      0.00 [   0.00,    0.00]
+    pomdp_ask@50 - pomdp                                    0.00 [   0.00,    0.00]
+    always_ask@50 - fixed_escalation@50                   -11.47 [ -17.32,   -5.92]
+    pomdp_ask_rounds@50 - fixed_escalation@50              66.06 [  58.35,   73.49]
+    pomdp_ask_rounds@50 - always_ask@50                    77.53 [  72.97,   82.33]
+  conservative: utility minus the other policy's upper bound (off-chain episodes counted as correct):
+    pomdp_rounds - upper(pomdp)                             0.00 [   0.00,    0.00]
+    pomdp_rounds - upper(fixed_retry)                      33.84 [  29.16,   38.99]
+    pomdp_rounds - upper(test_only)                         2.00 [   2.00,    2.00]
+    pomdp_ask_rounds@0 - upper(pomdp_ask@0)                 0.00 [   0.00,    0.00]
+    pomdp_ask_rounds@0 - upper(pomdp_rounds)                0.00 [   0.00,    0.00]
+    pomdp_ask@0 - upper(pomdp)                              0.00 [   0.00,    0.00]
+    always_ask@0 - upper(fixed_escalation@0)                6.42 [   2.98,   10.12]
+    pomdp_ask_rounds@0 - upper(fixed_escalation@0)         33.95 [  28.92,   39.21]
+    pomdp_ask_rounds@0 - upper(always_ask@0)               27.44 [  22.87,   32.22]
+    pomdp_ask_rounds@6.5 - upper(pomdp_ask@6.5)             0.00 [   0.00,    0.00]
+    pomdp_ask_rounds@6.5 - upper(pomdp_rounds)              0.00 [   0.00,    0.00]
+    pomdp_ask@6.5 - upper(pomdp)                            0.00 [   0.00,    0.00]
+    always_ask@6.5 - upper(fixed_escalation@6.5)            4.08 [   0.53,    7.82]
+    pomdp_ask_rounds@6.5 - upper(fixed_escalation@6.5)     38.12 [  32.89,   43.45]
+    pomdp_ask_rounds@6.5 - upper(always_ask@6.5)           33.94 [  29.37,   38.72]
+    pomdp_ask_rounds@20 - upper(pomdp_ask@20)               0.00 [   0.00,    0.00]
+    pomdp_ask_rounds@20 - upper(pomdp_rounds)               0.00 [   0.00,    0.00]
+    pomdp_ask@20 - upper(pomdp)                             0.00 [   0.00,    0.00]
+    always_ask@20 - upper(fixed_escalation@20)             -0.76 [  -4.75,    3.40]
+    pomdp_ask_rounds@20 - upper(fixed_escalation@20)       46.77 [  40.94,   52.71]
+    pomdp_ask_rounds@20 - upper(always_ask@20)             47.44 [  42.87,   52.22]
+    pomdp_ask_rounds@50 - upper(pomdp_ask@50)               0.00 [   0.00,    0.00]
+    pomdp_ask_rounds@50 - upper(pomdp_rounds)               0.00 [   0.00,    0.00]
+    pomdp_ask@50 - upper(pomdp)                             0.00 [   0.00,    0.00]
+    always_ask@50 - upper(fixed_escalation@50)            -11.53 [ -17.45,   -6.03]
+    pomdp_ask_rounds@50 - upper(fixed_escalation@50)       66.01 [  58.35,   73.49]
+    pomdp_ask_rounds@50 - upper(always_ask@50)             77.44 [  72.87,   82.22]
+
+== first attempt failed its visible tests, column tara (86 problems)
+  policy                     utility [95% CI]             upper    correct  gave_up  tests  repairs  asks  off_chain  ask after 0/1/2 failed repairs (of failed first attempts)
+  fixed_retry                 -31.20 [ -39.91,  -21.89]   -24.64   33.7%    0.0%   2.48   2.22   0.00     6.6%     0.0 /  0.0 /  0.0%
+  pomdp                       -34.18 [ -42.23,  -25.60]   -15.73   33.7%    0.0%   2.20   3.00   0.00    48.9%     0.0 /  0.0 /  0.0%
+  pomdp_rounds                -29.54 [ -36.64,  -21.60]   -29.54   27.6%    0.0%   1.00   1.14   0.00     0.0%     0.0 /  0.0 /  0.0%
+  always_ask@0                 13.79 [   6.01,   21.31]    14.75   78.4%    0.0%   2.11   1.31   1.00     1.0%    100.0 /  0.0 /  0.0%
+  fixed_escalation@0            8.62 [   1.00,   15.79]     9.20   74.5%    0.0%   2.49   1.78   0.64     0.6%     0.0 / 75.8 /  0.0%
+  pomdp_ask@0                  10.18 [   2.61,   17.36]    18.94   78.4%    0.0%   2.05   2.13   1.00    83.4%    100.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@0           10.02 [   2.09,   17.24]    13.56   72.7%    0.0%   1.18   1.29   1.00     8.8%    79.0 / 21.0 /  0.0%
+  always_ask@6.5                7.29 [  -0.49,   14.81]     8.25   78.4%    0.0%   2.11   1.31   1.00     1.0%    100.0 /  0.0 /  0.0%
+  fixed_escalation@6.5          4.46 [  -3.14,   11.52]     5.04   74.5%    0.0%   2.49   1.78   0.64     0.6%     0.0 / 75.8 /  0.0%
+  pomdp_ask@6.5                 3.68 [  -3.89,   10.86]    12.44   78.4%    0.0%   2.05   2.13   1.00    83.4%    100.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@6.5          3.52 [  -4.41,   10.74]     7.06   72.7%    0.0%   1.18   1.29   1.00     8.8%    79.0 / 21.0 /  0.0%
+  always_ask@20                -6.21 [ -13.99,    1.31]    -5.25   78.4%    0.0%   2.11   1.31   1.00     1.0%    100.0 /  0.0 /  0.0%
+  fixed_escalation@20          -4.20 [ -12.19,    3.39]    -3.62   74.5%    0.0%   2.49   1.78   0.64     0.6%     0.0 / 75.8 /  0.0%
+  pomdp_ask@20                 -9.82 [ -17.39,   -2.64]    -1.06   78.4%    0.0%   2.05   2.13   1.00    83.4%    100.0 /  0.0 /  0.0%
+  pomdp_ask_rounds@20         -10.35 [ -18.34,   -3.07]    -4.39   72.7%    0.0%   1.18   1.37   1.00     8.8%    79.0 / 15.6 /  5.4%
+  always_ask@50               -36.21 [ -43.99,  -28.69]   -35.25   78.4%    0.0%   2.11   1.31   1.00     1.0%    100.0 /  0.0 /  0.0%
+  fixed_escalation@50         -23.43 [ -32.32,  -14.14]   -22.85   74.5%    0.0%   2.49   1.78   0.64     0.6%     0.0 / 75.8 /  0.0%
+  pomdp_ask@50                -33.86 [ -42.12,  -25.01]   -19.63   47.6%    0.0%   2.27   2.81   0.26    41.4%     0.0 / 31.5 /  0.0%
+  pomdp_ask_rounds@50         -26.25 [ -35.15,  -17.04]   -26.25   62.3%    0.0%   1.65   1.59   0.52     0.0%     0.0 / 60.1 /  0.0%
+  submit_untested             -50.00 [ -50.00,  -50.00]   -50.00    0.0%    0.0%   0.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  test_only                   -52.00 [ -52.00,  -52.00]   -52.00    0.0%    0.0%   1.00   0.00   0.00     0.0%     0.0 /  0.0 /  0.0%
+  paired utility differences:
+    pomdp_rounds - pomdp                                    4.63 [   2.11,    7.26]
+    pomdp_rounds - fixed_retry                              1.66 [  -1.13,    4.58]
+    pomdp_rounds - test_only                               22.46 [  15.36,   30.40]
+    pomdp_ask_rounds@0 - pomdp_ask@0                       -0.16 [  -3.94,    2.56]
+    pomdp_ask_rounds@0 - pomdp_rounds                      39.57 [  31.10,   48.07]
+    pomdp_ask@0 - pomdp                                    44.36 [  35.69,   53.39]
+    always_ask@0 - fixed_escalation@0                       5.16 [   1.66,    9.19]
+    pomdp_ask_rounds@0 - fixed_escalation@0                 1.40 [  -1.97,    4.56]
+    pomdp_ask_rounds@0 - always_ask@0                      -3.76 [  -7.53,   -1.04]
+    pomdp_ask_rounds@6.5 - pomdp_ask@6.5                   -0.16 [  -3.94,    2.56]
+    pomdp_ask_rounds@6.5 - pomdp_rounds                    33.07 [  24.60,   41.57]
+    pomdp_ask@6.5 - pomdp                                  37.86 [  29.19,   46.89]
+    always_ask@6.5 - fixed_escalation@6.5                   2.83 [  -0.75,    6.70]
+    pomdp_ask_rounds@6.5 - fixed_escalation@6.5            -0.93 [  -4.38,    2.29]
+    pomdp_ask_rounds@6.5 - always_ask@6.5                  -3.76 [  -7.53,   -1.04]
+    pomdp_ask_rounds@20 - pomdp_ask@20                     -0.53 [  -4.47,    2.24]
+    pomdp_ask_rounds@20 - pomdp_rounds                     19.19 [  10.59,   27.76]
+    pomdp_ask@20 - pomdp                                   24.36 [  15.69,   33.39]
+    always_ask@20 - fixed_escalation@20                    -2.01 [  -5.94,    2.05]
+    pomdp_ask_rounds@20 - fixed_escalation@20              -6.15 [ -10.18,   -2.25]
+    pomdp_ask_rounds@20 - always_ask@20                    -4.14 [  -8.05,   -1.35]
+    pomdp_ask_rounds@50 - pomdp_ask@50                      7.61 [   3.65,   11.46]
+    pomdp_ask_rounds@50 - pomdp_rounds                      3.29 [  -2.27,    8.88]
+    pomdp_ask@50 - pomdp                                    0.32 [  -4.18,    4.75]
+    always_ask@50 - fixed_escalation@50                   -12.78 [ -18.11,   -7.47]
+    pomdp_ask_rounds@50 - fixed_escalation@50              -2.82 [  -5.30,   -0.66]
+    pomdp_ask_rounds@50 - always_ask@50                     9.96 [   3.99,   16.03]
+  conservative: utility minus the other policy's upper bound (off-chain episodes counted as correct):
+    pomdp_rounds - upper(pomdp)                           -13.81 [ -19.10,   -8.94]
+    pomdp_rounds - upper(fixed_retry)                      -4.90 [  -8.43,   -1.49]
+    pomdp_rounds - upper(test_only)                        22.46 [  15.36,   30.40]
+    pomdp_ask_rounds@0 - upper(pomdp_ask@0)                -8.91 [ -14.38,   -4.27]
+    pomdp_ask_rounds@0 - upper(pomdp_rounds)               39.57 [  31.10,   48.07]
+    pomdp_ask@0 - upper(pomdp)                             25.91 [  16.38,   35.13]
+    always_ask@0 - upper(fixed_escalation@0)                4.58 [   0.79,    8.70]
+    pomdp_ask_rounds@0 - upper(fixed_escalation@0)          0.82 [  -2.64,    3.95]
+    pomdp_ask_rounds@0 - upper(always_ask@0)               -4.73 [  -8.40,   -2.01]
+    pomdp_ask_rounds@6.5 - upper(pomdp_ask@6.5)            -8.91 [ -14.38,   -4.27]
+    pomdp_ask_rounds@6.5 - upper(pomdp_rounds)             33.07 [  24.60,   41.57]
+    pomdp_ask@6.5 - upper(pomdp)                           19.41 [   9.88,   28.63]
+    always_ask@6.5 - upper(fixed_escalation@6.5)            2.25 [  -1.57,    6.34]
+    pomdp_ask_rounds@6.5 - upper(fixed_escalation@6.5)     -1.51 [  -5.04,    1.76]
+    pomdp_ask_rounds@6.5 - upper(always_ask@6.5)           -4.73 [  -8.40,   -2.01]
+    pomdp_ask_rounds@20 - upper(pomdp_ask@20)              -9.29 [ -14.76,   -4.58]
+    pomdp_ask_rounds@20 - upper(pomdp_rounds)              19.19 [  10.59,   27.76]
+    pomdp_ask@20 - upper(pomdp)                             5.91 [  -3.62,   15.13]
+    always_ask@20 - upper(fixed_escalation@20)             -2.59 [  -6.51,    1.72]
+    pomdp_ask_rounds@20 - upper(fixed_escalation@20)       -6.73 [ -10.77,   -2.73]
+    pomdp_ask_rounds@20 - upper(always_ask@20)             -5.10 [  -8.85,   -2.24]
+    pomdp_ask_rounds@50 - upper(pomdp_ask@50)              -6.63 [ -13.02,   -0.53]
+    pomdp_ask_rounds@50 - upper(pomdp_rounds)               3.29 [  -2.27,    8.88]
+    pomdp_ask@50 - upper(pomdp)                           -18.13 [ -24.46,  -11.99]
+    always_ask@50 - upper(fixed_escalation@50)            -13.36 [ -18.87,   -7.96]
+    pomdp_ask_rounds@50 - upper(fixed_escalation@50)       -3.40 [  -6.12,   -1.03]
+    pomdp_ask_rounds@50 - upper(always_ask@50)              9.00 [   3.00,   15.44]

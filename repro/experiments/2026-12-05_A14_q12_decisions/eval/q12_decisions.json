@@ -1,0 +1,201 @@
+{
+ "rates": {
+  "plain": [
+   0.17810760667903525,
+   0.05623471882640587,
+   0.024
+  ],
+  "ask_first": 0.33434420015163,
+  "ask_later": 0.051597051597051594,
+  "false_pass_repaired": 0.06790992258972554,
+  "round_counts": {
+   "plain": [
+    537,
+    407,
+    373
+   ],
+   "ask_first": 1317,
+   "ask_later": 812,
+   "false_pass_repaired": 2840
+  }
+ },
+ "by_cost": {
+  "0.5/one_step_voi": {
+   "episodes": 621,
+   "first_test_failed": 125,
+   "kinds": {
+    "same": 505,
+    "test -> submit, untested, asked, 1 repairs before": 113,
+    "test -> submit, untested, asked, 2 repairs before": 3
+   },
+   "at_passing_repairs": {
+    "submit": 100
+   }
+  },
+  "0.5/pomdp": {
+   "episodes": 620,
+   "first_test_failed": 124,
+   "kinds": {
+    "same": 496,
+    "ask -> debug, after a visible failure, not asked, 0 repairs before": 124
+   },
+   "at_passing_repairs": {
+    "submit": 109
+   }
+  },
+  "0.5/at_visible_passes": {
+   "one_step_voi, first attempt": {
+    "submit": 2480
+   },
+   "one_step_voi, repaired code": {
+    "submit": 54,
+    "ask": 4
+   },
+   "one_step_voi, repaired code, asked": {
+    "submit": 411
+   },
+   "pomdp, first attempt": {
+    "submit": 2480
+   },
+   "pomdp, repaired code": {
+    "submit": 54,
+    "ask": 4
+   },
+   "pomdp, repaired code, asked": {
+    "submit": 411
+   }
+  },
+  "1.3/one_step_voi": {
+   "episodes": 625,
+   "first_test_failed": 125,
+   "kinds": {
+    "same": 503,
+    "test -> submit, untested, asked, 1 repairs before": 118,
+    "test -> submit, untested, asked, 2 repairs before": 4
+   },
+   "at_passing_repairs": {
+    "submit": 99
+   }
+  },
+  "1.3/pomdp": {
+   "episodes": 624,
+   "first_test_failed": 124,
+   "kinds": {
+    "same": 500,
+    "ask -> debug, after a visible failure, not asked, 0 repairs before": 124
+   },
+   "at_passing_repairs": {
+    "submit": 114
+   }
+  },
+  "1.3/at_visible_passes": {
+   "one_step_voi, first attempt": {
+    "submit": 2500
+   },
+   "one_step_voi, repaired code": {
+    "submit": 64
+   },
+   "one_step_voi, repaired code, asked": {
+    "submit": 426
+   },
+   "pomdp, first attempt": {
+    "submit": 2500
+   },
+   "pomdp, repaired code": {
+    "submit": 64
+   },
+   "pomdp, repaired code, asked": {
+    "submit": 426
+   }
+  },
+  "3/one_step_voi": {
+   "episodes": 621,
+   "first_test_failed": 124,
+   "kinds": {
+    "same": 497,
+    "test -> submit, untested, not asked, 1 repairs before": 90,
+    "debug -> ask, after a visible failure, not asked, 1 repairs before": 34
+   },
+   "at_passing_repairs": {
+    "submit": 37
+   }
+  },
+  "3/pomdp": {
+   "episodes": 619,
+   "first_test_failed": 122,
+   "kinds": {
+    "same": 497,
+    "ask -> debug, after a visible failure, not asked, 0 repairs before": 122
+   },
+   "at_passing_repairs": {
+    "submit": 122
+   }
+  },
+  "3/at_visible_passes": {
+   "one_step_voi, first attempt": {
+    "submit": 2485
+   },
+   "one_step_voi, repaired code": {
+    "submit": 100
+   },
+   "one_step_voi, repaired code, asked": {
+    "submit": 286
+   },
+   "pomdp, first attempt": {
+    "submit": 2485
+   },
+   "pomdp, repaired code": {
+    "submit": 100
+   },
+   "pomdp, repaired code, asked": {
+    "submit": 286
+   }
+  },
+  "5/one_step_voi": {
+   "episodes": 631,
+   "first_test_failed": 135,
+   "kinds": {
+    "same": 496,
+    "test -> submit, untested, not asked, 1 repairs before": 103,
+    "debug -> submit, after a visible failure, not asked, 2 repairs before": 23,
+    "test -> submit, untested, not asked, 2 repairs before": 9
+   },
+   "at_passing_repairs": {
+    "submit": 41
+   }
+  },
+  "5/pomdp": {
+   "episodes": 634,
+   "first_test_failed": 138,
+   "kinds": {
+    "same": 496,
+    "test -> submit, untested, not asked, 1 repairs before": 106,
+    "debug -> submit, after a visible failure, not asked, 2 repairs before": 22,
+    "test -> submit, untested, not asked, 2 repairs before": 10
+   },
+   "at_passing_repairs": {
+    "submit": 44
+   }
+  },
+  "5/at_visible_passes": {
+   "one_step_voi, first attempt": {
+    "submit": 2480
+   },
+   "one_step_voi, repaired code": {
+    "submit": 186
+   },
+   "one_step_voi, repaired code, asked": {
+    "submit": 112
+   },
+   "pomdp, first attempt": {
+    "submit": 2480
+   },
+   "pomdp, repaired code": {
+    "submit": 186
+   },
+   "pomdp, repaired code, asked": {
+    "submit": 112
+   }
+  }
+ }
+}

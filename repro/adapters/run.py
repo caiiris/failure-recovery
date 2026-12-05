@@ -82,6 +82,7 @@ from repro.adapters.humanevalcomm_tasks import BENCHMARK as HEC_BENCHMARK, write
 from repro.adapters.resample import ALL_POLICIES, RESAMPLE_POLICIES, run_trajectory as run_trajectory_resample
 from repro.adapters.costs import PaperPriors, run_trajectory as run_trajectory_costs
 from repro.adapters.ask_policies import ASK_POLICIES
+from repro.adapters.ask_rates import ROUND_POLICIES, load_ask_rates
 from repro.adapters.realistic_user import ASK_MAX_TOKENS, run_trajectory as run_trajectory_realistic
 from repro.adapters.lcb_tasks import (
     HIDDEN_FILE, MANIFEST_FILE, PUBLIC_FILE, SELECTIONS, LCBTests, ref_line, sha256_file, write_task_files,
@@ -416,7 +417,11 @@ def cmd_evaluate(args):
         priors = replace(priors, human_cost=priors.human_cost + priors.debug_cost)
     paper_column = args.costs != "tara"
     break_ties = default_break_ties(args.costs) if args.break_ties is None else args.break_ties
-    if paper_column and (realistic or set(args.policies) & set(ASK_POLICIES)):
+    rounds = set(args.policies) & set(ROUND_POLICIES)
+    if bool(rounds) != bool(args.ask_rates):
+        sys.exit(f"{', '.join(ROUND_POLICIES)} need --ask-rates, and --ask-rates is only used by them")
+    ask_rates = load_ask_rates(args.ask_rates) if args.ask_rates else None
+    if paper_column and (realistic or set(args.policies) & set(ASK_POLICIES + ROUND_POLICIES)):
         sys.exit(f"--costs {args.costs} (give-up) is not wired into the ASK runner yet; use --costs tara for ASK")
     if planner_may_ask_unpriced(args.costs, has_hints, priors):
         sys.exit(f"--costs {args.costs}: these tasks have hints and ASK is allowed, so the planners and "
@@ -453,6 +458,7 @@ def cmd_evaluate(args):
                 "cost_column": {"name": args.costs, **COST_COLUMNS[args.costs]},
                 "controller": {"adapter": "repro.adapters.costs" if paper_column else "src (hers)",
                                "give_up": COST_COLUMNS[args.costs]["give_up"], "break_ties": break_ties},
+                "ask_rates": ask_rates,
                 "resample": {"success": args.resample_success, "cost": args.resample_cost,
                              "success_source": args.resample_source},
                 "ask": {"user": args.ask_user if has_hints else "none (no hints)",
@@ -488,10 +494,11 @@ def cmd_evaluate(args):
                     trace = run_trajectory_resample(task, worker_agent, sandbox, policy, priors, args.max_actions,
                                                     seed, directory, initial, initial_path.name, priors_metadata,
                                                     args.resample_success, args.resample_cost, args.resample_source)
-                elif realistic or policy in ASK_POLICIES:
+                elif realistic or policy in ASK_POLICIES + ROUND_POLICIES:
                     trace = run_trajectory_realistic(task, worker_agent, sandbox, policy, priors, args.max_actions,
                                                      seed, directory, user, initial, initial_path.name,
-                                                     priors_metadata, "realistic" if realistic else "hint")
+                                                     priors_metadata, "realistic" if realistic else "hint",
+                                                     ask_rates)
                 else:
                     trace = run_trajectory(task, worker_agent, sandbox, policy, priors, args.max_actions, seed,
                                            directory, initial, initial_path.name, priors_metadata)
@@ -593,7 +600,7 @@ def main():
     s = sub.add_parser("evaluate")
     model_args(s)
     s.add_argument("--seed", type=int, default=1238)
-    s.add_argument("--policies", nargs="+", choices=ALL_POLICIES + ASK_POLICIES, default=["fixed_retry", "one_step_voi", "pomdp"])
+    s.add_argument("--policies", nargs="+", choices=ALL_POLICIES + ASK_POLICIES + ROUND_POLICIES, default=["fixed_retry", "one_step_voi", "pomdp"])
     s.add_argument("--repeats", type=int, default=1)
     s.add_argument("--costs", choices=sorted(COST_COLUMNS), default="tara",
                    help="cost column, paper units (INTEGRATION.md section 3); fast/slow add give-up via repro/adapters/costs.py")
@@ -618,6 +625,9 @@ def main():
                    help="P(fixed | repair after asking), set as helpful_repair = misleading_repair; allows ASK "
                         "with --fitted-model (Q9 train: 0.354 realistic, 0.670 whole description)")
     s.add_argument("--ask-success-source", default=None, help="where --ask-success comes from, recorded in the manifest")
+    s.add_argument("--ask-rates", type=Path, default=None,
+                   help="JSON with plain / ask_first / ask_later repair rates for the *_rounds policies "
+                        "(repro/adapters/ask_rates.py; Q9 + Q10 train: repro/experiments/2026-12-05_A14_q12_decisions/eval/ask_rates_train.json)")
     s.add_argument("--ask-price", type=float, default=None,
                    help="paper-unit price of one ASK in utility.json; default 5 x --human-cost for --costs tara")
     s.set_defaults(func=cmd_evaluate)

@@ -1,0 +1,686 @@
+diff --git a/repro/adapters/ask_rates.py b/repro/adapters/ask_rates.py
+new file mode 100644
+index 0000000..a45d581
+--- /dev/null
++++ b/repro/adapters/ask_rates.py
+@@ -0,0 +1,119 @@
++"""Repair success that depends on the round and on repairs since an ask, for Tara's controllers,
++as a wrapper; src/ and the other adapters are unchanged.
++
++Her model gives every plain repair `repair_success` and every repair after an ask the hint
++mixture human_reliability * helpful_repair + (1 - human_reliability) * misleading_repair. Q10
++(HumanEvalComm, Qwen2.5-Coder-32B) measured instead that the answer helps the repair right after
++it about as much whenever the ask comes (realistic user 35.4% / 30.7% / 33.5% after 0 / 1 / 2
++failed repairs), and the repairs after that fall back near the plain rate. Here
++
++    plain[k]     P(the (k+1)-th repair fixes wrong code | no ask yet), k = repairs so far
++    ask_first    P(the first repair after the ask fixes wrong code), whatever the round
++    ask_later    P(a later repair after the ask fixes wrong code)
++
++A repair past the end of `plain` uses its last rate. The repair count and the round of the ask
++are observed, so the planner carries both in its state (`Count`); everything else (belief, tests,
++rollback, costs, give-up) is hers and repro.adapters.costs'. preserve_correct does not depend on
++either count. With plain = (p, p, p) and ask_first = ask_later = her mixture, every decision
++equals the wrapped controller's (repro/tests/test_ask_rates.py).
++"""
++from __future__ import annotations
++
++import math
++from dataclasses import replace
++
++from repro.adapters import SRC  # noqa: F401  (puts src/ on sys.path)
++from repro.adapters import costs
++
++from real_policies import repair_belief  # noqa: E402
++
++
++class Count(int):
++    """Repair calls left (an int, so her code works unchanged) that also carries `since`, repairs
++    made so far, and `ask_at`, the value of `since` when the ask was made (None before it)."""
++
++    def __new__(cls, left, since=0, ask_at=None):
++        obj = super().__new__(cls, left)
++        obj.since, obj.ask_at = since, ask_at
++        return obj
++
++    def __eq__(self, other):
++        if not isinstance(other, int):
++            return NotImplemented
++        return (int(self), self.since, self.ask_at) == (int(other), getattr(other, "since", 0), getattr(other, "ask_at", None))
++
++    def __ne__(self, other):
++        result = self.__eq__(other)
++        return result if result is NotImplemented else not result
++
++    def __hash__(self):
++        return hash((int(self), self.since, self.ask_at)) if self.since or self.ask_at is not None else hash(int(self))
++
++    def __repr__(self):
++        return f"Count({int(self)}, since={self.since}, ask_at={self.ask_at})"
++
++
++def counts(history) -> tuple[int, int | None]:
++    """(repairs so far, repairs made before the ask or None) from the runner's completed events."""
++    since, ask_at = 0, None
++    for e in history:
++        if e["action"] == "debug":
++            since += 1
++        elif e["action"] == "ask" and ask_at is None:
++            ask_at = since
++    return since, ask_at
++
++
++class AskRateController(costs.GiveUpController):
++    """Her controller (fixed_*, one_step_voi, pomdp) with repair rates by round and by repairs
++    since the ask. `choose` keeps the counts on the controller while it runs: one per thread."""
++
++    def __init__(self, kind, priors, has_hints=False, break_ties=False, *, plain, ask_first, ask_later):
++        super().__init__(kind, priors, has_hints, break_ties)
++        rates = (*plain, ask_first, ask_later)
++        if not plain or any(not math.isfinite(r) or not 0 < r < 1 for r in rates):
++            raise ValueError("rates must lie strictly between zero and one")
++        self.plain, self.ask_first, self.ask_later = tuple(plain), ask_first, ask_later
++        self.since, self.ask_at = 0, None
++        self._priors = {}
++
++    def rate(self, since: int, ask_at: int | None, asked: bool) -> float:
++        if asked:
++            return self.ask_first if since == (since if ask_at is None else ask_at) else self.ask_later
++        return self.plain[min(since, len(self.plain) - 1)]
++
++    def repair_step(self, belief, asked, since, ask_at):
++        p = self.rate(since, ask_at, asked)
++        if p not in self._priors:
++            self._priors[p] = replace(self.priors, repair_success=p)
++        return repair_belief(belief, self._priors[p], False)
++
++    def repair_update(self, belief, asked, history):
++        """The runner's belief update after a repair; `history` is the events before it."""
++        return self.repair_step(belief, asked, *counts(history))
++
++    def _count(self, repairs_left) -> Count:
++        return repairs_left if isinstance(repairs_left, Count) else Count(repairs_left, self.since, self.ask_at)
++
++    def action_value(self, action, belief, h, tested, changed, rolled_back, asked, original_tested, repairs_left):
++        c = self._count(repairs_left)
++        if action == "debug":
++            if not tested or c <= 0:
++                raise ValueError("Repair requires current visible feedback and a remaining repair call")
++            return -self.priors.debug_cost + self.search(
++                self.repair_step(belief, asked, c.since, c.ask_at), h - 1, False, True, rolled_back, asked,
++                original_tested, Count(c - 1, c.since + 1, c.ask_at))
++        if action == "ask":
++            return -self.priors.human_cost + self.search(belief, h - 1, tested, changed, rolled_back, True,
++                                                         original_tested, Count(c, c.since, c.since))
++        return super().action_value(action, belief, h, tested, changed, rolled_back, asked, original_tested, c)
++
++    def terminal_choices(self, belief, remaining, changed, rolled_back, asked, tested, repairs_left):
++        c = self._count(repairs_left)
++        choices = super().terminal_choices(belief, remaining, changed, rolled_back, asked, tested, c)
++        repaired = self.stop_value(self.repair_step(belief, asked, c.since, c.ask_at)) - self.priors.debug_cost
++        return [(repaired, a) if a == "debug" else (v, a) for v, a in choices]
++
++    def choose(self, belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history):
++        self.since, self.ask_at = counts(history)
++        return super().choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
+diff --git a/repro/analysis/replay_hec_rounds.py b/repro/analysis/replay_hec_rounds.py
+new file mode 100644
+index 0000000..89bc14f
+--- /dev/null
++++ b/repro/analysis/replay_hec_rounds.py
+@@ -0,0 +1,373 @@
++"""Offline replay on HumanEvalComm with up to 3 model calls and one ask (Q9 first attempts and round 1,
++Q10's later rounds): every policy walks the same recorded outputs.
++
++A8 replayed one call after a visible failure. Q10 continued each failed attempt along every
++one-ask path with up to 3 repairs (repro/ask/hec_rounds.py), so here a policy can repair, ask
++after one or two failed repairs, and repair again. The recorded node a request reaches:
++
++  repair, no ask yet            F -> N1 -> N2 -> N3
++  repair after an ask at F      Q1 -> Q2 -> Q3       (C1 -> C2 -> C3 with the ceiling user)
++  ask after one repair          NQ2 -> NQ3           (NC2 -> NC3)
++  ask after two repairs         NNQ3                 (NNC3)
++
++The answer is kept for every later repair, as in her runner. A request the recording cannot answer
++(repairing code that passed its visible tests, after a rollback, a 4th repair, a repair that would
++revisit an earlier version, a fresh draw) returns the current code unchanged at full cost and is
++counted as off-chain. `utility_upper` bounds what an episode could have scored had the recording
++answered: from its first off-chain call on it is scored as submitted and correct with no further
++cost (and never below its replayed utility). Differences against another policy's upper bound are
++conservative for that policy.
++
++Policies (budget 8 actions, 3 model calls):
++  fixed_retry          test, repair on a failure, up to 3 repairs
++  always_ask           test, ask on the first failure, then fixed_retry
++  fixed_escalation     her policy: test, repair, ask after the first failed repair, repair
++  pomdp, pomdp_ask     her planner with her constant rates, fitted as in A8: repair_success from
++                       N1, the ask rate from Q1 (C1), the same for every repair after the ask
++  pomdp_rounds, pomdp_ask_rounds   her planner with rates by round and by repairs since the ask
++                       (repro/adapters/ask_rates.py): plain N1 / N2 / N3, first repair after the ask
++                       pooled over Q1, NQ2, NNQ3, later repairs after it pooled over Q2, Q3, NQ3
++  submit_untested, test_only       baselines
++Rates are fitted on 4 of 5 folds over problems (A8's folds, Beta(1,1) smoothing), each over the
++attempts whose parent failed its visible tests. Ask price C_human plus one model call, swept.
++
++  .venv/bin/python -m repro.analysis.replay_hec_rounds --out repro/experiments/<run>/eval
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import tempfile
++from collections import Counter, defaultdict
++from dataclasses import replace
++from pathlib import Path
++
++import numpy as np
++
++from repro.adapters import costs
++from repro.adapters.ask_rates import AskRateController
++from repro.adapters.run import COST_COLUMNS, default_break_ties, paper_utility
++from repro.analysis import replay_hec as rh
++from repro.analysis.replay import BOOT, FOLDS, SEED, ReplaySandbox, boot_mean, no_trace_files, smoothed
++from repro.ask.hec_rounds import TREE
++
++Q10 = Path("repro/experiments/2026-12-04_Q10_hec_rounds_32b/eval/rounds.jsonl")
++BUDGET, MAX_CALLS = 8, 3
++PREFIX = {"ask_q": "Q", "ask": "C"}
++ASK_AT = {"F": "", "N1": "N", "N2": "NN"}
++NO_ASK = ("fixed_retry", "pomdp", "pomdp_rounds")
++ASK = ("always_ask", "fixed_escalation", "pomdp_ask", "pomdp_ask_rounds")
++BASELINES = ("submit_untested", "test_only")
++METRICS = ("utility", "utility_upper", "correct", "gave_up", "tests", "repairs", "asks", "off_chain")
++
++
++# ---------------------------------------------------------------- recording
++
++def load_recording(q9: Path = rh.Q9, q10: Path = Q10, dataset: str = "damaged") -> dict:
++    """A8's recording, with each failed attempt's recorded nodes by name (N1, Q1, C1 from Q9)."""
++    recording = rh.load_recording(q9, dataset)
++    later = {}
++    for line in q10.open():
++        r = json.loads(line)
++        if r.get("status") == "ok":
++            later[f"{r['task_id']}#s{r['sample']}"] = r["nodes"]
++    for p in recording.values():
++        for a in p["attempts"]:
++            a["nodes"] = {}
++            if a["repairs"]:
++                a["nodes"] = {"N1": a["repairs"]["none"], "Q1": a["repairs"]["ask_q"], "C1": a["repairs"]["ask"]}
++                a["nodes"].update({n: rh.version(v) for n, v in later[a["key"]].items()})
++    return recording
++
++
++def node_depth(name: str) -> int:
++    return 0 if name == "F" else int(name[-1])
++
++
++def child(current: str, ask_at: str | None, user: str) -> str:
++    d = node_depth(current) + 1
++    return f"N{d}" if ask_at is None else f"{ASK_AT[ask_at]}{PREFIX[user]}{d}"
++
++
++def recording_checks(recording: dict) -> dict:
++    attempts = [a for p in recording.values() for a in p["attempts"]]
++    failed = [a for a in attempts if not a["first"]["public"]]
++    gaps = sum(parent in a["nodes"] and not a["nodes"][parent]["public"] and node not in a["nodes"]
++               for a in failed for node, (parent, _) in TREE.items())
++    return {"problems": len(recording), "first_attempts": len(attempts), "visible_failures": len(failed),
++            "visible_failures_with_nodes": sum(bool(a["nodes"]) for a in failed),
++            "nodes": dict(sorted(Counter(n for a in failed for n in a["nodes"]).items())),
++            "missing_children_of_visible_failures": gaps}
++
++
++def fit_rates(recording: dict, problems: list[str], user: str) -> dict:
++    """A8's rates (her constant model) plus the rates by round and by repairs since the ask."""
++    base = rh.fit_rates(recording, problems, user)
++    failed = [a for q in problems for a in recording[q]["attempts"] if not a["first"]["public"] and a["nodes"]]
++    x = PREFIX[user]
++
++    def rate(pairs):
++        n = s = 0
++        for a in failed:
++            for parent, node in pairs:
++                up = a["first"] if parent == "F" else a["nodes"].get(parent)
++                if up is not None and not up["public"] and node in a["nodes"]:
++                    n += 1
++                    s += a["nodes"][node]["correct"]
++        return smoothed(s, n), n
++
++    plain = [rate([("F", "N1")]), rate([("N1", "N2")]), rate([("N2", "N3")])]
++    first = rate([("F", f"{x}1"), ("N1", f"N{x}2"), ("N2", f"NN{x}3")])
++    later = rate([(f"{x}1", f"{x}2"), (f"{x}2", f"{x}3"), (f"N{x}2", f"N{x}3")])
++    return {**base, "plain": [r for r, _ in plain], "ask_first": first[0], "ask_later": later[0],
++            "round_counts": {"plain": [n for _, n in plain], "ask_first": first[1], "ask_later": later[1]}}
++
++
++# ---------------------------------------------------------------- replay
++
++class RoundsAgent:
++    """Answers repair calls from one attempt's recorded tree."""
++
++    def __init__(self, attempt: dict, user: str):
++        self.attempt, self.user = attempt, user
++        self.nodes = {"F": attempt["first"], **attempt["nodes"]}
++        self.at, self.ask_at = "F", None
++        self.seen = {attempt["first"]["code"]}
++        self.off_chain: list[str] = []
++        self.calls, self.first_off_chain_call = 0, None
++        self.registry = {}
++        for v in [attempt["first"], *attempt["nodes"].values(), *attempt["others"]]:
++            self.registry.setdefault(v["code"], v)
++
++    def lookup(self, code: str) -> dict:
++        current = self.nodes[self.at]
++        return current if current["code"] == code else self.registry[code]
++
++    def off(self, reason: str) -> None:
++        self.off_chain.append(reason)
++        if self.first_off_chain_call is None:
++            self.first_off_chain_call = self.calls
++
++    def generate_solution(self, problem, seed=None):
++        self.calls += 1
++        self.off("no_recorded_fresh_draw")
++        return {"code": self.nodes[self.at]["code"]}
++
++    def repair_solution(self, problem, code, visible_feedback, seed=None):
++        self.calls += 1
++        current = self.nodes[self.at]
++        hinted = bool(visible_feedback.get("simulated_human_hint"))
++        if code != current["code"]:
++            reason = "repair_after_rollback"
++        elif current["public"]:
++            reason = "repair_of_passing_code"
++        else:
++            if hinted and self.ask_at is None:
++                self.ask_at = self.at
++            name = child(self.at, self.ask_at, self.user) if self.ask_at in (None, *ASK_AT) else None
++            if name not in self.nodes:
++                reason = "no_recorded_repair"
++            elif self.nodes[name]["code"] in self.seen and self.nodes[name]["code"] not in (code, self.attempt["first"]["code"]):
++                reason = "repair_revisits_earlier_version"
++            else:
++                self.at = name
++                self.seen.add(self.nodes[name]["code"])
++                return {"code": self.nodes[name]["code"]}
++        self.off(reason)
++        return {"code": code}
++
++
++class AlwaysAsk(costs.GiveUpController):
++    """Test; submit on a visible pass; on the first failure ask, then repair as fixed_retry."""
++
++    def __init__(self, priors, break_ties=False):
++        super().__init__("fixed_retry", priors, True, break_ties)
++
++    def choose(self, belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history):
++        if remaining and tested and not feedback["passed"] and not asked:
++            return "ask"
++        return super().choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
++
++
++def make_controller(policy: str, rates: dict, column: str, c_human: float | None):
++    ties = default_break_ties(column)
++    priors = replace(rh.priors_for(rates, column, c_human or 0.0, allow_human=c_human is not None), max_repairs=MAX_CALLS)
++    hints = c_human is not None
++    if policy == "always_ask":
++        return AlwaysAsk(priors, ties), priors
++    if policy.endswith("_rounds"):
++        kind = policy.removesuffix("_rounds").removesuffix("_ask")
++        return AskRateController(kind, priors, hints, ties, plain=rates["plain"], ask_first=rates["ask_first"],
++                                 ask_later=rates["ask_later"]), priors
++    return costs.GiveUpController(policy.removesuffix("_ask"), priors, hints, ties), priors
++
++
++def replay_episode(attempt, user, controller, priors, column, c_human, workdir: Path, counter=[0]) -> dict:
++    agent = RoundsAgent(attempt, user)
++    task = {"task_id": attempt["key"], "split": "train", "prompt": "", "visible_tests": [],
++            "human_hint": "recorded user answer"}
++    counter[0] += 1
++    trace = costs.run_trajectory(task, agent, ReplaySandbox(agent), controller.kind, priors, BUDGET, 0,
++                                 workdir / str(counter[0]), initial_generation={"code": attempt["first"]["code"]},
++                                 controller=controller)
++    final = trace["versions"][trace["final_version"]]["code"]
++    correct = agent.lookup(final)["correct"]
++    price = rh.ask_price(column, c_human)
++    u = paper_utility(trace, correct, column, ask_price=price)
++    completed = [e for e in trace["events"] if e.get("status") == "completed"]
++    done = [e["action"] for e in completed]
++    ask_after = done[:done.index("ask")].count("debug") if "ask" in done else None
++    upper = u["utility"]
++    if agent.first_off_chain_call is not None:
++        calls = [i for i, a in enumerate(done) if a in ("debug", "resample")]
++        prefix = completed[:calls[agent.first_off_chain_call - 1] + 1]
++        upper = max(upper, paper_utility({"events": prefix}, True, column, ask_price=price)["utility"])
++    return {"utility": u["utility"], "utility_upper": upper, "correct": correct and u["submitted"], "gave_up": not u["submitted"],
++            "tests": done.count("test"), "repairs": done.count("debug"), "asks": done.count("ask"),
++            "off_chain": len(agent.off_chain), "off_chain_reasons": agent.off_chain, "ask_after": ask_after,
++            "first_public": attempt["first"]["public"]}
++
++
++def baseline(attempt, policy, column) -> dict:
++    e = rh.baseline(attempt, policy, column)
++    return {**e, "utility_upper": e["utility"], "ask_after": None, "first_public": attempt["first"]["public"]}
++
++
++def replay(recording: dict, user: str, columns=rh.COLUMNS, c_humans=rh.C_HUMAN, folds=FOLDS, seed=SEED) -> dict:
++    """(column, label) -> problem -> episodes; ask policies are labelled `policy@C_human`. Folds as A8."""
++    ids = sorted(recording)
++    order = np.random.default_rng(seed).permutation(len(ids))
++    fold_of = {ids[i]: k % folds for k, i in enumerate(order)}
++    episodes = defaultdict(lambda: defaultdict(list))
++    fits = []
++    with tempfile.TemporaryDirectory() as tmp, no_trace_files():
++        for fold in range(folds):
++            test = [q for q in ids if fold_of[q] == fold]
++            rates = fit_rates(recording, [q for q in ids if fold_of[q] != fold], user)
++            fits.append({"fold": fold, "n_eval_problems": len(test), **rates})
++            for column in columns:
++                runs = [(p, None) for p in NO_ASK] + [(p, c) for c in c_humans for p in ASK]
++                for policy, c_human in runs:
++                    label = policy if c_human is None else f"{policy}@{c_human:g}"
++                    for q in test:
++                        for a in recording[q]["attempts"]:
++                            controller, priors = make_controller(policy, rates, column, c_human)
++                            episodes[(column, label)][q].append(replay_episode(
++                                a, user, controller, priors, column, c_human or 0.0, Path(tmp)))
++                for policy in BASELINES:
++                    for q in test:
++                        for a in recording[q]["attempts"]:
++                            episodes[(column, policy)][q].append(baseline(a, policy, column))
++    return {"fold_of": fold_of, "fits": fits, "episodes": episodes}
++
++
++# ---------------------------------------------------------------- summaries
++
++def pairs(labels: list[str], c_humans=rh.C_HUMAN) -> list[tuple[str, str]]:
++    out = [("pomdp_rounds", "pomdp"), ("pomdp_rounds", "fixed_retry"), ("pomdp_rounds", "test_only")]
++    for c in c_humans:
++        at = lambda p: f"{p}@{c:g}"
++        out += [(at("pomdp_ask_rounds"), at("pomdp_ask")), (at("pomdp_ask_rounds"), "pomdp_rounds"),
++                (at("pomdp_ask"), "pomdp"), (at("always_ask"), at("fixed_escalation")),
++                (at("pomdp_ask_rounds"), at("fixed_escalation")), (at("pomdp_ask_rounds"), at("always_ask"))]
++    return [(a, b) for a, b in out if a in labels and b in labels]
++
++
++def ask_timing(eps: list[dict]) -> dict:
++    """Among episodes whose first attempt failed its visible tests: share that asked after 0, 1, 2
++    failed repairs, or never."""
++    failed = [e for e in eps if not e["first_public"]]
++    n = max(len(failed), 1)
++    c = Counter("never" if e["ask_after"] is None else str(e["ask_after"]) for e in failed)
++    return {k: c.get(k, 0) / n for k in ("0", "1", "2", "never")}
++
++
++def summarize(result: dict, failed_first: bool = False) -> dict:
++    """Per-problem means with 95% CIs over problems. failed_first: only the attempts that failed their
++    visible tests (problems without one drop out), where the policies differ by what they do after
++    a failure and none repairs code that passed."""
++    episodes = result["episodes"]
++    if failed_first:
++        episodes = {k: {q: [e for e in es if not e["first_public"]] for q, es in v.items()} for k, v in episodes.items()}
++        episodes = {k: {q: es for q, es in v.items() if es} for k, v in episodes.items()}
++    ids = sorted({q for v in episodes.values() for q in v})
++    table = {k: {q: {m: float(np.mean([(e[m] > 0) if m == "off_chain" else e[m] for e in es])) for m in METRICS}
++                 for q, es in v.items()} for k, v in episodes.items()}
++    out = {}
++    for column in sorted({c for c, _ in table}):
++        labels = [p for c, p in table if c == column]
++        col = {}
++        for p in labels:
++            col[p] = {m: boot_mean({q: table[(column, p)][q][m] for q in ids}, ids) for m in METRICS}
++            eps = [e for q in ids for e in episodes[(column, p)][q]]
++            col[p]["ask_timing"] = ask_timing(eps)
++            col[p]["off_chain_requests"] = dict(Counter(r for e in eps for r in e["off_chain_reasons"]))
++        diff = lambda a, b, mb: boot_mean({q: table[(column, a)][q]["utility"] - table[(column, b)][q][mb] for q in ids}, ids)
++        col["utility_differences"] = {f"{a} - {b}": diff(a, b, "utility") for a, b in pairs(labels)}
++        col["conservative_differences"] = {f"{a} - upper({b})": diff(a, b, "utility_upper") for a, b in pairs(labels)}
++        out[column] = col
++    return {"n_problems": len(ids), "columns": out}
++
++
++def text_report(summaries: dict, fits: list, checks: dict, user: str) -> str:
++    lines = [f"recording: {json.dumps(checks)}", f"user: {user}", "fitted rates per fold (train folds):"]
++    for f in fits:
++        lines.append(f"  fold {f['fold']}: initial {f['initial_correct']:.3f}, false_pass {f['false_pass']:.3f}, "
++                     f"her repair {f['repair_success']:.3f}, her ask {f['ask_success']:.3f}; by round: plain "
++                     + " / ".join(f"{r:.3f}" for r in f["plain"])
++                     + f", first after ask {f['ask_first']:.3f}, later after ask {f['ask_later']:.3f}")
++    for group, summary in summaries.items():
++        lines += section(group, summary)
++    return "\n".join(lines) + "\n"
++
++
++def section(group: str, summary: dict) -> list[str]:
++    lines = []
++    fmt = lambda s: f"{s['est']:7.2f} [{s['lo']:7.2f}, {s['hi']:7.2f}]"
++    for column, col in summary["columns"].items():
++        lines.append(f"\n== {group}, column {column} ({summary['n_problems']} problems)")
++        lines.append(f"  {'policy':26s} {'utility [95% CI]':28s} upper    correct  gave_up  tests  repairs  asks  off_chain  "
++                     "ask after 0/1/2 failed repairs (of failed first attempts)")
++        for p, s in col.items():
++            if p.endswith("_differences"):
++                continue
++            t = s["ask_timing"]
++            lines.append(f"  {p:26s} {fmt(s['utility'])}  {s['utility_upper']['est']:7.2f}  {100 * s['correct']['est']:5.1f}%  "
++                         f"{100 * s['gave_up']['est']:5.1f}%  {s['tests']['est']:5.2f}  {s['repairs']['est']:5.2f}  {s['asks']['est']:5.2f}   "
++                         f"{100 * s['off_chain']['est']:5.1f}%    {100 * t['0']:4.1f} / {100 * t['1']:4.1f} / {100 * t['2']:4.1f}%")
++        lines.append("  paired utility differences:")
++        for k, s in col["utility_differences"].items():
++            lines.append(f"    {k:52s} {fmt(s)}")
++        lines.append("  conservative: utility minus the other policy's upper bound (off-chain episodes counted as correct):")
++        for k, s in col["conservative_differences"].items():
++            lines.append(f"    {k:52s} {fmt(s)}")
++    return lines
++
++
++def main() -> None:
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--out", type=Path, required=True)
++    ap.add_argument("--datasets", nargs="+", choices=rh.DATASETS, default=list(rh.DATASETS))
++    ap.add_argument("--users", nargs="+", choices=rh.USERS, default=list(rh.USERS))
++    ap.add_argument("--folds", type=int, default=FOLDS)
++    args = ap.parse_args()
++    args.out.mkdir(parents=True, exist_ok=True)
++    for name in args.datasets:
++        recording = load_recording(dataset=name)
++        checks = recording_checks(recording)
++        for user in args.users:
++            result = replay(recording, user, folds=args.folds)
++            summaries = {"all attempts": summarize(result), "first attempt failed its visible tests": summarize(result, True)}
++            stem = f"replay_rounds_{name}_{user}"
++            (args.out / f"{stem}.json").write_text(json.dumps(
++                {"dataset": name, "user": user, "checks": checks, "budget": BUDGET, "max_calls": MAX_CALLS,
++                 "c_human": list(rh.C_HUMAN), "folds": args.folds, "seed": SEED, "bootstrap": BOOT,
++                 "fits": result["fits"], "break_ties": {c: default_break_ties(c) for c in COST_COLUMNS},
++                 "summary": summaries}, indent=1))
++            report = text_report(summaries, result["fits"], checks, user)
++            (args.out / f"{stem}.txt").write_text(report)
++            print(report, flush=True)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/repro/tests/test_ask_rates.py b/repro/tests/test_ask_rates.py
+new file mode 100644
+index 0000000..52608b4
+--- /dev/null
++++ b/repro/tests/test_ask_rates.py
+@@ -0,0 +1,176 @@
++"""repro/adapters/ask_rates.py and repro/analysis/replay_hec_rounds.py: repair rates by round and by
++repairs since the ask, and the replay over Q10's recorded tree. No model calls."""
++import itertools
++import json
++import random
++from pathlib import Path
++
++import pytest
++
++from repro.adapters import ask_rates as ar
++from repro.adapters import costs
++from repro.analysis import replay_hec_rounds as rr
++
++import real_policies as original
++
++FAST = {"reward": 100.0, "verify_cost": 5.0, "test_cost": 1.0, "debug_cost": 10.0, "rollback_cost": 0.0,
++        "allow_give_up": True}
++
++
++def priors(**kw):
++    base = {"initial_correct": 0.55, "false_pass": 0.28, "repair_success": 0.18, "helpful_repair": 0.35,
++            "misleading_repair": 0.35, "human_reliability": 0.5, "human_cost": 16.5, "max_repairs": 3, **FAST}
++    return costs.PaperPriors(**{**base, **kw})
++
++
++def histories():
++    """Completed-event histories with 0-3 repairs and an ask at any point or none."""
++    for n in range(4):
++        yield [{"action": "debug"}] * n
++        for at in range(n + 1):
++            yield [{"action": "debug"}] * at + [{"action": "ask"}] + [{"action": "debug"}] * (n - at)
++
++
++def failed(p):
++    return original.test_belief(original.initial_belief(p), False, p)
++
++
++@pytest.mark.parametrize("kind", ["pomdp", "one_step_voi", "fixed_escalation"])
++@pytest.mark.parametrize("cfg", [{}, {"human_cost": 0.0}, {"repair_success": 0.05, "helpful_repair": 0.7,
++                                                            "misleading_repair": 0.7}])
++def test_constant_rates_decide_like_the_wrapped_controller(kind, cfg):
++    p = priors(**cfg)
++    mix = p.human_reliability * p.helpful_repair + (1 - p.human_reliability) * p.misleading_repair
++    for ties in (False, True):
++        ours = ar.AskRateController(kind, p, True, ties, plain=(p.repair_success,) * 3, ask_first=mix, ask_later=mix)
++        theirs = costs.GiveUpController(kind, p, True, ties)
++        for history, remaining, tested in itertools.product(list(histories()), range(9), (True, False)):
++            asked = any(e["action"] == "ask" for e in history)
++            for belief in (failed(p), original.initial_belief(p), (0.6, 0.1, 0.2, 0.1)):
++                state = (belief, remaining, tested, bool(history), False, asked, True,
++                         {"passed": False} if tested else None, history)
++                assert ours.choose(*state) == theirs.choose(*state)
++
++
++def test_rate_is_chosen_by_round_and_repairs_since_the_ask():
++    c = ar.AskRateController("pomdp", priors(), True, plain=(0.18, 0.05, 0.02), ask_first=0.33, ask_later=0.06)
++    assert [c.rate(k, None, False) for k in range(4)] == [0.18, 0.05, 0.02, 0.02]
++    assert c.rate(0, 0, True) == c.rate(1, 1, True) == c.rate(2, 2, True) == c.rate(2, None, True) == 0.33
++    assert c.rate(1, 0, True) == c.rate(2, 1, True) == 0.06
++    assert ar.counts([{"action": "debug"}, {"action": "ask"}, {"action": "debug"}]) == (2, 1)
++    assert ar.counts([{"action": "test"}]) == (0, None)
++
++
++@pytest.mark.parametrize("ask_after", [0, 1])
++def test_belief_value_of_a_plan_matches_simulation(ask_after):
++    """After a visible failure: ask after `ask_after` repairs, 3 repairs in all, test after each,
++    submit on a pass, give up at the end. The value from the controller's beliefs must equal a
++    simulation of the same model, which needs the right rate at every repair; the planner, which
++    may choose this plan, must value the state at least as high."""
++    p = priors(human_cost=3.0)
++    plain, first, later = (0.3, 0.1, 0.05), 0.5, 0.08
++    c = ar.AskRateController("pomdp", p, True, True, plain=plain, ask_first=first, ask_later=later)
++
++    def exact(belief, k, asked, ask_at):
++        if k == ask_after and not asked:
++            return -p.human_cost + exact(belief, k, True, k)
++        if k == 3:
++            return 0.0
++        after = c.repair_step(belief, asked, k, ask_at)
++        pass_p = sum(after[i] * (p.true_pass if i % 2 else p.false_pass) for i in range(4))
++        return -p.debug_cost - p.test_cost + pass_p * costs.paper_value(original.test_belief(after, True, p), p) + (
++            (1 - pass_p) * exact(original.test_belief(after, False, p), k + 1, asked, ask_at) if pass_p < 1 else 0.0)
++
++    rng, n, total = random.Random(0), 200_000, 0.0
++    for _ in range(n):
++        good, u = False, 0.0
++        for k in range(3):
++            if k == ask_after:
++                u -= p.human_cost
++            rate = (first if k == ask_after else later) if k >= ask_after else plain[k]
++            good = rng.random() < (p.preserve_correct if good else rate)
++            u -= p.debug_cost + p.test_cost
++            if good or rng.random() < p.false_pass:
++                u += p.reward * good - p.verify_cost
++                break
++        total += u
++    value = exact(failed(p), 0, False, None)
++    assert total / n == pytest.approx(value, abs=0.5)  # about 4 standard errors
++    planner = max(c.action_value(a, failed(p), 8, True, False, False, False, True, ar.Count(3))
++                  for a in c.actions(8, True, False, False, False, ar.Count(3)))
++    assert planner >= value - 1e-9
++
++
++def v(code, public, correct):
++    return {"code": code, "visible_passed": public, "correct": correct}
++
++
++def write(tmp_path: Path):
++    """Two problems; each has a failed first attempt with a full tree and a passing sibling."""
++    q9, q10 = [], []
++    for p in range(2):
++        task = f"P{p}#1a"
++        q9.append({"status": "ok", "task_id": task, "problem_id": f"P{p}", "category": "1a", "sample": 0,
++                   "first": v("F", False, False), "repairs": {"none": v("N1", False, False), "ask_q": v("Q1", False, False),
++                                                              "ask": v("C1", True, True), "fresh": v("fr", False, False)}})
++        q9.append({"status": "ok", "task_id": task, "problem_id": f"P{p}", "category": "1a", "sample": 1,
++                   "first": v("ok", True, True), "repairs": {}})
++        nodes = {"N2": v("N2", False, False), "N3": v("N3", False, False), "Q2": v("Q2", True, True),
++                 "NQ2": v("NQ2", False, False), "NQ3": v("NQ3", True, True), "NC2": v("NC2", True, True),
++                 "NNQ3": v("NNQ3", True, False), "NNC3": v("NNC3", True, True)}
++        q10.append({"status": "ok", "task_id": task, "sample": 0, "nodes": nodes})
++    (tmp_path / "q9.jsonl").write_text("\n".join(json.dumps(r) for r in q9))
++    (tmp_path / "q10.jsonl").write_text("\n".join(json.dumps(r) for r in q10))
++    return rr.load_recording(tmp_path / "q9.jsonl", tmp_path / "q10.jsonl")
++
++
++def test_agent_follows_the_recorded_tree(tmp_path):
++    a = write(tmp_path)["P0"]["attempts"][0]
++    hint = {"simulated_human_hint": "x"}
++    agent = rr.RoundsAgent(a, "ask_q")
++    assert [agent.repair_solution(None, c, h)["code"] for c, h in (("F", {}), ("N1", hint), ("NQ2", hint))] == ["N1", "NQ2", "NQ3"]
++    agent = rr.RoundsAgent(a, "ask_q")
++    assert [agent.repair_solution(None, c, hint)["code"] for c in ("F", "Q1")] == ["Q1", "Q2"]
++    assert agent.repair_solution(None, "Q2", hint)["code"] == "Q2" and agent.off_chain == ["repair_of_passing_code"]
++    agent = rr.RoundsAgent(a, "ask")
++    assert [agent.repair_solution(None, c, h)["code"] for c, h in (("F", {}), ("N1", {}), ("N2", hint))] == ["N1", "N2", "NNC3"]
++    agent = rr.RoundsAgent(a, "ask")
++    assert agent.repair_solution(None, "N1", {})["code"] == "N1" and agent.off_chain == ["repair_after_rollback"]
++
++
++def test_fit_rates_pool_the_first_repair_after_an_ask(tmp_path):
++    rec = write(tmp_path)
++    r = rr.fit_rates(rec, sorted(rec), "ask_q")
++    assert r["round_counts"] == {"plain": [2, 2, 2], "ask_first": 6, "ask_later": 4}
++    assert r["plain"] == [pytest.approx(1 / 4)] * 3
++    assert r["ask_first"] == pytest.approx(1 / 8)  # Q1, NQ2 wrong; NNQ3 passes visibly but is wrong
++    assert r["ask_later"] == pytest.approx(5 / 6)  # Q2 and NQ3 correct
++    assert rr.recording_checks(rec)["missing_children_of_visible_failures"] == 0
++    del rec["P0"]["attempts"][0]["nodes"]["N3"]
++    assert rr.recording_checks(rec)["missing_children_of_visible_failures"] == 1
++
++
++def test_upper_bound_scores_the_first_off_chain_call_as_a_correct_submission(tmp_path):
++    a = write(tmp_path)["P0"]["attempts"][0]
++    del a["nodes"]["N3"]
++    rates = rr.fit_rates({"P0": {"attempts": [a]}}, ["P0"], "ask_q")
++    controller, p = rr.make_controller("fixed_retry", rates, "fast", None)
++    with rr.no_trace_files():
++        e = rr.replay_episode(a, "ask_q", controller, p, "fast", 0.0, tmp_path / "w")
++    assert e["off_chain_reasons"] == ["no_recorded_repair"] and e["gave_up"]
++    assert e["utility"] == -(3 * 1 + 3 * 10)
++    assert e["utility_upper"] == 100 - 5 - (3 * 1 + 3 * 10)
++
++
++def test_replay_runs_and_stays_on_the_recording(tmp_path):
++    rec = write(tmp_path)
++    result = rr.replay(rec, "ask_q", columns=("fast",), c_humans=(0.0,), folds=2)
++    eps = result["episodes"]
++    esc = [e for q in eps[("fast", "fixed_escalation@0")].values() for e in q]
++    failed = [e for e in esc if not e["first_public"]]
++    assert all(e["ask_after"] == 1 and e["off_chain"] == 0 for e in failed)
++    assert all(e["correct"] for e in failed)  # F -> N1 -> ask -> NQ2 -> NQ3, correct
++    always = [e for q in eps[("fast", "always_ask@0")].values() for e in q if not e["first_public"]]
++    assert all(e["ask_after"] == 0 and e["correct"] for e in always)  # F -> ask -> Q1 -> Q2
++    summary = rr.summarize(result)
++    assert "always_ask@0 - fixed_escalation@0" in summary["columns"]["fast"]["utility_differences"]

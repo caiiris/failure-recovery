@@ -1,0 +1,58 @@
+{
+  "id": "A14",
+  "title": "A14: Q12's live episodes, decision by decision, under rates by round and since the ask",
+  "date": "2026-12-05",
+  "owner": "iris",
+  "component": "analysis",
+  "status": "pilot",
+  "question": "Are Q12's planners' extra repairs repeated repairs of failing code after an answer, or repairs of code that passed its visible tests, and would a planner with Q10's rates by round and since the ask (and a false-pass rate for repaired code) decide differently on these episodes?",
+  "checks": "Her controller reproduces every recorded planner decision (0 mismatches in 4,995 episodes); with constant rates the wired planner's E6 trajectories equal hers; repaired false-pass rate used only for changed code.",
+  "inputs": ["Q9", "Q10", "Q12"],
+  "git": {
+    "commit": "8bbe5db",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    ".venv/bin/python -m repro.analysis.q12_decisions --out repro/experiments/2026-12-05_A14_q12_decisions/eval"
+  ],
+  "model": {
+    "name": "Qwen2.5-Coder-32B-Instruct (saved outputs only, no new calls)",
+    "snapshot": "as recorded in Q9, Q10 and Q12",
+    "serving": "none"
+  },
+  "hyperparameters": {
+    "budget": 7,
+    "max_repairs": 3,
+    "cost_column": "tara (Q12's priors per human cost)",
+    "human_costs": [0.5, 1.3, 3.0, 5.0],
+    "planners": ["one_step_voi", "pomdp"],
+    "rates": "eval/ask_rates_train.json (Q9 + Q10 train, realistic user, Beta(1,1)): plain by round, first and later repair after the ask, false pass of repaired code",
+    "true_pass": 1.0
+  },
+  "data": {
+    "dataset": "HumanEvalComm with HumanEval+ tests",
+    "selection": "rates from the train split (damaged descriptions, 118 problems); decisions on Q12's eval-split episodes (finished episodes only)",
+    "n_problems": null,
+    "split": "train for rates, eval for decisions",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {
+    "tables": "eval/q12_decisions.txt",
+    "json": "eval/q12_decisions.json",
+    "rates": "eval/ask_rates_train.json"
+  },
+  "compute": {
+    "where": "local",
+    "hardware": "CPU",
+    "host": "MacBook-Pro-5.local"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6"
+  },
+  "log_entry": "repro/EXPERIMENT_LOG.md, thread 6, 2026-12-05 01:21 and 01:32",
+  "supersedes": null,
+  "superseded_by": null
+}

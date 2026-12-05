@@ -67,9 +67,12 @@ def realistic_hint(task: dict, code: str, feedback: str, agent, user, seed: int)
 
 
 def run_trajectory(problem, agent, sandbox, policy, priors, budget, seed, output, user,
-                   initial_generation=None, initial_source=None, priors_metadata=None, user_mode="realistic"):
+                   initial_generation=None, initial_source=None, priors_metadata=None, user_mode="realistic",
+                   ask_rates=None):
     """src/run_real.py run_trajectory with the realistic user answering ASK (or, with
-    user_mode="hint", her hint). No hidden tests or hidden outcomes enter this function."""
+    user_mode="hint", her hint). No hidden tests or hidden outcomes enter this function.
+    ask_rates: for the `*_rounds` policies (repro/adapters/ask_rates.py), whose controller also
+    makes the belief updates after a repair and after a test."""
     if user_mode not in ("realistic", "hint"):
         raise ValueError("user_mode must be realistic or hint")
     if user_mode == "realistic" and user is None:
@@ -100,7 +103,12 @@ def run_trajectory(problem, agent, sandbox, policy, priors, budget, seed, output
         original = code
         version = 0
         belief = initial_belief(priors)
-        controller = make_controller(policy, priors, bool(problem.get("human_hint")))
+        controller = make_controller(policy, priors, bool(problem.get("human_hint")), ask_rates)
+        update = getattr(controller, "repair_update", None)
+        test_update = getattr(controller, "test_update", None)
+        if update:
+            trace["ask_rates"] = {k: ask_rates.get(k) for k in
+                                  ("plain", "ask_first", "ask_later", "false_pass_repaired", "source", "path")}
         history = []
         feedback_cache = {}
         seen_codes = {digest(code)}
@@ -129,7 +137,8 @@ def run_trajectory(problem, agent, sandbox, policy, priors, budget, seed, output
                     raise RuntimeError("Controller requested duplicate test evidence")
                 result = sandbox.run(code, "\n".join(problem["visible_tests"]))
                 feedback_cache[fingerprint] = result
-                belief = test_belief(belief, result["passed"], priors)
+                belief = (test_update(belief, result["passed"], changed) if test_update
+                          else test_belief(belief, result["passed"], priors))
                 event["observation"] = result
                 event["cost_units"] = priors.test_cost
             elif action == "debug":
@@ -154,7 +163,7 @@ def run_trajectory(problem, agent, sandbox, policy, priors, budget, seed, output
                 elif new_code != code:
                     if digest(new_code) in seen_codes:
                         raise RuntimeError("Repair revisited a non-original version; unsupported belief history")
-                    belief = repair_belief(belief, priors, asked)
+                    belief = update(belief, asked, history) if update else repair_belief(belief, priors, asked)
                 code = new_code
                 seen_codes.add(digest(code))
                 version = new_version

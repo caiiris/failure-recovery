@@ -249,9 +249,35 @@ the answer kept in every later prompt, as in her runner).
   (Same formula fed the measured rates reproduces the measured curves within 2.7 points.)
 - What to change, as a wrapper (`src/` unchanged), like `repro/adapters/attempt_rates.py` for plain
   repair: index the rate after an ask by repairs since the ask, `a_1` for the first repair after
-  it (0.31–0.35 realistic user, 0.62–0.67 whole description) and the plain later-round rate after
-  that (0.05–0.07). A11's higher ask threshold for the POMDP rested on the constant rate and
-  should be rerun with these rates.
+  it (0.31–0.35 realistic user, 0.62–0.67 whole description) and a lower rate after that
+  (0.05–0.06 realistic, 0.08 whole description). A11's higher ask threshold for the POMDP rested
+  on the constant rate and should be rerun with these rates. Built:
+  `repro/adapters/ask_rates.py`, `AskRateController(kind, priors, has_hints, break_ties, plain=(p1,
+  p2, p3), ask_first=a1, ask_later=a2)`. With `plain=(p,p,p)` and both ask rates set to her mixture,
+  it decides exactly as her controller (`repro/tests/test_ask_rates.py`).
+- **A13 (12-05): her planner on Q10's recorded paths, with both models.** Replayed with 3 calls and
+  one ask (`repro/experiments/2026-12-05_A13_hec_rounds_replay/results.md`):
+  - Realistic user, at her human cost (6.5 paper units), her planner with constant rates asks at
+    the first failure every time. With rates by round and since the ask, it asks only after a
+    failed repair, i.e. her `fixed_escalation`.
+  - Of the two fixed policies, `fixed_escalation` beats asking at once in fast and in her column
+    at every human cost (her column, at 6.5: +1.66 [+0.13, +3.31]).
+  - With the whole description, asking at once is better, and both planners do that.
+  - Which planner scores higher is open: hers also repairs code that passed its visible tests,
+    which was never recorded (17–19% of episodes), and against an upper bound on those episodes
+    the difference is not resolved.
+- **A14 (12-05): why the planners in Q12 lose to always-ask, and the planner wired into E6.**
+  (`repro/experiments/2026-12-05_A14_q12_decisions/results.md`)
+  - Her controller reproduces all 4,995 recorded planner decisions. The planners' extra repairs
+    are all repairs of code that passed its visible tests, each after an ask and a repair. On
+    failing code after an answer they repair as often as always-ask.
+  - `false_pass = 0.281` fits first attempts (train 0.280) but not repaired code: wrong repair
+    outputs pass their visible tests 6.8% of the time (2,840 outputs). With 0.281, a pass after a
+    repair looks 0.44 likely correct instead of 0.76, so repairing it again looks worth it.
+    `AskRateController(..., false_pass_repaired=0.068)` uses the second rate for changed code.
+  - In E6: `run.py evaluate --policies pomdp_rounds one_step_voi_rounds --ask-rates
+    repro/experiments/2026-12-05_A14_q12_decisions/eval/ask_rates_train.json`. With constant
+    rates its trajectories are identical to `pomdp` / `one_step_voi`. Not yet run live.
 - Limits: train split (HumanEval, likely seen in training); the user is the same 32B; the
   intact-description control has 20 failed attempts, too few for rates.
 

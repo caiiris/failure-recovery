@@ -1,0 +1,80 @@
+rates (Q9 + Q10 train, realistic user): plain [0.17810760667903525, 0.05623471882640587, 0.024], first after ask 0.334, later after ask 0.052, false pass of repaired code 0.068
+
+== human cost 0.5, one_step_voi: 621 episodes, first test failed in 125
+    505  same
+    113  test -> submit, untested, asked, 1 repairs before
+      3  test -> submit, untested, asked, 2 repairs before
+  where it repaired code that passed (100 states), the round-indexed controller would: {'submit': 100}
+
+== human cost 0.5, pomdp: 620 episodes, first test failed in 124
+    496  same
+    124  ask -> debug, after a visible failure, not asked, 0 repairs before
+  where it repaired code that passed (109 states), the round-indexed controller would: {'submit': 109}
+
+== human cost 0.5: the round-indexed controller at every visible pass in all 3105 episodes (all policies' paths)
+  one_step_voi, first attempt: {'submit': 2480}
+  one_step_voi, repaired code: {'submit': 54, 'ask': 4}
+  one_step_voi, repaired code, asked: {'submit': 411}
+  pomdp, first attempt: {'submit': 2480}
+  pomdp, repaired code: {'submit': 54, 'ask': 4}
+  pomdp, repaired code, asked: {'submit': 411}
+
+== human cost 1.3, one_step_voi: 625 episodes, first test failed in 125
+    503  same
+    118  test -> submit, untested, asked, 1 repairs before
+      4  test -> submit, untested, asked, 2 repairs before
+  where it repaired code that passed (99 states), the round-indexed controller would: {'submit': 99}
+
+== human cost 1.3, pomdp: 624 episodes, first test failed in 124
+    500  same
+    124  ask -> debug, after a visible failure, not asked, 0 repairs before
+  where it repaired code that passed (114 states), the round-indexed controller would: {'submit': 114}
+
+== human cost 1.3: the round-indexed controller at every visible pass in all 3121 episodes (all policies' paths)
+  one_step_voi, first attempt: {'submit': 2500}
+  one_step_voi, repaired code: {'submit': 64}
+  one_step_voi, repaired code, asked: {'submit': 426}
+  pomdp, first attempt: {'submit': 2500}
+  pomdp, repaired code: {'submit': 64}
+  pomdp, repaired code, asked: {'submit': 426}
+
+== human cost 3, one_step_voi: 621 episodes, first test failed in 124
+    497  same
+     90  test -> submit, untested, not asked, 1 repairs before
+     34  debug -> ask, after a visible failure, not asked, 1 repairs before
+  where it repaired code that passed (37 states), the round-indexed controller would: {'submit': 37}
+
+== human cost 3, pomdp: 619 episodes, first test failed in 122
+    497  same
+    122  ask -> debug, after a visible failure, not asked, 0 repairs before
+  where it repaired code that passed (122 states), the round-indexed controller would: {'submit': 122}
+
+== human cost 3: the round-indexed controller at every visible pass in all 3108 episodes (all policies' paths)
+  one_step_voi, first attempt: {'submit': 2485}
+  one_step_voi, repaired code: {'submit': 100}
+  one_step_voi, repaired code, asked: {'submit': 286}
+  pomdp, first attempt: {'submit': 2485}
+  pomdp, repaired code: {'submit': 100}
+  pomdp, repaired code, asked: {'submit': 286}
+
+== human cost 5, one_step_voi: 631 episodes, first test failed in 135
+    496  same
+    103  test -> submit, untested, not asked, 1 repairs before
+     23  debug -> submit, after a visible failure, not asked, 2 repairs before
+      9  test -> submit, untested, not asked, 2 repairs before
+  where it repaired code that passed (41 states), the round-indexed controller would: {'submit': 41}
+
+== human cost 5, pomdp: 634 episodes, first test failed in 138
+    496  same
+    106  test -> submit, untested, not asked, 1 repairs before
+     22  debug -> submit, after a visible failure, not asked, 2 repairs before
+     10  test -> submit, untested, not asked, 2 repairs before
+  where it repaired code that passed (44 states), the round-indexed controller would: {'submit': 44}
+
+== human cost 5: the round-indexed controller at every visible pass in all 3169 episodes (all policies' paths)
+  one_step_voi, first attempt: {'submit': 2480}
+  one_step_voi, repaired code: {'submit': 186}
+  one_step_voi, repaired code, asked: {'submit': 112}
+  pomdp, first attempt: {'submit': 2480}
+  pomdp, repaired code: {'submit': 186}
+  pomdp, repaired code, asked: {'submit': 112}

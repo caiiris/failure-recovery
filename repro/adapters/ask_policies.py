@@ -32,7 +32,15 @@ class AlwaysAskController(Controller):
                               original_tested, feedback, history)
 
 
-def make_controller(policy, priors, has_hints):
+def make_controller(policy, priors, has_hints, ask_rates=None):
+    """ask_rates (repro/adapters/ask_rates.load_ask_rates) is needed by, and only used by, the
+    `*_rounds` policies: her planners with repair rates by round and since the ask."""
+    from repro.adapters.ask_rates import ROUND_POLICIES, make_round_controller
+
     if policy == "always_ask":
         return AlwaysAskController(priors, has_hints)
+    if policy in ROUND_POLICIES:
+        if ask_rates is None:
+            raise ValueError(f"{policy} needs ask_rates")
+        return make_round_controller(policy, priors, has_hints, ask_rates)
     return Controller(policy, priors, has_hints)

@@ -1,0 +1,68 @@
+{
+  "id": "A13",
+  "title": "A13: Offline replay on HumanEvalComm with 3 calls and one ask (Q9 + Q10)",
+  "date": "2026-12-05",
+  "owner": "iris",
+  "component": "analysis",
+  "status": "pilot",
+  "question": "On recorded multi-round HumanEvalComm paths, does asking after a failed repair beat asking at once once costs are in, when do her constant-rate planner and a planner with rates by round and by repairs since the ask choose to ask, and does either gain over the fixed policies?",
+  "checks": "Adapter equals her controller with constant rates; belief value matches simulation; agent follows Q10's tree; pooled rates match Q10; off-chain requests counted and bounded (utility_upper); placebo shows no asking.",
+  "inputs": ["Q9", "Q10"],
+  "git": {
+    "commit": "1043989",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    ".venv/bin/python -m repro.analysis.replay_hec_rounds --out repro/experiments/2026-12-05_A13_hec_rounds_replay/eval"
+  ],
+  "model": {
+    "name": "Qwen2.5-Coder-32B-Instruct (saved outputs only, no new calls)",
+    "snapshot": "as recorded in Q9 and Q10",
+    "serving": "none"
+  },
+  "hyperparameters": {
+    "budget": 8,
+    "max_model_calls": 3,
+    "max_asks": 1,
+    "folds": 5,
+    "seed": 42,
+    "bootstrap": 1000,
+    "users": ["ask_q", "ask"],
+    "c_human_paper_units": [0.0, 6.5, 20.0, 50.0],
+    "ask_price": "C_human + one model call (question call)",
+    "label": "strict (visible and all hidden tests)",
+    "fitted_constant": ["initial_correct", "false_pass", "repair_success (N1)", "ask success (Q1 or C1)"],
+    "fitted_by_round": ["plain N1 / N2 / N3", "ask_first pooled over Q1, NQ2, NNQ3 (C1, NC2, NNC3)", "ask_later pooled over Q2, Q3, NQ3 (C2, C3, NC3)"],
+    "true_pass": 1.0,
+    "cost_columns": ["tara", "fast", "slow"],
+    "break_ties": {"tara": false, "fast": true, "slow": true},
+    "policies": ["fixed_retry", "pomdp", "pomdp_rounds", "always_ask", "fixed_escalation", "pomdp_ask", "pomdp_ask_rounds"],
+    "baselines": ["submit_untested", "test_only"],
+    "off_chain_bound": "utility_upper: from the first off-chain call, submitted and correct with no further cost"
+  },
+  "data": {
+    "dataset": "HumanEvalComm with HumanEval+ tests (Q9 first attempts and round 1, Q10 rounds 2-3)",
+    "selection": "train split; damaged descriptions (main) and original descriptions (placebo)",
+    "n_problems": 118,
+    "split": "5-fold cross-fitting over problems (A8's folds); groups all attempts / first attempt failed its visible tests (86)",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {
+    "tables": "eval/replay_rounds_{damaged,original}_{ask_q,ask}.txt",
+    "json": "eval/replay_rounds_{damaged,original}_{ask_q,ask}.json"
+  },
+  "compute": {
+    "where": "local",
+    "hardware": "CPU",
+    "host": "mac.lan"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6"
+  },
+  "log_entry": "repro/EXPERIMENT_LOG.md, thread 6, 2026-12-05 00:33",
+  "supersedes": null,
+  "superseded_by": null
+}
