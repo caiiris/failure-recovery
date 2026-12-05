@@ -41,11 +41,12 @@ See `config.json` (`command`). Raw output: Modal volume `fr-results`, `e6_hec_ev
 
 None yet.
 
-## Handoff: how to finish this run
+## To finish (Iris)
 
-Anyone on the team can finish it. Nothing below needs a GPU or a new launch unless the run failed.
+Iris is finishing this run; it is not up for handoff. The steps are written down so the
+write-up can be checked. Nothing below needs a GPU or a new launch unless the run failed.
 
-**1. Needs.** Access to Iris's Modal workspace (ask her), and Modal client 1.7 or later
+**1. Needs.** Iris's Modal workspace, and Modal client 1.7 or later
 (1.5.1 is rejected by the workspace). One way that leaves your environment alone:
 
     python3 -m venv ~/.cache/fr-modal-client && ~/.cache/fr-modal-client/bin/pip install "modal>=1.7"
