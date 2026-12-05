@@ -2,7 +2,7 @@
 
 Decision I17 in [`repro/INTEGRATION.md`](../INTEGRATION.md), taken 2026-12-03. This file is the
 place to read why, what we read, and how the ask experiments are controlled. Status:
-**Q8 (12-04) ran at T = 0.2 by mistake** (+46.6 points for the answer, above the bar). Rerun at T = 0.7 pending; see `repro/experiments/2026-12-04_Q8_hec_ask_train_32b/results.md`.
+**Q9 (12-04, T = 0.7) done: `ask_q` − `none` = +17.7 [11.5, 24.3] points, above the 6.5 bar** (ceiling `ask` +49.3). Q8 (T = 0.2 by mistake) is superseded. See `repro/experiments/2026-12-04_Q9_hec_ask_train_t07_32b/results.md`.
 
 ## 1. The decision
 

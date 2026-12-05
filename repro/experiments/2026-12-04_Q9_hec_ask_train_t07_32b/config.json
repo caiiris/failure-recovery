@@ -4,34 +4,61 @@
   "date": "2026-12-04",
   "owner": "iris",
   "component": "ask",
-  "status": "running",
+  "status": "pilot",
   "question": "Q8 at the decoding of the LCB runs and Q2-Q7 (T = 0.7, 4000 tokens), plus a realistic user who answers only the agent's questions (ask_q). Does ask_q raise repair success on failed damaged-description attempts by more than 6.5 points over a plain repair, and how much of the full-description gain (ask) survives?",
-  "checks": "",
+  "checks": "2,040 rows all ok at T = 0.7 / 4000; paired seeds; Q8 vs Q9 agree (ask - none +46.6 vs +49.3); user answers read: no implementations leaked; decision ask_q - none +17.7 [11.5, 24.3], above the 6.5 bar",
   "git": {
     "commit": "25cd7d3",
     "branch": "main",
     "dirty": true,
     "diff_file": "code.diff"
   },
-  "command": [],
+  "command": [
+    "python -m repro.adapters.run prepare --dataset humanevalcomm --out repro/data/humanevalcomm_tasks",
+    "modal run --detach repro/modal/ask_pilot.py::hec_main --tasks repro/data/humanevalcomm_tasks --out /results/ask_hec_q9_t07_32b",
+    "modal volume get fr-results ask_hec_q9_t07_32b/eval <run>/; ask_hec_q9_t07_32b/logs <run>/"
+  ],
   "model": {
-    "name": "",
-    "snapshot": "",
-    "serving": ""
+    "name": "Qwen/Qwen2.5-Coder-32B-Instruct",
+    "snapshot": "fr-hf-cache volume (same as Q2-Q7)",
+    "serving": "vLLM 0.34.0, bf16, max-model-len 16384"
   },
-  "hyperparameters": {},
+  "hyperparameters": {
+    "agent": "LocalQwenAgent (Tara's generate/repair prompts)",
+    "temperature": 0.7,
+    "max_tokens": 4000,
+    "samples": 3,
+    "conditions": [
+      "none",
+      "ask",
+      "fresh",
+      "ask_q"
+    ],
+    "seeds": "request_seed(42, task_id, sample); repair seed +1 shared by none/ask/ask_q; fresh +2; questions +3; user +4",
+    "reach_rule": "original first attempts correct in >= 50% of samples",
+    "bootstrap": "1000 draws over problems",
+    "ask_bar_points": 6.5,
+    "ask_q": "agent questions with the LCB forced-ask prompt (1024 tokens); user = same 32B at T = 1.0 with HumanEvalComm's evaluator prompt, sees questions, damaged and original description"
+  },
   "data": {
-    "dataset": "",
-    "selection": "",
-    "n_problems": null,
-    "split": "",
-    "split_manifest_sha256": ""
+    "dataset": "humanevalcomm_on_humanevalplus (HumanEvalComm@794a91f + evalplus/humanevalplus@d32357cf)",
+    "selection": "train split, all 8 description categories",
+    "n_problems": 118,
+    "split": "by problem, identical to humanevalplus (118 train / 39 eval)",
+    "split_manifest_sha256": "a666935a258c3e8a9da255d806c3824c95afb47672ee686eeec4123d9e2119da"
   },
-  "outputs": {},
+  "outputs": {
+    "eval/trajectories.jsonl": "one row per (task, sample): first attempt, four repairs, questions and answers",
+    "eval/summary.json": "hec_pilot_v2 summary",
+    "logs/vllm.log": "server log",
+    "logs/modal_app.log": "Modal app log tail",
+    "split_manifest.json": "task-file manifest"
+  },
   "compute": {
-    "where": "",
-    "hardware": "",
-    "host": "MacBook-Pro-5.local"
+    "where": "Modal",
+    "hardware": "1x A100-80GB",
+    "host": "MacBook-Pro-5.local",
+    "modal_app": "ap-HbqrK1clfXd15fvaHm675J"
   },
   "environment": {
     "python": "3.11.16",
@@ -42,7 +69,7 @@
     "matplotlib": "3.11.2",
     "wandb": "0.31.3"
   },
-  "log_entry": "",
-  "supersedes": null,
+  "log_entry": "repro/EXPERIMENT_LOG.md thread 7, 2026-12-04 14:31 and 15:30",
+  "supersedes": "2026-12-04_Q8_hec_ask_train_32b",
   "superseded_by": null
 }

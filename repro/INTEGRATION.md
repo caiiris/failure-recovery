@@ -175,11 +175,25 @@ any number is used. Details: `repro/experiments/2026-12-04_Q8_hec_ask_train_32b/
 
 What it means: ask pays where information is missing (HumanEvalComm) and not where it is not
 (LCB, Q1–Q4). That contrast is what E6 should show. Two consequences for the joint model:
-- Measured `helpful_repair` (0.65) matches Tara's default, but measured `repair_success` is
-  0.18 here and 0.05–0.16 on LCB against her 0.40. The plain-repair rate should be updated for
-  the LCB experiments too.
+- Measured `repair_success` is 0.18 here and 0.05–0.16 on LCB against her 0.40. The
+  plain-repair rate should be updated for the LCB experiments too.
 - Q9 (running) reruns at T = 0.7 with a realistic user (`ask_q`, answers only the agent's
   questions). Its `ask_q` rate is what E6 will use.
+
+**Q9 (12-04), at T = 0.7: asking pays, by less.** Same 537 failed damaged-description
+attempts for every condition. Repair success: plain 17.7%, with a realistic user's answers to
+the agent's own questions 35.4% (+17.7 [11.5, 24.3], above the 6.5 bar, pre-registered), with
+the whole description 67.0% (+49.3), fresh attempt 4.3%. Q8's numbers barely moved with
+temperature (+46.6 vs +49.3), so the T = 0.2 mistake did not change its conclusion.
+- For Tara's `Priors`: P(fixed after asking) = 0.354 already includes the user's bad answers;
+  use `helpful_repair` 0.354 with `human_reliability` 1, or 0.405 with her defaults (0.75,
+  0.20). Q8's "0.65 matches her default" was for the whole description, the ceiling.
+- Cost: 20 × 0.177 − 1.3 = +2.2 per ask after a visible failure at her human cost; break-even
+  human cost about 3.5 [2.3, 4.9] (Q8's user gave 7–9). At a human cost of 5 the controller
+  should not ask. E6's C_human sweep therefore crosses the break-even.
+- Restart is the worst recovery here, unlike on LCB (Q7): a new attempt from the same damaged
+  description repeats the misunderstanding. Which recovery action is best depends on why the
+  attempt failed. Details: `repro/experiments/2026-12-04_Q9_hec_ask_train_t07_32b/results.md`.
 
 The plan before the decision (kept for the record):
 

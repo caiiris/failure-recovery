@@ -262,7 +262,9 @@ def summarize(rows: list[dict], boot: int = 1000, seed: int = 42) -> dict:
     out["tara_parameters_train"] = {
         "repair_success": cells["damaged/all"].get("none_pct"),
         "helpful_repair": cells["damaged/all"].get(f"{helpful}_pct"), "helpful_repair_from": helpful,
-        "note": "rates in percent on failed damaged-description attempts; helpful_repair assumes the useful hint draw"}
+        "note": "rates in percent on failed damaged-description attempts. helpful_repair is P(fixed | asked), "
+                "already averaged over good and bad answers when taken from ask_q: use it with human_reliability = 1, "
+                "since Priors computes r * helpful_repair + (1 - r) * misleading_repair"}
     return out
 
 

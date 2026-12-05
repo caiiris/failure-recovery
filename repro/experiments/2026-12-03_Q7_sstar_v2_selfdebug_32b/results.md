@@ -2,57 +2,141 @@
 
 | | |
 |---|---|
-| Date | 2026-12-03 |
+| Date | 2026-12-03 (repairs finished 12-03; analysed 12-04) |
 | Owner | iris |
 | Component | ask |
-| Status | running |
-| Log entry | `repro/EXPERIMENT_LOG.md`, thread 7, entry "2026-12-03 19:57: Q7, S*'s self-debugging setting on LCB v2 (launched)" |
-| Code | `0531116` plus uncommitted changes in `code.diff` |
+| Status | pilot |
+| Log entry | `repro/EXPERIMENT_LOG.md`, thread 7, entries "2026-12-03 19:57", "2026-12-03 20:46" and "2026-12-04 15:20" |
+| Code | `0531116` plus uncommitted changes in `code.diff`; analysis `repro/analysis/sstar_compare.py` |
 
 ## What and why
 
-On S*'s LCB v2 (LeetCode part, 235 problems, all difficulties), does Qwen2.5-Coder-32B fix about 23% of its failures with 2 rounds of public-test self-debugging, as S* reports, and how does that split by difficulty?
+S* (arXiv 2502.14382, Table 1) reports Qwen2.5-Coder-32B going from 47.4 to 59.5 on LCB v2
+after 2 rounds of self-debugging on public tests. That is 12.1 / 52.6 = 23% of failures fixed.
+On post-release medium problems our repairs fix 5–9% (Q2, Q5). Q7 asks: on S*'s problems,
+do we get S*'s number? If we do, our pipeline is fine and the low rates elsewhere come from
+the problems.
 
-What it checks: S* (arXiv 2502.14382, Table 1) reports Qwen2.5-Coder-32B going from 47.4 to 59.5 on LCB v2 with 2 rounds of self-debugging on public tests, so about 23% of failures fixed. On post-release medium problems we get 5-9% (Q2, Q5). If Q7 reproduces S*, our pipeline is fine and the gap comes from the problems. Reproduced if 23% lies inside our 95% CI (over problems) for the fraction of failures fixed after 2 rounds.
+Pre-registered (log, 12-03 19:57): reproduced if 23% lies inside our 95% CI (bootstrap over
+problems) for the fraction of failures fixed after 2 rounds.
 
 ## Setup
 
-Model, data, split and hyperparameters are in `config.json`. Differences from the
-shared setup in `repro/PROJECT_PLAN.md`: LCB v2 (`test.jsonl` + `test2.jsonl`), LeetCode part only: 235 problems, 79 easy, 113 medium, 43 hard, 2023-05-07 to 2024-05-25. First attempts use F1's prompt and decoding (3 per problem). Repairs: `multi_reason_history` and `multi_none`, 1 sample each, up to 3 rounds (round 2 reported for S*).
+LCB v2 (`test.jsonl` + `test2.jsonl`, 2023-05-07 to 2024-05-25), LeetCode part only: 235 of
+S*'s 511 problems (79 easy, 113 medium, 43 hard). The first attempts use F1's prompt and
+decoding, 3 per problem, T = 0.7. Every first attempt that fails a public test (and at least
+one hidden test) was repaired once per condition, for up to 3 rounds, stopping on a public pass:
 
-Differences from S*: LeetCode only (S* uses all 511 problems); our prompts instead of DSPy's; 4,000 tokens per call instead of DSPy's default 1,000; success graded on hidden tests minus the hint test.
+- `multi_reason_history`: one chat; each round asks the model to explain why the code fails, then fix it. Closest to S*.
+- `multi_none`: code-only repair from the latest code and feedback.
+
+Label: strict (public AND all hidden tests), the same for first attempts and repairs. The
+hint pilot graded repairs without one held-out hidden test, so `sstar_compare.py` regrades
+every round's code on all tests (`eval/regraded_rounds.json`).
+
+Differences from S*:
+- LeetCode only.
+- Our prompts, not DSPy's.
+- 4,000 tokens per call, not 1,000.
+- Up to 3 rounds (round 2 is the comparison).
+- Our first-attempt accuracy is much higher (70.8% vs 47.4%), since AtCoder and Codeforces are left out.
+
+So only the fraction of failures fixed is compared, not accuracy.
 
 ## Command
-
-Run from the repository root:
 
 ```bash
 modal run --detach repro/modal/lcb_baseline.py::run --n 235 --difficulty all --lcb-version v2 --out /results/lcb_v2_32b_modal
 # app ap-uw9jbS4AFAzcXWp3BtMYLG, launched 2026-12-03 19:57
 modal volume get fr-results lcb_v2_32b_modal repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen
 python -m repro.ask.hint_pilot pool --gen-dir repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/gen/qwen25_32b --difficulty all --released-after "" --out repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/eval/pool.jsonl
-# step 2 spawn: fr-ask-pilot run(<pool text>, '/results/ask_q7_v2_32b', 1, 16, 'multi_reason_history,multi_none', 0)
+# step 2 spawn: fr-ask-pilot run(<pool text>, '/results/ask_q7_v2_32b', 1, 16, 'multi_reason_history,multi_none', 0), call fc-01M8ZNYNHWZSBW1619KAEG26JN
+modal volume get fr-results ask_q7_v2_32b/eval/summary.json repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/eval/
+modal volume get fr-results ask_q7_v2_32b/eval/trajectories.jsonl repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b/eval/
+python -m repro.analysis.sstar_compare --run repro/experiments/2026-12-03_Q7_sstar_v2_selfdebug_32b
 ```
 
 ## Results
 
-(Numbers with n and confidence intervals. Each number names the file it comes from.)
+All numbers are from `eval/sstar_compare.json`, with 95% bootstrap CIs over problems. Counts:
+705 first attempts on 235 problems; 206 strict failures; 148 of them were repaired. The
+other 58 cannot be repaired by public-test self-debugging: 51 pass the public tests, and 7
+fail them but pass all hidden tests.
+
+**Pre-registered check: consistent with S*, but not a confirmation.** After 2 rounds,
+`multi_reason_history` fixes **17.5% [11.5, 24.2]** of all failures. S*'s 23% lies inside the
+interval, near its upper end. The interval is wide (206 failures on 72 problems), so the data
+are consistent with S*'s number and also with numbers as low as about 12%. Plain repair
+(`multi_none`) fixes 13.1% [7.5, 19.5], which excludes 23%.
+
+Fraction of all failures fixed, % (accuracy over all 705 attempts in brackets after the number):
+
+| | after 1 round | after 2 rounds | after 3 rounds |
+|---|---|---|---|
+| `multi_reason_history` | 12.6 [7.7, 18.1] | 17.5 [11.5, 24.2] (acc. 75.9) | 20.9 [14.1, 27.9] |
+| `multi_none` | 11.7 [6.4, 17.5] | 13.1 [7.5, 19.5] (acc. 74.6) | 13.1 [7.5, 19.5] |
+| fresh attempts, same number of calls | 14.1 [9.4, 19.5] | 20.9 [13.9, 29.1] | – |
+
+First attempts: 70.8% [65.5, 75.9] strictly correct.
+
+1. **Resampling does as well as self-debugging.** A fresh first attempt costs one call, the
+   same as one repair round. The problem's other two first attempts fix as many failures as
+   one round (14.1 vs 12.6) or two rounds (20.9 vs 17.5) of repair. None of these differences
+   is resolved. This is the same finding as A4 on LCB medium.
+2. **Reasoning with history vs plain repair is not resolved** at 2 rounds: +6.1 points
+   [−1.2, +13.3] on the 148 repaired attempts. The hint pilot's summary reports +8.8 [1.4, 15.9],
+   but that is after 3 rounds and graded without the held-out test. Plain repair stops
+   improving after round 2; reasoning with history keeps adding a little (+3.4 points in round 3).
+3. **By difficulty** (after 2 rounds, `multi_reason_history`, % of failures fixed):
+   - easy: 37.5 (8 failures, uninformative);
+   - medium: 21.9 [12.6, 31.7] (105 failures);
+   - hard: 10.8 [3.8, 18.0] (93 failures).
+4. **Same pipeline, different problems.** On these medium problems (pre-release, 2023–24) a
+   repair round fixes far more failures than on post-release medium problems (Q2: 4.8% of
+   repaired attempts after one round; here 21.5% [11.1, 33.3] after one round of `multi_none`).
+   The prompts, model and grader are the same; Q2's rate used the lenient label, which if
+   anything favours Q2. So the low rates in Q2 and Q5 come from the problems, as Q6
+   found with a single round, not from a broken pipeline. This does not tell "seen in
+   training" apart from "easier": the v2 problems predate the model.
 
 ## Checks
 
-(Sanity checks run and their outcome: record counts, regrade differences, comparison
-with an earlier run or the paper.)
+- Pool rebuilt on Modal is byte-identical to the local `eval/pool.jsonl` (148 attempts, 72 problems).
+- 296 trajectories (148 × 2 conditions), no failed requests.
+- The final-round success in the hint pilot's `eval/summary.json` (`multi_reason_history` 29.1% of the pool, lenient
+  label) matches the strict regrade after 3 rounds (29.1%). For `multi_none` the lenient label
+  gives 20.3% and the strict regrade 18.2%: three repairs pass everything except the held-out test.
+- One attempt (`3376_p0`, `multi_reason_history`) was graded correct at the end of the run and
+  wrong in its last round, with the same code: a timing-dependent test. The strict regrade
+  grades that code once more and uses that result.
+- First-attempt label: the 12-03 20:46 log entry gives 71.8%, which is the hidden-only label
+  (506 / 705); strict is 70.8% (499 / 705).
 
 ## Caveats
 
-- 235 of S*'s 511 problems (no AtCoder or Codeforces), so the difficulty mix differs a little from theirs.
-- Pre-release problems: a high repair rate here does not separate "seen" from "easier"; Q6 (medium only, pre vs post) covers that.
+- 235 of S*'s 511 problems, with our prompts and token limit; S*'s exact prompts and number of
+  samples differ. Agreement within a wide CI is the most this run can show.
+- The fraction-fixed denominator includes 58 failures that public-test self-debugging cannot
+  reach (S*'s denominator has the same kind). The 7 that fail public tests but pass hidden ones
+  were left out of the pool by its construction; repairing them could raise our number by at
+  most 3.4 points.
+- 31 of the 148 `multi_reason_history` final calls hit the 4,000-token limit (reasoning is long);
+  those responses may contain no complete code and then count as not fixed. This may understate that condition.
+- Pre-release problems: possible training-data overlap; see Q6 for pre- vs post-release.
+- One sample per condition; 72 problems with failures.
 
 ## Files
 
 | Path | What |
 |---|---|
 | `config.json` | setup and hyperparameters |
+| `code.diff` | uncommitted code at launch |
+| `gen/qwen25_32b/` | first attempts (F1's pipeline): `critic_results.jsonl`, raw responses, heuristics |
+| `eval/pool.jsonl` | the 148 failed attempts that were repaired |
+| `eval/trajectories.jsonl` | one row per (attempt, condition), every round's code and calls |
+| `eval/summary.json` | hint pilot summary (lenient label, held-out test excluded) |
+| `eval/regraded_rounds.json` | strict regrade of every round's code |
+| `eval/sstar_compare.json` | all numbers above, with CIs, overall and by difficulty |
 
 ## Audit
 

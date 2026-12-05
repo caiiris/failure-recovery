@@ -1,0 +1,60 @@
+{
+  "pilot": "hint_pilot_v2",
+  "n_rows": 296,
+  "n_problems": 72,
+  "n_attempts": 148,
+  "bootstrap": {
+    "B": 1000,
+    "seed": 42,
+    "over": "problems"
+  },
+  "conditions": {
+    "multi_none": {
+      "n": 148,
+      "repair_success": 0.203,
+      "ci95": [
+        0.122,
+        0.299
+      ],
+      "repair_success_hidden_only": 0.284,
+      "hint_test_fixed": 0.426,
+      "truncated": 8,
+      "rounds": {
+        "success_after_round": [
+          0.182,
+          0.203,
+          0.203
+        ],
+        "repairs": 361,
+        "unchanged_repairs": 102,
+        "stopped_context_length": 0
+      }
+    },
+    "multi_reason_history": {
+      "n": 148,
+      "repair_success": 0.291,
+      "ci95": [
+        0.2,
+        0.385
+      ],
+      "repair_success_hidden_only": 0.318,
+      "hint_test_fixed": 0.52,
+      "truncated": 31,
+      "delta_vs_multi_none": 0.088,
+      "delta_ci95": [
+        0.014,
+        0.159
+      ],
+      "rounds": {
+        "success_after_round": [
+          0.176,
+          0.23,
+          0.284
+        ],
+        "repairs": 349,
+        "unchanged_repairs": 57,
+        "stopped_context_length": 0
+      }
+    }
+  }
+}

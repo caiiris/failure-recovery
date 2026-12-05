@@ -5,7 +5,7 @@
 | Date | 2026-12-04 |
 | Owner | iris |
 | Component | ask |
-| Status | pilot |
+| Status | superseded by Q9 (`2026-12-04_Q9_hec_ask_train_t07_32b`, same design at T = 0.7 plus a realistic user) |
 | Log entry | `repro/EXPERIMENT_LOG.md`, thread 7, entry "2026-12-04 14:30" |
 | Code | `1f6b731` plus uncommitted changes in `code.diff` (the HumanEvalComm builder and `repro/ask/hec_pilot.py`), since committed as `25cd7d3` |
 

@@ -4,7 +4,7 @@
   "date": "2026-12-04",
   "owner": "iris",
   "component": "ask",
-  "status": "pilot",
+  "status": "superseded",
   "question": "On HumanEvalComm train tasks, does adding the original description (the simulated user's answer) to Tara's repair raise success over a plain repair by more than 6.5 points on damaged descriptions, beyond the placebo on intact ones, within and beyond the model's reach?",
   "checks": "2040/2040 (task, sample) rows ok, no request errors; 9/1722 repairs hit the 1024-token limit; summary recomputed locally from trajectories.jsonl matches eval/summary.json",
   "git": {
@@ -69,5 +69,5 @@
   },
   "log_entry": "repro/EXPERIMENT_LOG.md thread 7, 2026-12-04 14:30",
   "supersedes": null,
-  "superseded_by": null
+  "superseded_by": "2026-12-04_Q9_hec_ask_train_t07_32b"
 }

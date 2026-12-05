@@ -1,0 +1,529 @@
+{
+  "pilot": [
+    "hec_pilot_v2"
+  ],
+  "summary_version": "hec_pilot_v2",
+  "decoding": [
+    "{\"temperature\": 0.7, \"max_tokens\": 4000}"
+  ],
+  "conditions": [
+    "none",
+    "ask",
+    "fresh",
+    "ask_q"
+  ],
+  "n_rows": 2040,
+  "n_problems": 118,
+  "ask_bar_points": 6.5,
+  "reach_rule": "original first attempts correct in >= 50% of samples",
+  "problems_within_reach": 104,
+  "problems_beyond_reach": 14,
+  "first_attempt_correct_pct": {
+    "1a": {
+      "est": 55.932203389830505,
+      "lo": 48.87005649717514,
+      "hi": 64.12429378531074,
+      "n_attempts": 354,
+      "n_problems": 118
+    },
+    "1c": {
+      "est": 84.18079096045197,
+      "lo": 77.96610169491525,
+      "hi": 90.11299435028249,
+      "n_attempts": 354,
+      "n_problems": 118
+    },
+    "1p": {
+      "est": 48.0225988700565,
+      "lo": 39.26553672316384,
+      "hi": 56.21468926553672,
+      "n_attempts": 354,
+      "n_problems": 118
+    },
+    "2ac": {
+      "est": 42.241379310344826,
+      "lo": 33.62068965517241,
+      "hi": 50.57471264367816,
+      "n_attempts": 348,
+      "n_problems": 116
+    },
+    "2ap": {
+      "est": 50.314465408805034,
+      "lo": 37.106918238993714,
+      "hi": 63.522012578616355,
+      "n_attempts": 159,
+      "n_problems": 53
+    },
+    "2cp": {
+      "est": 35.80246913580247,
+      "lo": 18.51851851851852,
+      "hi": 51.851851851851855,
+      "n_attempts": 81,
+      "n_problems": 27
+    },
+    "3acp": {
+      "est": 50.0,
+      "lo": 25.0,
+      "hi": 75.0,
+      "n_attempts": 36,
+      "n_problems": 12
+    },
+    "original": {
+      "est": 88.70056497175142,
+      "lo": 83.33333333333333,
+      "hi": 94.0677966101695,
+      "n_attempts": 354,
+      "n_problems": 118
+    }
+  },
+  "repair_success_on_failed_attempts": {
+    "original/all": {
+      "none_pct": {
+        "est": 5.0,
+        "lo": 0.0,
+        "hi": 15.0,
+        "n_attempts": 20,
+        "n_problems": 7
+      },
+      "ask_pct": {
+        "est": 5.0,
+        "lo": 0.0,
+        "hi": 15.0,
+        "n_attempts": 20,
+        "n_problems": 7
+      },
+      "fresh_pct": {
+        "est": 15.0,
+        "lo": 4.761904761904762,
+        "hi": 30.0,
+        "n_attempts": 20,
+        "n_problems": 7
+      },
+      "ask_q_pct": {
+        "est": 15.0,
+        "lo": 4.761904761904762,
+        "hi": 28.571428571428573,
+        "n_attempts": 20,
+        "n_problems": 7
+      },
+      "ask_minus_none": {
+        "est": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n_attempts": 20,
+        "n_problems": 7
+      },
+      "ask_q_minus_none": {
+        "est": 10.0,
+        "lo": 0.0,
+        "hi": 23.80952380952381,
+        "n_attempts": 20,
+        "n_problems": 7
+      },
+      "ask_minus_fresh": {
+        "est": -10.0,
+        "lo": -25.0,
+        "hi": 0.0,
+        "n_attempts": 20,
+        "n_problems": 7
+      },
+      "ask_q_minus_fresh": {
+        "est": 0.0,
+        "lo": -16.666666666666668,
+        "hi": 14.285714285714286,
+        "n_attempts": 20,
+        "n_problems": 7
+      },
+      "none_same_code_pct": 35.0
+    },
+    "original/within": {
+      "none_pct": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "n_attempts": 0,
+        "n_problems": 0
+      },
+      "ask_pct": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "n_attempts": 0,
+        "n_problems": 0
+      },
+      "fresh_pct": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "n_attempts": 0,
+        "n_problems": 0
+      },
+      "ask_q_pct": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "n_attempts": 0,
+        "n_problems": 0
+      },
+      "ask_minus_none": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "n_attempts": 0,
+        "n_problems": 0
+      },
+      "ask_q_minus_none": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "n_attempts": 0,
+        "n_problems": 0
+      },
+      "ask_minus_fresh": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "n_attempts": 0,
+        "n_problems": 0
+      },
+      "ask_q_minus_fresh": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "n_attempts": 0,
+        "n_problems": 0
+      },
+      "none_same_code_pct": null
+    },
+    "original/beyond": {
+      "none_pct": {
+        "est": 5.0,
+        "lo": 0.0,
+        "hi": 15.0,
+        "n_attempts": 20,
+        "n_problems": 7
+      },
+      "ask_pct": {
+        "est": 5.0,
+        "lo": 0.0,
+        "hi": 15.0,
+        "n_attempts": 20,
+        "n_problems": 7
+      },
+      "fresh_pct": {
+        "est": 15.0,
+        "lo": 4.761904761904762,
+        "hi": 30.0,
+        "n_attempts": 20,
+        "n_problems": 7
+      },
+      "ask_q_pct": {
+        "est": 15.0,
+        "lo": 4.761904761904762,
+        "hi": 28.571428571428573,
+        "n_attempts": 20,
+        "n_problems": 7
+      },
+      "ask_minus_none": {
+        "est": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "n_attempts": 20,
+        "n_problems": 7
+      },
+      "ask_q_minus_none": {
+        "est": 10.0,
+        "lo": 0.0,
+        "hi": 23.80952380952381,
+        "n_attempts": 20,
+        "n_problems": 7
+      },
+      "ask_minus_fresh": {
+        "est": -10.0,
+        "lo": -25.0,
+        "hi": 0.0,
+        "n_attempts": 20,
+        "n_problems": 7
+      },
+      "ask_q_minus_fresh": {
+        "est": 0.0,
+        "lo": -16.666666666666668,
+        "hi": 14.285714285714286,
+        "n_attempts": 20,
+        "n_problems": 7
+      },
+      "none_same_code_pct": 35.0
+    },
+    "damaged/all": {
+      "none_pct": {
+        "est": 17.690875232774673,
+        "lo": 12.790697674418604,
+        "hi": 23.79032258064516,
+        "n_attempts": 537,
+        "n_problems": 86
+      },
+      "ask_pct": {
+        "est": 67.0391061452514,
+        "lo": 56.90298507462686,
+        "hi": 77.8225806451613,
+        "n_attempts": 537,
+        "n_problems": 86
+      },
+      "fresh_pct": {
+        "est": 4.283054003724395,
+        "lo": 2.393162393162393,
+        "hi": 6.551724137931035,
+        "n_attempts": 537,
+        "n_problems": 86
+      },
+      "ask_q_pct": {
+        "est": 35.381750465549345,
+        "lo": 28.91156462585034,
+        "hi": 43.03030303030303,
+        "n_attempts": 537,
+        "n_problems": 86
+      },
+      "ask_minus_none": {
+        "est": 49.34823091247672,
+        "lo": 39.20335429769392,
+        "hi": 59.91902834008097,
+        "n_attempts": 537,
+        "n_problems": 86
+      },
+      "ask_q_minus_none": {
+        "est": 17.690875232774673,
+        "lo": 11.478599221789882,
+        "hi": 24.312896405919663,
+        "n_attempts": 537,
+        "n_problems": 86
+      },
+      "ask_minus_fresh": {
+        "est": 62.756052141527,
+        "lo": 52.66903914590747,
+        "hi": 73.40619307832424,
+        "n_attempts": 537,
+        "n_problems": 86
+      },
+      "ask_q_minus_fresh": {
+        "est": 31.09869646182495,
+        "lo": 24.268502581755595,
+        "hi": 38.663967611336034,
+        "n_attempts": 537,
+        "n_problems": 86
+      },
+      "none_same_code_pct": 19.553072625698324
+    },
+    "damaged/within": {
+      "none_pct": {
+        "est": 21.54963680387409,
+        "lo": 15.348837209302326,
+        "hi": 29.333333333333332,
+        "n_attempts": 413,
+        "n_problems": 73
+      },
+      "ask_pct": {
+        "est": 80.87167070217917,
+        "lo": 74.02298850574712,
+        "hi": 87.2289156626506,
+        "n_attempts": 413,
+        "n_problems": 73
+      },
+      "fresh_pct": {
+        "est": 4.600484261501211,
+        "lo": 2.396514161220044,
+        "hi": 7.008086253369272,
+        "n_attempts": 413,
+        "n_problems": 73
+      },
+      "ask_q_pct": {
+        "est": 41.88861985472155,
+        "lo": 34.51327433628319,
+        "hi": 50.48076923076923,
+        "n_attempts": 413,
+        "n_problems": 73
+      },
+      "ask_minus_none": {
+        "est": 59.32203389830508,
+        "lo": 49.738219895287955,
+        "hi": 67.89473684210526,
+        "n_attempts": 413,
+        "n_problems": 73
+      },
+      "ask_q_minus_none": {
+        "est": 20.338983050847457,
+        "lo": 12.592592592592592,
+        "hi": 28.640776699029125,
+        "n_attempts": 413,
+        "n_problems": 73
+      },
+      "ask_minus_fresh": {
+        "est": 76.27118644067797,
+        "lo": 69.04109589041096,
+        "hi": 82.66978922716628,
+        "n_attempts": 413,
+        "n_problems": 73
+      },
+      "ask_q_minus_fresh": {
+        "est": 37.28813559322034,
+        "lo": 30.193236714975843,
+        "hi": 45.68764568764569,
+        "n_attempts": 413,
+        "n_problems": 73
+      },
+      "none_same_code_pct": 15.980629539951574
+    },
+    "damaged/beyond": {
+      "none_pct": {
+        "est": 4.838709677419355,
+        "lo": 0.0,
+        "hi": 12.5,
+        "n_attempts": 124,
+        "n_problems": 13
+      },
+      "ask_pct": {
+        "est": 20.967741935483872,
+        "lo": 5.47945205479452,
+        "hi": 43.75,
+        "n_attempts": 124,
+        "n_problems": 13
+      },
+      "fresh_pct": {
+        "est": 3.225806451612903,
+        "lo": 0.0,
+        "hi": 7.6923076923076925,
+        "n_attempts": 124,
+        "n_problems": 13
+      },
+      "ask_q_pct": {
+        "est": 13.709677419354838,
+        "lo": 5.405405405405405,
+        "hi": 25.36231884057971,
+        "n_attempts": 124,
+        "n_problems": 13
+      },
+      "ask_minus_none": {
+        "est": 16.129032258064516,
+        "lo": 3.2051282051282053,
+        "hi": 34.04255319148936,
+        "n_attempts": 124,
+        "n_problems": 13
+      },
+      "ask_q_minus_none": {
+        "est": 8.870967741935484,
+        "lo": 2.238805970149254,
+        "hi": 17.829457364341085,
+        "n_attempts": 124,
+        "n_problems": 13
+      },
+      "ask_minus_fresh": {
+        "est": 17.741935483870968,
+        "lo": 2.0979020979020975,
+        "hi": 40.21739130434783,
+        "n_attempts": 124,
+        "n_problems": 13
+      },
+      "ask_q_minus_fresh": {
+        "est": 10.483870967741936,
+        "lo": 0.7462686567164183,
+        "hi": 22.413793103448274,
+        "n_attempts": 124,
+        "n_problems": 13
+      },
+      "none_same_code_pct": 31.451612903225808
+    }
+  },
+  "ask_effect_beyond_placebo": {
+    "ask": {
+      "all": {
+        "est": 49.34823091247672,
+        "lo": 39.52569169960474,
+        "hi": 59.760956175298816,
+        "n_attempts": 557,
+        "n_problems": 86
+      },
+      "within": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "n_attempts": 413,
+        "n_problems": 73
+      },
+      "beyond": {
+        "est": 16.129032258064516,
+        "lo": 3.2051282051282053,
+        "hi": 34.04255319148936,
+        "n_attempts": 144,
+        "n_problems": 13
+      }
+    },
+    "ask_q": {
+      "all": {
+        "est": 7.6908752327746726,
+        "lo": -6.928104575163399,
+        "hi": 20.202020202020204,
+        "n_attempts": 557,
+        "n_problems": 86
+      },
+      "within": {
+        "est": null,
+        "lo": null,
+        "hi": null,
+        "n_attempts": 413,
+        "n_problems": 73
+      },
+      "beyond": {
+        "est": -1.129032258064516,
+        "lo": -14.73913043478261,
+        "hi": 11.660671462829736,
+        "n_attempts": 144,
+        "n_problems": 13
+      }
+    }
+  },
+  "decision": {
+    "rule": "an ask condition pays on damaged descriptions iff the CI of (it - none) lies above the bar; ask_q (realistic user) is the estimate for E6, ask (whole description) the ceiling",
+    "ask": {
+      "minus_none_damaged": {
+        "est": 49.34823091247672,
+        "lo": 39.20335429769392,
+        "hi": 59.91902834008097,
+        "n_attempts": 537,
+        "n_problems": 86
+      },
+      "verdict": "above bar"
+    },
+    "ask_q": {
+      "minus_none_damaged": {
+        "est": 17.690875232774673,
+        "lo": 11.478599221789882,
+        "hi": 24.312896405919663,
+        "n_attempts": 537,
+        "n_problems": 86
+      },
+      "verdict": "above bar"
+    }
+  },
+  "realistic_user": {
+    "parse_ok_pct": 93.17773788150808,
+    "answer_has_code_pct": 40.394973070017954,
+    "median_answer_chars": 408
+  },
+  "tara_parameters_train": {
+    "repair_success": {
+      "est": 17.690875232774673,
+      "lo": 12.790697674418604,
+      "hi": 23.79032258064516,
+      "n_attempts": 537,
+      "n_problems": 86
+    },
+    "helpful_repair": {
+      "est": 35.381750465549345,
+      "lo": 28.91156462585034,
+      "hi": 43.03030303030303,
+      "n_attempts": 537,
+      "n_problems": 86
+    },
+    "helpful_repair_from": "ask_q",
+    "note": "rates in percent on failed damaged-description attempts; helpful_repair assumes the useful hint draw"
+  }
+}

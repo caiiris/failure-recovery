@@ -4,9 +4,9 @@
   "date": "2026-12-03",
   "owner": "iris",
   "component": "ask",
-  "status": "running",
+  "status": "pilot",
   "question": "On S*'s LCB v2 (LeetCode part, 235 problems, all difficulties), does Qwen2.5-Coder-32B fix about 23% of its failures with 2 rounds of public-test self-debugging, as S* reports, and how does that split by difficulty?",
-  "checks": "",
+  "checks": "pool on Modal byte-identical to local pool.jsonl; 296/296 trajectories, no failed requests; every round regraded strictly (public AND all hidden) by repro/analysis/sstar_compare.py; lenient vs strict final-round rates agree for multi_reason_history (29.1%) and differ by 3 attempts for multi_none; one timing-dependent grade (3376_p0)",
   "git": {
     "commit": "0531116",
     "branch": "main",
@@ -27,7 +27,12 @@
     "split": "",
     "split_manifest_sha256": ""
   },
-  "outputs": {},
+  "outputs": {
+    "eval/trajectories.jsonl": "repairs, every round",
+    "eval/summary.json": "hint pilot summary (lenient label)",
+    "eval/regraded_rounds.json": "strict regrade of every round",
+    "eval/sstar_compare.json": "comparison with S*, CIs, by difficulty"
+  },
   "compute": {
     "where": "",
     "hardware": "",
@@ -42,7 +47,7 @@
     "matplotlib": "3.11.2",
     "wandb": "0.31.3"
   },
-  "log_entry": "",
+  "log_entry": "repro/EXPERIMENT_LOG.md thread 7, 2026-12-03 19:57, 20:46 and 2026-12-04 15:20",
   "supersedes": null,
   "superseded_by": null
 }

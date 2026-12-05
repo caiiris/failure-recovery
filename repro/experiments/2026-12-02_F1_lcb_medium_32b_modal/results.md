@@ -5,7 +5,7 @@
 | Date | 2026-12-02 |
 | Owner | iris |
 | Component | baseline |
-| Status | pilot (regraded with the shared grader, D5; final once someone signs off the numbers, `BEST_PRACTICES.md` section 5) |
+| Status | audited (Megha Prasad, 12-03); E0 done (12-04). `config.json` keeps `pilot` because generation ran from uncommitted code, which `new_experiment --check` does not allow for `final` |
 | Log entry | `repro/EXPERIMENT_LOG.md`, thread 3: "20:30: F1 results", "20:40: prior gap explained", "21:15: F1 regraded with the shared grader; γ_test discrepancy" |
 | Code | `a67f4d4` plus untracked `repro/` at 19:41 (see `config.json` git note); regrade at 20:43 with `repro/lcb/grader.py` |
 

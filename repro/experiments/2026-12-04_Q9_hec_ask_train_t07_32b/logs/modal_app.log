@@ -1,0 +1,44 @@
+vllm up after 140s
++ /usr/local/bin/python -m repro.ask.hec_pilot run --tasks-dir /results/ask_hec_q9_t07_32b/tasks --out /results/ask_hec_q9_t07_32b/eval/trajectories.jsonl --model Qwen/Qwen2.5-Coder-32B-Instruct --base-url http://127.0.0.1:8000/v1 --samples 3 --workers 32 --limit 0
+680 train tasks x 3 samples; 2040 to run
+ok 2040, errors 0
++ /usr/local/bin/python -m repro.ask.hec_pilot run --tasks-dir /results/ask_hec_q9_t07_32b/tasks --out /results/ask_hec_q9_t07_32b/eval/trajectories.jsonl --model Qwen/Qwen2.5-Coder-32B-Instruct --base-url http://127.0.0.1:8000/v1 --samples 3 --workers 32 --limit 0
+680 train tasks x 3 samples; 0 to run
+ok 0, errors 0
++ /usr/local/bin/python -m repro.ask.hec_pilot summarize /results/ask_hec_q9_t07_32b/eval/trajectories.jsonl --out /results/ask_hec_q9_t07_32b/eval/summary.json
+{
+  "n_rows": 2040,
+  "n_problems": 118,
+  "conditions": [
+    "none",
+    "ask",
+    "fresh",
+    "ask_q"
+  ],
+  "problems_within_reach": 104,
+  "problems_beyond_reach": 14,
+  "decision": {
+    "rule": "an ask condition pays on damaged descriptions iff the CI of (it - none) lies above the bar; ask_q (realistic user) is the estimate for E6, ask (whole description) the ceiling",
+    "ask": {
+      "minus_none_damaged": {
+        "est": 49.34823091247672,
+        "lo": 39.20335429769392,
+        "hi": 59.91902834008097,
+        "n_attempts": 537,
+        "n_problems": 86
+      },
+      "verdict": "above bar"
+    },
+    "ask_q": {
+      "minus_none_damaged": {
+        "est": 17.690875232774673,
+        "lo": 11.478599221789882,
+        "hi": 24.312896405919663,
+        "n_attempts": 537,
+        "n_problems": 86
+      },
+      "verdict": "above bar"
+    }
+  }
+}
+Runner terminated.
