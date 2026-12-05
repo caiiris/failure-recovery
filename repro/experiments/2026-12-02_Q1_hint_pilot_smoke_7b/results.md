@@ -12,7 +12,7 @@
 ## What and why
 
 Before building ASK (E6) we need to know whether a hint helps a repair at all: Tara's
-controller assumes an ask raises repair success from 0.40 to about 0.54, but nothing
+controller's default priors have an ask raise repair success from 0.40 to about 0.54, but nothing
 we have run measures it. Spec, the HumanEvalComm comparison and the tradeoffs:
 `repro/ask/HINT_PILOT_SPEC.md`.
 

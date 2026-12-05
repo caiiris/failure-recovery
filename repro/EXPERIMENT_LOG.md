@@ -475,6 +475,37 @@ held-out problems). Run IDs `A<n>`; each `config.json` lists its input run IDs.
 - Plots: `eval/round_success_vs_break_even.png` (p_k with CIs against 4.5% and 6.5%), `eval/net_gain_by_policy.png` (G with CIs for every policy). Code: `repro/analysis/retry_value.py`. Run folder `repro/experiments/2026-12-03_A4_retry_value/`.
 - Next: sweep `repair_success` in the simulator (e.g. 0.03, 0.05, 0.15, 0.40) and report where the best policy changes.
 
+**2026-12-04 17:11: What Tara's controller does at measured rates, and why repair success decays (no model calls)**
+- Tara's `Controller` unchanged, simulated under its own model (`repro/analysis/controller_checks.py`; give-up and paper columns with `repro/patches/0001-cost-vector-and-give-up.patch` applied to a scratch copy). Rate sets: R3's fit (smoke, 20 problems: initial 0.318, repair 0.050, preserve 0.714, false pass 0.161), F1 post-release (initial 0.117, repair 0.048), Q9 HumanEvalComm (0.558, 0.177, false pass 0.280), her defaults.
+- **Without give-up, the controller submits untested at post-release LCB rates.**
+  - R3: submit −3.64 vs test −3.98. F1 post: −7.66 vs −8.02.
+  - The cause is the repair rate, not the prior. Without give-up every branch ends in submit, so a test is worth something only through the repair it enables. The POMDP tests first only from `repair_success` ≈ 0.08 (0.09 at initial 0.5), for any initial rate from 0.117 to 0.5.
+  - With give-up, it tests, submits on a pass and gives up on a fail: test +1.68 (R3), +0.22 (F1 post).
+  - In the slow paper column it gives up at the start for every rate set, including her defaults (test −2.0 vs give-up 0).
+  - So on post-release LCB, E1's POMDP row is mostly set by the cost column and the give-up patch. Report it that way. The E1 fit could still move `repair_success` above 0.08.
+- **Rollback.** With `true_pass` 1, the first version is always tested before any repair, because a repair needs current test feedback.
+  - So rollback can only help by undoing a repair of a first version that passed. At measured rates the controller never makes that repair, and it never rolls back at cost 0.55 (0.0% of 4,000 episodes in every rate set). At her defaults it does in 4.3%.
+- **Zero-cost rollback is a tie.**
+  - In the state "first version failed, repair failed", debug and rollback-then-debug have exactly equal values (R3 −9.9, Q9 rates −5.92). `max` over (value, name) pairs then picks "rollback" by name.
+  - At Q9's rates and rollback cost 0, 22.7% of episodes roll back; at 0.01, none do. At her defaults: 29.9% at cost 0, 10.8% at 0.01, 4.3% at 0.55.
+  - So the paper columns' rollback cost 0 (I14) would show rollbacks that the model values at nothing. Fix: break ties toward the cheaper action, or use a cost of 0.01.
+- **Repairs of code that passed.**
+  - At Q9's rates, after a repair passes, belief is 0.434 (submit −1.31), and the controller repairs again with `preserve_correct` 0.95 or 0.9; at 0.714 (R3's fit) it submits. At LCB rates it submits (belief 0.24).
+  - Q9 measured repairs only on code with a failing test. Repairs of passing code, and `preserve_correct` on HumanEvalComm, are unmeasured.
+  - Her fitter adds checkpoint probes on passing code to `repair_success` (`src/fit_real_model.py`, line 310). It keeps per-source counts, so E1 can report them separately.
+- **POMDP vs one-step VoI.**
+  - At R3, F1-post and Q9 rates (with and without ask at cost 1.3), the two choose identically in every state reached in 3,000 episodes. At her defaults they differ in 4.0% of episodes.
+  - A5 found differences only near the ask thresholds (human cost about 2.6–3.9).
+  - This agrees with Papamarkou et al. (2606.24453): DP beats greedy only where the fix rate is about 0.15 or more. Her README's identical-on-160-seeds result compares two-step with five-step, not one-step; one-step differs there (85.0 vs 91.25%).
+  - So "POMDP beats one-step" cannot be shown at these rates.
+- **Why repair success decays: a two-type model, tested on independent data** (`repro/analysis/repair_fixability.py`).
+  - Each failed attempt in Q6 (pre-release) and Q2 + Q5 (post-release) has 4 independent first repairs. If every attempt had the same fix rate, successes per attempt would be binomial; they are not.
+  - Pre-release, attempts fixed by 0–4 of the 4 repairs: observed 126 / 2 / 11 / 1 / 18; same-rate model 79.9 / 59.4 / 16.5 / 2.0 / 0.1. Given one repair fixed an attempt, another repair of it does so 82% of the time, against 16%.
+  - Fit on these counts only: share fixable 0.21, per-repair fix rate 0.77 pre-release; 0.08 and 0.58 post-release (8 attempts with any fix, so loose). A fit to A4's round-by-round rates gives about 0.22 / 0.72 and 0.06 / 0.75.
+  - The fit predicts the next repair after one failure fixes 4.3% pre and 2.0% post. Measured second-round rates (A4): 5.2% [2.3, 8.6] and 1.1% [0.0, 3.6]. The decay fits "most failures are not fixable by this model; the fixable ones are fixed fast", not a worsening repair.
+  - For the controller, a failed repair is evidence about the problem, which a single constant `repair_success` cannot express. E3(c) should fit a two-type repair model rather than an attempt-number curve. The same applies to RESAMPLE's q (E4).
+  - Limits: one model, temperature 0.7, 104 and 158 attempts, no CIs on the fitted parameters. A two-type model is the simplest mixture that fits, not the only one.
+
 ---
 
 ## Thread 7: ASK (human help, E6)
@@ -484,7 +515,7 @@ fitting hint dynamics, and later the C_human sweeps. Code in `repro/ask/`, run I
 `Q<n>`. Integration choices: `INTEGRATION.md` I16 and section 4.
 
 **2026-12-02 21:45: Q1, hint pilot smoke**
-- Why: Tara's controller assumes an ask raises repair success 0.40 → ~0.54 (`helpful_repair` 0.65, `misleading_repair` 0.20, `human_reliability` 0.75, all assumed; her fitter cannot estimate them). If hints do not help on our problems, E6 gives "never ask". So measure first.
+- Why: Tara's controller has default priors under which an ask raises repair success 0.40 → ~0.54 (`helpful_repair` 0.65, `misleading_repair` 0.20, `human_reliability` 0.75; placeholders until measured, since her fitter does not estimate them). If hints do not help on our problems, E6 gives "never ask". So measure first.
 - Read HumanEvalComm (Wu and Fard, TOSEM 2025) in full; what we copy and why, and the tradeoffs vs a simulated user on LCB: `repro/ask/HINT_PILOT_SPEC.md`. Main things taken: an LLM user answering from privileged information with their evaluator prompt and 1–3 rating; no user call when the model asked nothing (their "false recovery" was 30–40% for several models); one question round; Okanagan's ask-after-code order; Good Question Rate not trusted.
 - Design: F1's failed first attempts (32B) on the post-release problems that fail public and hidden tests, 104 attempts, 39 problems. Repairs with the adapter's prompt under `none`, `test_hint` (one hidden failing test, the shortest), `clarify` (model must ask; simulated user who knows the same test answers), `clarify_optional` (model may say `NO_QUESTIONS`; HumanEvalComm's setting). The hint test is excluded from grading in every condition. Decision rule written before the 32B run (spec section 4).
 - Smoke, 7B Ollama, 4 problems: runs end to end. 0/4 repairs succeed in every condition (7B fixing 32B failures). The 7B ignored most hints (same code as `none` in 3/4 under `test_hint`). It asked 0/4 when asking was optional, which is why `clarify` forces questions (in our setting the controller decides to ask; the model only words the questions). The user kept the format 4/4, put no code in answers, and rated all question sets 3, including generic ones (HumanEvalComm's inflation). `pytest repro/tests`: 55 pass.
@@ -500,10 +531,10 @@ fitting hint dynamics, and later the C_human sweeps. Code in `repro/ask/`, run I
 - Launch note: the first launch (`modal run --detach`, 22:20) was cancelled for both Q2 and Q3 at 22:25 with no rows for Q3, most likely through the local launcher; relaunched via `modal deploy` and `Function.spawn`, which does not depend on a local process.
 
 **2026-12-03 00:20: Q2, hint pilot on the 32B**
-- Why: measure what an ask buys during recovery before E6 relies on Tara's assumed hint dynamics. Pilot v2: the simulated user is HumanEvalComm's evaluator verbatim (T = 1.0, their parsing and routing), and `clarify_optional` is replaced by `clarify_hec` (their protocol at the repair step).
+- Why: measure what an ask buys during recovery before E6 uses Tara's default hint priors. Pilot v2: the simulated user is HumanEvalComm's evaluator verbatim (T = 1.0, their parsing and routing), and `clarify_optional` is replaced by `clarify_hec` (their protocol at the repair step).
 - Run: Q1's pool (104 failed attempts, 39 problems) × `none`, `test_hint`, `clarify`, `clarify_hec` × 2 samples = 832 repairs on one A100.
-- Result: repair success 4.8% [1.4, 9.4] for `none`, 3.4% for `test_hint` (difference −1.4 [−4.6, +1.4]), 5.8% for `clarify` (+1.0 [−2.8, +4.9]), 2.9% for `clarify_hec` (−1.9 [−5.6, +1.4]). No hint helps, and the CIs rule out the roughly +14 points Tara's assumed numbers imply. The model changes its code for the hint (173/208 differ from `none`) but fixes even the shown test only 24% of the time: the attempts fail on the algorithm. Under `clarify_hec` it never asked (0/208). The user rarely passed on the expected output (at most 45/208 answers).
-- Decision (rule from the spec): E6 on intact LCB gives "never ask". Also, repair success without a hint on this pool (4.8%) is far below the controller's assumed 0.40.
+- Result: repair success 4.8% [1.4, 9.4] for `none`, 3.4% for `test_hint` (difference −1.4 [−4.6, +1.4]), 5.8% for `clarify` (+1.0 [−2.8, +4.9]), 2.9% for `clarify_hec` (−1.9 [−5.6, +1.4]). No hint helps, and on these LCB problems the CIs exclude the roughly +14 points that Tara's default priors give. The model changes its code for the hint (173/208 differ from `none`) but fixes even the shown test only 24% of the time: the attempts fail on the algorithm. Under `clarify_hec` it never asked (0/208). The user rarely passed on the expected output (at most 45/208 answers).
+- Decision (rule from the spec): E6 on intact LCB gives "never ask". Also, repair success without a hint on this pool (4.8%) is far below the controller's default prior of 0.40.
 - Next, not started: whether a hint helps where information is actually missing (LCB with words removed, Q3's sets, with forced questions and the removed text as the user's knowledge); and fitting repair rates for the controller from the recovery runs instead of 0.40.
 
 **2026-12-03 01:50: why no hint helped (wording and prior work); Q4 launched**
@@ -517,7 +548,7 @@ fitting hint dynamics, and later the C_human sweeps. Code in `repro/ask/`, run I
 - Asking depends on how the choice is structured, not on the user's availability: adding "a user who knows exactly how the solution must behave ... is available" to HumanEvalComm's code-or-ask prompt gave 0/208 questions; Okanagan's separate "ask or NO_QUESTIONS" step gave 90/208 (43%).
 - Asking still does not help: `okanagan` 4.3% vs `none` 4.8% (−0.5 [−2.9, +2.0]); answers contained the expected output in 11/90.
 - The "deeper problems" paragraph helps a little at most: `deeper` +1.4 [−2.4, +5.7] vs `none`; `test_hint_deeper` +3.4 [+0.5, +6.5] vs `test_hint` but +1.9 [−0.5, +4.8] vs `none` (it mostly cancels the test hint's −1.4; one interval excluding 0 among seven comparisons is weak evidence). Unchanged-code repairs fall from 26 to 11.
-- Conclusion for E6: no wording tried raises repair success by more than about 2 points; Tara's assumed +14 remains far outside every CI. Asking can be elicited with a dedicated question step, but on intact LCB it does not pay.
+- Conclusion for E6: no wording tried raises repair success by more than about 2 points; the +14 from Tara's default priors is outside every CI on LCB. Asking can be elicited with a dedicated question step, but on intact LCB it does not pay.
 
 **2026-12-03 16:25: Q5, reasoning and memory in repair (launched)**
 - Why: every repair prompt in R3, Q2 and Q4 says "output ONLY code" and shows only the latest code; Q2/Q4 never tested reasoning or memory. If debugging cannot be made to work, E1/E7 compare policies that barely differ (thread 4, 16:30). Megha's finding that a fresh try after a wrong one rarely works agrees with F1: 1.9% on these 39 problems.
@@ -530,7 +561,7 @@ fitting hint dynamics, and later the C_human sweeps. Code in `repro/ask/`, run I
 - Repair success (208 repairs each, CIs over 39 problems): `none` (Q2) 4.8% [1.4, 9.4]; `reason` 4.3% (−0.5 [−4.3, +3.3] vs `none`); `multi_none` 5.8% (+1.0 [−1.0, +3.4]); `multi_reason_history` 9.1% [3.8, 15.4] (+3.4 [−1.8, +9.2] vs `multi_none`, +4.3 [−0.9, +10.1] vs `none`; 10 problems solved vs 6).
 - By the rule written at launch, nothing is resolved. Reasoning alone does nothing; extra memoryless rounds mostly repeat themselves (118/563 unchanged); reasoning with memory is the best condition in Q2–Q5, with its gain in round 2, but its CIs include 0.
 - 14% of `multi_reason_history` repairs hit the 4,000-token limit (vs 2–3% elsewhere), which works against it.
-- Consequence: on post-release LCB, repair stays at 5–9% under every prompt tried, far from the controller's assumed 0.40. If the team adopts a repair prompt for E1, `multi_reason_history` is the candidate (it does no harm and may help), but the larger gain should come from problems within the model's reach (EvalPlus, thread 4 16:35), not the wording.
+- Consequence: on post-release LCB, repair stays at 5–9% under every prompt tried, far from the controller's default prior of 0.40. If the team adopts a repair prompt for E1, `multi_reason_history` is the candidate (it does no harm and may help), but the larger gain should come from problems within the model's reach (EvalPlus, thread 4 16:35), not the wording.
 
 **2026-12-03 19:28: Prior work on repair with Qwen-class 32B models (no runs)**
 - "On the Limits of Execution Traces for Repairing Assertion Failures in LLM-Generated Code" (arXiv 2611.09212), Qwen2.5-Instruct 7B–72B, 175 LCB problems: after a 5-repair loop fails, 6 fresh samples fix 6.5% of the remaining tasks, execution-trace repair 4.9%, all-trace 4.5%; the 32B repairs 8 of 109. Even judged on public tests only, traces give no gain on LCB (28.5% vs 27.8%). Their reading: LCB failures are wrong algorithms or misread constraints, not implementation slips; with hidden-test failures a repair loop should resample. On HumanEval the same loop fixes about half of the residual failures. Unchanged resubmissions 23–28% without traces. This matches R3/Q2/Q4/Q5 (repair 4–9%, 12–21% unchanged).
@@ -588,7 +619,7 @@ fitting hint dynamics, and later the C_human sweeps. Code in `repro/ask/`, run I
 - Decision rule (pre-registered): **above the bar.** On failed damaged-description attempts (552 attempts, 82 problems), repair success is 18.3% [12.7, 25.2] without the answer and 64.9% [54.8, 75.8] with it, a gain of +46.6 [36.5, 57.1] against a bar of 6.5.
 - By stratum: +55.0 [44.6, 65.2] when the model solves the intact problem (69 problems), +16.5 [4.7, 31.5] when it does not (13). By damage type: incomplete 1p +66.1 (3.1% → 69.3%), ambiguous 1a +43.2, inconsistent 1c +5.1 [−7.7, 23.1] (the visible tests already settle most inconsistencies).
 - End to end on damaged descriptions, with at most one repair: 62.0% correct with plain repair vs 77.3% with the answer (first attempt alone 56.0%).
-- For Tara's model (train): `repair_success` 0.18, `helpful_repair` 0.65. Her defaults are 0.40 and 0.65: the assumed hint gain is right here, but plain repair is about half what she assumes.
+- For Tara's model (train): `repair_success` 0.18, `helpful_repair` 0.65. Her defaults are 0.40 and 0.65: the hint default matches here, and measured plain repair is about half the default.
 - Limits:
   - The answer is a best case (the full original description, always delivered).
   - The placebo cell (intact descriptions) has only 22 attempts on 8 problems, because the model rarely fails an intact description; it is not interpretable.
@@ -607,7 +638,7 @@ fitting hint dynamics, and later the C_human sweeps. Code in `repro/ask/`, run I
 - The gain tracks what is missing (incomplete +66, ambiguous +43, inconsistent +5) and is smaller on problems the model cannot solve even when the description is intact (+16.5 vs +55).
 - **For Tara:**
   - Measured `helpful_repair` 0.65 matches her default.
-  - Measured `repair_success` is 0.18 here and 0.05–0.16 on LCB, against her 0.40. Her controller is too optimistic about plain debugging, so this should change for the LCB experiments too.
+  - Measured `repair_success` is 0.18 here and 0.05–0.16 on LCB, against her default 0.40. Plugging in the measured rate is the next step for the LCB experiments too.
 - **Caveats:**
   - T = 0.2 by mistake.
   - The simulated user hands over the whole description, a best case.
@@ -662,7 +693,7 @@ fitting hint dynamics, and later the C_human sweeps. Code in `repro/ask/`, run I
   - Gaps: her collector has no ASK or RESAMPLE, so those rates come from our pilots (Q9's realistic-user condition for ASK, the fresh-attempt comparisons for RESAMPLE).
   - Her model uses one repair rate for every round, which averages over attempt number while the decay paper and Q5/Q7 show later rounds add little; that is E3(c).
 
-**2026-12-04 15:30: Q9, results: a realistic user's answers pay, by about a third of the ceiling**
+**2026-12-04 15:22: Q9, results: a realistic user's answers pay, by about a third of the ceiling**
 - Finished; 2,040 rows, all ok, all at T = 0.7 / 4,000. Same split manifest as Q8 (sha256 `a666935a…`). Outputs downloaded to `repro/experiments/2026-12-04_Q9_hec_ask_train_t07_32b/`.
 - On the 537 failed damaged-description attempts (86 problems), same failure for every condition:
   - plain repair 17.7% [12.8, 23.8];
@@ -680,7 +711,7 @@ fitting hint dynamics, and later the C_human sweeps. Code in `repro/ask/`, run I
 - Caveats: the user is the same model and sees the original description (optimistic); placebo cell 20 attempts (asking on intact descriptions is untested); first-attempt failures only; HumanEval is likely in the training data.
 - Updated: README (Q9 row), `PROJECT_PLAN.md` (coverage row, next steps 5–6), `INTEGRATION.md` section 4, `HEC_SPEC.md` status.
 
-**2026-12-04 15:35: Q9's 35.4% is optimistic; E6 must sweep it; open question: a different model as the user?**
+**2026-12-04 15:25: Q9's 35.4% is optimistic; E6 must sweep it; open question: a different model as the user?**
 - Why optimistic:
   - The simulated user is shown the original description, the exact spec with its worked examples. It looks answers up and often quotes examples ("`count_up_to(0)` should return `[]`"), which are close to test cases. A real user answers from memory: they may not have thought about the case, may answer vaguely, or may be wrong.
   - The user is the same model as the coder (Qwen2.5-Coder-32B). It always answers, at length (median 408 characters), never misreads a question the way a person would, and may phrase things in a form the coder finds easy to use. Same-model errors could also cut the other way (shared misunderstandings).
@@ -696,3 +727,78 @@ fitting hint dynamics, and later the C_human sweeps. Code in `repro/ask/`, run I
   - (b) A degraded user from the same model: prompted to answer partly, vaguely or sometimes wrongly, or answers dropped at random. Maps directly onto `human_reliability` and makes the sweep's lower end measured rather than assumed. Same compute as Q9's `ask_q` step.
   - (c) A small human check: team members answer about 30 of the agent's questions blind, from memory of the original description, and we compare repair success with their answers vs the simulator's. The only option that measures realism, and the one HumanEvalComm used to validate its user. No GPU beyond 30 repairs.
   - Suggested order: run the E6 sweep first. If the controller's decision is the same over the whole swept range, a different user changes nothing and (a) is optional. If it flips inside the range, do (c), then (b), to locate where real users fall. Each new user run is a train-split pilot like Q9 and needs a go-ahead for Modal credits.
+
+**2026-12-04 16:37: A5, E6 cost sweep: the user-realism question matters at Tara's default cost**
+- Tara's `Controller` (unchanged), with Q9's damaged-description rates: initial correct 0.558, false pass 0.280, plain repair 0.177. Swept P(fixed after asking) from 0.177 to 0.354 (plus 0.45–0.670) against the human cost (0 to 6). No model calls; runs in under a second (`repro/analysis/e6_cost_sweep.py`, run folder `repro/experiments/2026-12-04_A5_e6_cost_sweep/`).
+- Largest human cost at which it still asks after a visible failure: 3.5 at the simulated user's 0.354, falling roughly linearly to 0 at 0.177. With one repair (what Q9 measured), the POMDP, the one-step controller and the formula 20 × (p − 0.177) agree to the 0.1 grid step.
+- At Tara's default cost 1.3 it asks if P(fixed after asking) is above about 0.24–0.26. The simulated user's 0.354 clears that; a real user giving less than about half its gain would not. **So the "different user model" question matters for human costs between about 0.3 and 4, including 1.3.** Outside that band the decision is the same for every user in the range.
+- With her default 3 repairs, the POMDP sometimes repairs first and asks later (asks after a failed repair up to cost 5.0 at 0.354). Her model, like her runner, keeps the answer for every later repair; Q9 measured the success rate of the first repair after asking only.
+- It never asks before testing (55.8% of first attempts are correct).
+- Option to ask, worth per episode at cost 1.3 with one repair: +0.71 at 0.354, +2.73 with the whole description. This matches Q9's +2.2 per ask × 32% of episodes that fail visibly.
+- Consequence for the open question of 15:25: E6 cannot skip user realism if it reports Tara's default cost. Cheapest next step is option (c), about 30 of the agent's questions answered by us blind, which needs only about 30 repair calls. Alternatively, report E6 as a threshold curve (asks iff cost < 20 × (P(fixed after asking) − 0.177)) and state where real users would need to fall.
+
+**2026-12-04 16:40: A5 follow-ups: E6 decision needed; realistic-user extension for the runner**
+- Framing: Tara's controller and runner are the baseline we build on, not ground truth. The points below are where we extend it (realistic user, attempt-dependent repair rates, sweeps), in wrappers under `repro/` so her `src/` stays runnable as the reference.
+- Clarification to 16:37: "repairs first and asks later" is intended controller behavior. Her runner (`src/run_real.py`) keeps the answer in every later repair prompt, as her model does. What is unmeasured is a rate: her model uses the first-repair-after-asking rate (0.354) for the 2nd and 3rd repairs too, and Q9 measured only the first.
+- Her runner's `ask` hands over `human_hint`, which on HumanEvalComm is the whole original description, matching Q8's whole-description condition (0.670). To run E6 with Q9's realistic user (0.354) as well, we add a realistic-user `ask` wrapper in `repro/adapters/` (like `resample.py`; `src/` unchanged) and report both.
+- **Decision needed (team), recorded in `PROJECT_PLAN.md` next step 5.** To report E6 at Tara's default human cost, either:
+  - (a) the human check: we answer about 30 of the agent's questions blind, then about 30 repairs on Modal (small, needs a go-ahead). Stronger claim.
+  - (b) report E6 as a threshold curve, asks iff C_human < 20 × (P(fixed after asking) − 0.177), and state how helpful real users would need to be. No new run, weaker claim.
+
+**2026-12-04 16:50: Realistic-user ASK wrapper for E6 (built, not yet wired into the CLI)**
+- `repro/adapters/realistic_user.py`: Tara's `run_trajectory` with one branch changed. On `ask`:
+  - the agent writes clarifying questions from the description it sees, its current code and that code's visible-test feedback;
+  - a second agent, the simulated user, answers from the original description with HumanEvalComm's evaluator prompt;
+  - the questions and answers become `simulated_human_hint` for every later repair, where her runner puts `human_hint`.
+- This is Q9's `ask_q` protocol. `realistic_hint` moved here from `repro/ask/hec_pilot.py`, which now imports it, so Q9 and E6 share one implementation.
+- No reliability draw: bad answers come from the user model itself. Use Q9's measured rate as `helpful_repair` = `misleading_repair` = 0.354.
+- Tests (`repro/tests/test_realistic_user.py`, no model calls):
+  - identical to her runner when no ask is taken;
+  - the agent asks from what it sees (damaged description, current code, its feedback), and the user sees the original;
+  - the first repair has no hint, and every repair after the ask gets the same hint;
+  - ask seeds stay apart from repair seeds.
+  - `pytest repro/tests`: 136 pass.
+- Not done yet: an `--ask-user {hint,realistic}` option in `repro/adapters/run.py evaluate`, plus building the user agent (same model at T = 1.0, as Q9). `run.py` has uncommitted E4 edits by a teammate (RESAMPLE dispatch), so the CLI hookup waits until those are committed, to avoid conflicting changes. Combining RESAMPLE and the realistic user in one run is also not supported yet.
+
+**2026-12-04 16:53: Q7 regrade is load-dependent on problem 2849 (audit, no GPU)**
+- Reran `repro.analysis.sstar_compare` on a copy of the run folder. Pool, trajectories and summary are byte-identical. In `regraded_rounds.json`, 5 plain-repair rounds of `2849_p0` (rounds 1–3) and `2849_p1` (rounds 2–3) flipped from fail to pass, so this problem's grade depends on timing, like `3376_p0`.
+- The pre-registered number does not move: `multi_reason_history` after 2 rounds is still 17.5% [11.5, 24.2]. What moves: plain repair after 2 rounds, 13.1% [7.5, 19.5] → 14.1% [8.1, 20.6] (still excludes 23%); reasoning with history minus plain repair, +6.1 [−1.2, +13.3] → +4.7 [−3.5, +12.3] (still not resolved). Hard problems, plain repair: 7.5% → 9.7%.
+- No conclusion changes. Report plain repair as about 13–14%, and treat the reasoning-vs-plain difference as unresolved in either grading.
+
+**2026-12-04 16:57: Realistic user wired into `run.py evaluate`**
+- New `evaluate` options:
+  - `--ask-user {hint,realistic}`: default `hint` is her runner unchanged; `realistic` uses `repro/adapters/realistic_user.py`, with the user built as the same model at T = 1.0 (as Q9).
+  - `--ask-success P`: sets `helpful_repair` = `misleading_repair` = P. It also allows ASK with `--fitted-model`, where it was off because her fitter does not estimate hint rates. Origin recorded via `--ask-success-source`.
+  - `--ask-price`: the ASK price in paper units.
+  - All recorded in the manifest under `ask`.
+- `paper_utility` had no price for ASK, so any evaluated episode that asked would have failed when computing utility. ASK is now priced at 5 × `--human-cost` in the `tara` column, the same ×5 scaling as her other costs; `fast` / `slow` need an explicit `--ask-price`.
+- On tasks whose hint is not HumanEvalComm's, the simulated user knows the hint text (it knows the original description on HumanEvalComm, unchanged).
+- `--ask-user realistic` with the RESAMPLE policies exits with an error (not combined yet).
+- Tests: end-to-end `evaluate --ask-user realistic` on the fixtures with stub models (manifest, priors, ask event, priced utility); refusal with RESAMPLE policies. `pytest repro/tests`: 139 pass. `src/` unchanged.
+- E6 command shape (eval split, needs GPU and a go-ahead): `evaluate --tasks-dir repro/data/humanevalcomm_tasks --ask-user realistic --ask-success 0.354 --ask-success-source "Q9 train ask_q" --human-cost <c> --policies fixed_retry fixed_escalation one_step_voi pomdp ...`, at the human costs A5 marks (about 0.5, 1.3, 3, 5). Repeat with `--ask-user hint --ask-success 0.670` for the whole-description condition.
+
+**2026-12-04 17:00: Realistic user is now the default ASK user**
+- `evaluate --ask-user` defaults to `realistic`; `--ask-user hint` switches back to her runner's `human_hint` (the whole original description on HumanEvalComm). This supersedes "default `hint`" in the 16:57 entry.
+- The user model is built only when the tasks have hints. On LCB nothing changes, and the manifest records `none (no hints)`.
+- The realistic user and the RESAMPLE policies still don't combine. On tasks with hints, `evaluate` exits and asks for `--ask-user hint`; LCB RESAMPLE runs are unaffected. `test_resample.py`'s fixtures run now passes `--ask-user hint`.
+- Set `--ask-success` with the realistic user (0.354, Q9 train). Without it the controller plans with her default hint priors (0.65 / 0.20 / 0.75), which describe a different user.
+- New test: `--ask-user hint` runs her runner and builds no user model.
+
+**2026-12-04 17:07: `hint` is the default ASK user again; ASK experiments must pass `--ask-user realistic`; audit corrections (no GPU)**
+- Reverses 17:00: `evaluate --ask-user` defaults to `hint` (her runner unchanged). **ASK experiments (E6) pass `--ask-user realistic --ask-success 0.354`.** The rule is in `repro/AGENTS.md`, the `--ask-user` help text and the `run.py` docstring, and `evaluate` prints a warning when `hint` runs on tasks with hints and asking allowed. The resample check from 17:00 now applies only with `--ask-user realistic`.
+- Audit (12-04, 16:53 and later), what changed:
+  - **The realistic user's ask was under-priced.** The agent's question-writing call is a model call (0.9 in Tara's units) and was not counted. `evaluate --ask-user realistic` now adds it to the controller's planning cost (`human_cost` + `debug_cost`) and to the utility (ASK price + one `model_call`); the manifest records `planning_cost` and `question_call_included`. Corrected numbers at human cost 1.3: +1.3 per ask after a visible failure (was +2.2 at 15:22); break-even human cost 2.6 [1.4, 4.0] (was 3.5); asking pays above P(fixed after asking) 0.287 (was 0.242 at 15:25; 0.24–0.26 at 16:37). A5's thresholds all drop by 0.9 for the realistic user; its option value at 1.3 is +0.43 (1 repair) / +0.90 (3), was +0.71 / +1.19. The whole-description user has no question call and is unchanged. This narrows the margin, so the user-realism question matters more. Updated: Q9 and A5 results, README, `PROJECT_PLAN.md` step 5, `INTEGRATION.md`.
+  - "E6 can't run yet" was already fixed at 16:57 (`paper_utility` ASK price, `evaluate --ask-user realistic`).
+  - Q7 regrade: confirmed by a second regrade, which also flips `3411_p0` round 3 (`multi_none`). Six plain-repair rounds differ, no reasoning-with-history round. Q7 results updated; second regrade saved as `eval/*_rerun_1204.json`.
+  - Asking on intact descriptions is untested (20-attempt placebo cell; the controller cannot tell damaged from intact). Already a Q9 caveat. E6's eval split includes the original descriptions, so it will show what the controller does there, but it plans with the damaged-description rate.
+  - Timestamps: entries first labeled 15:30, 15:35, 16:45, 16:55, 17:10, 17:25 and 17:35 were ahead of the clock. Relabeled 15:22, 15:25, 16:37, 16:40, 16:50, 16:57 and 17:00 (from commit and file times; 15:22/15:25 were in the 15:28 commit), and references updated. The 16:53 audit entry was moved into time order.
+- `pytest repro/tests`: 140 pass. `src/` unchanged.
+
+**2026-12-04 17:19: E6 launcher and the always-ask baseline (code only, no GPU)**
+- `always_ask` (`repro/adapters/ask_policies.py`): test; submit on a public pass; on a visible failure ask once, then repair like `fixed_retry`. With `fixed_retry` (never ask) and her `fixed_escalation` (ask after a failed repair), E6 now has the three baselines in `PROJECT_PLAN.md`. Without hints it is `fixed_retry`; `evaluate` exits if it is requested while ASK is not allowed.
+- It runs through `repro/adapters/realistic_user.run_trajectory`, which now also has `user_mode="hint"`: her ask branch copied exactly (reliability draw, `human_hint`), so `always_ask` also runs with the whole-description user. Test: in hint mode the trace equals her runner's, including an ask.
+- `repro/modal/recovery.py::e6_main`: sends the local HumanEvalComm task files (gzipped, as `ask_pilot.py::hec_main`), then runs `evaluate` on the 219 eval tasks (39 problems) once per human cost (default 0.5, 1.3, 3, 5), with `--repeats 3`, the realistic user (`--ask-success 0.354`) and the five policies above, and `summarize_real.py` per run. `--priors` has no default, so a launch cannot fall back to Tara's default priors without saying so.
+- Checked without GPU: the exact `evaluate` command it builds runs locally on the real task files up to the first model call (manifest: realistic user, planning cost 2.2 at human cost 1.3, price 11.0 paper units, 5 policies, 3 repeats). `pytest repro/tests`: 145 pass. `src/` unchanged.
+- Still blocking E6: the controller cannot yet be given Q9's measured rates (`--fitted-model` needs a HumanEvalComm collect and fit; `--allow-assumed-priors` is her defaults: initial correct 0.3, plain repair 0.4, false pass 0.4, vs Q9's 0.558 / 0.177 / 0.280).
+- Precision (from Q9's train trajectories, resampled at eval size, 3 repeats): ask − plain repair is resolved (+17.5 [6.5, 29.8] points), but even the largest policy contrast, always vs never ask, is not resolved in utility (+0.36 [−0.23, +1.07] per episode at human cost 1.3). E6 should report when each controller asks and A5's threshold curve, not a ranking of controllers by utility.
+- Updated: `HEC_SPEC.md` new section 5b (how to run E6, the blocker, what 39 problems can show), `INTEGRATION.md` (E6 setup), README (A5 row, Q7 grading note, Next row), `PROJECT_PLAN.md` step 5.

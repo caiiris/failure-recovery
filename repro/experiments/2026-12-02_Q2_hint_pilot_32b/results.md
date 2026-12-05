@@ -15,7 +15,7 @@ On F1's 104 failed post-release attempts, does a test hint or a clarifying dialo
 a simulated user (our ASK action, and HumanEvalComm's protocol at the repair step) raise
 repair success over plain repair?
 
-What it checks: Tara's controller assumes an ask raises the next repair's success from
+What it checks: under Tara's default priors an ask raises the next repair's success from
 0.40 to about 0.54 (`helpful_repair` 0.65, `misleading_repair` 0.20,
 `human_reliability` 0.75, all assumed). If no hint condition beats `none` on our
 problems, E6 on intact LCB gives "never ask" (decision rule in
@@ -69,10 +69,10 @@ problems; CIs bootstrap over problems.
 
 - **No hint helps.** No condition's difference from `none` excludes 0. By the decision
   rule, E6 on intact LCB gives "never ask".
-- **The assumed effect is ruled out.** Tara's numbers imply asking adds about 14 points to
+- **On these problems the effect is smaller than the default.** Under Tara's default priors asking adds about 14 points to
   repair success. The upper ends of the CIs are +1.4 (`test_hint`) and +4.9 (`clarify`).
 - **Repair itself almost never works on these attempts:** 4.8% without a hint, against
-  the 0.40 the controller assumes. The 35 successes come from 11 of 39 problems; 3721,
+  the controller's default prior of 0.40. The 35 successes come from 11 of 39 problems; 3721,
   3786 and 3720 account for 20 of them and succeed in every condition.
 - **The model uses the hint but cannot turn it into a fix.** Hinted repairs differ from the
   unhinted ones under the same seed in 173/208 cases, yet the hint test itself is fixed

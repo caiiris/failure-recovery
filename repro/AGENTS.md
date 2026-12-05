@@ -31,5 +31,12 @@ The short version:
   runs, ours vs the paper) gets a 95% bootstrap CI over problems, and "matches" or
   "beats" must follow from it (`BEST_PRACTICES.md` section 7). A CI that includes 0
   is "not resolved".
+- **ASK experiments (E6) use the realistic user: pass `--ask-user realistic` to
+  `repro.adapters.run evaluate`, with `--ask-success` from a measured rate (0.354, Q9 train,
+  HumanEvalComm).** The default `--ask-user hint` is Tara's runner unchanged: on HumanEvalComm
+  it hands over the whole original description unasked, which is Q9's ceiling condition
+  (0.670), not a realistic user. Use it only as the labelled ceiling, alongside a realistic
+  run. `evaluate` prints a warning whenever `hint` runs on tasks with hints. Why:
+  `EXPERIMENT_LOG.md` thread 7 (Q9, A5) and `repro/adapters/realistic_user.py`.
 - Report failures and caveats as plainly as results. Numbers in `results.md` name the
   file they come from.

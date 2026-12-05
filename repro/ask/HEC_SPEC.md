@@ -2,7 +2,7 @@
 
 Decision I17 in [`repro/INTEGRATION.md`](../INTEGRATION.md), taken 2026-12-03. This file is the
 place to read why, what we read, and how the ask experiments are controlled. Status:
-**Q9 (12-04, T = 0.7) done: `ask_q` − `none` = +17.7 [11.5, 24.3] points, above the 6.5 bar** (ceiling `ask` +49.3). Q8 (T = 0.2 by mistake) is superseded. See `repro/experiments/2026-12-04_Q9_hec_ask_train_t07_32b/results.md`.
+**Q9 (12-04, T = 0.7) done: `ask_q` − `none` = +17.7 [11.5, 24.3] points, above the 6.5 bar** (ceiling `ask` +49.3). Q8 (T = 0.2 by mistake) is superseded. See `repro/experiments/2026-12-04_Q9_hec_ask_train_t07_32b/results.md`. E6 proper: code ready, not run, one blocker (section 5b).
 
 ## 1. The decision
 
@@ -163,6 +163,31 @@ roughly 5,000 short calls: on the order of an hour of one A100-80GB including vL
 
     .venv/bin/python -m repro.adapters.run prepare --dataset humanevalcomm --out repro/data/humanevalcomm_tasks
     modal run --detach repro/modal/ask_pilot.py::hec_main --tasks repro/data/humanevalcomm_tasks --out /results/ask_hec_pilot_32b
+
+## 5b. E6 proper (eval split): how to run
+
+Status 12-04: code ready, not run. Details in `EXPERIMENT_LOG.md` thread 7, 16:37 to 17:19.
+
+- **User: the realistic one.** `evaluate --ask-user realistic --ask-success 0.354` (Q9's
+  `ask_q` protocol, `repro/adapters/realistic_user.py`). The default `--ask-user hint` hands over
+  the whole original description (the ceiling, 0.670); run it only as the upper-end comparison.
+  An ask costs the human's answer plus the agent's question call (one model call).
+- **Policies:** `fixed_retry` (never ask), `fixed_escalation` (ask after a failed repair),
+  `always_ask` (ask at the first visible failure, `repro/adapters/ask_policies.py`),
+  `one_step_voi`, `pomdp`.
+- **Launch:** `modal run --detach repro/modal/recovery.py::e6_main --priors "<...>" --out /results/<name>`.
+  It sends the local task files and runs `evaluate` on the 219 eval tasks once per human cost
+  (0.5, 1.3, 3, 5) with `--repeats 3`. Needs a go-ahead for Modal credits.
+- **Blocker:** `--priors` must give the controller Q9's measured rates, and no option does
+  that yet (`--fitted-model` needs a collect and fit on the train split; `--allow-assumed-priors`
+  is Tara's defaults).
+- **What 39 problems can show** (Q9's train trajectories resampled at eval size): the gain from
+  asking on the fix rate is resolved (+17.5 [6.5, 29.8] points), but utility differences between
+  policies are not (always vs never ask: +0.36 [−0.23, +1.07] per episode at human cost 1.3).
+  Report when each controller asks and A5's threshold curve
+  (`repro/experiments/2026-12-04_A5_e6_cost_sweep/`), not a ranking of controllers by utility.
+- **Open (team):** a small human check of the simulated user vs reporting a threshold curve
+  (`PROJECT_PLAN.md` step 5).
 
 ## 6. Literature (2024–2026), what it says for this design
 

@@ -6,7 +6,7 @@
 | Owner | iris |
 | Component | ask |
 | Status | pilot |
-| Log entry | `repro/EXPERIMENT_LOG.md`, thread 7, entries "2026-12-03 19:57", "2026-12-03 20:46" and "2026-12-04 15:20" |
+| Log entry | `repro/EXPERIMENT_LOG.md`, thread 7, entries "2026-12-03 19:57", "2026-12-03 20:46", "2026-12-04 15:06" (results) and "2026-12-04 16:53" (regrade audit) |
 | Code | `0531116` plus uncommitted changes in `code.diff`; analysis `repro/analysis/sstar_compare.py` |
 
 ## What and why
@@ -67,7 +67,8 @@ fail them but pass all hidden tests.
 `multi_reason_history` fixes **17.5% [11.5, 24.2]** of all failures. S*'s 23% lies inside the
 interval, near its upper end. The interval is wide (206 failures on 72 problems), so the data
 are consistent with S*'s number and also with numbers as low as about 12%. Plain repair
-(`multi_none`) fixes 13.1% [7.5, 19.5], which excludes 23%.
+(`multi_none`) fixes 13.1% [7.5, 19.5], which excludes 23% (14.1% [8.1, 20.6] in a second
+regrade of the same code, which also excludes it; see the note below the table).
 
 Fraction of all failures fixed, % (accuracy over all 705 attempts in brackets after the number):
 
@@ -79,14 +80,24 @@ Fraction of all failures fixed, % (accuracy over all 705 attempts in brackets af
 
 First attempts: 70.8% [65.5, 75.9] strictly correct.
 
+> **Grading is not fully deterministic (audit, 12-04 16:53).** Regrading the same saved code
+> a second time flipped 6 plain-repair rounds from fail to pass: `2849_p0` rounds 1–3,
+> `2849_p1` rounds 2–3 and `3411_p0` round 3 (timing-dependent tests, like `3376_p0` below).
+> No `multi_reason_history` round changed, so the pre-registered 17.5% [11.5, 24.2] stands. In
+> the second regrade `multi_none` reads 12.1 / 14.1 / 14.6 after rounds 1 / 2 / 3 (CI after 2
+> rounds [8.1, 20.6]). The table keeps the first regrade; both are saved
+> (`eval/regraded_rounds.json`, `eval/regraded_rounds_rerun_1204.json`). Read plain repair as
+> about 13–14%.
+
 1. **Resampling does as well as self-debugging.** A fresh first attempt costs one call, the
    same as one repair round. The problem's other two first attempts fix as many failures as
    one round (14.1 vs 12.6) or two rounds (20.9 vs 17.5) of repair. None of these differences
    is resolved. This is the same finding as A4 on LCB medium.
 2. **Reasoning with history vs plain repair is not resolved** at 2 rounds: +6.1 points
-   [−1.2, +13.3] on the 148 repaired attempts. The hint pilot's summary reports +8.8 [1.4, 15.9],
-   but that is after 3 rounds and graded without the held-out test. Plain repair stops
-   improving after round 2; reasoning with history keeps adding a little (+3.4 points in round 3).
+   [−1.2, +13.3] on the 148 repaired attempts, or +4.7 [−3.5, +12.3] in the second regrade. The hint pilot's summary reports +8.8 [1.4, 15.9],
+   but that is after 3 rounds and graded without the held-out test. Plain repair adds
+   little after round 2 (0 or +0.5 points in round 3, depending on the regrade); reasoning with
+   history keeps adding a little (+3.4 points).
 3. **By difficulty** (after 2 rounds, `multi_reason_history`, % of failures fixed):
    - easy: 37.5 (8 failures, uninformative);
    - medium: 21.9 [12.6, 31.7] (105 failures);
@@ -108,7 +119,8 @@ First attempts: 70.8% [65.5, 75.9] strictly correct.
   gives 20.3% and the strict regrade 18.2%: three repairs pass everything except the held-out test.
 - One attempt (`3376_p0`, `multi_reason_history`) was graded correct at the end of the run and
   wrong in its last round, with the same code: a timing-dependent test. The strict regrade
-  grades that code once more and uses that result.
+  grades that code once more and uses that result. The same kind of test makes the regrade
+  itself vary for `2849` and `3411_p0` (note below the results table).
 - First-attempt label: the 12-03 20:46 log entry gives 71.8%, which is the hidden-only label
   (506 / 705); strict is 70.8% (499 / 705).
 
@@ -137,6 +149,7 @@ First attempts: 70.8% [65.5, 75.9] strictly correct.
 | `eval/summary.json` | hint pilot summary (lenient label, held-out test excluded) |
 | `eval/regraded_rounds.json` | strict regrade of every round's code |
 | `eval/sstar_compare.json` | all numbers above, with CIs, overall and by difficulty |
+| `eval/regraded_rounds_rerun_1204.json`, `eval/sstar_compare_rerun_1204.json` | second regrade of the same code (12-04 audit); differs in 6 `multi_none` rounds |
 
 ## Audit
 

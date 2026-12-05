@@ -19,6 +19,17 @@ Stages (in order; "all" runs every stage):
   modal run --detach repro/modal/recovery.py::run                    # lcb_post, full
   modal run --detach repro/modal/recovery.py::run --dataset mbpp     # MBPP, 20 / 20
   modal volume get fr-results recovery_lcb_post_32b repro/experiments/YYYY-MM-DD_<name>/   # see repro/AGENTS.md
+
+E6 (ASK on HumanEvalComm, repro/ask/HEC_SPEC.md): `e6_main` sends the locally built task files
+(gzipped; repro/data/ is not in the image and has no license to be uploaded elsewhere) and runs
+`evaluate` on the eval split once per human cost, with the realistic user by default. --priors is
+required and passed to evaluate as is ("--allow-assumed-priors" or "--fitted-model <path on the
+volume>"), so a run never falls back to Tara's default priors silently.
+
+  modal run --detach repro/modal/recovery.py::e6_main --priors "--fitted-model /results/<fit>/fitted_model.json" \
+      --out /results/e6_hec_realistic_32b
+  modal run --detach repro/modal/recovery.py::e6_main --priors "..." --ask-user hint --ask-success 0.670 \
+      --ask-success-source "Q9 train ask" --out /results/e6_hec_hint_32b
 """
 import os
 import subprocess
@@ -111,4 +122,48 @@ def run(dataset: str = "lcb_post", stage: str = "all", n_train: int = 0, n_eval:
     finally:
         if vllm:
             vllm.kill()
+        res_vol.commit()
+
+
+E6_TASK_FILES = ("public_tasks.jsonl", "hidden_tests.jsonl", "split_manifest.json")
+
+
+@app.local_entrypoint()
+def e6_main(priors: str, out: str, tasks: str = "repro/data/humanevalcomm_tasks", ask_user: str = "realistic",
+            ask_success: float = 0.354, ask_success_source: str = "Q9 train ask_q", human_costs: str = "0.5,1.3,3,5",
+            policies: str = "fixed_retry,fixed_escalation,always_ask,one_step_voi,pomdp", repeats: int = 3,
+            workers: int = 16, limit: int = 0, max_repairs: int = 3):
+    import gzip
+    files = {name: gzip.compress((Path(tasks) / name).read_bytes()) for name in E6_TASK_FILES}
+    e6.remote(files, priors, out, ask_user, ask_success, ask_success_source, human_costs, policies, repeats,
+              workers, limit, max_repairs)
+
+
+@app.function(gpu="A100-80GB", cpu=16, memory=65536, timeout=12 * 3600, retries=0,
+              volumes={"/hf": hf_vol, "/results": res_vol})
+def e6(files: dict, priors: str, out: str, ask_user: str, ask_success: float, ask_success_source: str,
+       human_costs: str, policies: str, repeats: int, workers: int, limit: int, max_repairs: int):
+    import gzip
+    import shlex
+    out_dir = Path(out)
+    tasks = out_dir / "tasks"
+    for sub in ("tasks", "logs", "eval"):
+        (out_dir / sub).mkdir(parents=True, exist_ok=True)
+    for name, data in files.items():
+        (tasks / name).write_bytes(gzip.decompress(data))
+    adapter = [sys.executable, "-m", "repro.adapters.run"]
+    vllm = start_vllm(out_dir / "logs" / "vllm.log")
+    try:
+        for cost in human_costs.split(","):
+            evals = out_dir / "eval" / f"human_cost_{cost}"
+            sh(*adapter, "evaluate", "--tasks-dir", tasks, "--out", evals, "--model", MODEL,
+               "--base-url", f"http://127.0.0.1:{PORT}/v1", "--workers", workers, "--max-repairs", max_repairs,
+               "--limit", limit, "--repeats", repeats, *shlex.split(priors),
+               "--ask-user", ask_user, "--ask-success", ask_success, "--ask-success-source", ask_success_source,
+               "--human-cost", cost, "--policies", *policies.split(","), check=False)
+            for run_dir in sorted(evals.glob("*")):
+                sh(sys.executable, "src/summarize_real.py", run_dir, check=False)
+            res_vol.commit()
+    finally:
+        vllm.kill()
         res_vol.commit()

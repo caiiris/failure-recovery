@@ -82,7 +82,7 @@ fail): 62.0% correct with plain repair, 77.3% with the answer. The first attempt
 
 For Tara's model, on train: `repair_success` = 0.18 [0.13, 0.25] and `helpful_repair` = 0.65
 [0.55, 0.76], both on failed damaged-description attempts. Her defaults are 0.40 and
-0.65. So her assumed gain from a useful hint is about right here, but her plain-repair rate is
+0.65. So her default gain from a useful hint matches here, and her default plain-repair rate is
 about twice what we measure.
 
 ## What it means for the project
@@ -100,9 +100,9 @@ Read with the temperature caveat at the top: the direction is clear, the exact n
 - **The headline number is selected.** +46.6 is measured only on attempts that already failed.
   End to end on damaged descriptions, the gain is about +15 points (62.0 → 77.3%), in line with
   published results (Ambig-SWE +21, ConvCodeWorld +15).
-- **Tara's assumed rates need fixing.** `helpful_repair` 0.65 matches what we measure.
+- **Measured rates for Tara's priors.** `helpful_repair` 0.65 matches what we measure.
   `repair_success` 0.40 is about twice what we see here (0.18) and on LCB (0.05–0.16, Q2, Q6).
-  Her controller is too optimistic about plain debugging, which also affects when it asks.
+  Plugging in the measured rate also changes when the controller asks.
 - **Will the controller learn to always ask?** Not always, but on HumanEvalComm it would ask
   often at Tara's price.
   - The arithmetic, in her units (+10 / −10, ask 1.3): asking after a visible failure is worth

@@ -6,7 +6,7 @@
 | Owner | iris |
 | Component | ask |
 | Status | pilot (train split only; numbers for the E6 controllers) |
-| Log entry | `repro/EXPERIMENT_LOG.md`, thread 7, entries "2026-12-04 14:31" (launch) and "2026-12-04 15:30" (results) |
+| Log entry | `repro/EXPERIMENT_LOG.md`, thread 7, entries "2026-12-04 14:31" (launch) and "2026-12-04 15:22" (results) |
 | Code | `25cd7d3` plus uncommitted changes in `code.diff` |
 
 ## What and why
@@ -116,13 +116,15 @@ computes P(fixed after asking) = `human_reliability` × `helpful_repair` + (1 �
 `summary.json`'s note ("assumes the useful hint draw") would count the unreliability twice;
 the note is corrected in `hec_pilot.py` for later runs.
 
-**What it means for the cost of asking.** In Tara's units (+10 / −10), asking after a
-visible failure is worth 20 × 0.177 − 1.3 = **+2.2** with the realistic user at her default
-human cost 1.3 (CI for the value: +1.0 to +3.6). Break-even human cost is 3.5 [2.3, 4.9],
-down from about 7–9 with Q8's whole-description user. So whether the E6 controller should
-ask depends on the human cost: at 1.3 it should ask after a visible failure on these
-problems; at 5 it should not. That makes the C_human sweep in E6 informative rather than
-one-sided.
+**What it means for the cost of asking.** In Tara's units (+10 / −10), with the realistic
+user an ask costs the human's answer (her default 1.3) plus the agent's question-writing call,
+one model call (0.9). Asking after a visible failure is then worth 20 × 0.177 − 1.3 − 0.9 =
+**+1.3** (CI for the value: +0.1 to +2.7). Break-even human cost is 2.6 [1.4, 4.0], down from
+about 7–9 with Q8's whole-description user, which needs no question call. At human cost 1.3,
+asking pays if P(fixed after asking) is above 0.177 + 2.2 / 20 = 0.287. So whether the E6
+controller should ask depends on the human cost: at 1.3 it should ask after a visible failure
+on these problems, by a thin margin; at 3 it should not. (A first version of this paragraph
+left out the question call and gave +2.2 and 3.5; corrected after an audit.)
 
 ## Checks
 
@@ -143,10 +145,10 @@ one-sided.
 - **The user is simulated by the same model.** It sees the original description and answers
   well when the question is good. Real users are slower, vaguer and sometimes wrong
   (FallibleUser; Ask Precisely, Assume Wisely). Treat 0.354 as optimistic and sweep it in E6
-  down to 0.177; at human cost 1.3 asking pays above 24.2%. In 47 asks (8.8%) the user
+  down to 0.177; at human cost 1.3 asking pays above 28.7% (with the question call). In 47 asks (8.8%) the user
   returned empty answers to reasonable questions (+0.0 points there); the gain tracks question
   quality (good +29.7, fair +10.3). Whether to use a different or degraded user, or a small
-  human check: `EXPERIMENT_LOG.md` 2026-12-04 15:35.
+  human check: `EXPERIMENT_LOG.md` 2026-12-04 15:25.
 - **The placebo cell is too small.** Only 20 failed attempts on intact descriptions (7
   problems, all beyond reach), so "asking helps only when the description is damaged"
   isn't tested: `ask_q` +10.0 [0, 23.8] there; effect beyond placebo +7.7 [−6.9, 20.2].

@@ -188,12 +188,26 @@ temperature (+46.6 vs +49.3), so the T = 0.2 mistake did not change its conclusi
 - For Tara's `Priors`: P(fixed after asking) = 0.354 already includes the user's bad answers;
   use `helpful_repair` 0.354 with `human_reliability` 1, or 0.405 with her defaults (0.75,
   0.20). Q8's "0.65 matches her default" was for the whole description, the ceiling.
-- Cost: 20 × 0.177 − 1.3 = +2.2 per ask after a visible failure at her human cost; break-even
-  human cost about 3.5 [2.3, 4.9] (Q8's user gave 7–9). At a human cost of 5 the controller
-  should not ask. E6's C_human sweep therefore crosses the break-even.
+- Cost: the realistic user's ask also costs the agent's question call (one model call, 0.9).
+  20 × 0.177 − 1.3 − 0.9 = +1.3 per ask after a visible failure at her human cost; break-even
+  human cost about 2.6 [1.4, 4.0] (Q8's whole-description user, with no question call, gave
+  7–9). At a human cost of 3 the controller should not ask. E6's C_human sweep therefore
+  crosses the break-even.
 - Restart is the worst recovery here, unlike on LCB (Q7): a new attempt from the same damaged
   description repeats the misunderstanding. Which recovery action is best depends on why the
   attempt failed. Details: `repro/experiments/2026-12-04_Q9_hec_ask_train_t07_32b/results.md`.
+
+**E6 setup (12-04, code only; how to run: `repro/ask/HEC_SPEC.md` section 5b).**
+- Her runner's `ask` hands over `human_hint`, the whole original description: the ceiling
+  (0.670). E6 uses Q9's realistic user instead, as a wrapper (`repro/adapters/realistic_user.py`,
+  `evaluate --ask-user realistic`); `src/` is unchanged and `--ask-user hint` stays the default.
+  The realistic ask is priced as the human's cost plus the agent's question call.
+- Baselines: never ask (`fixed_retry`), her fixed escalation, and always ask (`always_ask`,
+  `repro/adapters/ask_policies.py`).
+- A5 (no model calls): with Q9's rates her controller's choice to ask flips within the range
+  of plausible users at her default cost, so the result depends on how realistic the user is.
+- Not yet possible: giving the controller Q9's measured rates (initial correct 0.558, plain
+  repair 0.177, false pass 0.280); her defaults are 0.3 / 0.4 / 0.4.
 
 The plan before the decision (kept for the record):
 
@@ -241,7 +255,7 @@ What the pilots establish, all with the 32B, one repair round, 104 failed attemp
 - Repairs of failed attempts rarely succeed (4.8%). Almost all failures are wrong answers
   (198/208 hint tests), i.e. wrong algorithms, not crashes or formatting.
 - A failing hidden test, answers about the requirements, and prompt wording each move
-  repair success by at most about 2 points. The +14 points implied by Tara's assumed
+  repair success by at most about 2 points. The +14 points given by Tara's default
   hint rates (`helpful_repair` 0.65) are outside every CI.
 - The model asks only when asking is a separate step. Left to choose between code and
   questions, it writes code.

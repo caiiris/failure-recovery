@@ -1,0 +1,63 @@
+{
+  "id": "A5",
+  "title": "A5: E6 cost sweep with Q9's rates (no model calls)",
+  "date": "2026-12-04",
+  "owner": "iris",
+  "component": "analysis",
+  "status": "pilot",
+  "question": "With Q9's measured HumanEvalComm rates, at which human costs and asking-success rates does Tara's controller choose to ask, and does the answer change between the simulated user's 0.354 and no help (0.177)?",
+  "checks": "unit tests (useless answer never asked for; 1-repair threshold = formula; tests before asking); option value 0 at p = repair_success; per-episode value matches Q9's per-ask figure x visible-failure rate",
+  "git": {
+    "commit": "2338b00",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    ".venv/bin/python -m repro.analysis.e6_cost_sweep --run repro/experiments/2026-12-04_A5_e6_cost_sweep"
+  ],
+  "model": {
+    "name": "none (no model calls)",
+    "snapshot": "",
+    "serving": ""
+  },
+  "hyperparameters": {
+    "controller": "src/real_policies.py Controller, pomdp and one_step_voi, unchanged",
+    "p_ask": "0.177 to 0.354 step 0.0177, plus 0.45, 0.55, 0.670",
+    "c_human": "0 to 6 step 0.1",
+    "max_repairs": [
+      3,
+      1
+    ],
+    "budget": 7,
+    "lookahead": 5,
+    "other_costs": "Tara defaults (test 0.4, debug 0.9, rollback 0.55, reward +10/-10)"
+  },
+  "data": {
+    "dataset": "rates from Q9 (2026-12-04_Q9_hec_ask_train_t07_32b/eval/trajectories.jsonl)",
+    "selection": "damaged-description first attempts, train split",
+    "n_problems": 118,
+    "split": "train only",
+    "split_manifest_sha256": "a666935a258c3e8a9da255d806c3824c95afb47672ee686eeec4123d9e2119da"
+  },
+  "outputs": {
+    "eval/e6_cost_sweep.json": "rates, full grid, thresholds"
+  },
+  "compute": {
+    "where": "laptop",
+    "hardware": "CPU, under 1 s",
+    "host": "MacBook-Pro-5.local"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "repro/EXPERIMENT_LOG.md thread 7, 2026-12-04 16:37",
+  "supersedes": null,
+  "superseded_by": null
+}

@@ -68,7 +68,7 @@ problems, CIs bootstrap over problems (B = 1000).
   5.8% for the same number of rounds without it, and 10 problems solved against 6. The
   gain appears in round 2 (5.8% to 9.1%), where the model sees its own first attempt and
   explanation. Both CIs include 0, so by the rule above this is not established.
-- **Even the best condition is far from Tara's assumed repair success of 0.40.**
+- **Even the best condition is far from Tara's default repair-success prior of 0.40.**
 
 ## Checks
 

@@ -93,7 +93,7 @@ condition (104 attempts × 2 samples), 39 problems; CIs bootstrap over problems.
   25 to 18 (`test_hint` → `test_hint_deeper`), and the hint test is fixed 29.8% of the
   time in both deeper conditions (20.7% and 24.0% without).
 - **The overall conclusion of Q2 stands.** No wording tried here raises repair success by
-  more than about 2 points; the +14 points Tara's assumed hint numbers imply remain far
+  more than about 2 points; the +14 points given by Tara's default hint priors remain far
   outside every CI.
 
 ## Checks

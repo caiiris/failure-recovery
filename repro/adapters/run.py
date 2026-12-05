@@ -25,6 +25,20 @@ Steps (from the project root):
   parity    regrade a baseline run's saved responses with an adapter runner and diff
             against its L2_public_tests / Y
 
+RESAMPLE (E4): `evaluate --policies` also takes the restart policies of
+repro/adapters/resample.py (fixed_resample, restart_cutoff1/2, restart_luby,
+one_step_voi_resample, pomdp_resample); her five policies still run through her code.
+
+ASK (E6): use `evaluate --ask-user realistic` for ASK experiments. It answers ASK like Q9's
+`ask_q` (repro/adapters/realistic_user.py: the agent's questions, answered by a simulated user
+who sees the original description). The default, `--ask-user hint`, is her runner's
+`human_hint` unchanged: on HumanEvalComm the whole original description, Q9's ceiling.
+Baselines: never ask is fixed_retry, fixed escalation is hers, always ask is `always_ask`
+(repro/adapters/ask_policies.py; runs with either user). `--ask-success P`
+sets P(fixed | repair after asking) as helpful_repair = misleading_repair = P and allows ASK,
+also with --fitted-model (her fitter does not estimate it); record its origin with
+--ask-success-source.
+
 Differences from her CLI scripts, which hard-code DockerSandbox and the .env client:
   - runner: --backend harness (default; LCB: paper's subprocess runner; her datasets: her
     runner script as a plain subprocess) or docker (her container; not available on Modal)
@@ -51,7 +65,7 @@ import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -59,6 +73,10 @@ from repro.adapters import SRC
 from repro.adapters.agent import LCBAgent, LocalQwenAgent
 from repro.adapters.evalplus_tasks import DATASETS as EVALPLUS, write_task_files as write_evalplus
 from repro.adapters.humanevalcomm_tasks import BENCHMARK as HEC_BENCHMARK, write_task_files as write_humanevalcomm
+from repro.adapters.resample import ALL_POLICIES, RESAMPLE_POLICIES, run_trajectory as run_trajectory_resample
+from repro.adapters.costs import PaperPriors, run_trajectory as run_trajectory_costs
+from repro.adapters.ask_policies import ASK_POLICIES
+from repro.adapters.realistic_user import ASK_MAX_TOKENS, run_trajectory as run_trajectory_realistic
 from repro.adapters.lcb_tasks import (
     HIDDEN_FILE, MANIFEST_FILE, PUBLIC_FILE, SELECTIONS, LCBTests, ref_line, sha256_file, write_task_files,
 )
@@ -68,7 +86,7 @@ from repro.paper_code.lcb_harness import extract_code
 from benchmark import FINAL_GRADING_PROTOCOL, load_hidden_tests, load_public_tasks, validate_dataset_files, validate_split_manifest  # noqa: E402
 from collect_training import collect_study, grade_study  # noqa: E402
 from real_policies import Priors  # noqa: E402
-from run_real import grade_submission, rotated_policy_order, run_trajectory, save_json, POLICIES  # noqa: E402
+from run_real import grade_submission, rotated_policy_order, run_trajectory, save_json  # noqa: E402
 
 ADAPTER_DIR = Path(__file__).resolve().parent
 
@@ -82,23 +100,33 @@ COST_COLUMNS = {
 
 
 def cost_priors(column: str) -> dict:
-    """Priors cost fields for a column. fast/slow need Tara's reward/verify_cost/allow_give_up
-    fields (repro/patches/0001-cost-vector-and-give-up.patch)."""
+    """Priors cost fields for a column. fast/slow set reward, verify_cost and allow_give_up, which
+    her Priors does not have: build them with priors_class(column) (repro/adapters/costs.py)."""
     if column == "tara":
         return {}
-    if "reward" not in Priors.__dataclass_fields__:
-        sys.exit(f"--costs {column} needs src/real_policies.py with reward, verify_cost and allow_give_up "
-                 "(repro/patches/0001-cost-vector-and-give-up.patch, for Tara to review)")
     c = COST_COLUMNS[column]
     return {"reward": c["reward"], "verify_cost": c["verify"], "test_cost": c["test"], "debug_cost": c["model_call"],
             "rollback_cost": c["rollback"], "allow_give_up": c["give_up"]}
 
 
-def paper_utility(trace: dict, correct: bool, column: str) -> dict:
+def priors_class(column: str):
+    return Priors if column == "tara" else PaperPriors
+
+
+def default_break_ties(column: str) -> bool:
+    """On in the paper columns, where a free rollback ties with repairing (repro/adapters/costs.py);
+    off in hers, which keeps her controller exactly."""
+    return column != "tara"
+
+
+def paper_utility(trace: dict, correct: bool, column: str, ask_price: float | None = None) -> dict:
     """Per-problem utility in paper units: R if submitted and correct, minus C_ver if submitted,
-    minus the column's price of every action taken. The first generation is free."""
+    minus the column's price of every action taken. The first generation is free. ASK has no
+    column price (C_human is swept in E6); pass it as ask_price."""
     c = COST_COLUMNS[column]
-    price = {"test": c["test"], "debug": c["model_call"], "rollback": c["rollback"]}
+    price = {"test": c["test"], "debug": c["model_call"], "resample": c["model_call"], "rollback": c["rollback"]}
+    if ask_price is not None:
+        price["ask"] = ask_price
     actions = [e["action"] for e in trace["events"] if e.get("status") == "completed"]
     unknown = sorted(set(actions) - set(price))
     if unknown:
@@ -144,6 +172,32 @@ def make_agent(args, kind: str, split: dict | None = None):
     return cls(args.base_url, args.model, args.api_key,
                temperature=temperature if args.temperature is None else args.temperature,
                max_tokens=max_tokens if args.max_tokens is None else args.max_tokens, timeout=args.timeout)
+
+
+def make_user(args):
+    """The simulated user for --ask-user realistic: the same model at T = 1.0, as in Q9."""
+    from repro.ask.humanevalcomm import EVALUATOR_TEMPERATURE
+    return LocalQwenAgent(args.base_url, args.model, args.api_key, temperature=EVALUATOR_TEMPERATURE,
+                          max_tokens=ASK_MAX_TOKENS, timeout=args.timeout)
+
+
+def ask_price(args, realistic: bool = False) -> float | None:
+    """Paper-unit price of one ASK: --ask-price, else 5 x --human-cost in the "tara" column
+    (her vector x5, as for her other costs); fast/slow need --ask-price. The realistic user
+    adds the agent's question-writing call at the column's model-call price."""
+    human = args.ask_price if args.ask_price is not None else 5 * args.human_cost if args.costs == "tara" else None
+    if human is None:
+        return None
+    return human + (COST_COLUMNS[args.costs]["model_call"] if realistic else 0.0)
+
+
+def ask_priors(args) -> dict:
+    """Priors fields for --ask-success (empty without it)."""
+    if args.ask_success is None:
+        return {}
+    if not 0 < args.ask_success < 1:
+        sys.exit("--ask-success must lie strictly between 0 and 1")
+    return {"helpful_repair": args.ask_success, "misleading_repair": args.ask_success}
 
 
 def parallel(fn, items, workers):
@@ -281,13 +335,31 @@ def cmd_evaluate(args):
             sys.exit("Fitted model and evaluation must use the same frozen task files")
         if priors_metadata.get("sandbox") != sandbox_meta:
             sys.exit("Fitted model and evaluation must use the same runner settings")
-        priors = Priors(**parameters, human_cost=args.human_cost, human_reliability=args.human_reliability,
-                        allow_human=False, max_repairs=args.max_repairs, **cost_priors(args.costs))
+        priors = priors_class(args.costs)(**parameters, human_cost=args.human_cost, human_reliability=args.human_reliability,
+                        allow_human=args.ask_success is not None, max_repairs=args.max_repairs,
+                        **ask_priors(args), **cost_priors(args.costs))
     elif args.allow_assumed_priors:
-        priors = Priors(human_cost=args.human_cost, human_reliability=args.human_reliability,
-                        max_repairs=args.max_repairs, **cost_priors(args.costs))
+        priors = priors_class(args.costs)(human_cost=args.human_cost, human_reliability=args.human_reliability,
+                        max_repairs=args.max_repairs, **ask_priors(args), **cost_priors(args.costs))
     else:
         sys.exit("evaluate needs --fitted-model (or --allow-assumed-priors for an uncalibrated pilot)")
+    has_hints = any(t.get("human_hint") for t in tasks)
+    realistic = args.ask_user == "realistic" and has_hints
+    if realistic and set(args.policies) & set(RESAMPLE_POLICIES):
+        sys.exit("--ask-user realistic does not combine with the resample policies yet")
+    if realistic:
+        # The agent's question-writing call is a model call; the controller plans with it.
+        priors = replace(priors, human_cost=priors.human_cost + priors.debug_cost)
+    paper_column = args.costs != "tara"
+    break_ties = default_break_ties(args.costs) if args.break_ties is None else args.break_ties
+    if paper_column and (realistic or set(args.policies) & set(ASK_POLICIES)):
+        sys.exit(f"--costs {args.costs} (give-up) is not wired into the ASK runner yet; use --costs tara for ASK")
+    if set(args.policies) & set(ASK_POLICIES) and not (has_hints and priors.allow_human):
+        sys.exit("always_ask needs tasks with hints and ASK allowed (--ask-success with --fitted-model)")
+    if has_hints and args.ask_user == "hint" and priors.allow_human:
+        print("WARNING: --ask-user hint hands over the task's whole human_hint (on HumanEvalComm the original "
+              "description): the ceiling, not a realistic user. ASK experiments use --ask-user realistic "
+              "(repro/AGENTS.md).", file=sys.stderr, flush=True)
 
     run_dir = args.out / now_id()
     run_dir.mkdir(parents=True)
@@ -307,12 +379,22 @@ def cmd_evaluate(args):
                                     "max_repair_calls_per_policy": args.max_repairs,
                                     "max_output_tokens_per_call": agent.max_tokens},
                 "adapter": "repro.adapters.run evaluate", "stopped_after_error": False,
-                "cost_column": {"name": args.costs, **COST_COLUMNS[args.costs]}}
+                "cost_column": {"name": args.costs, **COST_COLUMNS[args.costs]},
+                "controller": {"adapter": "repro.adapters.costs" if paper_column else "src (hers)",
+                               "give_up": COST_COLUMNS[args.costs]["give_up"], "break_ties": break_ties},
+                "resample": {"success": args.resample_success, "cost": args.resample_cost,
+                             "success_source": args.resample_source},
+                "ask": {"user": args.ask_user if has_hints else "none (no hints)",
+                        "success": args.ask_success,
+                        "success_source": args.ask_success_source, "price_paper_units": ask_price(args, realistic),
+                        "planning_cost": priors.human_cost,
+                        "question_call_included": realistic}}
     save_json(run_dir / "manifest.json", manifest)
 
     def evaluate_one(item):
         qid, task_number, task = item
         worker_agent = make_agent(args, kind, split)
+        user = make_user(args) if realistic else None
         for repeat in range(args.repeats):
             seed = args.seed + task_number * 10000 + repeat * 100
             initial_path = run_dir / f"task{task_number:03d}-rep{repeat}-initial.json"
@@ -326,11 +408,25 @@ def cmd_evaluate(args):
             save_json(initial_path, {"status": "complete", "call": initial})
             for policy in rotated_policy_order(args.policies, task_number, repeat):
                 directory = run_dir / f"task{task_number:03d}-rep{repeat}-{policy}"
-                trace = run_trajectory(task, worker_agent, sandbox, policy, priors, args.max_actions, seed,
-                                       directory, initial, initial_path.name, priors_metadata)
+                if paper_column:
+                    trace = run_trajectory_costs(task, worker_agent, sandbox, policy, priors, args.max_actions,
+                                                 seed, directory, initial, initial_path.name, priors_metadata,
+                                                 args.resample_success, args.resample_cost, args.resample_source,
+                                                 break_ties=break_ties)
+                elif policy in RESAMPLE_POLICIES:
+                    trace = run_trajectory_resample(task, worker_agent, sandbox, policy, priors, args.max_actions,
+                                                    seed, directory, initial, initial_path.name, priors_metadata,
+                                                    args.resample_success, args.resample_cost, args.resample_source)
+                elif realistic or policy in ASK_POLICIES:
+                    trace = run_trajectory_realistic(task, worker_agent, sandbox, policy, priors, args.max_actions,
+                                                     seed, directory, user, initial, initial_path.name,
+                                                     priors_metadata, "realistic" if realistic else "hint")
+                else:
+                    trace = run_trajectory(task, worker_agent, sandbox, policy, priors, args.max_actions, seed,
+                                           directory, initial, initial_path.name, priors_metadata)
                 withheld = load_hidden_tests(hidden, {qid})[qid]
                 score = grade_submission(trace, withheld, sandbox, directory)
-                utility = paper_utility(trace, score["final"]["passed"], args.costs)
+                utility = paper_utility(trace, score["final"]["passed"], args.costs, ask_price(args, realistic))
                 save_json(directory / "utility.json", {"task_id": qid, "policy": policy, "repeat": repeat, **utility})
                 print(qid, policy, "correct=", score["final"]["passed"], "utility=", utility["utility"], flush=True)
 
@@ -419,15 +515,30 @@ def main():
     s = sub.add_parser("evaluate")
     model_args(s)
     s.add_argument("--seed", type=int, default=1238)
-    s.add_argument("--policies", nargs="+", choices=POLICIES, default=["fixed_retry", "one_step_voi", "pomdp"])
+    s.add_argument("--policies", nargs="+", choices=ALL_POLICIES + ASK_POLICIES, default=["fixed_retry", "one_step_voi", "pomdp"])
     s.add_argument("--repeats", type=int, default=1)
     s.add_argument("--costs", choices=sorted(COST_COLUMNS), default="tara",
-                   help="cost column, paper units (INTEGRATION.md section 3); fast/slow need Tara's patch")
+                   help="cost column, paper units (INTEGRATION.md section 3); fast/slow add give-up via repro/adapters/costs.py")
     s.add_argument("--max-actions", type=int, default=7)
     s.add_argument("--fitted-model", type=Path)
     s.add_argument("--allow-assumed-priors", action="store_true")
     s.add_argument("--human-cost", type=float, default=1.3)
     s.add_argument("--human-reliability", type=float, default=0.75)
+    s.add_argument("--resample-success", type=float, default=None,
+                   help="P(fresh solution correct) for the resample policies; default: the priors' initial_correct")
+    s.add_argument("--resample-cost", type=float, default=None, help="default: the priors' debug_cost (one model call)")
+    s.add_argument("--resample-source", default=None, help="where --resample-success comes from, recorded in every trace")
+    s.add_argument("--break-ties", action=argparse.BooleanOptionalAction, default=None,
+                   help="break exact planner ties toward not rolling back (default: on for fast/slow, off for tara)")
+    s.add_argument("--ask-user", choices=["hint", "realistic"], default="hint",
+                   help="USE realistic FOR ASK EXPERIMENTS: Q9's ask_q user (repro/adapters/realistic_user.py). "
+                        "hint (default, her runner): the whole human_hint, on HumanEvalComm the ceiling")
+    s.add_argument("--ask-success", type=float, default=None,
+                   help="P(fixed | repair after asking), set as helpful_repair = misleading_repair; allows ASK "
+                        "with --fitted-model (Q9 train: 0.354 realistic, 0.670 whole description)")
+    s.add_argument("--ask-success-source", default=None, help="where --ask-success comes from, recorded in the manifest")
+    s.add_argument("--ask-price", type=float, default=None,
+                   help="paper-unit price of one ASK in utility.json; default 5 x --human-cost for --costs tara")
     s.set_defaults(func=cmd_evaluate)
 
     s = sub.add_parser("parity")

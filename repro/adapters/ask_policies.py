@@ -1,0 +1,38 @@
+"""ASK baselines for Tara's controllers, as a wrapper; src/ is unchanged (E6).
+
+E6's baselines (PROJECT_PLAN.md) are never ask, always ask and fixed escalation. Her code has
+never ask (`fixed_retry`) and fixed escalation (`fixed_escalation`: ask after a failed repair).
+This adds always ask:
+
+  always_ask   test; submit on a public pass; on a visible failure ask once, then repair as
+               fixed_retry (every repair gets the answer)
+
+On tasks without hints, or when ASK is not allowed (`priors.allow_human` False), it is
+fixed_retry. It runs through repro/adapters/realistic_user.run_trajectory, with either user.
+"""
+from __future__ import annotations
+
+from repro.adapters import SRC  # noqa: F401  (puts src/ on sys.path)
+
+from real_policies import Controller  # noqa: E402
+
+ASK_POLICIES = ("always_ask",)
+
+
+class AlwaysAskController(Controller):
+    def __init__(self, priors, has_hints=False):
+        super().__init__("fixed_retry", priors, has_hints)
+        self.policy = "always_ask"
+
+    def choose(self, belief, remaining, tested, changed, rolled_back, asked,
+               original_tested, feedback, history):
+        if remaining and tested and not feedback["passed"] and self.has_hints and not asked:
+            return "ask"
+        return super().choose(belief, remaining, tested, changed, rolled_back, asked,
+                              original_tested, feedback, history)
+
+
+def make_controller(policy, priors, has_hints):
+    if policy == "always_ask":
+        return AlwaysAskController(priors, has_hints)
+    return Controller(policy, priors, has_hints)

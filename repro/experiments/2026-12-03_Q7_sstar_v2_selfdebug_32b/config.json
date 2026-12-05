@@ -47,7 +47,7 @@
     "matplotlib": "3.11.2",
     "wandb": "0.31.3"
   },
-  "log_entry": "repro/EXPERIMENT_LOG.md thread 7, 2026-12-03 19:57, 20:46 and 2026-12-04 15:20",
+  "log_entry": "repro/EXPERIMENT_LOG.md thread 7, 2026-12-03 19:57, 20:46, 2026-12-04 15:06 and 16:53",
   "supersedes": null,
   "superseded_by": null
 }

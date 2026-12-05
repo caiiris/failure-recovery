@@ -42,43 +42,25 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from repro.adapters.agent import LocalQwenAgent
-from repro.adapters.humanevalcomm_tasks import category, original_description, problem_id
+from repro.adapters.humanevalcomm_tasks import category, problem_id
+from repro.adapters.realistic_user import ASK_MAX_TOKENS, call_record, realistic_hint  # noqa: F401
 from repro.adapters.run import DECODING_BY_BENCHMARK, load_task_files
 from repro.adapters.sandboxes import AssertSubprocessSandbox
-from repro.ask.hint_pilot import ASK_PROMPT, CLARIFY_HINT, parse_user, request_seed
-from repro.ask.humanevalcomm import EVALUATOR_TEMPERATURE, PROMPT_EVALUATE
+from repro.ask.hint_pilot import request_seed
+from repro.ask.humanevalcomm import EVALUATOR_TEMPERATURE
 
 from benchmark import grade_available_tests, load_hidden_tests  # noqa: E402
 
 PILOT_VERSION = "hec_pilot_v2"
 CONDITIONS = ("none", "ask", "fresh", "ask_q")
-ASK_MAX_TOKENS = 1024
 ASK_BAR = 6.5  # points: c_a / 20 with Tara's c_a = 1.3 and a +10 / -10 outcome (A4)
 REACH = 0.5
-
-
-def call_record(call: dict) -> dict:
-    return {k: call.get(k) for k in ("raw_response", "usage", "finish_reason", "latency_seconds")}
 
 
 def grade(task: dict, code: str, hidden: str, sandbox) -> dict:
     g = grade_available_tests(task, code, hidden, sandbox)
     return {"correct": g["passed"], "visible_passed": g["visible_result"]["passed"],
             "visible_result": g["visible_result"]}
-
-
-def realistic_hint(task: dict, code: str, feedback: str, agent, user, seed: int) -> tuple[str, dict]:
-    """Agent asks; the user answers only those questions from the original description."""
-    ask = agent.complete([{"role": "user", "content": ASK_PROMPT.format(
-        problem=task["prompt"], code=code, feedback=feedback)}], seed=seed + 3, max_tokens=ASK_MAX_TOKENS)
-    questions = ask["raw_response"].strip()
-    reply = user.complete([{"role": "user", "content": PROMPT_EVALUATE.format(
-        clarifying_questions=questions, problem=task["prompt"],
-        missing_information=original_description(task["human_hint"]))}], seed=seed + 4)
-    parsed = parse_user(reply["raw_response"])
-    hint = CLARIFY_HINT.format(questions=questions, answers=parsed["answers"])
-    return hint, {"ask_call": call_record(ask), "user_call": call_record(reply), "user": parsed,
-                  "answer_chars": len(parsed["answers"])}
 
 
 def run_one(task: dict, hidden: str, sample: int, agent, sandbox, base_seed: int, user=None,
