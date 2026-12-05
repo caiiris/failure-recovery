@@ -1,0 +1,1360 @@
+diff --git a/repro/adapters/costs.py b/repro/adapters/costs.py
+index ce5c3e0..82a702c 100644
+--- a/repro/adapters/costs.py
++++ b/repro/adapters/costs.py
+@@ -9,7 +9,8 @@ module on the patch's own grid. Her code stays runnable as the reference.
+                     is her 20 * P - 10, and every decision is hers.
+   GiveUpController  her Controller with "give_up" (value 0, ends the episode, no submission) as
+                     one more terminal choice for the planner and one-step VoI; fixed policies give
+-                    up instead of submitting when repairs are spent and tests still fail.
++                    up instead of submitting when repairs or actions are spent and tests still
++                    fail, and submit on a public pass whatever the budget.
+   PaperResampleController   the same for repro.adapters.resample's policies.
+ 
+ break_ties: her planners pick max over (value, action name), so an exact tie goes to the name
+@@ -71,7 +72,11 @@ class GiveUpController(Controller):
+         submit = paper_value(belief, self.priors)
+         return max(submit, 0.0) if self.allow_give_up else submit
+ 
+-    def final_stop(self, belief):
++    def final_stop(self, belief, feedback=None):
++        """The choice when no action is left. Fixed policies keep their gate (submit on a public
++        pass, give up on a failure); the planners stop on the belief."""
++        if self.kind.startswith("fixed"):
++            return "give_up" if self.allow_give_up and feedback and not feedback["passed"] else "submit"
+         return "give_up" if self.stop_value(belief) > paper_value(belief, self.priors) else "submit"
+ 
+     def actions(self, remaining, tested, changed, rolled_back, asked, repairs_left=None):
+@@ -139,7 +144,7 @@ class GiveUpController(Controller):
+     def choose(self, belief, remaining, tested, changed, rolled_back, asked,
+                original_tested, feedback, history):
+         if remaining == 0:
+-            return self.final_stop(belief)
++            return self.final_stop(belief, feedback)
+         if self.kind == "pomdp" and self.break_ties:
+             repairs_left = max(0, self.priors.max_repairs - sum(e["action"] == "debug" for e in history))
+             return self.plan(belief, remaining, tested, changed, rolled_back, asked, original_tested, repairs_left)
+@@ -159,7 +164,7 @@ class PaperResampleController(ResampleController, GiveUpController):
+     def choose(self, belief, remaining, tested, changed, rolled_back, asked,
+                original_tested, feedback, history):
+         if remaining == 0:
+-            return self.final_stop(belief)
++            return self.final_stop(belief, feedback)
+         if self.policy == "pomdp_resample" and self.break_ties:
+             calls_left = max(0, self.priors.max_repairs - sum(e["action"] in ("debug", "resample") for e in history))
+             return self.plan(belief, remaining, tested, changed, rolled_back, asked, original_tested, calls_left)
+diff --git a/repro/adapters/resample.py b/repro/adapters/resample.py
+index 49b8247..15b1f87 100644
+--- a/repro/adapters/resample.py
++++ b/repro/adapters/resample.py
+@@ -231,7 +231,8 @@ def run_trajectory(problem, agent, sandbox, policy, priors, budget, seed, output
+                 elif new_code != code:
+                     if digest(new_code) in seen_codes:
+                         raise RuntimeError("Repair revisited a non-original version; unsupported belief history")
+-                    belief = repair_belief(belief, priors, asked)
++                    update = getattr(controller, "repair_update", None)  # repro.adapters.attempt_rates: rate by attempt
++                    belief = update(belief, asked, history) if update else repair_belief(belief, priors, asked)
+                 code = new_code
+                 seen_codes.add(digest(code))
+                 version = new_version
+diff --git a/repro/adapters/run.py b/repro/adapters/run.py
+index c420841..9c65fbe 100644
+--- a/repro/adapters/run.py
++++ b/repro/adapters/run.py
+@@ -119,6 +119,13 @@ def default_break_ties(column: str) -> bool:
+     return column != "tara"
+ 
+ 
++def planner_may_ask_unpriced(column: str, has_hints: bool, priors) -> bool:
++    """True when a controller could choose ASK in a paper column. There ASK is not wired: the
++    planner would price it at human_cost on her scale (1.3 against a model call at 10), and
++    paper_utility has no price for it, so the run would fail at scoring after its model calls."""
++    return column != "tara" and has_hints and priors.allow_human
++
++
+ def paper_utility(trace: dict, correct: bool, column: str, ask_price: float | None = None) -> dict:
+     """Per-problem utility in paper units: R if submitted and correct, minus C_ver if submitted,
+     minus the column's price of every action taken. The first generation is free. ASK has no
+@@ -354,6 +361,11 @@ def cmd_evaluate(args):
+     break_ties = default_break_ties(args.costs) if args.break_ties is None else args.break_ties
+     if paper_column and (realistic or set(args.policies) & set(ASK_POLICIES)):
+         sys.exit(f"--costs {args.costs} (give-up) is not wired into the ASK runner yet; use --costs tara for ASK")
++    if planner_may_ask_unpriced(args.costs, has_hints, priors):
++        sys.exit(f"--costs {args.costs}: these tasks have hints and ASK is allowed, so the planners and "
++                 "fixed_escalation can ask, but ASK has no price in the paper columns (human_cost stays on her "
++                 "scale and utility.json cannot be scored). Use --costs tara for ASK, or a fitted model without "
++                 "--ask-success, which turns ASK off.")
+     if set(args.policies) & set(ASK_POLICIES) and not (has_hints and priors.allow_human):
+         sys.exit("always_ask needs tasks with hints and ASK allowed (--ask-success with --fitted-model)")
+     if has_hints and args.ask_user == "hint" and priors.allow_human:
+@@ -434,7 +446,12 @@ def cmd_evaluate(args):
+     manifest.update(status="error" if errors else "complete", stopped_after_error=bool(errors), task_errors=errors)
+     save_json(run_dir / "manifest.json", manifest)
+     print(f"{len(tasks) - len(errors)}/{len(tasks)} eval tasks finished -> {run_dir}")
+-    print(f"summarize with: python src/summarize_real.py {run_dir}")
++    if paper_column:
++        # Her summarizer counts the final code of an episode that gave up as a submission.
++        print(f"paper-column results are in {run_dir}/*/utility.json (submitted, correct, utility); "
++              "src/summarize_real.py does not know give-up")
++    else:
++        print(f"summarize with: python src/summarize_real.py {run_dir}")
+ 
+ 
+ def cmd_parity(args):
+diff --git a/repro/analysis/replay.py b/repro/analysis/replay.py
+index 964e8c4..646fde0 100644
+--- a/repro/analysis/replay.py
++++ b/repro/analysis/replay.py
+@@ -22,10 +22,19 @@ the policies replayed on the 5th. preserve_correct is not measured (no chain rep
+ code) and stays at her default. RESAMPLE's success q is P(another first attempt is correct |
+ this one failed its public tests) on the training folds (A2's method).
+ 
++Attempt-indexed repair rates (E3c, repro/adapters/attempt_rates.py): the `*_by_attempt` policies
++are the planners with p_k = P(k-th repair correct | earlier repairs failed), fitted per round on
++the training folds, in place of the pooled repair_success.
++
++Fresh draws: a problem has only its other first attempts (usually 2). Once they are used, a
++RESAMPLE policy continues as the same policy without RESAMPLE (planners: her planner; restart
++schedules: fixed_retry; fixed_resample: stop), with the model calls it has left. Its planner
++still assumes RESAMPLE stays available when it looks ahead.
++
+ Off the recording: a request with no recorded outcome (repairing code that passed its public
+-tests, repairing after a rollback, a 4th repair, a repair that would revisit an earlier version,
+-a third fresh draw) returns the current code unchanged; the call is still charged. Every such
+-request is counted per policy.
++tests, repairing after a rollback, a 4th repair, a repair that would revisit an earlier version)
++returns the current code unchanged; the call is still charged. Every such request is counted per
++policy.
+ 
+   .venv/bin/python -m repro.analysis.replay --out repro/experiments/<run>/eval
+ """
+@@ -38,10 +47,12 @@ import tempfile
+ from collections import defaultdict
+ from concurrent.futures import ThreadPoolExecutor
+ from contextlib import contextmanager
++from dataclasses import replace
+ from pathlib import Path
+ 
+ import numpy as np
+ 
++from repro.adapters import attempt_rates as ar
+ from repro.adapters import costs
+ from repro.adapters import resample as rs
+ from repro.adapters.run import COST_COLUMNS, cost_priors, default_break_ties, paper_utility, priors_class
+@@ -59,11 +70,19 @@ DATASETS = {
+ }
+ CHAIN_CONDITION = "multi_none"
+ HER_POLICIES = ("fixed_retry", "fixed_rollback", "one_step_voi", "pomdp")
+-POLICIES = HER_POLICIES + rs.RESAMPLE_POLICIES
++BY_ATTEMPT = {"one_step_voi_by_attempt": "one_step_voi", "pomdp_by_attempt": "pomdp",
++              "pomdp_resample_by_attempt": "pomdp_resample"}
++POLICIES = HER_POLICIES + rs.RESAMPLE_POLICIES + tuple(BY_ATTEMPT)
++# What a RESAMPLE policy becomes once the problem's fresh draws are used up.
++WITHOUT_RESAMPLE = {"pomdp_resample": "pomdp", "one_step_voi_resample": "one_step_voi",
++                    "restart_cutoff1": "fixed_retry", "restart_cutoff2": "fixed_retry",
++                    "restart_luby": "fixed_retry", "fixed_resample": "fixed_retry"}
+ BASELINES = ("submit_untested", "test_only")
+ COLUMNS = ("tara", "fast", "slow")
+ BUDGET, MAX_REPAIRS, FOLDS, SEED, BOOT = 7, 3, 5, 42, 1000
+-PAIRS = (("pomdp", "one_step_voi"), ("pomdp_resample", "pomdp"), ("pomdp", "test_only"))
++PAIRS = (("pomdp", "one_step_voi"), ("pomdp_resample", "pomdp"), ("pomdp", "test_only"),
++         ("pomdp_by_attempt", "pomdp"), ("pomdp_by_attempt", "test_only"), ("pomdp_by_attempt", "submit_untested"),
++         ("pomdp_by_attempt", "one_step_voi_by_attempt"), ("pomdp_resample_by_attempt", "pomdp_by_attempt"))
+ 
+ 
+ # ---------------------------------------------------------------- recordings
+@@ -162,6 +181,7 @@ def fit_rates(recording: dict, problems: list[str]) -> dict:
+     first = [a["first"] for q in problems for a in recording[q]["attempts"]]
+     versions = {}
+     repairs = [0, 0]
++    by_round = [[0, 0] for _ in range(MAX_REPAIRS)]
+     fresh = [0.0, 0]
+     for q in problems:
+         attempts = recording[q]["attempts"]
+@@ -169,11 +189,14 @@ def fit_rates(recording: dict, problems: list[str]) -> dict:
+             versions[(q, a["first"]["code"])] = a["first"]
+             for chain in a["chains"].values():
+                 parent = a["first"]
+-                for v in chain:
++                for k, v in enumerate(chain):
+                     versions[(q, v["code"])] = v
+                     if not parent["correct"]:
+                         repairs[0] += v["correct"]
+                         repairs[1] += 1
++                        if k < MAX_REPAIRS:
++                            by_round[k][0] += v["correct"]
++                            by_round[k][1] += 1
+                     parent = v
+             if not a["first"]["public"] and len(attempts) > 1:
+                 others = [b["first"]["correct"] for j, b in enumerate(attempts) if j != i]
+@@ -183,9 +206,10 @@ def fit_rates(recording: dict, problems: list[str]) -> dict:
+     return {"initial_correct": smoothed(sum(v["correct"] for v in first), len(first)),
+             "false_pass": smoothed(sum(v["public"] for v in wrong), len(wrong)),
+             "repair_success": smoothed(*repairs),
++            "repair_by_round": [smoothed(*c) for c in by_round],
+             "resample_success": (fresh[0] + 1) / (fresh[1] + 2),
+             "counts": {"first_attempts": len(first), "wrong_versions": len(wrong), "repairs_of_wrong_code": repairs[1],
+-                       "failed_attempts_for_resample": fresh[1]}}
++                       "repairs_by_round": [c[1] for c in by_round], "failed_attempts_for_resample": fresh[1]}}
+ 
+ 
+ def priors_for(rates: dict, column: str, max_repairs: int = MAX_REPAIRS):
+@@ -194,6 +218,51 @@ def priors_for(rates: dict, column: str, max_repairs: int = MAX_REPAIRS):
+                                 **cost_priors(column))
+ 
+ 
++def make_controller(policy, priors, rates, column):
++    base = BY_ATTEMPT.get(policy, policy)
++    args = (priors, False, rates["resample_success"], None, default_break_ties(column))
++    if policy in BY_ATTEMPT:
++        return ar.make_controller(base, priors, rates["repair_by_round"], *args[1:])
++    return costs.make_controller(base, *args)
++
++
++class FreshDrawLimit:
++    """A RESAMPLE controller until `limit` fresh draws are taken, then `after`: the same policy
++    without RESAMPLE, built with max_repairs reduced by `limit`, so that its own count of repairs
++    gives the model calls left in the shared budget."""
++
++    def __init__(self, inner, after, limit):
++        self.inner, self.after, self.limit = inner, after, limit
++
++    def __getattr__(self, name):
++        return getattr(self.inner, name)
++
++    def choose(self, belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history):
++        used = sum(e["action"] == "resample" for e in history)
++        c = self.inner if used < self.limit else self.after
++        return c.choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
++
++
++def episode_controllers(policy, priors, rates, column):
++    """limit -> controller for a problem with `limit` fresh draws (built on first use)."""
++    inner = make_controller(policy, priors, rates, column)
++    base = BY_ATTEMPT.get(policy, policy)
++    if base not in WITHOUT_RESAMPLE:
++        return lambda limit: inner
++    cache = {}
++
++    def get(limit):
++        if limit not in cache:
++            left = 0 if base == "fixed_resample" else max(0, priors.max_repairs - limit)
++            after_policy = WITHOUT_RESAMPLE[base]
++            if policy in BY_ATTEMPT:
++                after_policy = {v: k for k, v in BY_ATTEMPT.items()}[after_policy]
++            cache[limit] = FreshDrawLimit(inner, make_controller(after_policy, replace(priors, max_repairs=left),
++                                                                 rates, column), limit)
++        return cache[limit]
++    return get
++
++
+ # ---------------------------------------------------------------- replay agent and runner
+ 
+ class ReplayAgent:
+@@ -317,10 +386,10 @@ def replay(recording: dict, columns=COLUMNS, policies=POLICIES, folds=FOLDS, see
+             for column in columns:
+                 priors = priors_for(rates, column)
+                 for policy in policies:
+-                    controller = costs.make_controller(policy, priors, False, rates["resample_success"], None,
+-                                                       default_break_ties(column))
++                    controllers = episode_controllers(policy, priors, rates, column)
+                     for q in test:
+                         problem = recording[q]
++                        controller = controllers(len(problem["attempts"]) - 1)
+                         for start in range(len(problem["attempts"])):
+                             for sample in samples(problem):
+                                 episodes[(column, policy)][q].append(replay_episode(
+@@ -385,21 +454,22 @@ def text_report(summary: dict, fits: list, checks: dict) -> str:
+     lines = [f"recording: {json.dumps(checks)}", "fitted rates per fold (train folds):"]
+     for f in fits:
+         lines.append(f"  fold {f['fold']}: " + ", ".join(f"{k} {f[k]:.3f}" for k in
+-                     ("initial_correct", "false_pass", "repair_success", "resample_success")))
++                     ("initial_correct", "false_pass", "repair_success", "resample_success"))
++                     + ", repair_by_round " + " / ".join(f"{r:.3f}" for r in f["repair_by_round"]))
+     fmt = lambda s: f"{s['est']:7.2f} [{s['lo']:7.2f}, {s['hi']:7.2f}]"
+     for gname, g in summary.items():
+         for column, col in g["columns"].items():
+             lines.append(f"\n== {gname} ({g['n_problems']} problems), column {column}")
+-            lines.append(f"  {'policy':22s} {'utility [95% CI]':28s} correct  gave_up  calls  tests  rollbacks  off_chain")
++            lines.append(f"  {'policy':26s} {'utility [95% CI]':28s} correct  gave_up  calls  tests  rollbacks  off_chain")
+             for policy, s in col.items():
+                 if policy == "utility_differences":
+                     continue
+-                lines.append(f"  {policy:22s} {fmt(s['utility'])}  {100 * s['correct']['est']:5.1f}%  "
++                lines.append(f"  {policy:26s} {fmt(s['utility'])}  {100 * s['correct']['est']:5.1f}%  "
+                              f"{100 * s['gave_up']['est']:5.1f}%  {s['calls']['est']:5.2f}  {s['tests']['est']:5.2f}  "
+                              f"{s['rollbacks']['est']:5.2f}      {100 * s['off_chain']['est']:5.1f}%")
+             lines.append("  paired utility differences:")
+             for k, s in col["utility_differences"].items():
+-                lines.append(f"    {k:40s} {fmt(s)}")
++                lines.append(f"    {k:52s} {fmt(s)}")
+     return "\n".join(lines) + "\n"
+ 
+ 
+diff --git a/repro/patches/0001-cost-vector-and-give-up.patch b/repro/patches/0001-cost-vector-and-give-up.patch
+index 0d8793f..bea8067 100644
+--- a/repro/patches/0001-cost-vector-and-give-up.patch
++++ b/repro/patches/0001-cost-vector-and-give-up.patch
+@@ -7,8 +7,8 @@ What it does
+   becomes reward*P - verify_cost; with the defaults that is the current 20*P - 10.
+ - With allow_give_up, "give_up" (value 0, ends the episode, no submission) is one more
+   terminal choice for the planner and one-step VoI, and fixed policies give up instead
+-  of submitting when repairs are exhausted and tests still fail (the paper's gates do
+-  the same).
++  of submitting when repairs or actions are exhausted and tests still fail (the paper's
++  gates do the same); out of actions, they still submit code that passed.
+ - run_real.py ends the episode on give_up and records gave_up in the trace; status stays
+   "submitted" (= episode ended) so grading and summaries work unchanged.
+ 
+@@ -16,8 +16,8 @@ With the defaults every decision is identical to the current code; repro/tests/t
+ checks this on a grid of beliefs and states, plus scale invariance (all costs and the
+ reward x5 give the same decisions) and the give-up behaviour.
+ 
+---- a/src/real_policies.py	2026-12-02 21:42:48
+-+++ b/src/real_policies.py	2026-12-02 21:42:48
++--- a/src/real_policies.py
+++++ b/src/real_policies.py
+ @@ -25,19 +25,25 @@
+      human_cost: float = 1.3
+      allow_human: bool = True
+@@ -111,16 +111,20 @@ reward x5 give the same decisions) and the give-up behaviour.
+                                  - self.priors.rollback_cost, "rollback"))
+          return choices
+  
+-@@ -166,7 +183,7 @@
++@@ -166,7 +183,11 @@
+      def choose(self, belief, remaining, tested, changed, rolled_back, asked,
+                 original_tested, feedback, history):
+          if remaining == 0:
+ -            return "submit"
+++            if self.kind.startswith("fixed"):
+++                # Out of actions, a fixed policy keeps its gate: submit on a pass, give up on a failure.
+++                failed = feedback is not None and not feedback["passed"]
+++                return "give_up" if self.priors.allow_give_up and failed else "submit"
+ +            return "give_up" if self.stop_value(belief) > value(belief, self.priors) else "submit"
+          repairs = sum(e["action"] == "debug" for e in history)
+          repairs_left = max(0, self.priors.max_repairs - repairs)
+          if self.kind.startswith("fixed"):
+-@@ -178,7 +195,10 @@
++@@ -178,7 +199,10 @@
+                  return "ask"
+              if self.kind == "fixed_rollback" and repairs and changed and not rolled_back:
+                  return "rollback"
+@@ -132,8 +136,8 @@ reward x5 give the same decisions) and the give-up behaviour.
+          if self.kind == "one_step_voi":
+              return self.one_step(belief, remaining, tested, changed, rolled_back, asked, repairs_left)
+          horizon = min(remaining, 5)
+---- a/src/run_real.py	2026-12-02 21:42:48
+-+++ b/src/run_real.py	2026-12-02 21:42:48
++--- a/src/run_real.py
+++++ b/src/run_real.py
+ @@ -87,7 +87,7 @@
+                                         rolled_back, asked, original_tested, feedback, history)
+              event = {"step": step, "action": action, "version_before": version,
+diff --git a/repro/tests/test_cost_patch.py b/repro/tests/test_cost_patch.py
+index 2c5ad68..ef763fb 100644
+--- a/repro/tests/test_cost_patch.py
++++ b/repro/tests/test_cost_patch.py
+@@ -97,3 +97,15 @@ def test_paper_utility():
+     native = {"test": 0.4, "debug": 0.9, "rollback": 0.55}
+     assert all(abs(tara[k] - 5 * native[a]) < 1e-12 for k, a in (("test", "test"), ("model_call", "debug"),
+                                                                   ("rollback", "rollback")))
++
++
++def test_fixed_policies_keep_their_gate_when_the_actions_run_out(patched):
++    """A public pass on the last action is submitted, a failure is given up, as one action earlier."""
++    slow = {"allow_human": False, "reward": 100.0, "verify_cost": 90.0, "test_cost": 2.0,
++            "debug_cost": 10.0, "rollback_cost": 0.0, "allow_give_up": True}
++    ctrl = patched.Controller("fixed_retry", patched.Priors(**slow, initial_correct=0.3, repair_success=0.05))
++    low = patched.test_belief(patched.initial_belief(ctrl.priors), False, ctrl.priors)
++    history = [{"action": "test"}, {"action": "debug"}] * 3 + [{"action": "test"}]
++    for remaining in (0, 1):
++        assert ctrl.choose(low, remaining, True, True, False, False, True, {"passed": True}, history) == "submit"
++        assert ctrl.choose(low, remaining, True, True, False, False, True, {"passed": False}, history) == "give_up"
+diff --git a/repro/tests/test_costs.py b/repro/tests/test_costs.py
+index 37788ca..9099f49 100644
+--- a/repro/tests/test_costs.py
++++ b/repro/tests/test_costs.py
+@@ -114,3 +114,15 @@ def test_run_trajectory_without_give_up_matches_hers(tmp_path):
+     assert [e["action"] for e in ours["events"]] == [e["action"] for e in theirs["events"]]
+     assert "gave_up" not in ours
+     assert strip(ours)["versions"] == strip(theirs)["versions"]
++
++
++@pytest.mark.parametrize("policy", ["fixed_retry", "fixed_rollback", "restart_cutoff1", "fixed_resample"])
++def test_fixed_policies_keep_their_gate_when_the_actions_run_out(policy):
++    p = costs.PaperPriors(**{**SLOW, "initial_correct": 0.3, "repair_success": 0.05})
++    c = costs.make_controller(policy, p, resample_success=0.05)
++    low = original.test_belief(original.initial_belief(p), False, p)
++    history = [{"action": "test"}, {"action": "debug"}] * 3 + [{"action": "test"}]
++    for remaining in (0, 1):  # rolled back already, so fixed_rollback has no rollback left
++        assert c.choose(low, remaining, True, True, True, False, True, {"passed": True}, history) == "submit"
++        assert c.choose(low, remaining, True, True, True, False, True, {"passed": False}, history) == "give_up"
++    assert c.choose(low, 0, False, True, True, False, True, None, history) == "submit"  # untested: her rule
+diff --git a/repro/tests/test_replay.py b/repro/tests/test_replay.py
+index cf4e935..7bd5b0e 100644
+--- a/repro/tests/test_replay.py
++++ b/repro/tests/test_replay.py
+@@ -101,3 +101,53 @@ def test_replay_and_summary_end_to_end():
+     assert "pomdp - fixed_retry" in col["utility_differences"]
+     assert len(result["episodes"][("fast", "pomdp")]["A"]) == 3
+     assert "fold 0" in rp.text_report(s, result["fits"], {"problems": 2})
++
++
++def limited_episode(policy, problem="B", start=0, column="tara", max_repairs=3, **rates):
++    rates = {"initial_correct": 0.3, "false_pass": 0.2, "repair_success": 0.3, "resample_success": 0.3,
++             "repair_by_round": [0.3, 0.1, 0.05], **rates}
++    priors = rp.priors_for(rates, column, max_repairs)
++    p = recording()[problem]
++    controller = rp.episode_controllers(policy, priors, rates, column)(len(p["attempts"]) - 1)
++    import tempfile
++    from pathlib import Path
++    with tempfile.TemporaryDirectory() as tmp, rp.no_trace_files():
++        return rp.replay_episode(p, start, 0, policy, controller, priors, column, Path(tmp))
++
++
++def test_fixed_resample_stops_when_the_fresh_draws_are_used_up():
++    """B has 2 other first attempts, both wrong: two resamples, then stop instead of a charged no-op."""
++    e = limited_episode("fixed_resample")
++    assert e["resamples"] == 2 and e["calls"] == 2 and e["off_chain"] == 0
++    assert e["utility"] == -50 - 3 * 2 - 2 * 4.5
++
++
++def test_restart_schedule_repairs_with_the_calls_left_after_the_fresh_draws():
++    e = limited_episode("restart_cutoff1", max_repairs=4)
++    assert e["resamples"] == 2 and e["calls"] <= 4
++    assert "no_fresh_draw_left" not in e["off_chain_reasons"]
++
++
++def test_planner_with_resample_never_asks_for_a_missing_fresh_draw():
++    for column in ("tara", "fast"):
++        for start in range(3):
++            e = limited_episode("pomdp_resample", start=start, column=column, resample_success=0.6,
++                                repair_success=0.01, repair_by_round=[0.01])
++            assert "no_fresh_draw_left" not in e["off_chain_reasons"] and e["resamples"] <= 2
++
++
++def test_fit_rates_by_round():
++    r = rp.fit_rates(recording(), ["A", "B"])
++    # round 1: a0->a0r1 (no), b0->b0r1 (no); round 2: a0r1->a0r2 (yes); round 3: none
++    assert r["repair_by_round"] == pytest.approx([1 / 4, 2 / 3, 1 / 2])
++    assert r["counts"]["repairs_by_round"] == [2, 1, 0]
++
++
++def test_by_attempt_policies_use_the_per_round_rates():
++    rates = {"initial_correct": 0.3, "false_pass": 0.2, "repair_success": 0.3, "resample_success": 0.3,
++             "repair_by_round": [0.4, 0.02, 0.02]}
++    c = rp.make_controller("pomdp_by_attempt", rp.priors_for(rates, "tara"), rates, "tara")
++    assert c.repair_rates == (0.4, 0.02, 0.02) and c.kind == "pomdp"
++    flat = limited_episode("pomdp", problem="A", repair_success=0.4)
++    falling = limited_episode("pomdp_by_attempt", problem="A", repair_success=0.4, repair_by_round=[0.4, 0.02, 0.02])
++    assert flat["calls"] > falling["calls"]
+diff --git a/repro/adapters/attempt_rates.py b/repro/adapters/attempt_rates.py
+new file mode 100644
+index 0000000..afd3c32
+--- /dev/null
++++ b/repro/adapters/attempt_rates.py
+@@ -0,0 +1,193 @@
++"""Repair success that depends on the attempt number, for Tara's controllers, as a wrapper (E3c).
++
++src/ and the other adapters are unchanged; this file only subclasses repro.adapters.costs.
++
++Tara's model has one `repair_success` for every repair. Measured rates fall with each failed
++repair (A4, LCB medium, Qwen2.5-Coder-32B: 15.8% / 5.2% / 1.3% pre-release, 4.3% / 1.1% / 0.6%
++post-release; with the strict label, public and all hidden tests, the first pre-release rate is
++13.9%), so a constant rate overvalues the second and third repair. Here
++
++    p_k = P(k-th repair makes the code correct | the code is wrong and k-1 repairs have failed)
++
++and the planner's repair step uses p_k for the repair it is about to make. The number of failed
++repairs is observed, so this stays a finite-horizon planning problem with one more counter in
++the state; everything else (belief over original/current, test update, rollback, ask, costs,
++give-up) is hers and repro.adapters.costs'.
++
++  repair_rates      (p_1, p_2, ...); a repair past the end of the tuple uses the last rate.
++  two_type_rates    the same tuple from a two-type fit (share of failures that are fixable, fix
++                    rate per repair; repro/analysis/repair_fixability.py). On repair-only paths
++                    the two-type model is an attempt-indexed model with these rates.
++
++Assumptions, each a choice rather than a measurement:
++  - k counts repair calls since the last fresh solution, including a repair that returned the
++    same code and repairs made before a rollback (the rates are per first attempt).
++  - RESAMPLE resets k (`resample_resets=True`): a fresh solution starts again at p_1. With
++    False, k counts every model call after the first generation. Neither is measured: A4's rates
++    are for repairs of a first attempt, not of a second fresh draw after a failure.
++  - After ASK, the repair rate is her hint mixture (helpful_repair / misleading_repair), as in her
++    model; the attempt number does not change it.
++  - preserve_correct (repairing correct code) does not depend on k.
++
++With a constant tuple (p, p, p) every decision and every belief equals the wrapped controller's
++with repair_success = p (repro/tests/test_attempt_rates.py).
++"""
++from __future__ import annotations
++
++import math
++from dataclasses import replace
++
++from repro.adapters import SRC  # noqa: F401  (puts src/ on sys.path)
++from repro.adapters import costs
++from repro.adapters import resample as rs
++from repro.adapters.resample import RESAMPLE_POLICIES, resample_belief
++
++from real_policies import repair_belief  # noqa: E402
++
++
++def two_type_rates(share_fixable: float, fix_rate: float, n: int = 3) -> tuple[float, ...]:
++    """p_k for k = 1..n when a share of failed attempts is fixable, each repair fixes a fixable
++    one with probability fix_rate, and the rest are never fixed:
++    p_k = share * fix_rate * (1 - fix_rate)^(k-1) / (1 - share + share * (1 - fix_rate)^(k-1))."""
++    if not 0 < share_fixable < 1 or not 0 < fix_rate < 1:
++        raise ValueError("share_fixable and fix_rate must lie strictly between zero and one")
++    still = [share_fixable * (1 - fix_rate) ** k for k in range(n)]  # fixable and not yet fixed
++    return tuple(s * fix_rate / (1 - share_fixable + s) for s in still)
++
++
++class Calls(int):
++    """Model calls left (an int, so her comparisons and the adapters' work unchanged) that also
++    carries `since`: repairs already made since the last fresh solution. It is the planner's
++    repairs_left argument, so the search and its cache tell states with different `since` apart."""
++
++    def __new__(cls, left, since=0):
++        obj = super().__new__(cls, left)
++        obj.since = since
++        return obj
++
++    def __eq__(self, other):
++        if not isinstance(other, int):
++            return NotImplemented
++        return int(self) == int(other) and self.since == getattr(other, "since", 0)
++
++    def __ne__(self, other):
++        result = self.__eq__(other)
++        return result if result is NotImplemented else not result
++
++    def __hash__(self):
++        return hash((int(self), self.since)) if self.since else hash(int(self))
++
++    def __repr__(self):
++        return f"Calls({int(self)}, since={self.since})"
++
++
++class AttemptRates:
++    """Mixin for repro.adapters.costs' controllers. `choose` reads the repair count from the
++    history; the planner then carries it forward in Calls. `choose` keeps that count on the
++    controller while it runs, so use one controller per thread (run.py makes one per episode)."""
++
++    def __init__(self, *args, repair_rates, resample_resets=True, **kwargs):
++        super().__init__(*args, **kwargs)
++        rates = tuple(float(r) for r in repair_rates)
++        if not rates or any(not math.isfinite(r) or not 0 < r < 1 for r in rates):
++            raise ValueError("repair_rates must be a non-empty sequence of rates strictly between zero and one")
++        self.repair_rates = rates
++        self.resample_resets = resample_resets
++        self.since = 0  # repairs since the last fresh solution, set by choose()
++        self._priors_at = [replace(self.priors, repair_success=r) for r in rates]
++
++    def repair_rate(self, since: int) -> float:
++        return self.repair_rates[min(since, len(self.repair_rates) - 1)]
++
++    def repair_step(self, belief, asked, since):
++        """Her repair_belief with p_(since+1) in place of repair_success."""
++        return repair_belief(belief, self._priors_at[min(since, len(self.repair_rates) - 1)], asked)
++
++    def repair_update(self, belief, asked, history):
++        """The runner's belief update after a repair (repro.adapters.resample.run_trajectory calls
++        this when the controller has it); `history` is the events before that repair."""
++        return self.repair_step(belief, asked, self.count_since(history))
++
++    def count_since(self, history) -> int:
++        since = 0
++        for e in reversed(history):
++            if e["action"] == "resample":
++                if self.resample_resets:
++                    break
++                since += 1
++            since += e["action"] == "debug"
++        return since
++
++    def _calls(self, repairs_left) -> Calls:
++        return repairs_left if isinstance(repairs_left, Calls) else Calls(repairs_left, self.since)
++
++    def action_value(self, action, belief, h, tested, changed, rolled_back, asked,
++                     original_tested, repairs_left):
++        calls = self._calls(repairs_left)
++        if action == "debug":
++            if not tested or calls <= 0:
++                raise ValueError("Repair requires current visible feedback and a remaining repair call")
++            return -self.priors.debug_cost + self.search(
++                self.repair_step(belief, asked, calls.since), h - 1, False, True, rolled_back, asked,
++                original_tested, Calls(calls - 1, calls.since + 1))
++        if action == "resample":
++            if calls <= 0:
++                raise ValueError("Resample requires a remaining model call")
++            return -self.resample_cost + self.search(
++                resample_belief(belief, self.resample_success), h - 1, False, True, rolled_back, asked,
++                original_tested, Calls(calls - 1, 0 if self.resample_resets else calls.since + 1))
++        return super().action_value(action, belief, h, tested, changed, rolled_back, asked,
++                                    original_tested, calls)
++
++    def terminal_choices(self, belief, remaining, changed, rolled_back, asked, tested, repairs_left):
++        calls = self._calls(repairs_left)
++        choices = super().terminal_choices(belief, remaining, changed, rolled_back, asked, tested, calls)
++        repaired = self.stop_value(self.repair_step(belief, asked, calls.since)) - self.priors.debug_cost
++        return [(repaired, a) if a == "debug" else (v, a) for v, a in choices]
++
++    def choose(self, belief, remaining, tested, changed, rolled_back, asked,
++               original_tested, feedback, history):
++        self.since = self.count_since(history)
++        return super().choose(belief, remaining, tested, changed, rolled_back, asked,
++                              original_tested, feedback, history)
++
++
++class AttemptRateController(AttemptRates, costs.GiveUpController):
++    """Her policies (fixed_*, one_step_voi, pomdp) with attempt-indexed repair rates."""
++
++
++class AttemptRateResampleController(AttemptRates, costs.PaperResampleController):
++    """repro.adapters.resample's policies with attempt-indexed repair rates."""
++
++
++def make_controller(policy, priors, repair_rates, has_hints=False, resample_success=None, resample_cost=None,
++                    break_ties=False, resample_resets=True):
++    if policy in RESAMPLE_POLICIES:
++        return AttemptRateResampleController(policy, priors, has_hints, resample_success, resample_cost, break_ties,
++                                             repair_rates=repair_rates, resample_resets=resample_resets)
++    return AttemptRateController(policy, priors, has_hints, break_ties,
++                                 repair_rates=repair_rates, resample_resets=resample_resets)
++
++
++def run_trajectory(problem, agent, sandbox, policy, priors, budget, seed, output, repair_rates=None,
++                   initial_generation=None, initial_source=None, priors_metadata=None,
++                   resample_success=None, resample_cost=None, resample_source=None,
++                   break_ties=False, resample_resets=True, controller=None):
++    """repro.adapters.costs.run_trajectory with attempt-indexed repair rates in the planner and,
++    through the controller's repair_update, in the runner's belief update. Pass `controller`
++    (from make_controller) to reuse one across episodes."""
++    if controller is None:
++        if repair_rates is None:
++            raise ValueError("Pass repair_rates or a controller")
++        controller = make_controller(policy, priors, repair_rates, bool(problem.get("human_hint")),
++                                     resample_success, resample_cost, break_ties, resample_resets)
++    if not isinstance(controller, AttemptRates):
++        raise TypeError("controller must come from repro.adapters.attempt_rates.make_controller")
++    trace = costs.run_trajectory(problem, agent, sandbox, policy, priors, budget, seed, output,
++                                 initial_generation, initial_source, priors_metadata, resample_success,
++                                 resample_cost, resample_source, controller=controller)
++    trace["repair_rates"] = {"rates": list(controller.repair_rates), "resample_resets": controller.resample_resets,
++                             "priors_repair_success_unused": priors.repair_success,
++                             "adapter": "repro.adapters.attempt_rates"}
++    rs.save_json(output / "trajectory.json", trace)
++    return trace
+diff --git a/repro/analysis/replay_hec.py b/repro/analysis/replay_hec.py
+new file mode 100644
+index 0000000..bee2df6
+--- /dev/null
++++ b/repro/analysis/replay_hec.py
+@@ -0,0 +1,371 @@
++"""Offline replay on HumanEvalComm (Q9 train split): every policy walks the same recorded outputs.
++
++Q9 recorded, for each first attempt (damaged or original description, 3 samples per task), and
++for each attempt that failed its visible tests, one call per condition on that same attempt:
++  none    plain repair (failed code + visible-test feedback)
++  ask_q   the agent's clarifying questions, a simulated user's answers, then a repair
++  ask     the whole original description, then a repair (ceiling)
++  fresh   a new attempt from the damaged description
++So the recording answers exactly one model call after a visible failure. The replay therefore
++uses max_repairs = 1: test, then repair, ask-and-repair or resample (or submit / give up), then
++test and stop. A request the recording cannot answer (repairing code that passed its visible
++tests, repairing after a rollback or after a fresh draw) returns the current code unchanged at
++full cost and is counted as off-chain.
++
++ASK. After an ask, the next repair returns the recorded `ask_q` repair (`--user ask_q`, the
++realistic user) or the `ask` repair (`--user ask`, the ceiling). Her model scores a repair after
++an ask with helpful_repair / misleading_repair; both are set to the fitted rate of the chosen
++user, as `run.py --ask-success` does. An ask costs C_human plus one model call (the question
++call; with the ceiling user no question is written, but it is priced the same so the two users
++differ only in what the repair receives). C_human is swept.
++
++Rates (5 folds over problems, Beta(1,1) smoothing, training folds only): initial_correct and
++false_pass from first attempts, repair_success from `none`, the ask rate from `ask_q` or `ask`,
++resample_success from `fresh`, all over first attempts that failed their visible tests.
++true_pass is 1 by the strict label (visible and hidden tests).
++
++  .venv/bin/python -m repro.analysis.replay_hec --out repro/experiments/<run>/eval
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import tempfile
++from collections import defaultdict
++from pathlib import Path
++
++import numpy as np
++
++from repro.adapters import costs
++from repro.adapters import resample as rs
++from repro.adapters.run import COST_COLUMNS, cost_priors, default_break_ties, paper_utility, priors_class
++from repro.analysis.replay import BOOT, FOLDS, SEED, ReplaySandbox, baseline_episode, boot_mean, no_trace_files, smoothed
++
++Q9 = Path("repro/experiments/2026-12-04_Q9_hec_ask_train_t07_32b/eval/trajectories.jsonl")
++DATASETS = ("damaged", "original")
++USERS = ("ask_q", "ask")
++COLUMNS = ("tara", "fast", "slow")
++TARA_SCALE = 5.0  # her costs x5 = the tara column in paper units (INTEGRATION.md I15)
++C_HUMAN = (0.0, 6.5, 20.0, 50.0)  # paper units; 6.5 is her human_cost 1.3 x5
++BUDGET, MAX_CALLS = 7, 1
++NO_ASK = ("fixed_retry", "fixed_resample", "one_step_voi", "pomdp", "pomdp_resample")
++ASK = ("always_ask", "one_step_voi_ask", "pomdp_ask", "pomdp_resample_ask")
++BASELINES = ("submit_untested", "test_only")
++METRICS = ("utility", "correct", "gave_up", "tests", "repairs", "asks", "resamples", "off_chain")
++
++
++# ---------------------------------------------------------------- recording
++
++def version(record: dict) -> dict:
++    return {"code": record["code"], "public": bool(record["visible_passed"]), "correct": bool(record["correct"])}
++
++
++def load_recording(path: Path = Q9, dataset: str = "damaged") -> dict:
++    """problem_id -> {"attempts": [...]}; an attempt has its first version, the recorded calls on it
++    (`repairs`: condition -> version) and its task's other first attempts (`others`)."""
++    rows = [json.loads(line) for line in path.open()]
++    rows = [r for r in rows if r.get("status") == "ok" and (r["category"] == "original") == (dataset == "original")]
++    by_task = defaultdict(list)
++    for r in rows:
++        by_task[r["task_id"]].append(r)
++    recording = defaultdict(lambda: {"attempts": []})
++    for task, group in sorted(by_task.items()):
++        group.sort(key=lambda r: r["sample"])
++        for r in group:
++            recording[r["problem_id"]]["attempts"].append({
++                "key": f"{task}#s{r['sample']}", "task_id": task, "category": r["category"],
++                "first": version(r["first"]),
++                "repairs": {c: version(v) for c, v in r["repairs"].items()},
++                "others": [version(o["first"]) for o in group if o is not r]})
++    return dict(recording)
++
++
++def recording_checks(recording: dict) -> dict:
++    attempts = [a for p in recording.values() for a in p["attempts"]]
++    failed = [a for a in attempts if not a["first"]["public"]]
++    versions = [v for a in attempts for v in [a["first"], *a["repairs"].values()]]
++    return {"problems": len(recording), "first_attempts": len(attempts),
++            "first_attempt_correct": sum(a["first"]["correct"] for a in attempts),
++            "visible_failures": len(failed),
++            "visible_failures_with_calls": sum(bool(a["repairs"]) for a in failed),
++            "calls_on_visible_passes": sum(bool(a["repairs"]) for a in attempts if a["first"]["public"]),
++            "conditions": sorted({c for a in attempts for c in a["repairs"]}),
++            "correct_without_visible_pass": sum(v["correct"] and not v["public"] for v in versions)}
++
++
++def reach(original: dict) -> dict:
++    """problem -> True if the intact description is solved in at least half its samples (Q9's split)."""
++    return {q: np.mean([a["first"]["correct"] for a in p["attempts"]]) >= 0.5 for q, p in original.items()}
++
++
++def fit_rates(recording: dict, problems: list[str], user: str) -> dict:
++    attempts = [a for q in problems for a in recording[q]["attempts"]]
++    wrong = [a["first"] for a in attempts if not a["first"]["correct"]]
++    failed = [a for a in attempts if not a["first"]["public"] and a["repairs"]]
++    rate = lambda c: smoothed(sum(a["repairs"][c]["correct"] for a in failed), len(failed))
++    return {"initial_correct": smoothed(sum(a["first"]["correct"] for a in attempts), len(attempts)),
++            "false_pass": smoothed(sum(v["public"] for v in wrong), len(wrong)),
++            "repair_success": rate("none"), "ask_success": rate(user), "resample_success": rate("fresh"),
++            "counts": {"first_attempts": len(attempts), "wrong_first_attempts": len(wrong),
++                       "visible_failures_with_calls": len(failed)}}
++
++
++# ---------------------------------------------------------------- controllers
++
++def ask_price(column: str, c_human: float) -> float:
++    """Paper units: the human's time plus the question call."""
++    return c_human + COST_COLUMNS[column]["model_call"]
++
++
++def priors_for(rates: dict, column: str, c_human: float, allow_human: bool):
++    scale = TARA_SCALE if column == "tara" else 1.0
++    return priors_class(column)(
++        initial_correct=rates["initial_correct"], false_pass=rates["false_pass"], true_pass=1.0,
++        repair_success=rates["repair_success"], helpful_repair=rates["ask_success"],
++        misleading_repair=rates["ask_success"], human_reliability=0.5, human_cost=ask_price(column, c_human) / scale,
++        allow_human=allow_human, max_repairs=MAX_CALLS, **cost_priors(column))
++
++
++class AlwaysAsk(costs.GiveUpController):
++    """Test; submit on a visible pass; on a failure ask once, then repair as fixed_retry."""
++
++    def __init__(self, priors, break_ties=False):
++        super().__init__("fixed_retry", priors, True, break_ties)
++
++    def choose(self, belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history):
++        if remaining and tested and not feedback["passed"] and not asked and not changed:
++            return "ask"
++        return super().choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
++
++
++def make_controller(policy: str, priors, rates: dict, column: str):
++    ties = default_break_ties(column)
++    if policy == "always_ask":
++        return AlwaysAsk(priors, ties)
++    base = policy.removesuffix("_ask")
++    hints = policy.endswith("_ask")
++    if base in rs.RESAMPLE_POLICIES:
++        return costs.PaperResampleController(base, priors, hints, rates["resample_success"], None, ties)
++    return costs.GiveUpController(base, priors, hints, ties)
++
++
++# ---------------------------------------------------------------- replay
++
++class HecAgent:
++    """Answers the one recorded call after a visible failure, and fresh draws."""
++
++    def __init__(self, attempt: dict, user: str):
++        self.attempt, self.user = attempt, user
++        self.current = attempt["first"]
++        fresh = [attempt["repairs"]["fresh"]] if "fresh" in attempt["repairs"] else []
++        self.fresh = fresh + list(attempt["others"])
++        self.called = False
++        self.off_chain: list[str] = []
++        self.registry = {}
++        for v in [attempt["first"], *attempt["repairs"].values(), *attempt["others"]]:
++            self.registry.setdefault(v["code"], v)
++
++    def lookup(self, code: str) -> dict:
++        return self.current if self.current["code"] == code else self.registry[code]
++
++    def generate_solution(self, problem, seed=None):
++        pool = self.fresh if not self.attempt["first"]["public"] else self.attempt["others"]
++        if self.called or not pool:
++            self.off_chain.append("no_recorded_fresh_draw")
++            return {"code": self.current["code"]}
++        self.called = True
++        self.current = pool[0]
++        return {"code": self.current["code"]}
++
++    def repair_solution(self, problem, code, visible_feedback, seed=None):
++        first = self.attempt["first"]
++        if code != self.current["code"]:
++            reason = "repair_after_rollback"
++        elif self.current is not first:
++            reason = "no_recorded_repair"
++        elif first["public"]:
++            reason = "repair_of_passing_code"
++        elif self.called:
++            reason = "no_recorded_repair"
++        else:
++            condition = self.user if visible_feedback.get("simulated_human_hint") else "none"
++            self.called = True
++            self.current = self.attempt["repairs"][condition]
++            return {"code": self.current["code"]}
++        self.off_chain.append(reason)
++        return {"code": code}
++
++
++def replay_episode(attempt, user, policy, controller, priors, column, c_human, workdir: Path, counter=[0]) -> dict:
++    agent = HecAgent(attempt, user)
++    task = {"task_id": attempt["key"], "split": "train", "prompt": "", "visible_tests": [],
++            "human_hint": "recorded user answer"}
++    counter[0] += 1
++    trace = costs.run_trajectory(task, agent, ReplaySandbox(agent), policy, priors, BUDGET, 0,
++                                 workdir / str(counter[0]), initial_generation={"code": attempt["first"]["code"]},
++                                 controller=controller)
++    final = trace["versions"][trace["final_version"]]["code"]
++    correct = agent.lookup(final)["correct"]
++    u = paper_utility(trace, correct, column, ask_price=ask_price(column, c_human))
++    done = [e["action"] for e in trace["events"] if e.get("status") == "completed"]
++    return {"utility": u["utility"], "correct": correct and u["submitted"], "gave_up": not u["submitted"],
++            "tests": done.count("test"), "repairs": done.count("debug"), "asks": done.count("ask"),
++            "resamples": done.count("resample"), "off_chain": len(agent.off_chain), "off_chain_reasons": agent.off_chain}
++
++
++def baseline(attempt, policy, column) -> dict:
++    e = baseline_episode({"attempts": [attempt]}, 0, policy, column)
++    return {**{m: e.get(m, 0) for m in METRICS}, "off_chain_reasons": []}
++
++
++def replay(recording: dict, user: str, columns=COLUMNS, c_humans=C_HUMAN, folds=FOLDS, seed=SEED) -> dict:
++    """(column, policy label) -> problem -> episodes. Ask policies are labelled `policy@C_human`."""
++    ids = sorted(recording)
++    order = np.random.default_rng(seed).permutation(len(ids))
++    fold_of = {ids[i]: k % folds for k, i in enumerate(order)}
++    episodes = defaultdict(lambda: defaultdict(list))
++    fits = []
++    with tempfile.TemporaryDirectory() as tmp, no_trace_files():
++        for fold in range(folds):
++            test = [q for q in ids if fold_of[q] == fold]
++            rates = fit_rates(recording, [q for q in ids if fold_of[q] != fold], user)
++            fits.append({"fold": fold, "n_eval_problems": len(test), **rates})
++            for column in columns:
++                runs = [(p, None) for p in NO_ASK] + [(p, c) for c in c_humans for p in ASK]
++                for policy, c_human in runs:
++                    priors = priors_for(rates, column, c_human or 0.0, allow_human=c_human is not None)
++                    controller = make_controller(policy, priors, rates, column)
++                    label = policy if c_human is None else f"{policy}@{c_human:g}"
++                    for q in test:
++                        for a in recording[q]["attempts"]:
++                            episodes[(column, label)][q].append(replay_episode(
++                                a, user, policy.removesuffix("_ask"), controller, priors, column,
++                                c_human or 0.0, Path(tmp)))
++                for policy in BASELINES:
++                    for q in test:
++                        for a in recording[q]["attempts"]:
++                            episodes[(column, policy)][q].append(baseline(a, policy, column))
++    return {"fold_of": fold_of, "fits": fits, "episodes": episodes}
++
++
++# ---------------------------------------------------------------- summaries
++
++def per_problem(eps: dict) -> dict:
++    return {q: {m: float(np.mean([(e[m] > 0) if m == "off_chain" else e[m] for e in es])) for m in METRICS}
++            for q, es in eps.items()}
++
++
++def pairs(labels: list[str]) -> list[tuple[str, str]]:
++    out = [(p, "test_only") for p in labels if p != "test_only"]
++    out += [("pomdp", "one_step_voi"), ("pomdp_resample", "pomdp")]
++    for p in labels:
++        if "@" in p:
++            policy = p.split("@")[0]
++            out.append((p, "pomdp" if policy != "pomdp_resample_ask" else "pomdp_resample"))
++    return [(a, b) for a, b in out if a in labels and b in labels]
++
++
++def summarize(result: dict, groups: dict) -> dict:
++    table = {k: per_problem(v) for k, v in result["episodes"].items()}
++    out = {}
++    for gname, ids in groups.items():
++        g = {}
++        for column in sorted({c for c, _ in table}):
++            labels = [p for c, p in table if c == column]
++            col = {}
++            for p in labels:
++                pp = table[(column, p)]
++                col[p] = {m: boot_mean({q: pp[q][m] for q in ids}, ids) for m in METRICS}
++                reasons = defaultdict(int)
++                for q in ids:
++                    for e in result["episodes"][(column, p)][q]:
++                        for r in e["off_chain_reasons"]:
++                            reasons[r] += 1
++                col[p]["off_chain_requests"] = dict(reasons)
++            col["utility_differences"] = {
++                f"{a} - {b}": boot_mean({q: table[(column, a)][q]["utility"] - table[(column, b)][q]["utility"]
++                                         for q in ids}, ids) for a, b in pairs(labels)}
++            g[column] = col
++        out[gname] = {"n_problems": len(ids), "columns": g}
++    return out
++
++
++def text_report(summary: dict, fits: list, checks: dict, user: str) -> str:
++    lines = [f"recording: {json.dumps(checks)}", f"user: {user}", "fitted rates per fold (train folds):"]
++    for f in fits:
++        lines.append(f"  fold {f['fold']}: " + ", ".join(f"{k} {f[k]:.3f}" for k in
++                     ("initial_correct", "false_pass", "repair_success", "ask_success", "resample_success")))
++    fmt = lambda s: f"{s['est']:7.2f} [{s['lo']:7.2f}, {s['hi']:7.2f}]"
++    for gname, g in summary.items():
++        for column, col in g["columns"].items():
++            lines.append(f"\n== {gname} ({g['n_problems']} problems), column {column}")
++            lines.append(f"  {'policy':26s} {'utility [95% CI]':28s} correct  gave_up  tests  repairs  asks  "
++                         f"resamples  off_chain")
++            for p, s in col.items():
++                if p == "utility_differences":
++                    continue
++                lines.append(f"  {p:26s} {fmt(s['utility'])}  {100 * s['correct']['est']:5.1f}%  "
++                             f"{100 * s['gave_up']['est']:5.1f}%  {s['tests']['est']:5.2f}  {s['repairs']['est']:5.2f}  "
++                             f"{s['asks']['est']:5.2f}  {s['resamples']['est']:5.2f}      {100 * s['off_chain']['est']:5.1f}%")
++            lines.append("  paired utility differences:")
++            for k, s in col["utility_differences"].items():
++                lines.append(f"    {k:46s} {fmt(s)}")
++    return "\n".join(lines) + "\n"
++
++
++def plot(summary: dict, path: Path, title: str) -> None:
++    import matplotlib
++    matplotlib.use("Agg")
++    import matplotlib.pyplot as plt
++    cols = summary["all"]["columns"]
++    fig, axes = plt.subplots(1, len(cols), figsize=(6 * len(cols), 7), sharey=True)
++    for ax, (column, col) in zip(np.atleast_1d(axes), cols.items()):
++        labels = [p for p in col if p != "utility_differences"]
++        est = [col[p]["utility"]["est"] for p in labels]
++        err = [[e - col[p]["utility"]["lo"] for p, e in zip(labels, est)],
++               [col[p]["utility"]["hi"] - e for p, e in zip(labels, est)]]
++        ax.errorbar(est, range(len(labels)), xerr=err, fmt="o", capsize=3)
++        ax.axvline(col["test_only"]["utility"]["est"], ls=":", c="gray")
++        ax.set_yticks(range(len(labels)), labels, fontsize=7)
++        c = COST_COLUMNS[column]
++        ax.set_title(f"{column} column (R {c['reward']:g}, C_ver {c['verify']:g})")
++        ax.set_xlabel("utility per problem (paper units), 95% CI")
++    fig.suptitle(title)
++    fig.tight_layout()
++    fig.savefig(path, dpi=110)
++    plt.close(fig)
++
++
++def main() -> None:
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--out", type=Path, required=True)
++    ap.add_argument("--datasets", nargs="+", choices=DATASETS, default=list(DATASETS))
++    ap.add_argument("--users", nargs="+", choices=USERS, default=list(USERS))
++    ap.add_argument("--folds", type=int, default=FOLDS)
++    args = ap.parse_args()
++    args.out.mkdir(parents=True, exist_ok=True)
++    original = load_recording(Q9, "original")
++    within = reach(original)
++    for name in args.datasets:
++        recording = original if name == "original" else load_recording(Q9, name)
++        checks = recording_checks(recording)
++        ids = sorted(recording)
++        groups = {"all": ids, "within_reach": [q for q in ids if within.get(q)],
++                  "beyond_reach": [q for q in ids if not within.get(q)]}
++        for user in args.users:
++            result = replay(recording, user, folds=args.folds)
++            summary = summarize(result, groups)
++            stem = f"replay_hec_{name}_{user}"
++            (args.out / f"{stem}.json").write_text(json.dumps(
++                {"dataset": name, "user": user, "checks": checks, "budget": BUDGET, "max_calls": MAX_CALLS,
++                 "c_human": list(C_HUMAN), "folds": args.folds, "seed": SEED, "bootstrap": BOOT,
++                 "fits": result["fits"], "break_ties": {c: default_break_ties(c) for c in COLUMNS},
++                 "summary": summary}, indent=1))
++            report = text_report(summary, result["fits"], checks, user)
++            (args.out / f"{stem}.txt").write_text(report)
++            plot(summary, args.out / f"{stem}.png", f"Offline replay, HumanEvalComm {name}, user {user}")
++            print(report)
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/repro/analysis/repair_signals.py b/repro/analysis/repair_signals.py
+new file mode 100644
+index 0000000..b222873
+--- /dev/null
++++ b/repro/analysis/repair_signals.py
+@@ -0,0 +1,233 @@
++"""Do signals the controller can see predict when trying again pays? (no model calls)
++
++The controllers use one pooled repair rate per fold, so a fold's fitted rates fix the same
++decision for every problem (A6, A8). This checks whether something observable at the decision
++"the first attempt failed its visible tests" separates attempts that a repair (or a fresh draw,
++or an ask) fixes from those it does not, and whether the separated rates fall on different sides
++of the rate at which the planner starts repairing.
++
++Signals (all visible without hidden tests):
++  public_frac     share of public tests the first attempt passed: none vs some (LCB only)
++  siblings        how many of the problem's other first attempts passed their visible tests
++                  (0, 1, 2); free only if the agent drew several samples up front
++  length          completion tokens of the first attempt, below vs above the dataset median
++  difficulty      LCB's label (Q7 only; the other LCB sets are medium only)
++  repeat          for the second repair: whether the first repair returned the same code
++
++Outcomes per failed first attempt (strict label): first repair correct (each recorded chain
++sample, or Q9's `none`); a fresh draw correct (LCB: the share of the problem's other first
++attempts that are correct; Q9: `fresh`); Q9 also `ask_q` and `ask`. Rates are means over
++attempts with 95% CIs from a bootstrap over problems (B = 1000, seed 42).
++
++Planner threshold: the repair rate at which the POMDP, after a visible failure of the first
++attempt, prefers repairing to stopping (her column: submitting; paper columns: the better of
++submit and give up), with the dataset's other rates at their fold means (A6 / A8 fits).
++
++  .venv/bin/python -m repro.analysis.repair_signals --out repro/experiments/<run>/eval
++"""
++from __future__ import annotations
++
++import argparse
++import json
++from collections import defaultdict
++from pathlib import Path
++
++import numpy as np
++
++from repro.adapters import costs
++from repro.adapters.run import cost_priors, default_break_ties, priors_class
++from repro.analysis import replay as rp
++from repro.analysis import replay_hec as rh
++
++from real_policies import initial_belief, test_belief  # noqa: E402  (src/ on sys.path via repro.adapters)
++
++A6 = Path("repro/experiments/2026-12-04_A6_offline_replay/eval")
++A8 = Path("repro/experiments/2026-12-04_A8_hec_replay/eval")
++COLUMNS = ("tara", "fast", "slow")
++SEED, BOOT = 42, 1000
++
++
++# ---------------------------------------------------------------- units
++
++def lcb_units(name: str) -> list[dict]:
++    """One unit per failed first attempt with a chain."""
++    recording = rp.build_recording(name, A6)
++    spec = rp.DATASETS[name]
++    critic = {f"{r['instance_id']}_p{r['patch_id']}": r for r in
++              (json.loads(l) for l in (spec["gen"] / "critic_results.jsonl").read_text().splitlines() if l.strip())}
++    units = []
++    for q, problem in recording.items():
++        attempts = problem["attempts"]
++        for i, a in enumerate(attempts):
++            if a["first"]["public"] or not a["chains"]:
++                continue
++            others = [b for j, b in enumerate(attempts) if j != i]
++            rec = critic[a["key"]]
++            chains = list(a["chains"].values())
++            second = [c[1]["correct"] for c in chains if len(c) > 1 and not c[0]["correct"]]
++            repeat = [c[0]["code"] == a["first"]["code"] for c in chains if len(c) > 1 and not c[0]["correct"]]
++            units.append({
++                "problem": q, "key": a["key"],
++                "signals": {"public_frac": "some" if float(rec["l2_pass_rate"]) > 0 else "none",
++                            "siblings": str(sum(b["first"]["public"] for b in others)),
++                            "tokens": int(rec.get("completion_tokens") or 0),
++                            "difficulty": problem["difficulty"]},
++                "outcomes": {"repair_1": float(np.mean([c[0]["correct"] for c in chains])),
++                             "fresh": float(np.mean([b["first"]["correct"] for b in others])) if others else None},
++                "second": list(zip(repeat, second))})
++    return units
++
++
++def hec_units() -> list[dict]:
++    recording = rh.load_recording(rh.Q9, "damaged")
++    rows = {json.loads(l)["task_id"] + f"#s{json.loads(l)['sample']}": json.loads(l) for l in rh.Q9.open()}
++    units = []
++    for q, problem in recording.items():
++        for a in problem["attempts"]:
++            if a["first"]["public"] or not a["repairs"]:
++                continue
++            usage = rows[a["key"]]["first"].get("call", {}).get("usage", {}) or {}
++            units.append({
++                "problem": q, "key": a["key"],
++                "signals": {"siblings": str(sum(o["public"] for o in a["others"])),
++                            "tokens": int(usage.get("completion_tokens") or 0)},
++                "outcomes": {"repair_1": float(a["repairs"]["none"]["correct"]),
++                             "fresh": float(a["repairs"]["fresh"]["correct"]),
++                             "ask_q": float(a["repairs"]["ask_q"]["correct"]),
++                             "ask": float(a["repairs"]["ask"]["correct"])},
++                "second": []})
++    return units
++
++
++def add_length(units: list[dict]) -> None:
++    median = float(np.median([u["signals"]["tokens"] for u in units]))
++    for u in units:
++        u["signals"]["length"] = "short" if u["signals"]["tokens"] <= median else "long"
++
++
++# ---------------------------------------------------------------- rates
++
++def cluster_rate(values: dict[str, list[float]], rng_seed=SEED, b=BOOT) -> dict:
++    """Mean over units, bootstrap over problems (values: problem -> unit outcomes)."""
++    ids = sorted(values)
++    flat = [v for q in ids for v in values[q]]
++    if not flat:
++        return {"est": None, "lo": None, "hi": None, "n": 0, "problems": 0}
++    rng = np.random.default_rng(rng_seed)
++    draws = []
++    for _ in range(b):
++        pick = rng.integers(0, len(ids), len(ids))
++        sample = [v for k in pick for v in values[ids[k]]]
++        draws.append(np.mean(sample))
++    return {"est": float(np.mean(flat)), "lo": float(np.percentile(draws, 2.5)),
++            "hi": float(np.percentile(draws, 97.5)), "n": len(flat), "problems": len(ids)}
++
++
++def strata(units: list[dict], signal: str, outcome: str) -> dict:
++    groups = defaultdict(lambda: defaultdict(list))
++    for u in units:
++        if signal in u["signals"] and u["outcomes"].get(outcome) is not None:
++            groups[u["signals"][signal]][u["problem"]].append(u["outcomes"][outcome])
++    return {level: cluster_rate(v) for level, v in sorted(groups.items())}
++
++
++def second_repair(units: list[dict]) -> dict:
++    groups = defaultdict(lambda: defaultdict(list))
++    for u in units:
++        for same, ok in u["second"]:
++            groups["same_code" if same else "changed"][u["problem"]].append(float(ok))
++    return {level: cluster_rate(v) for level, v in sorted(groups.items())}
++
++
++# ---------------------------------------------------------------- planner threshold
++
++def mean_fit(fits: list[dict]) -> dict:
++    keys = ("initial_correct", "false_pass", "repair_success", "resample_success")
++    return {k: float(np.mean([f[k] for f in fits])) for k in keys}
++
++
++def repairs_after_failure(rates: dict, column: str, repair: float, max_repairs: int) -> bool:
++    fields = {k: rates[k] for k in ("initial_correct", "false_pass")}
++    p = priors_class(column)(**fields, repair_success=repair, true_pass=1.0, allow_human=False,
++                             max_repairs=max_repairs, **cost_priors(column))
++    c = costs.GiveUpController("pomdp", p, False, default_break_ties(column))
++    belief = test_belief(initial_belief(p), False, p)
++    history = [{"action": "test"}]
++    return c.choose(belief, rp.BUDGET - 1, True, False, False, False, True, {"passed": False}, history) == "debug"
++
++
++def threshold(rates: dict, column: str, max_repairs: int) -> float | None:
++    lo, hi = 1e-4, 0.999
++    if repairs_after_failure(rates, column, lo, max_repairs):
++        return 0.0
++    if not repairs_after_failure(rates, column, hi, max_repairs):
++        return None
++    for _ in range(40):
++        mid = (lo + hi) / 2
++        lo, hi = (lo, mid) if repairs_after_failure(rates, column, mid, max_repairs) else (mid, hi)
++    return hi
++
++
++# ---------------------------------------------------------------- report
++
++def analyse(name: str) -> dict:
++    if name == "hec":
++        units, fits = hec_units(), json.loads((A8 / "replay_hec_damaged_ask_q.json").read_text())["fits"]
++        max_repairs, outcomes = rh.MAX_CALLS, ("repair_1", "fresh", "ask_q", "ask")
++    else:
++        units, fits = lcb_units(name), json.loads((A6 / f"replay_{name}.json").read_text())["fits"]
++        max_repairs, outcomes = rp.MAX_REPAIRS, ("repair_1", "fresh")
++    add_length(units)
++    rates = mean_fit(fits)
++    signals = sorted({s for u in units for s in u["signals"]} - {"tokens"})
++    if name != "q7":
++        signals = [s for s in signals if s != "difficulty"]
++    return {"dataset": name, "failed_first_attempts": len(units), "problems": len({u["problem"] for u in units}),
++            "fold_mean_rates": rates,
++            "planner_threshold": {c: threshold(rates, c, max_repairs) for c in COLUMNS},
++            "pooled": {o: strata([{**u, "signals": {"all": "all"}} for u in units], "all", o)["all"] for o in outcomes},
++            "by_signal": {s: {o: strata(units, s, o) for o in outcomes} for s in signals},
++            "second_repair_by_repeat": second_repair(units)}
++
++
++def fmt(r: dict) -> str:
++    if r["est"] is None:
++        return "   n/a"
++    return f"{100 * r['est']:5.1f}% [{100 * r['lo']:5.1f}, {100 * r['hi']:5.1f}]  n {r['n']:4d} / {r['problems']:3d} problems"
++
++
++def text_report(res: dict) -> str:
++    th = ", ".join(f"{c} {'never' if v is None else f'{100 * v:.1f}%'}" for c, v in res["planner_threshold"].items())
++    lines = [f"== {res['dataset']}: {res['failed_first_attempts']} failed first attempts on {res['problems']} problems",
++             f"  planner repairs after a failure when repair_success exceeds: {th}",
++             "  pooled: " + "; ".join(f"{o} {fmt(r)}" for o, r in res["pooled"].items())]
++    for s, by_outcome in res["by_signal"].items():
++        lines.append(f"  by {s}:")
++        for o, levels in by_outcome.items():
++            for level, r in levels.items():
++                lines.append(f"    {o:9s} {s}={level:6s} {fmt(r)}")
++    if res["second_repair_by_repeat"]:
++        lines.append("  second repair, by whether the first repair returned the same code:")
++        for level, r in res["second_repair_by_repeat"].items():
++            lines.append(f"    repair_2  {level:9s} {fmt(r)}")
++    return "\n".join(lines) + "\n"
++
++
++def main() -> None:
++    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    ap.add_argument("--out", type=Path, required=True)
++    ap.add_argument("--datasets", nargs="+", default=["lcb_post", "lcb_pre", "q7", "hec"],
++                    choices=["lcb_post", "lcb_pre", "q7", "hec"])
++    args = ap.parse_args()
++    args.out.mkdir(parents=True, exist_ok=True)
++    results, report = {}, []
++    for name in args.datasets:
++        results[name] = analyse(name)
++        report.append(text_report(results[name]))
++        print(report[-1])
++    (args.out / "repair_signals.json").write_text(json.dumps(results, indent=1))
++    (args.out / "repair_signals.txt").write_text("\n".join(report))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/repro/tests/test_replay_hec.py b/repro/tests/test_replay_hec.py
+new file mode 100644
+index 0000000..266f693
+--- /dev/null
++++ b/repro/tests/test_replay_hec.py
+@@ -0,0 +1,88 @@
++import json
++from pathlib import Path
++
++from repro.analysis import repair_signals as sig
++from repro.analysis import replay_hec as rh
++
++
++def v(code, public, correct):
++    return {"code": code, "visible_passed": public, "correct": correct}
++
++
++def row(task, sample, first, repairs=None, category="1a"):
++    return {"status": "ok", "task_id": task, "problem_id": task.split("#")[0], "category": category,
++            "sample": sample, "first": first, "repairs": repairs or {}}
++
++
++def write_rows(tmp_path: Path) -> Path:
++    fixable = {"none": v("r", True, True), "ask_q": v("q", True, True), "ask": v("a", True, True),
++               "fresh": v("f", False, False)}
++    hopeless = {"none": v("r2", False, False), "ask_q": v("q2", False, False), "ask": v("a2", True, True),
++                "fresh": v("f2", False, False)}
++    rows = []
++    for p in range(10):
++        rows += [row(f"P{p}#1a", 0, v("bad", False, False), fixable if p % 2 else hopeless),
++                 row(f"P{p}#1a", 1, v("ok", True, True)),
++                 row(f"P{p}#1a", 2, v("wrong", True, False)),
++                 row(f"P{p}#orig", 0, v("ok", True, True), category="original")]
++    path = tmp_path / "trajectories.jsonl"
++    path.write_text("\n".join(json.dumps(r) for r in rows))
++    return path
++
++
++def test_recording_and_checks(tmp_path):
++    rec = rh.load_recording(write_rows(tmp_path), "damaged")
++    checks = rh.recording_checks(rec)
++    assert checks["problems"] == 10 and checks["first_attempts"] == 30
++    assert checks["visible_failures"] == checks["visible_failures_with_calls"] == 10
++    assert checks["correct_without_visible_pass"] == 0
++    assert len(rh.load_recording(write_rows(tmp_path), "original")) == 10
++
++
++def test_agent_answers_one_recorded_call(tmp_path):
++    a = rh.load_recording(write_rows(tmp_path), "damaged")["P1"]["attempts"][0]
++    agent = rh.HecAgent(a, "ask_q")
++    assert agent.repair_solution(None, "bad", {"simulated_human_hint": "x"})["code"] == "q"
++    assert agent.repair_solution(None, "q", {})["code"] == "q"
++    assert agent.off_chain == ["no_recorded_repair"]
++    agent = rh.HecAgent(a, "ask_q")
++    assert agent.repair_solution(None, "bad", {"simulated_human_hint": ""})["code"] == "r"
++    agent = rh.HecAgent(a, "ask")
++    assert agent.generate_solution(None)["code"] == "f"
++    assert agent.generate_solution(None)["code"] == "f" and agent.off_chain == ["no_recorded_fresh_draw"]
++    passing = rh.load_recording(write_rows(tmp_path), "damaged")["P1"]["attempts"][1]
++    agent = rh.HecAgent(passing, "ask_q")
++    assert agent.repair_solution(None, "ok", {})["code"] == "ok"
++    assert agent.off_chain == ["repair_of_passing_code"]
++
++
++def test_fit_rates_by_user(tmp_path):
++    rec = rh.load_recording(write_rows(tmp_path), "damaged")
++    f = rh.fit_rates(rec, sorted(rec), "ask")
++    assert f["counts"]["visible_failures_with_calls"] == 10
++    assert abs(f["repair_success"] - 6 / 12) < 1e-12 and abs(f["ask_success"] - 11 / 12) < 1e-12
++    assert abs(rh.fit_rates(rec, sorted(rec), "ask_q")["ask_success"] - 6 / 12) < 1e-12
++
++
++def test_replay_runs_and_prices_asks(tmp_path):
++    rec = rh.load_recording(write_rows(tmp_path), "damaged")
++    res = rh.replay(rec, "ask", columns=("fast",), c_humans=(0.0, 50.0), folds=2)
++    s = rh.summarize(res, {"all": sorted(rec)})["all"]["columns"]["fast"]
++    always0, always50 = s["always_ask@0"], s["always_ask@50"]
++    assert always0["asks"]["est"] > 0 and always0["off_chain"]["est"] == 0
++    assert abs((always0["utility"]["est"] - always50["utility"]["est"]) - 50 * always0["asks"]["est"]) < 1e-9
++    assert s["test_only"]["gave_up"]["est"] > 0
++
++
++def test_planner_threshold_is_where_repair_starts():
++    rates = {"initial_correct": 0.5, "false_pass": 0.2}
++    t = sig.threshold(rates, "fast", 1)
++    assert t is not None and 0 < t < 1
++    assert sig.repairs_after_failure(rates, "fast", t + 0.01, 1)
++    assert not sig.repairs_after_failure(rates, "fast", t - 0.01, 1)
++    assert sig.threshold(rates, "slow", 1) is None
++
++
++def test_cluster_rate():
++    r = sig.cluster_rate({"a": [1.0, 0.0], "b": [0.0]})
++    assert abs(r["est"] - 1 / 3) < 1e-12 and r["n"] == 3 and r["problems"] == 2

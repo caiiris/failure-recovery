@@ -1,0 +1,37 @@
+{
+ "rows": 557,
+ "graded": 2785,
+ "by_node": {
+  "first": {
+   "n": 557,
+   "correct_mismatch": 0,
+   "visible_mismatch": 0
+  },
+  "none": {
+   "n": 557,
+   "correct_mismatch": 0,
+   "visible_mismatch": 0
+  },
+  "ask": {
+   "n": 557,
+   "correct_mismatch": 0,
+   "visible_mismatch": 0
+  },
+  "fresh": {
+   "n": 557,
+   "correct_mismatch": 0,
+   "visible_mismatch": 0
+  },
+  "ask_q": {
+   "n": 557,
+   "correct_mismatch": 1,
+   "visible_mismatch": 0
+  }
+ },
+ "mismatches": [
+  {
+   "task_id": "HumanEval/39#1p",
+   "node": "ask_q"
+  }
+ ]
+}

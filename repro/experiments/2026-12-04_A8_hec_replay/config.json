@@ -1,0 +1,71 @@
+{
+  "id": "A8",
+  "title": "A8: Offline replay of the controllers on HumanEvalComm (Q9 train), with ASK",
+  "date": "2026-12-04",
+  "owner": "iris",
+  "component": "analysis",
+  "status": "pilot",
+  "question": "On HumanEvalComm (Q9 train), replaying the recorded first attempts, single repairs, asks and fresh draws with rates fitted on other problems, does any controller beat the simple baselines, and at what human cost does asking stop paying?",
+  "checks": "Planner asks only where always-ask gains and stops where it loses, across C_human; placebo (intact descriptions) shows no asking; pooled rates reproduce Q9's.",
+  "inputs": ["Q9"],
+  "git": {
+    "commit": "21019e5",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    ".venv/bin/python -m repro.analysis.replay_hec --out repro/experiments/2026-12-04_A8_hec_replay/eval"
+  ],
+  "model": {
+    "name": "Qwen2.5-Coder-32B-Instruct (saved outputs only, no new calls)",
+    "snapshot": "as recorded in Q9",
+    "serving": "none"
+  },
+  "hyperparameters": {
+    "budget": 7,
+    "max_model_calls": 1,
+    "folds": 5,
+    "seed": 42,
+    "bootstrap": 1000,
+    "users": ["ask_q", "ask"],
+    "c_human_paper_units": [0.0, 6.5, 20.0, 50.0],
+    "ask_price": "C_human + one model call (question call)",
+    "label": "strict (visible and all hidden tests)",
+    "fitted": ["initial_correct", "false_pass", "repair_success (none)", "ask success (ask_q or ask)", "resample_success (fresh)"],
+    "true_pass": 1.0,
+    "cost_columns": ["tara", "fast", "slow"],
+    "break_ties": {"tara": false, "fast": true, "slow": true},
+    "policies": ["fixed_retry", "fixed_resample", "one_step_voi", "pomdp", "pomdp_resample", "always_ask", "one_step_voi_ask", "pomdp_ask", "pomdp_resample_ask"],
+    "baselines": ["submit_untested", "test_only"]
+  },
+  "data": {
+    "dataset": "HumanEvalComm with HumanEval+ tests (Q9 recording)",
+    "selection": "train split; damaged descriptions (main) and original descriptions (placebo)",
+    "n_problems": 118,
+    "split": "5-fold cross-fitting over problems; groups within reach (104) / beyond reach (14)",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {
+    "tables": "eval/replay_hec_{damaged,original}_{ask_q,ask}.txt",
+    "json": "eval/replay_hec_{damaged,original}_{ask_q,ask}.json",
+    "plots": "eval/replay_hec_{damaged,original}_{ask_q,ask}.png"
+  },
+  "compute": {
+    "where": "local",
+    "hardware": "CPU",
+    "host": "mac.lan"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "repro/EXPERIMENT_LOG.md, thread 6, 2026-12-04 20:49",
+  "supersedes": null,
+  "superseded_by": null
+}

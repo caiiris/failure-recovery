@@ -1,0 +1,112 @@
+dataset lcb_pre: {"problems": 162, "first_attempts": 486, "first_attempt_correct": 284, "public_failures": 162, "public_failures_with_chain": 158, "chains": 316, "chain_repairs": 801, "correct_without_public_pass": 0, "pool_code_mismatch": 0}
+latent fits (training folds):
+  fold 0 latent_1: w [1.0], pi [0.62], r [[0.167, 0.046]], phi 0.109
+  fold 0 latent_2: w [0.667, 0.333], pi [0.894, 0.066], r [[0.757, 0.327], [0.03, 0.034]], phi 0.109
+  fold 1 latent_1: w [1.0], pi [0.589], r [[0.131, 0.029]], phi 0.113
+  fold 1 latent_2: w [0.613, 0.387], pi [0.905, 0.085], r [[0.827, 0.208], [0.018, 0.026]], phi 0.113
+  fold 2 latent_1: w [1.0], pi [0.574], r [[0.162, 0.023]], phi 0.115
+  fold 2 latent_2: w [0.626, 0.374], pi [0.871, 0.074], r [[0.714, 0.243], [0.006, 0.008]], phi 0.115
+  fold 3 latent_1: w [1.0], pi [0.569], r [[0.126, 0.037]], phi 0.108
+  fold 3 latent_2: w [0.622, 0.378], pi [0.876, 0.06], r [[0.651, 0.243], [0.006, 0.023]], phi 0.108
+  fold 4 latent_1: w [1.0], pi [0.569], r [[0.128, 0.042]], phi 0.111
+  fold 4 latent_2: w [0.628, 0.372], pi [0.866, 0.065], r [[0.595, 0.23], [0.006, 0.024]], phi 0.111
+held-out log-likelihood per problem: latent_1 -3.330, latent_2 -2.327; latent_2 - latent_1    1.00 [   0.80,    1.19] (162 problems)
+
+== column tara
+  policy                       utility [95% CI]             correct  gave_up  calls  tests  resamples  off_chain
+  best_baseline                   8.44 [   2.26,   14.82]   58.4%    0.0%   0.00   0.00   0.00        0.0%
+  fixed_resample                 10.65 [   3.71,   17.85]   66.5%    0.0%   0.61   1.53   0.61        0.0%
+  fixed_retry                     7.72 [   0.61,   14.96]   64.6%    0.0%   0.85   1.53   0.00        2.3%
+  latent_1                       10.55 [   3.28,   18.18]   67.4%    0.0%   0.84   1.53   0.61        1.0%
+  latent_2                       11.09 [   4.18,   18.26]   66.5%    0.0%   0.62   1.30   0.61        0.0%
+  latent_2_siblings_free          9.27 [   2.93,   15.77]   61.2%    0.0%   0.10   0.73   0.00        0.1%
+  pomdp_by_attempt                9.22 [   2.59,   15.86]   63.0%    0.0%   0.39   1.00   0.00        0.8%
+  pomdp_resample_by_attempt       9.44 [   2.17,   16.96]   66.4%    0.0%   0.86   1.53   0.53        0.8%
+  submit_untested                 8.44 [   2.26,   14.82]   58.4%    0.0%   0.00   0.00   0.00        0.0%
+  test_only                       6.44 [   0.26,   12.82]   58.4%    0.0%   0.00   1.00   0.00        0.0%
+  paired utility differences:
+    latent_2_siblings_free - latent_2                      -1.82 [  -4.86,    0.66]
+    latent_2_siblings_free - pomdp_by_attempt               0.05 [  -1.67,    1.34]
+    latent_2 - latent_1                                     0.54 [  -1.00,    1.51]
+    latent_2 - pomdp_resample_by_attempt                    1.66 [  -0.28,    3.47]
+    latent_2 - pomdp_by_attempt                             1.87 [  -0.95,    4.67]
+    latent_2 - fixed_resample                               0.44 [   0.31,    0.57]
+    latent_2 - best_baseline                                2.65 [  -0.28,    5.92]
+    latent_1 - pomdp_resample_by_attempt                    1.11 [   0.02,    2.58]
+    latent_1 - best_baseline                                2.11 [  -1.08,    5.80]
+  after a failed first test (share of episodes by next action; distinct action sequences):
+    fixed_resample               n   321  resample 100.0%; 5 sequences
+    fixed_retry                  n   321  debug 100.0%; 11 sequences
+    latent_1                     n   321  resample 100.0%; 6 sequences
+    latent_2                     n   321  resample 100.0%; 4 sequences
+    latent_2_siblings_free       n    86  debug 100.0%; 5 sequences
+    pomdp_by_attempt             n   321  debug 100.0%; 2 sequences
+    pomdp_resample_by_attempt    n   321  debug 26.8%, resample 73.2%; 12 sequences
+  calibration latent_1: 690 submissions, predicted 0.670, observed 0.588, Brier 0.111; bins [0.0,0.2) n 219 pred 0.12 obs 0.04; [0.8,1.0) n 471 pred 0.93 obs 0.84
+  calibration latent_2: 690 submissions, predicted 0.583, observed 0.575, Brier 0.125; bins [0.0,0.2) n 255 pred 0.08 obs 0.14; [0.2,0.4) n 12 pred 0.21 obs 0.00; [0.6,0.8) n 54 pred 0.71 obs 0.78; [0.8,1.0) n 369 pred 0.93 obs 0.86
+
+== column fast
+  policy                       utility [95% CI]             correct  gave_up  calls  tests  resamples  off_chain
+  best_baseline                  54.10 [  48.13,   60.26]   58.4%   33.3%   0.00   1.00   0.00        0.0%
+  fixed_resample                 54.96 [  47.87,   62.45]   66.5%   22.8%   0.61   1.53   0.61        0.0%
+  fixed_retry                    50.80 [  43.28,   58.34]   64.6%   24.2%   0.85   1.53   0.00        2.3%
+  latent_1                       53.31 [  45.56,   61.48]   67.4%   20.6%   0.84   1.72   0.61        1.0%
+  latent_2                       54.52 [  47.95,   61.31]   62.8%   27.8%   0.33   1.30   0.33        0.0%
+  latent_2_siblings_free         55.19 [  49.01,   61.51]   60.1%   31.5%   0.04   1.03   0.00        0.1%
+  pomdp_by_attempt               54.69 [  47.98,   61.37]   63.0%   26.6%   0.33   1.27   0.00        0.8%
+  pomdp_resample_by_attempt      52.12 [  44.19,   60.12]   66.4%   21.4%   0.86   1.72   0.53        0.8%
+  submit_untested                53.44 [  47.26,   59.82]   58.4%    0.0%   0.00   0.00   0.00        0.0%
+  test_only                      54.10 [  48.13,   60.26]   58.4%   33.3%   0.00   1.00   0.00        0.0%
+  paired utility differences:
+    latent_2_siblings_free - latent_2                       0.68 [  -1.34,    2.33]
+    latent_2_siblings_free - pomdp_by_attempt               0.50 [  -1.49,    2.12]
+    latent_2 - latent_1                                     1.21 [  -1.83,    3.69]
+    latent_2 - pomdp_resample_by_attempt                    2.39 [  -0.29,    4.71]
+    latent_2 - pomdp_by_attempt                            -0.18 [  -2.68,    2.35]
+    latent_2 - fixed_resample                              -0.44 [  -2.78,    1.55]
+    latent_2 - best_baseline                                0.41 [  -1.41,    2.48]
+    latent_1 - pomdp_resample_by_attempt                    1.18 [   0.07,    2.66]
+    latent_1 - best_baseline                               -0.80 [  -4.23,    2.98]
+  after a failed first test (share of episodes by next action; distinct action sequences):
+    fixed_resample               n   321  resample 100.0%; 5 sequences
+    fixed_retry                  n   321  debug 100.0%; 11 sequences
+    latent_1                     n   321  resample 100.0%; 10 sequences
+    latent_2                     n   321  resample 100.0%; 2 sequences
+    latent_2_siblings_free       n   321  debug 8.1%, give_up 91.9%; 7 sequences
+    pomdp_by_attempt             n   321  debug 100.0%; 2 sequences
+    pomdp_resample_by_attempt    n   321  debug 26.8%, resample 73.2%; 18 sequences
+  calibration latent_1: 493 submissions, predicted 0.911, observed 0.824, Brier 0.146; bins [0.4,0.6) n 21 pred 0.57 obs 0.38; [0.6,0.8) n 1 pred 0.63 obs 1.00; [0.8,1.0) n 471 pred 0.93 obs 0.84
+  calibration latent_2: 423 submissions, predicted 0.899, observed 0.853, Brier 0.129; bins [0.6,0.8) n 54 pred 0.71 obs 0.78; [0.8,1.0) n 369 pred 0.93 obs 0.86
+
+== column slow
+  policy                       utility [95% CI]             correct  gave_up  calls  tests  resamples  off_chain
+  best_baseline                  -3.56 [  -7.27,   -0.35]   58.4%   33.3%   0.00   1.00   0.00        0.0%
+  fixed_resample                -12.16 [ -16.74,   -7.83]   66.5%   22.8%   0.61   1.53   0.61        0.0%
+  fixed_retry                   -15.19 [ -19.68,  -10.63]   64.6%   24.2%   0.85   1.53   0.00        2.3%
+  latent_1                       -1.72 [  -3.90,   -0.05]    9.1%   88.5%   0.00   0.20   0.00        0.0%
+  latent_2                       -1.72 [  -3.90,   -0.05]    9.1%   88.5%   0.00   0.20   0.00        0.0%
+  latent_2_siblings_free         -1.63 [  -5.29,    1.37]   51.2%   42.6%   0.00   0.60   0.00        0.0%
+  pomdp_by_attempt               -1.72 [  -3.90,   -0.05]    9.1%   88.5%   0.00   0.20   0.00        0.0%
+  pomdp_resample_by_attempt      -1.72 [  -3.90,   -0.05]    9.1%   88.5%   0.00   0.20   0.00        0.0%
+  submit_untested               -31.56 [ -37.74,  -25.18]   58.4%    0.0%   0.00   0.00   0.00        0.0%
+  test_only                      -3.56 [  -7.27,   -0.35]   58.4%   33.3%   0.00   1.00   0.00        0.0%
+  paired utility differences:
+    latent_2_siblings_free - latent_2                       0.09 [  -3.23,    2.93]
+    latent_2_siblings_free - pomdp_by_attempt               0.09 [  -3.23,    2.93]
+    latent_2 - latent_1                                     0.00 [   0.00,    0.00]
+    latent_2 - pomdp_resample_by_attempt                    0.00 [   0.00,    0.00]
+    latent_2 - pomdp_by_attempt                             0.00 [   0.00,    0.00]
+    latent_2 - fixed_resample                              10.43 [   6.58,   14.54]
+    latent_2 - best_baseline                                1.84 [  -0.86,    4.91]
+    latent_1 - pomdp_resample_by_attempt                    0.00 [   0.00,    0.00]
+    latent_1 - best_baseline                                1.84 [  -0.86,    4.91]
+  after a failed first test (share of episodes by next action; distinct action sequences):
+    fixed_resample               n   321  resample 100.0%; 5 sequences
+    fixed_retry                  n   321  debug 100.0%; 11 sequences
+    latent_1                     n    86  give_up 100.0%; 1 sequences
+    latent_2                     n    86  give_up 100.0%; 1 sequences
+    latent_2_siblings_free       n    26  give_up 100.0%; 1 sequences
+    pomdp_by_attempt             n    86  give_up 100.0%; 1 sequences
+    pomdp_resample_by_attempt    n    86  give_up 100.0%; 1 sequences
+  calibration latent_1: 70 submissions, predicted 0.937, observed 0.771, Brier 0.204; bins [0.8,1.0) n 70 pred 0.94 obs 0.77
+  calibration latent_2: 70 submissions, predicted 0.937, observed 0.771, Brier 0.204; bins [0.8,1.0) n 70 pred 0.94 obs 0.77

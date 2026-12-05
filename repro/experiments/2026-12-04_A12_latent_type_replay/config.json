@@ -1,0 +1,79 @@
+{
+  "id": "A12",
+  "title": "Latent problem-type controller, offline replay",
+  "date": "2026-12-04",
+  "owner": "iris",
+  "component": "pomdp",
+  "status": "pilot",
+  "question": "Does a controller that infers a hidden problem type from its own test results beat A7's controllers once every test and call is charged, and what is the problem-level (sibling) information worth to the repair decision even when free?",
+  "checks": "EM recovery, belief and planner value vs simulation, one-type equivalence (10 unit tests); A7 rows reproduced exactly (72/72); deterministic rerun; off-chain 0-0.1%; held-out log-likelihood 2 vs 1 types; calibration at submission; within-problem false-pass correlation",
+  "git": {
+    "commit": "4b8d7da",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    ".venv/bin/python -m repro.analysis.replay_latent --out repro/experiments/2026-12-04_A12_latent_type_replay/eval"
+  ],
+  "model": {
+    "name": "Qwen/Qwen2.5-Coder-32B-Instruct",
+    "snapshot": "recorded outputs of Q5, Q6, Q7, Q9 (no new model calls)",
+    "serving": "none (offline replay)"
+  },
+  "hyperparameters": {
+    "n_types": [
+      1,
+      2
+    ],
+    "repair_rates_per_type": 2,
+    "em_starts": 20,
+    "em_prior": "Beta(1,1) rates, Dirichlet(1,1) shares",
+    "phi": "A7 false_pass per fold",
+    "budget_actions": 7,
+    "max_calls": {
+      "lcb": 3,
+      "hec": 1
+    },
+    "folds": 5,
+    "fold_seed": 42,
+    "bootstrap": 1000,
+    "cost_columns": [
+      "tara",
+      "fast",
+      "slow"
+    ]
+  },
+  "data": {
+    "dataset": "q7 (LCB v2, 235), lcb_pre (162), lcb_post (45), HumanEvalComm Q9 train damaged (562 tasks, 118 problems)",
+    "selection": "as A7 and A8",
+    "n_problems": 560,
+    "split": "5-fold cross-fitting over problems",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {
+    "eval/latent_q7.txt": "report",
+    "eval/latent_lcb_pre.txt": "report",
+    "eval/latent_lcb_post.txt": "report",
+    "eval/latent_hec.txt": "report",
+    "eval/latent_*.json": "machine-readable"
+  },
+  "compute": {
+    "where": "local",
+    "hardware": "laptop CPU, about 35 s",
+    "host": "mac.lan"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.15.0",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "thread 6, 2026-12-04 21:37",
+  "supersedes": null,
+  "superseded_by": null
+}

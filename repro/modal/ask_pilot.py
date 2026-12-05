@@ -167,3 +167,43 @@ def hec(files: dict, out: str, samples: int, workers: int, limit: int):
     finally:
         vllm.kill()
         res_vol.commit()
+
+
+@app.local_entrypoint()
+def rounds_main(q9: str = "repro/experiments/2026-12-04_Q9_hec_ask_train_t07_32b/eval/trajectories.jsonl",
+                tasks: str = "repro/data/humanevalcomm_tasks", out: str = "/results/ask_hec_q10_rounds_32b",
+                workers: int = 32, limit: int = 0):
+    """Q10 (repro/ask/hec_rounds.py): later rounds for Q9's failed attempts."""
+    import gzip
+    import json
+    rows = [l for l in Path(q9).read_text().splitlines()
+            if l.strip() and json.loads(l).get("status") == "ok" and json.loads(l)["repairs"]]
+    files = {name: gzip.compress((Path(tasks) / name).read_bytes()) for name in TASK_FILES}
+    files["q9_failed.jsonl"] = gzip.compress(("\n".join(rows) + "\n").encode())
+    rounds.remote(files, out, workers, limit)
+
+
+@app.function(gpu="A100-80GB", cpu=16, memory=65536, timeout=6 * 3600, retries=0,
+              volumes={"/hf": hf_vol, "/results": res_vol})
+def rounds(files: dict, out: str, workers: int, limit: int):
+    import gzip
+    out_dir = Path(out)
+    for sub in ("eval", "logs", "tasks"):
+        (out_dir / sub).mkdir(parents=True, exist_ok=True)
+    for name, data in files.items():
+        (out_dir / ("eval" if name == "q9_failed.jsonl" else "tasks") / name).write_bytes(gzip.decompress(data))
+    q9 = out_dir / "eval" / "q9_failed.jsonl"
+    common = ["--q9", q9, "--tasks-dir", out_dir / "tasks", "--limit", limit]
+    pilot = [sys.executable, "-m", "repro.ask.hec_rounds"]
+    sh(*pilot, "verify", *common, "--out", out_dir / "eval" / "verify_container.json", "--workers", 16, check=False)
+    res_vol.commit()
+    vllm = start_vllm(out_dir / "logs" / "vllm.log")
+    try:
+        cmd = [*pilot, "run", *common, "--out", out_dir / "eval" / "rounds.jsonl", "--model", MODEL,
+               "--base-url", f"http://127.0.0.1:{PORT}/v1", "--workers", workers]
+        sh(*cmd, check=False)
+        res_vol.commit()
+        sh(*cmd, check=False)  # retry pass: redoes only failed rows
+    finally:
+        vllm.kill()
+        res_vol.commit()

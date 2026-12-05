@@ -1,0 +1,611 @@
+recording: {"problems": 118, "first_attempts": 354, "first_attempt_correct": 314, "visible_failures": 20, "visible_failures_with_calls": 20, "calls_on_visible_passes": 0, "conditions": ["ask", "ask_q", "fresh", "none"], "correct_without_visible_pass": 0}
+user: ask
+fitted rates per fold (train folds):
+  fold 0: initial_correct 0.884, false_pass 0.471, repair_success 0.053, ask_success 0.053, resample_success 0.158
+  fold 1: initial_correct 0.870, false_pass 0.447, repair_success 0.091, ask_success 0.091, resample_success 0.182
+  fold 2: initial_correct 0.866, false_pass 0.538, repair_success 0.105, ask_success 0.105, resample_success 0.211
+  fold 3: initial_correct 0.895, false_pass 0.516, repair_success 0.125, ask_success 0.125, resample_success 0.188
+  fold 4: initial_correct 0.906, false_pass 0.536, repair_success 0.143, ask_success 0.143, resample_success 0.214
+
+== all (118 problems), column fast
+  policy                     utility [95% CI]             correct  gave_up  tests  repairs  asks  resamples  off_chain
+  fixed_retry                  82.64 [  76.49,   88.20]   89.0%    5.1%   1.04   0.06   0.00   0.00        0.0%
+  fixed_resample               83.18 [  77.21,   88.49]   89.5%    4.8%   1.05   0.00   0.00   0.06        0.0%
+  one_step_voi                 83.70 [  77.77,   89.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp                        83.70 [  77.77,   89.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample               83.70 [  77.77,   89.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@0                 82.07 [  75.67,   87.95]   89.0%    4.8%   1.03   0.06   0.06   0.00        0.0%
+  one_step_voi_ask@0           83.70 [  77.77,   89.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@0                  83.70 [  77.77,   89.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@0         83.70 [  77.77,   89.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@6.5               81.70 [  75.13,   87.78]   89.0%    4.8%   1.03   0.06   0.06   0.00        0.0%
+  one_step_voi_ask@6.5         83.70 [  77.77,   89.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@6.5                83.70 [  77.77,   89.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@6.5       83.70 [  77.77,   89.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@20                80.94 [  73.73,   87.46]   89.0%    4.8%   1.03   0.06   0.06   0.00        0.0%
+  one_step_voi_ask@20          83.70 [  77.77,   89.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@20                 83.70 [  77.77,   89.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@20        83.70 [  77.77,   89.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@50                79.24 [  70.84,   86.68]   89.0%    4.8%   1.03   0.06   0.06   0.00        0.0%
+  one_step_voi_ask@50          83.70 [  77.77,   89.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@50                 83.70 [  77.77,   89.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@50        83.70 [  77.77,   89.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  submit_untested              83.70 [  77.77,   89.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  test_only                    82.98 [  77.19,   88.24]   88.7%    5.6%   1.00   0.00   0.00   0.00        0.0%
+  paired utility differences:
+    fixed_retry - test_only                          -0.35 [  -0.88,    0.19]
+    fixed_resample - test_only                        0.19 [  -0.47,    0.87]
+    one_step_voi - test_only                          0.72 [   0.51,    0.90]
+    pomdp - test_only                                 0.72 [   0.51,    0.90]
+    pomdp_resample - test_only                        0.72 [   0.51,    0.90]
+    always_ask@0 - test_only                         -0.92 [  -1.78,   -0.17]
+    one_step_voi_ask@0 - test_only                    0.72 [   0.51,    0.90]
+    pomdp_ask@0 - test_only                           0.72 [   0.51,    0.90]
+    pomdp_resample_ask@0 - test_only                  0.72 [   0.51,    0.90]
+    always_ask@6.5 - test_only                       -1.28 [  -2.41,   -0.35]
+    one_step_voi_ask@6.5 - test_only                  0.72 [   0.51,    0.90]
+    pomdp_ask@6.5 - test_only                         0.72 [   0.51,    0.90]
+    pomdp_resample_ask@6.5 - test_only                0.72 [   0.51,    0.90]
+    always_ask@20 - test_only                        -2.05 [  -3.71,   -0.66]
+    one_step_voi_ask@20 - test_only                   0.72 [   0.51,    0.90]
+    pomdp_ask@20 - test_only                          0.72 [   0.51,    0.90]
+    pomdp_resample_ask@20 - test_only                 0.72 [   0.51,    0.90]
+    always_ask@50 - test_only                        -3.74 [  -6.66,   -1.21]
+    one_step_voi_ask@50 - test_only                   0.72 [   0.51,    0.90]
+    pomdp_ask@50 - test_only                          0.72 [   0.51,    0.90]
+    pomdp_resample_ask@50 - test_only                 0.72 [   0.51,    0.90]
+    submit_untested - test_only                       0.72 [   0.51,    0.90]
+    pomdp - one_step_voi                              0.00 [   0.00,    0.00]
+    pomdp_resample - pomdp                            0.00 [   0.00,    0.00]
+    always_ask@0 - pomdp                             -1.63 [  -2.32,   -0.99]
+    one_step_voi_ask@0 - pomdp                        0.00 [   0.00,    0.00]
+    pomdp_ask@0 - pomdp                               0.00 [   0.00,    0.00]
+    pomdp_resample_ask@0 - pomdp_resample             0.00 [   0.00,    0.00]
+    always_ask@6.5 - pomdp                           -2.00 [  -2.93,   -1.20]
+    one_step_voi_ask@6.5 - pomdp                      0.00 [   0.00,    0.00]
+    pomdp_ask@6.5 - pomdp                             0.00 [   0.00,    0.00]
+    pomdp_resample_ask@6.5 - pomdp_resample           0.00 [   0.00,    0.00]
+    always_ask@20 - pomdp                            -2.76 [  -4.26,   -1.55]
+    one_step_voi_ask@20 - pomdp                       0.00 [   0.00,    0.00]
+    pomdp_ask@20 - pomdp                              0.00 [   0.00,    0.00]
+    pomdp_resample_ask@20 - pomdp_resample            0.00 [   0.00,    0.00]
+    always_ask@50 - pomdp                            -4.46 [  -7.18,   -2.12]
+    one_step_voi_ask@50 - pomdp                       0.00 [   0.00,    0.00]
+    pomdp_ask@50 - pomdp                              0.00 [   0.00,    0.00]
+    pomdp_resample_ask@50 - pomdp_resample            0.00 [   0.00,    0.00]
+
+== all (118 problems), column slow
+  policy                     utility [95% CI]             correct  gave_up  tests  repairs  asks  resamples  off_chain
+  fixed_retry                   0.92 [  -3.24,    4.64]   89.0%    5.1%   1.04   0.06   0.00   0.00        0.0%
+  fixed_resample                1.21 [  -2.80,    4.82]   89.5%    4.8%   1.05   0.00   0.00   0.06        0.0%
+  one_step_voi                  1.79 [  -2.17,    5.26]   88.7%    5.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp                         1.79 [  -2.17,    5.26]   88.7%    5.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_resample                1.79 [  -2.17,    5.26]   88.7%    5.6%   1.00   0.00   0.00   0.00        0.0%
+  always_ask@0                  0.12 [  -4.27,    4.01]   89.0%    4.8%   1.03   0.06   0.06   0.00        0.0%
+  one_step_voi_ask@0            1.79 [  -2.17,    5.26]   88.7%    5.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@0                   1.79 [  -2.17,    5.26]   88.7%    5.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@0          1.79 [  -2.17,    5.26]   88.7%    5.6%   1.00   0.00   0.00   0.00        0.0%
+  always_ask@6.5               -0.24 [  -4.80,    3.74]   89.0%    4.8%   1.03   0.06   0.06   0.00        0.0%
+  one_step_voi_ask@6.5          1.79 [  -2.17,    5.26]   88.7%    5.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@6.5                 1.79 [  -2.17,    5.26]   88.7%    5.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@6.5        1.79 [  -2.17,    5.26]   88.7%    5.6%   1.00   0.00   0.00   0.00        0.0%
+  always_ask@20                -1.01 [  -5.97,    3.36]   89.0%    4.8%   1.03   0.06   0.06   0.00        0.0%
+  one_step_voi_ask@20           1.79 [  -2.17,    5.26]   88.7%    5.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@20                  1.79 [  -2.17,    5.26]   88.7%    5.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@20         1.79 [  -2.17,    5.26]   88.7%    5.6%   1.00   0.00   0.00   0.00        0.0%
+  always_ask@50                -2.70 [  -8.17,    2.29]   89.0%    4.8%   1.03   0.06   0.06   0.00        0.0%
+  one_step_voi_ask@50           1.79 [  -2.17,    5.26]   88.7%    5.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@50                  1.79 [  -2.17,    5.26]   88.7%    5.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@50         1.79 [  -2.17,    5.26]   88.7%    5.6%   1.00   0.00   0.00   0.00        0.0%
+  submit_untested              -1.30 [  -7.23,    4.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  test_only                     1.79 [  -2.17,    5.26]   88.7%    5.6%   1.00   0.00   0.00   0.00        0.0%
+  paired utility differences:
+    fixed_retry - test_only                          -0.86 [  -1.71,   -0.25]
+    fixed_resample - test_only                       -0.58 [  -1.03,   -0.18]
+    one_step_voi - test_only                          0.00 [   0.00,    0.00]
+    pomdp - test_only                                 0.00 [   0.00,    0.00]
+    pomdp_resample - test_only                        0.00 [   0.00,    0.00]
+    always_ask@0 - test_only                         -1.66 [  -3.05,   -0.51]
+    one_step_voi_ask@0 - test_only                    0.00 [   0.00,    0.00]
+    pomdp_ask@0 - test_only                           0.00 [   0.00,    0.00]
+    pomdp_resample_ask@0 - test_only                  0.00 [   0.00,    0.00]
+    always_ask@6.5 - test_only                       -2.03 [  -3.63,   -0.66]
+    one_step_voi_ask@6.5 - test_only                  0.00 [   0.00,    0.00]
+    pomdp_ask@6.5 - test_only                         0.00 [   0.00,    0.00]
+    pomdp_resample_ask@6.5 - test_only                0.00 [   0.00,    0.00]
+    always_ask@20 - test_only                        -2.79 [  -5.00,   -0.97]
+    one_step_voi_ask@20 - test_only                   0.00 [   0.00,    0.00]
+    pomdp_ask@20 - test_only                          0.00 [   0.00,    0.00]
+    pomdp_resample_ask@20 - test_only                 0.00 [   0.00,    0.00]
+    always_ask@50 - test_only                        -4.49 [  -7.99,   -1.73]
+    one_step_voi_ask@50 - test_only                   0.00 [   0.00,    0.00]
+    pomdp_ask@50 - test_only                          0.00 [   0.00,    0.00]
+    pomdp_resample_ask@50 - test_only                 0.00 [   0.00,    0.00]
+    submit_untested - test_only                      -3.08 [  -6.90,    0.23]
+    pomdp - one_step_voi                              0.00 [   0.00,    0.00]
+    pomdp_resample - pomdp                            0.00 [   0.00,    0.00]
+    always_ask@0 - pomdp                             -1.66 [  -3.05,   -0.51]
+    one_step_voi_ask@0 - pomdp                        0.00 [   0.00,    0.00]
+    pomdp_ask@0 - pomdp                               0.00 [   0.00,    0.00]
+    pomdp_resample_ask@0 - pomdp_resample             0.00 [   0.00,    0.00]
+    always_ask@6.5 - pomdp                           -2.03 [  -3.63,   -0.66]
+    one_step_voi_ask@6.5 - pomdp                      0.00 [   0.00,    0.00]
+    pomdp_ask@6.5 - pomdp                             0.00 [   0.00,    0.00]
+    pomdp_resample_ask@6.5 - pomdp_resample           0.00 [   0.00,    0.00]
+    always_ask@20 - pomdp                            -2.79 [  -5.00,   -0.97]
+    one_step_voi_ask@20 - pomdp                       0.00 [   0.00,    0.00]
+    pomdp_ask@20 - pomdp                              0.00 [   0.00,    0.00]
+    pomdp_resample_ask@20 - pomdp_resample            0.00 [   0.00,    0.00]
+    always_ask@50 - pomdp                            -4.49 [  -7.99,   -1.73]
+    one_step_voi_ask@50 - pomdp                       0.00 [   0.00,    0.00]
+    pomdp_ask@50 - pomdp                              0.00 [   0.00,    0.00]
+    pomdp_resample_ask@50 - pomdp_resample            0.00 [   0.00,    0.00]
+
+== all (118 problems), column tara
+  policy                     utility [95% CI]             correct  gave_up  tests  repairs  asks  resamples  off_chain
+  fixed_retry                  36.66 [  30.53,   42.21]   89.0%    0.0%   1.04   0.06   0.00   0.00        0.0%
+  fixed_resample               37.20 [  31.22,   42.50]   89.5%    0.0%   1.05   0.00   0.00   0.06        0.0%
+  one_step_voi                 38.70 [  32.77,   44.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp                        38.70 [  32.77,   44.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample               38.70 [  32.77,   44.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@0                 36.42 [  30.18,   42.12]   89.0%    0.0%   1.03   0.06   0.06   0.00        0.0%
+  one_step_voi_ask@0           38.70 [  32.77,   44.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@0                  38.70 [  32.77,   44.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@0         38.70 [  32.77,   44.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@6.5               36.06 [  29.65,   41.95]   89.0%    0.0%   1.03   0.06   0.06   0.00        0.0%
+  one_step_voi_ask@6.5         38.70 [  32.77,   44.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@6.5                38.70 [  32.77,   44.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@6.5       38.70 [  32.77,   44.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@20                35.29 [  28.35,   41.64]   89.0%    0.0%   1.03   0.06   0.06   0.00        0.0%
+  one_step_voi_ask@20          38.70 [  32.77,   44.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@20                 38.70 [  32.77,   44.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@20        38.70 [  32.77,   44.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@50                33.60 [  25.51,   40.84]   89.0%    0.0%   1.03   0.06   0.06   0.00        0.0%
+  one_step_voi_ask@50          38.70 [  32.77,   44.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@50                 38.70 [  32.77,   44.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@50        38.70 [  32.77,   44.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  submit_untested              38.70 [  32.77,   44.07]   88.7%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  test_only                    36.70 [  30.77,   42.07]   88.7%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  paired utility differences:
+    fixed_retry - test_only                          -0.05 [  -0.45,    0.51]
+    fixed_resample - test_only                        0.50 [  -0.20,    1.29]
+    one_step_voi - test_only                          2.00 [   2.00,    2.00]
+    pomdp - test_only                                 2.00 [   2.00,    2.00]
+    pomdp_resample - test_only                        2.00 [   2.00,    2.00]
+    always_ask@0 - test_only                         -0.28 [  -0.81,    0.30]
+    one_step_voi_ask@0 - test_only                    2.00 [   2.00,    2.00]
+    pomdp_ask@0 - test_only                           2.00 [   2.00,    2.00]
+    pomdp_resample_ask@0 - test_only                  2.00 [   2.00,    2.00]
+    always_ask@6.5 - test_only                       -0.64 [  -1.35,    0.01]
+    one_step_voi_ask@6.5 - test_only                  2.00 [   2.00,    2.00]
+    pomdp_ask@6.5 - test_only                         2.00 [   2.00,    2.00]
+    pomdp_resample_ask@6.5 - test_only                2.00 [   2.00,    2.00]
+    always_ask@20 - test_only                        -1.41 [  -2.63,   -0.40]
+    one_step_voi_ask@20 - test_only                   2.00 [   2.00,    2.00]
+    pomdp_ask@20 - test_only                          2.00 [   2.00,    2.00]
+    pomdp_resample_ask@20 - test_only                 2.00 [   2.00,    2.00]
+    always_ask@50 - test_only                        -3.10 [  -5.57,   -1.00]
+    one_step_voi_ask@50 - test_only                   2.00 [   2.00,    2.00]
+    pomdp_ask@50 - test_only                          2.00 [   2.00,    2.00]
+    pomdp_resample_ask@50 - test_only                 2.00 [   2.00,    2.00]
+    submit_untested - test_only                       2.00 [   2.00,    2.00]
+    pomdp - one_step_voi                              0.00 [   0.00,    0.00]
+    pomdp_resample - pomdp                            0.00 [   0.00,    0.00]
+    always_ask@0 - pomdp                             -2.28 [  -2.81,   -1.70]
+    one_step_voi_ask@0 - pomdp                        0.00 [   0.00,    0.00]
+    pomdp_ask@0 - pomdp                               0.00 [   0.00,    0.00]
+    pomdp_resample_ask@0 - pomdp_resample             0.00 [   0.00,    0.00]
+    always_ask@6.5 - pomdp                           -2.64 [  -3.35,   -1.99]
+    one_step_voi_ask@6.5 - pomdp                      0.00 [   0.00,    0.00]
+    pomdp_ask@6.5 - pomdp                             0.00 [   0.00,    0.00]
+    pomdp_resample_ask@6.5 - pomdp_resample           0.00 [   0.00,    0.00]
+    always_ask@20 - pomdp                            -3.41 [  -4.63,   -2.40]
+    one_step_voi_ask@20 - pomdp                       0.00 [   0.00,    0.00]
+    pomdp_ask@20 - pomdp                              0.00 [   0.00,    0.00]
+    pomdp_resample_ask@20 - pomdp_resample            0.00 [   0.00,    0.00]
+    always_ask@50 - pomdp                            -5.10 [  -7.57,   -3.00]
+    one_step_voi_ask@50 - pomdp                       0.00 [   0.00,    0.00]
+    pomdp_ask@50 - pomdp                              0.00 [   0.00,    0.00]
+    pomdp_resample_ask@50 - pomdp_resample            0.00 [   0.00,    0.00]
+
+== within_reach (104 problems), column fast
+  policy                     utility [95% CI]             correct  gave_up  tests  repairs  asks  resamples  off_chain
+  fixed_retry                  93.36 [  92.40,   94.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  fixed_resample               93.36 [  92.40,   94.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  one_step_voi                 94.36 [  93.40,   95.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp                        94.36 [  93.40,   95.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample               94.36 [  93.40,   95.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@0                 93.36 [  92.40,   94.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  one_step_voi_ask@0           94.36 [  93.40,   95.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@0                  94.36 [  93.40,   95.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@0         94.36 [  93.40,   95.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@6.5               93.36 [  92.40,   94.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  one_step_voi_ask@6.5         94.36 [  93.40,   95.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@6.5                94.36 [  93.40,   95.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@6.5       94.36 [  93.40,   95.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@20                93.36 [  92.40,   94.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  one_step_voi_ask@20          94.36 [  93.40,   95.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@20                 94.36 [  93.40,   95.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@20        94.36 [  93.40,   95.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@50                93.36 [  92.40,   94.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  one_step_voi_ask@50          94.36 [  93.40,   95.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@50                 94.36 [  93.40,   95.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@50        94.36 [  93.40,   95.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  submit_untested              94.36 [  93.40,   95.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  test_only                    93.36 [  92.40,   94.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  paired utility differences:
+    fixed_retry - test_only                           0.00 [   0.00,    0.00]
+    fixed_resample - test_only                        0.00 [   0.00,    0.00]
+    one_step_voi - test_only                          1.00 [   1.00,    1.00]
+    pomdp - test_only                                 1.00 [   1.00,    1.00]
+    pomdp_resample - test_only                        1.00 [   1.00,    1.00]
+    always_ask@0 - test_only                          0.00 [   0.00,    0.00]
+    one_step_voi_ask@0 - test_only                    1.00 [   1.00,    1.00]
+    pomdp_ask@0 - test_only                           1.00 [   1.00,    1.00]
+    pomdp_resample_ask@0 - test_only                  1.00 [   1.00,    1.00]
+    always_ask@6.5 - test_only                        0.00 [   0.00,    0.00]
+    one_step_voi_ask@6.5 - test_only                  1.00 [   1.00,    1.00]
+    pomdp_ask@6.5 - test_only                         1.00 [   1.00,    1.00]
+    pomdp_resample_ask@6.5 - test_only                1.00 [   1.00,    1.00]
+    always_ask@20 - test_only                         0.00 [   0.00,    0.00]
+    one_step_voi_ask@20 - test_only                   1.00 [   1.00,    1.00]
+    pomdp_ask@20 - test_only                          1.00 [   1.00,    1.00]
+    pomdp_resample_ask@20 - test_only                 1.00 [   1.00,    1.00]
+    always_ask@50 - test_only                         0.00 [   0.00,    0.00]
+    one_step_voi_ask@50 - test_only                   1.00 [   1.00,    1.00]
+    pomdp_ask@50 - test_only                          1.00 [   1.00,    1.00]
+    pomdp_resample_ask@50 - test_only                 1.00 [   1.00,    1.00]
+    submit_untested - test_only                       1.00 [   1.00,    1.00]
+    pomdp - one_step_voi                              0.00 [   0.00,    0.00]
+    pomdp_resample - pomdp                            0.00 [   0.00,    0.00]
+    always_ask@0 - pomdp                             -1.00 [  -1.00,   -1.00]
+    one_step_voi_ask@0 - pomdp                        0.00 [   0.00,    0.00]
+    pomdp_ask@0 - pomdp                               0.00 [   0.00,    0.00]
+    pomdp_resample_ask@0 - pomdp_resample             0.00 [   0.00,    0.00]
+    always_ask@6.5 - pomdp                           -1.00 [  -1.00,   -1.00]
+    one_step_voi_ask@6.5 - pomdp                      0.00 [   0.00,    0.00]
+    pomdp_ask@6.5 - pomdp                             0.00 [   0.00,    0.00]
+    pomdp_resample_ask@6.5 - pomdp_resample           0.00 [   0.00,    0.00]
+    always_ask@20 - pomdp                            -1.00 [  -1.00,   -1.00]
+    one_step_voi_ask@20 - pomdp                       0.00 [   0.00,    0.00]
+    pomdp_ask@20 - pomdp                              0.00 [   0.00,    0.00]
+    pomdp_resample_ask@20 - pomdp_resample            0.00 [   0.00,    0.00]
+    always_ask@50 - pomdp                            -1.00 [  -1.00,   -1.00]
+    one_step_voi_ask@50 - pomdp                       0.00 [   0.00,    0.00]
+    pomdp_ask@50 - pomdp                              0.00 [   0.00,    0.00]
+    pomdp_resample_ask@50 - pomdp_resample            0.00 [   0.00,    0.00]
+
+== within_reach (104 problems), column slow
+  policy                     utility [95% CI]             correct  gave_up  tests  repairs  asks  resamples  off_chain
+  fixed_retry                   7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  fixed_resample                7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  one_step_voi                  7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  pomdp                         7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_resample                7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  always_ask@0                  7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  one_step_voi_ask@0            7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@0                   7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@0          7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  always_ask@6.5                7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  one_step_voi_ask@6.5          7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@6.5                 7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@6.5        7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  always_ask@20                 7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  one_step_voi_ask@20           7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@20                  7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@20         7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  always_ask@50                 7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  one_step_voi_ask@50           7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@50                  7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@50         7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  submit_untested               9.36 [   8.40,   10.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  test_only                     7.36 [   6.40,    8.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  paired utility differences:
+    fixed_retry - test_only                           0.00 [   0.00,    0.00]
+    fixed_resample - test_only                        0.00 [   0.00,    0.00]
+    one_step_voi - test_only                          0.00 [   0.00,    0.00]
+    pomdp - test_only                                 0.00 [   0.00,    0.00]
+    pomdp_resample - test_only                        0.00 [   0.00,    0.00]
+    always_ask@0 - test_only                          0.00 [   0.00,    0.00]
+    one_step_voi_ask@0 - test_only                    0.00 [   0.00,    0.00]
+    pomdp_ask@0 - test_only                           0.00 [   0.00,    0.00]
+    pomdp_resample_ask@0 - test_only                  0.00 [   0.00,    0.00]
+    always_ask@6.5 - test_only                        0.00 [   0.00,    0.00]
+    one_step_voi_ask@6.5 - test_only                  0.00 [   0.00,    0.00]
+    pomdp_ask@6.5 - test_only                         0.00 [   0.00,    0.00]
+    pomdp_resample_ask@6.5 - test_only                0.00 [   0.00,    0.00]
+    always_ask@20 - test_only                         0.00 [   0.00,    0.00]
+    one_step_voi_ask@20 - test_only                   0.00 [   0.00,    0.00]
+    pomdp_ask@20 - test_only                          0.00 [   0.00,    0.00]
+    pomdp_resample_ask@20 - test_only                 0.00 [   0.00,    0.00]
+    always_ask@50 - test_only                         0.00 [   0.00,    0.00]
+    one_step_voi_ask@50 - test_only                   0.00 [   0.00,    0.00]
+    pomdp_ask@50 - test_only                          0.00 [   0.00,    0.00]
+    pomdp_resample_ask@50 - test_only                 0.00 [   0.00,    0.00]
+    submit_untested - test_only                       2.00 [   2.00,    2.00]
+    pomdp - one_step_voi                              0.00 [   0.00,    0.00]
+    pomdp_resample - pomdp                            0.00 [   0.00,    0.00]
+    always_ask@0 - pomdp                              0.00 [   0.00,    0.00]
+    one_step_voi_ask@0 - pomdp                        0.00 [   0.00,    0.00]
+    pomdp_ask@0 - pomdp                               0.00 [   0.00,    0.00]
+    pomdp_resample_ask@0 - pomdp_resample             0.00 [   0.00,    0.00]
+    always_ask@6.5 - pomdp                            0.00 [   0.00,    0.00]
+    one_step_voi_ask@6.5 - pomdp                      0.00 [   0.00,    0.00]
+    pomdp_ask@6.5 - pomdp                             0.00 [   0.00,    0.00]
+    pomdp_resample_ask@6.5 - pomdp_resample           0.00 [   0.00,    0.00]
+    always_ask@20 - pomdp                             0.00 [   0.00,    0.00]
+    one_step_voi_ask@20 - pomdp                       0.00 [   0.00,    0.00]
+    pomdp_ask@20 - pomdp                              0.00 [   0.00,    0.00]
+    pomdp_resample_ask@20 - pomdp_resample            0.00 [   0.00,    0.00]
+    always_ask@50 - pomdp                             0.00 [   0.00,    0.00]
+    one_step_voi_ask@50 - pomdp                       0.00 [   0.00,    0.00]
+    pomdp_ask@50 - pomdp                              0.00 [   0.00,    0.00]
+    pomdp_resample_ask@50 - pomdp_resample            0.00 [   0.00,    0.00]
+
+== within_reach (104 problems), column tara
+  policy                     utility [95% CI]             correct  gave_up  tests  repairs  asks  resamples  off_chain
+  fixed_retry                  47.36 [  46.40,   48.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  fixed_resample               47.36 [  46.40,   48.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  one_step_voi                 49.36 [  48.40,   50.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp                        49.36 [  48.40,   50.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample               49.36 [  48.40,   50.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@0                 47.36 [  46.40,   48.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  one_step_voi_ask@0           49.36 [  48.40,   50.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@0                  49.36 [  48.40,   50.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@0         49.36 [  48.40,   50.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@6.5               47.36 [  46.40,   48.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  one_step_voi_ask@6.5         49.36 [  48.40,   50.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@6.5                49.36 [  48.40,   50.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@6.5       49.36 [  48.40,   50.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@20                47.36 [  46.40,   48.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  one_step_voi_ask@20          49.36 [  48.40,   50.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@20                 49.36 [  48.40,   50.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@20        49.36 [  48.40,   50.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@50                47.36 [  46.40,   48.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  one_step_voi_ask@50          49.36 [  48.40,   50.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@50                 49.36 [  48.40,   50.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@50        49.36 [  48.40,   50.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  submit_untested              49.36 [  48.40,   50.00]   99.4%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  test_only                    47.36 [  46.40,   48.00]   99.4%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  paired utility differences:
+    fixed_retry - test_only                           0.00 [   0.00,    0.00]
+    fixed_resample - test_only                        0.00 [   0.00,    0.00]
+    one_step_voi - test_only                          2.00 [   2.00,    2.00]
+    pomdp - test_only                                 2.00 [   2.00,    2.00]
+    pomdp_resample - test_only                        2.00 [   2.00,    2.00]
+    always_ask@0 - test_only                          0.00 [   0.00,    0.00]
+    one_step_voi_ask@0 - test_only                    2.00 [   2.00,    2.00]
+    pomdp_ask@0 - test_only                           2.00 [   2.00,    2.00]
+    pomdp_resample_ask@0 - test_only                  2.00 [   2.00,    2.00]
+    always_ask@6.5 - test_only                        0.00 [   0.00,    0.00]
+    one_step_voi_ask@6.5 - test_only                  2.00 [   2.00,    2.00]
+    pomdp_ask@6.5 - test_only                         2.00 [   2.00,    2.00]
+    pomdp_resample_ask@6.5 - test_only                2.00 [   2.00,    2.00]
+    always_ask@20 - test_only                         0.00 [   0.00,    0.00]
+    one_step_voi_ask@20 - test_only                   2.00 [   2.00,    2.00]
+    pomdp_ask@20 - test_only                          2.00 [   2.00,    2.00]
+    pomdp_resample_ask@20 - test_only                 2.00 [   2.00,    2.00]
+    always_ask@50 - test_only                         0.00 [   0.00,    0.00]
+    one_step_voi_ask@50 - test_only                   2.00 [   2.00,    2.00]
+    pomdp_ask@50 - test_only                          2.00 [   2.00,    2.00]
+    pomdp_resample_ask@50 - test_only                 2.00 [   2.00,    2.00]
+    submit_untested - test_only                       2.00 [   2.00,    2.00]
+    pomdp - one_step_voi                              0.00 [   0.00,    0.00]
+    pomdp_resample - pomdp                            0.00 [   0.00,    0.00]
+    always_ask@0 - pomdp                             -2.00 [  -2.00,   -2.00]
+    one_step_voi_ask@0 - pomdp                        0.00 [   0.00,    0.00]
+    pomdp_ask@0 - pomdp                               0.00 [   0.00,    0.00]
+    pomdp_resample_ask@0 - pomdp_resample             0.00 [   0.00,    0.00]
+    always_ask@6.5 - pomdp                           -2.00 [  -2.00,   -2.00]
+    one_step_voi_ask@6.5 - pomdp                      0.00 [   0.00,    0.00]
+    pomdp_ask@6.5 - pomdp                             0.00 [   0.00,    0.00]
+    pomdp_resample_ask@6.5 - pomdp_resample           0.00 [   0.00,    0.00]
+    always_ask@20 - pomdp                            -2.00 [  -2.00,   -2.00]
+    one_step_voi_ask@20 - pomdp                       0.00 [   0.00,    0.00]
+    pomdp_ask@20 - pomdp                              0.00 [   0.00,    0.00]
+    pomdp_resample_ask@20 - pomdp_resample            0.00 [   0.00,    0.00]
+    always_ask@50 - pomdp                            -2.00 [  -2.00,   -2.00]
+    one_step_voi_ask@50 - pomdp                       0.00 [   0.00,    0.00]
+    pomdp_ask@50 - pomdp                              0.00 [   0.00,    0.00]
+    pomdp_resample_ask@50 - pomdp_resample            0.00 [   0.00,    0.00]
+
+== beyond_reach (14 problems), column fast
+  policy                     utility [95% CI]             correct  gave_up  tests  repairs  asks  resamples  off_chain
+  fixed_retry                   2.98 [  -4.83,   11.67]   11.9%   42.9%   1.31   0.48   0.00   0.00        0.0%
+  fixed_resample                7.52 [  -2.14,   18.53]   16.7%   40.5%   1.40   0.00   0.00   0.48        0.0%
+  one_step_voi                  4.52 [  -2.62,   11.67]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp                         4.52 [  -2.62,   11.67]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample                4.52 [  -2.62,   11.67]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@0                 -1.81 [ -11.19,    8.26]   11.9%   40.5%   1.21   0.48   0.48   0.00        0.0%
+  one_step_voi_ask@0            4.52 [  -2.62,   11.67]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@0                   4.52 [  -2.62,   11.67]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@0          4.52 [  -2.62,   11.67]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@6.5               -4.90 [ -15.31,    6.04]   11.9%   40.5%   1.21   0.48   0.48   0.00        0.0%
+  one_step_voi_ask@6.5          4.52 [  -2.62,   11.67]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@6.5                 4.52 [  -2.62,   11.67]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@6.5        4.52 [  -2.62,   11.67]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@20               -11.33 [ -24.29,    2.25]   11.9%   40.5%   1.21   0.48   0.48   0.00        0.0%
+  one_step_voi_ask@20           4.52 [  -2.62,   11.67]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@20                  4.52 [  -2.62,   11.67]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@20         4.52 [  -2.62,   11.67]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@50               -25.62 [ -45.76,   -5.64]   11.9%   40.5%   1.21   0.48   0.48   0.00        0.0%
+  one_step_voi_ask@50           4.52 [  -2.62,   11.67]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@50                  4.52 [  -2.62,   11.67]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@50         4.52 [  -2.62,   11.67]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  submit_untested               4.52 [  -2.62,   11.67]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  test_only                     5.90 [  -0.76,   13.40]    9.5%   47.6%   1.00   0.00   0.00   0.00        0.0%
+  paired utility differences:
+    fixed_retry - test_only                          -2.93 [  -6.83,    1.60]
+    fixed_resample - test_only                        1.62 [  -3.74,    7.65]
+    one_step_voi - test_only                         -1.38 [  -2.57,   -0.07]
+    pomdp - test_only                                -1.38 [  -2.57,   -0.07]
+    pomdp_resample - test_only                       -1.38 [  -2.57,   -0.07]
+    always_ask@0 - test_only                         -7.71 [ -13.62,   -1.74]
+    one_step_voi_ask@0 - test_only                   -1.38 [  -2.57,   -0.07]
+    pomdp_ask@0 - test_only                          -1.38 [  -2.57,   -0.07]
+    pomdp_resample_ask@0 - test_only                 -1.38 [  -2.57,   -0.07]
+    always_ask@6.5 - test_only                      -10.81 [ -17.99,   -3.51]
+    one_step_voi_ask@6.5 - test_only                 -1.38 [  -2.57,   -0.07]
+    pomdp_ask@6.5 - test_only                        -1.38 [  -2.57,   -0.07]
+    pomdp_resample_ask@6.5 - test_only               -1.38 [  -2.57,   -0.07]
+    always_ask@20 - test_only                       -17.24 [ -27.26,   -6.98]
+    one_step_voi_ask@20 - test_only                  -1.38 [  -2.57,   -0.07]
+    pomdp_ask@20 - test_only                         -1.38 [  -2.57,   -0.07]
+    pomdp_resample_ask@20 - test_only                -1.38 [  -2.57,   -0.07]
+    always_ask@50 - test_only                       -31.52 [ -48.67,  -14.09]
+    one_step_voi_ask@50 - test_only                  -1.38 [  -2.57,   -0.07]
+    pomdp_ask@50 - test_only                         -1.38 [  -2.57,   -0.07]
+    pomdp_resample_ask@50 - test_only                -1.38 [  -2.57,   -0.07]
+    submit_untested - test_only                      -1.38 [  -2.57,   -0.07]
+    pomdp - one_step_voi                              0.00 [   0.00,    0.00]
+    pomdp_resample - pomdp                            0.00 [   0.00,    0.00]
+    always_ask@0 - pomdp                             -6.33 [ -11.33,   -0.90]
+    one_step_voi_ask@0 - pomdp                        0.00 [   0.00,    0.00]
+    pomdp_ask@0 - pomdp                               0.00 [   0.00,    0.00]
+    pomdp_resample_ask@0 - pomdp_resample             0.00 [   0.00,    0.00]
+    always_ask@6.5 - pomdp                           -9.43 [ -15.58,   -3.32]
+    one_step_voi_ask@6.5 - pomdp                      0.00 [   0.00,    0.00]
+    pomdp_ask@6.5 - pomdp                             0.00 [   0.00,    0.00]
+    pomdp_resample_ask@6.5 - pomdp_resample           0.00 [   0.00,    0.00]
+    always_ask@20 - pomdp                           -15.86 [ -24.71,   -6.55]
+    one_step_voi_ask@20 - pomdp                       0.00 [   0.00,    0.00]
+    pomdp_ask@20 - pomdp                              0.00 [   0.00,    0.00]
+    pomdp_resample_ask@20 - pomdp_resample            0.00 [   0.00,    0.00]
+    always_ask@50 - pomdp                           -30.14 [ -46.10,  -14.04]
+    one_step_voi_ask@50 - pomdp                       0.00 [   0.00,    0.00]
+    pomdp_ask@50 - pomdp                              0.00 [   0.00,    0.00]
+    pomdp_resample_ask@50 - pomdp_resample            0.00 [   0.00,    0.00]
+
+== beyond_reach (14 problems), column slow
+  policy                     utility [95% CI]             correct  gave_up  tests  repairs  asks  resamples  off_chain
+  fixed_retry                 -46.90 [ -64.62,  -30.14]   11.9%   42.9%   1.31   0.48   0.00   0.00        0.0%
+  fixed_resample              -44.48 [ -62.86,  -26.85]   16.7%   40.5%   1.40   0.00   0.00   0.48        0.0%
+  one_step_voi                -39.62 [ -60.81,  -19.86]    9.5%   47.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp                       -39.62 [ -60.81,  -19.86]    9.5%   47.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_resample              -39.62 [ -60.81,  -19.86]    9.5%   47.6%   1.00   0.00   0.00   0.00        0.0%
+  always_ask@0                -53.62 [ -68.67,  -39.71]   11.9%   40.5%   1.21   0.48   0.48   0.00        0.0%
+  one_step_voi_ask@0          -39.62 [ -60.81,  -19.86]    9.5%   47.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@0                 -39.62 [ -60.81,  -19.86]    9.5%   47.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@0        -39.62 [ -60.81,  -19.86]    9.5%   47.6%   1.00   0.00   0.00   0.00        0.0%
+  always_ask@6.5              -56.71 [ -70.24,  -44.45]   11.9%   40.5%   1.21   0.48   0.48   0.00        0.0%
+  one_step_voi_ask@6.5        -39.62 [ -60.81,  -19.86]    9.5%   47.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@6.5               -39.62 [ -60.81,  -19.86]    9.5%   47.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@6.5      -39.62 [ -60.81,  -19.86]    9.5%   47.6%   1.00   0.00   0.00   0.00        0.0%
+  always_ask@20               -63.14 [ -73.91,  -53.81]   11.9%   40.5%   1.21   0.48   0.48   0.00        0.0%
+  one_step_voi_ask@20         -39.62 [ -60.81,  -19.86]    9.5%   47.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@20                -39.62 [ -60.81,  -19.86]    9.5%   47.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@20       -39.62 [ -60.81,  -19.86]    9.5%   47.6%   1.00   0.00   0.00   0.00        0.0%
+  always_ask@50               -77.43 [ -85.19,  -70.62]   11.9%   40.5%   1.21   0.48   0.48   0.00        0.0%
+  one_step_voi_ask@50         -39.62 [ -60.81,  -19.86]    9.5%   47.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@50                -39.62 [ -60.81,  -19.86]    9.5%   47.6%   1.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@50       -39.62 [ -60.81,  -19.86]    9.5%   47.6%   1.00   0.00   0.00   0.00        0.0%
+  submit_untested             -80.48 [ -87.62,  -73.33]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  test_only                   -39.62 [ -60.81,  -19.86]    9.5%   47.6%   1.00   0.00   0.00   0.00        0.0%
+  paired utility differences:
+    fixed_retry - test_only                          -7.29 [ -13.19,   -2.76]
+    fixed_resample - test_only                       -4.86 [  -7.38,   -2.24]
+    one_step_voi - test_only                          0.00 [   0.00,    0.00]
+    pomdp - test_only                                 0.00 [   0.00,    0.00]
+    pomdp_resample - test_only                        0.00 [   0.00,    0.00]
+    always_ask@0 - test_only                        -14.00 [ -23.90,   -5.71]
+    one_step_voi_ask@0 - test_only                    0.00 [   0.00,    0.00]
+    pomdp_ask@0 - test_only                           0.00 [   0.00,    0.00]
+    pomdp_resample_ask@0 - test_only                  0.00 [   0.00,    0.00]
+    always_ask@6.5 - test_only                      -17.10 [ -27.84,   -7.38]
+    one_step_voi_ask@6.5 - test_only                  0.00 [   0.00,    0.00]
+    pomdp_ask@6.5 - test_only                         0.00 [   0.00,    0.00]
+    pomdp_resample_ask@6.5 - test_only                0.00 [   0.00,    0.00]
+    always_ask@20 - test_only                       -23.52 [ -37.29,  -10.85]
+    one_step_voi_ask@20 - test_only                   0.00 [   0.00,    0.00]
+    pomdp_ask@20 - test_only                          0.00 [   0.00,    0.00]
+    pomdp_resample_ask@20 - test_only                 0.00 [   0.00,    0.00]
+    always_ask@50 - test_only                       -37.81 [ -58.43,  -17.19]
+    one_step_voi_ask@50 - test_only                   0.00 [   0.00,    0.00]
+    pomdp_ask@50 - test_only                          0.00 [   0.00,    0.00]
+    pomdp_resample_ask@50 - test_only                 0.00 [   0.00,    0.00]
+    submit_untested - test_only                     -40.86 [ -62.29,  -17.29]
+    pomdp - one_step_voi                              0.00 [   0.00,    0.00]
+    pomdp_resample - pomdp                            0.00 [   0.00,    0.00]
+    always_ask@0 - pomdp                            -14.00 [ -23.90,   -5.71]
+    one_step_voi_ask@0 - pomdp                        0.00 [   0.00,    0.00]
+    pomdp_ask@0 - pomdp                               0.00 [   0.00,    0.00]
+    pomdp_resample_ask@0 - pomdp_resample             0.00 [   0.00,    0.00]
+    always_ask@6.5 - pomdp                          -17.10 [ -27.84,   -7.38]
+    one_step_voi_ask@6.5 - pomdp                      0.00 [   0.00,    0.00]
+    pomdp_ask@6.5 - pomdp                             0.00 [   0.00,    0.00]
+    pomdp_resample_ask@6.5 - pomdp_resample           0.00 [   0.00,    0.00]
+    always_ask@20 - pomdp                           -23.52 [ -37.29,  -10.85]
+    one_step_voi_ask@20 - pomdp                       0.00 [   0.00,    0.00]
+    pomdp_ask@20 - pomdp                              0.00 [   0.00,    0.00]
+    pomdp_resample_ask@20 - pomdp_resample            0.00 [   0.00,    0.00]
+    always_ask@50 - pomdp                           -37.81 [ -58.43,  -17.19]
+    one_step_voi_ask@50 - pomdp                       0.00 [   0.00,    0.00]
+    pomdp_ask@50 - pomdp                              0.00 [   0.00,    0.00]
+    pomdp_resample_ask@50 - pomdp_resample            0.00 [   0.00,    0.00]
+
+== beyond_reach (14 problems), column tara
+  policy                     utility [95% CI]             correct  gave_up  tests  repairs  asks  resamples  off_chain
+  fixed_retry                 -42.86 [ -50.79,  -34.19]   11.9%    0.0%   1.31   0.48   0.00   0.00        0.0%
+  fixed_resample              -38.29 [ -48.13,  -26.95]   16.7%    0.0%   1.40   0.00   0.00   0.48        0.0%
+  one_step_voi                -40.48 [ -47.62,  -33.33]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp                       -40.48 [ -47.62,  -33.33]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample              -40.48 [ -47.62,  -33.33]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@0                -44.81 [ -53.43,  -35.17]   11.9%    0.0%   1.21   0.48   0.48   0.00        0.0%
+  one_step_voi_ask@0          -40.48 [ -47.62,  -33.33]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@0                 -40.48 [ -47.62,  -33.33]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@0        -40.48 [ -47.62,  -33.33]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@6.5              -47.90 [ -57.50,  -37.69]   11.9%    0.0%   1.21   0.48   0.48   0.00        0.0%
+  one_step_voi_ask@6.5        -40.48 [ -47.62,  -33.33]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@6.5               -40.48 [ -47.62,  -33.33]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@6.5      -40.48 [ -47.62,  -33.33]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@20               -54.33 [ -66.17,  -41.78]   11.9%    0.0%   1.21   0.48   0.48   0.00        0.0%
+  one_step_voi_ask@20         -40.48 [ -47.62,  -33.33]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@20                -40.48 [ -47.62,  -33.33]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@20       -40.48 [ -47.62,  -33.33]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  always_ask@50               -68.62 [ -87.48,  -50.10]   11.9%    0.0%   1.21   0.48   0.48   0.00        0.0%
+  one_step_voi_ask@50         -40.48 [ -47.62,  -33.33]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_ask@50                -40.48 [ -47.62,  -33.33]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  pomdp_resample_ask@50       -40.48 [ -47.62,  -33.33]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  submit_untested             -40.48 [ -47.62,  -33.33]    9.5%    0.0%   0.00   0.00   0.00   0.00        0.0%
+  test_only                   -42.48 [ -49.62,  -35.33]    9.5%    0.0%   1.00   0.00   0.00   0.00        0.0%
+  paired utility differences:
+    fixed_retry - test_only                          -0.38 [  -3.69,    4.23]
+    fixed_resample - test_only                        4.19 [  -1.57,   10.87]
+    one_step_voi - test_only                          2.00 [   2.00,    2.00]
+    pomdp - test_only                                 2.00 [   2.00,    2.00]
+    pomdp_resample - test_only                        2.00 [   2.00,    2.00]
+    always_ask@0 - test_only                         -2.33 [  -6.36,    2.48]
+    one_step_voi_ask@0 - test_only                    2.00 [   2.00,    2.00]
+    pomdp_ask@0 - test_only                           2.00 [   2.00,    2.00]
+    pomdp_resample_ask@0 - test_only                  2.00 [   2.00,    2.00]
+    always_ask@6.5 - test_only                       -5.43 [ -10.58,    0.17]
+    one_step_voi_ask@6.5 - test_only                  2.00 [   2.00,    2.00]
+    pomdp_ask@6.5 - test_only                         2.00 [   2.00,    2.00]
+    pomdp_resample_ask@6.5 - test_only                2.00 [   2.00,    2.00]
+    always_ask@20 - test_only                       -11.86 [ -19.60,   -4.02]
+    one_step_voi_ask@20 - test_only                   2.00 [   2.00,    2.00]
+    pomdp_ask@20 - test_only                          2.00 [   2.00,    2.00]
+    pomdp_resample_ask@20 - test_only                 2.00 [   2.00,    2.00]
+    always_ask@50 - test_only                       -26.14 [ -40.43,  -11.62]
+    one_step_voi_ask@50 - test_only                   2.00 [   2.00,    2.00]
+    pomdp_ask@50 - test_only                          2.00 [   2.00,    2.00]
+    pomdp_resample_ask@50 - test_only                 2.00 [   2.00,    2.00]
+    submit_untested - test_only                       2.00 [   2.00,    2.00]
+    pomdp - one_step_voi                              0.00 [   0.00,    0.00]
+    pomdp_resample - pomdp                            0.00 [   0.00,    0.00]
+    always_ask@0 - pomdp                             -4.33 [  -8.36,    0.48]
+    one_step_voi_ask@0 - pomdp                        0.00 [   0.00,    0.00]
+    pomdp_ask@0 - pomdp                               0.00 [   0.00,    0.00]
+    pomdp_resample_ask@0 - pomdp_resample             0.00 [   0.00,    0.00]
+    always_ask@6.5 - pomdp                           -7.43 [ -12.58,   -1.83]
+    one_step_voi_ask@6.5 - pomdp                      0.00 [   0.00,    0.00]
+    pomdp_ask@6.5 - pomdp                             0.00 [   0.00,    0.00]
+    pomdp_resample_ask@6.5 - pomdp_resample           0.00 [   0.00,    0.00]
+    always_ask@20 - pomdp                           -13.86 [ -21.60,   -6.02]
+    one_step_voi_ask@20 - pomdp                       0.00 [   0.00,    0.00]
+    pomdp_ask@20 - pomdp                              0.00 [   0.00,    0.00]
+    pomdp_resample_ask@20 - pomdp_resample            0.00 [   0.00,    0.00]
+    always_ask@50 - pomdp                           -28.14 [ -42.43,  -13.62]
+    one_step_voi_ask@50 - pomdp                       0.00 [   0.00,    0.00]
+    pomdp_ask@50 - pomdp                              0.00 [   0.00,    0.00]
+    pomdp_resample_ask@50 - pomdp_resample            0.00 [   0.00,    0.00]

@@ -1,0 +1,73 @@
+{
+  "id": "Q10",
+  "title": "HumanEvalComm later rounds for Q9's failed attempts",
+  "date": "2026-12-04",
+  "owner": "iris",
+  "component": "ask",
+  "status": "running",
+  "question": "Within Q9's own failed episodes, how often do a second and third repair succeed with no hint, with the same hint, or with a hint first asked for after a plain repair fails?",
+  "checks": "local regrade of Q9 labels 2785/2785; container regrade 2784/2785 (HumanEval/39 timing); smoke run 13/13 ok; 3 unit tests",
+  "git": {
+    "commit": "2d67377",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    "MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run --detach repro/modal/ask_pilot.py::rounds_main"
+  ],
+  "model": {
+    "name": "Qwen/Qwen2.5-Coder-32B-Instruct",
+    "snapshot": "HF hub snapshot in Modal volume fr-hf-cache (as Q9)",
+    "serving": "vLLM 0.34.0, max-model-len 16384"
+  },
+  "hyperparameters": {
+    "temperature": 0.7,
+    "max_tokens": 4000,
+    "user_temperature": 1.0,
+    "repair_seed": "row seed + 10 + depth",
+    "ask_seed": "row seed + 40 (about N1), + 60 (about N2)",
+    "max_repair_calls": 3,
+    "asks_per_episode": 1
+  },
+  "data": {
+    "dataset": "HumanEvalComm train (Q9)",
+    "selection": "Q9 rows with status ok whose first attempt failed visible tests",
+    "n_problems": null,
+    "n_attempts": 557,
+    "split": "train",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {
+    "eval/rounds.jsonl": "one row per attempt with its new nodes (pending)",
+    "eval/verify_local.json": "regrade",
+    "eval/verify_container.json": "regrade in container",
+    "eval/smoke/rounds.jsonl": "smoke run"
+  },
+  "compute": {
+    "where": "Modal",
+    "hardware": "A100-80GB",
+    "host": "mac.lan"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.15.0",
+    "wandb": "0.31.3",
+    "container": {
+      "vllm": "0.34.0",
+      "torch": "2.14.0",
+      "transformers": "5.22.2",
+      "openai": "3.65.0",
+      "numpy": "2.3.5",
+      "image_builder": "2025.06 (pinned)"
+    }
+  },
+  "log_entry": "thread 6, 2026-12-04 21:37",
+  "supersedes": null,
+  "superseded_by": null
+}
