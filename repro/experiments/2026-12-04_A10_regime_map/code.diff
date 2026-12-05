@@ -1,0 +1,759 @@
+diff --git a/repro/EXPERIMENT_LOG.md b/repro/EXPERIMENT_LOG.md
+index 5e039cf..3f54d81 100644
+--- a/repro/EXPERIMENT_LOG.md
++++ b/repro/EXPERIMENT_LOG.md
+@@ -423,8 +423,8 @@ Scope: `always_verify`, `best_of_3`, `gate(syntax)`, `gate(public tests)`, `fixe
+ - Sanity check for the plan's second question: set `false_pass` near 0 and check that `pomdp_resample` reproduces a fixed cutoff.
+ 
+ **2026-12-04 20:20: Attempt-dependent repair rates as a wrapper (E3c code; no runs, no model calls)**
+-- What: `repro/adapters/attempt_rates.py` (new). The planner's repair step and the runner's belief update use p_k = P(k-th repair makes the code correct | the code is wrong and k−1 repairs have failed) instead of one `repair_success`. `src/`, `costs.py`, `resample.py`, `run.py` and `replay.py` are not edited; the new classes subclass `costs.GiveUpController` and `costs.PaperResampleController`, so give-up, the paper cost columns, tie-breaking and RESAMPLE all still apply.
+-- Why: a constant rate overvalues later repairs. A4, LCB medium: 15.8% / 5.2% / 1.3% pre-release, 4.3% / 1.1% / 0.6% post-release, against a break-even of 4.5% at her costs. With the constant first-repair rate her planner tests and repairs three times; with the pre-release rates it repairs once (test `test_falling_rates_stop_the_planner_earlier_in_the_runner`).
++- What: `repro/adapters/attempt_rates.py` (new). The planner's repair step and the runner's belief update use p_k = P(k-th repair makes the code correct | the code is wrong and k−1 repairs have failed) instead of one `repair_success`. `src/`, `costs.py`, `run.py` and `replay.py` are not edited (`resample.py` gets a two-line hook, see 20:40); the new classes subclass `costs.GiveUpController` and `costs.PaperResampleController`, so give-up, the paper cost columns, tie-breaking and RESAMPLE all still apply.
++- Why: a constant rate overvalues later repairs. A4, LCB medium: 15.8% / 5.2% / 1.3% pre-release, 4.3% / 1.1% / 0.6% post-release, against a break-even of 4.5% at her costs. (A4 uses the hint pilots' label, which leaves one hidden test out; with A6's strict label the first pre-release rate is 13.9%, 44 of 316, the others unchanged. All 6 differences are problem 3395.) With the constant first-repair rate her planner tests and repairs three times; with the pre-release rates it repairs once (test `test_falling_rates_stop_the_planner_earlier_in_the_runner`).
+ - Relation to the 17:11 entry in thread 6 ("E3(c) should fit a two-type repair model rather than an attempt-number curve"): the wrapper takes either. `two_type_rates(share_fixable, fix_rate)` turns a two-type fit into p_k = π r (1−r)^(k−1) / (1 − π + π (1−r)^(k−1)); with 0.22 and 0.72 it gives 15.8 / 5.3 / 1.6%, against A4's 15.8 / 5.2 / 1.3%. On paths with repairs only, the two-type model is an attempt-indexed model with these rates, so the controller is the same and the choice is only about how the rates are fitted (2 parameters, or one per attempt). Which to fit is not decided here.
+ - Validity: the number of repairs made is observed, so adding it to the state keeps this a finite-horizon planning problem; her planner already carries `repairs_left`. The state now also carries repairs since the last fresh solution (`Calls`, an int subclass passed as her `repairs_left`), so her search, cache and action rules run unchanged.
+ - Assumptions (choices, not measurements; all in the module docstring):
+@@ -432,13 +432,36 @@ Scope: `always_verify`, `best_of_3`, `gate(syntax)`, `gate(public tests)`, `fixe
+   - RESAMPLE resets k to 1 (`resample_resets=True`); `False` makes k count every model call. Neither is measured: A4's rates are for repairs of a first attempt, not of a fresh draw taken after a failure. This needs a team decision before E4 uses it.
+   - After ASK the repair rate is her hint mixture, as in her model, whatever k is.
+   - `preserve_correct` does not depend on k.
+-- Checks: `repro/tests/test_attempt_rates.py`, 25 tests. With a constant tuple, every decision on the cost-patch grid equals `GiveUpController`'s and, with her priors, her `Controller`'s; planner values match to 1e-12; `run_trajectory` returns the same trace as `costs.run_trajectory` for `fixed_retry`, `one_step_voi`, `pomdp`, `pomdp_resample`. With falling rates: a two-repair planner value matches the hand calculation and changes when the rates are swapped; the runner's belief after repair k is p_k; a planned and an actual resample reset k. Full suite: `pytest repro/tests`, 192 passed; `new_experiment --check` ok.
++- Checks: `repro/tests/test_attempt_rates.py`. With a constant tuple, every decision on the cost-patch grid equals `GiveUpController`'s and, with her priors, her `Controller`'s; planner values match to 1e-12; `run_trajectory` returns the same trace as `costs.run_trajectory`. With falling rates: a two-repair planner value matches the hand calculation and changes when the rates are swapped; the runner's belief after repair k is p_k; a planned and an actual resample reset k. More checks in the 20:40 entry.
+ - Limits:
+   - Not wired into `run.py evaluate` or `repro/analysis/replay.py`, and nothing fits p_k from training folds yet; no results exist for it.
+-  - The runner's belief update is swapped in by replacing `resample.repair_belief` for the duration of an episode (`runner_uses`, restored on exit, also after an error; not thread-safe). A hook in `resample.run_trajectory` would be cleaner; not done, to leave that file alone while A6 is in progress.
++  - `choose` keeps the repair count on the controller while it runs, so a controller must not be shared across threads (`run.py` builds one per episode).
+   - At these rates the planner still submits untested code after one repair in her column (no give-up); that is the model's behaviour, not a fault of the wrapper.
+ - Next: fit p_k (or the two-type parameters) on the training folds in the replay and add the attempt-rate policies as extra rows, after A6 is finished and committed.
+ 
++**2026-12-04 20:40: Review of the attempt-rate wrapper and the adapter code around it; two fixes (no runs)**
++- Scope: `attempt_rates.py`, `costs.py`, `resample.py`, `run.py` (evaluate), `realistic_user.py`, `ask_policies.py`, `repro/analysis/replay.py`, `repair_fixability.py`, `controller_checks.py`, `e6_cost_sweep.py` and their tests. Read in full; the points below were also checked by running code.
++- Changes made:
++  - `resample.run_trajectory`: after a repair the belief update is `controller.repair_update(belief, asked, history)` when the controller has that method, otherwise her `repair_belief` as before (two lines; same pattern as the `stop_value` hook). The first version of the wrapper replaced `resample.repair_belief` for the length of an episode; `run.py evaluate` runs episodes in threads, where that would have mixed up controllers. Existing controllers have no `repair_update`, so nothing else changes (`test_resample.py`, `test_costs.py`, `test_replay.py` pass unchanged).
++  - `run.py evaluate`: exits at the start when `--costs fast|slow` is used on tasks with hints and ASK allowed (`planner_may_ask_unpriced`). Before, the planner priced ASK at `human_cost` 1.3 on her scale against a model call at 10, asked, and `paper_utility` then failed with "no price for actions ['ask']" after the model calls were spent (reproduced in `repro/tests/test_run_guards.py`). The existing guard covered only `--ask-user realistic` and `always_ask`.
++  - `run.py evaluate`: in a paper column the closing message points to `utility.json` instead of `src/summarize_real.py`, which counts the final code of an episode that gave up as a submission.
++- Added tests for the wrapper (29 in `test_attempt_rates.py`): 120 random episodes (random rates, costs, budgets, policies including RESAMPLE and ASK, agents that sometimes return good code) give the same trace as `costs.run_trajectory` with constant rates; planner values equal a second, independent implementation of the model on 150 random settings, of which 84 are sensitive to the rates and 9 to the reset flag; decisions with hints and tie-breaking match.
++- Integration check, not a result: the wrapper ran through `replay.replay_episode` on all three A6 recordings (rates per round fitted on the training folds, in memory, nothing saved) without errors or new off-recording requests beyond repairs it now makes. It repairs where the pooled-rate planner does not (pre-release `fast`: 0.33 model calls per episode against 0.00). Numbers are not reported here; they need an `A` run.
++- Found, not changed (owner's call; all in files of the A6 work in progress):
++  - A6's `config.json` and `results.md` have status `done`, which `new_experiment --check` rejects (`running`, `smoke`, `pilot`, `final`, `invalid`, `superseded`); `pytest repro/tests` fails on it (`test_experiments.py`), 197 other tests pass.
++  - `costs.GiveUpController.choose`: with no actions left, fixed policies stop by belief (`final_stop`), not by their rule. In `slow`, a fixed policy whose third repair passes its public tests with the budget spent gives up (belief 0.34 below the 0.9 needed), while the same pass one action earlier is submitted. It matches the patch, so it is a design choice, but it makes the fixed baselines depend on the budget. Affects `fixed_*` rows in `slow` slightly (A6: 15.6% give-up against 15.0% in `fast`).
++  - A6 reading: "they never repair in a paper column" depends on the pooled `repair_success` (Q7 0.08, pre-release 0.07 to 0.09), which is below `fast`'s break-even of 0.10, while the first-repair rate is above it (Q7 16.2%, pre-release 13.9%, strict). The pooled rate averages rounds 1 to 3. This is the case E3c is for.
++  - Replay, RESAMPLE rows: a problem has 2 other first attempts, so a third RESAMPLE returns the same code and is charged (`no_fresh_draw_left`: 14% of Q7 episodes, 22% of pre-release for `fixed_resample` and `pomdp_resample`). Counted and stated in the docstring; it biases RESAMPLE rows downward. Q7 also has 159 duplicate first-attempt codes of 705, so many fresh draws repeat the failed code; that part is real model behaviour.
++  - Labels: the replay's strict regrade agrees with Q7's `regraded_rounds.json` on all 361 chain versions, and differs from `regraded_rounds_rerun_1204.json` on 3 (2849 twice, 3411), the load-dependent cases logged at 16:53. No version has conflicting labels within a recording.
++  - `controller_checks.py` runs at import time and takes `src` from `sys.argv`; fine as a script, not importable.
++
++**2026-12-04 20:50: Fixes for the problems found at 20:40 (code; rerun as A7, thread 6)**
++- Fixed policies at the last action (`costs.GiveUpController.final_stop`; same change in `repro/patches/0001-cost-vector-and-give-up.patch`, regenerated, description updated): with no action left a fixed policy, including the restart schedules, keeps its gate. It submits on a public pass and gives up on a failure if give-up is allowed; untested code is submitted, as in her rule. The planners still stop on the belief. Before, a fixed policy with no action left stopped on the belief, so a pass on the last action was given up in `slow`. Tests: `test_fixed_policies_keep_their_gate_when_the_actions_run_out` in `test_costs.py` (4 policies) and `test_cost_patch.py` (the patch); the wrapper-equals-patch grid tests still pass.
++- RESAMPLE beyond the recording (`repro/analysis/replay.py`): `FreshDrawLimit` switches a RESAMPLE policy to the same policy without RESAMPLE once the problem's recorded fresh draws are used. Planners switch to her planner; restart schedules to fixed retry; fixed resample stops. `max_repairs` is reduced by the draws taken, so the shared call budget still holds. Tests in `test_replay.py`.
++- Attempt-indexed rates in the replay: `fit_rates` also returns `repair_by_round` (p_1..p_3, same Beta(1, 1) smoothing, repairs of wrong code only), and the replay has three more policies, `one_step_voi_by_attempt`, `pomdp_by_attempt` and `pomdp_resample_by_attempt` (`attempt_rates.py`, RESAMPLE resets the count).
++- A6's status `done` is not an allowed status; A6 is now `superseded` by A7 (only `status`, `superseded_by` and a note at the top of its `results.md` changed). `pytest repro/tests` passes again.
++- Not a bug, no change: A4's rates use the hint pilots' label (one hidden test held out), A6/A7 the strict label. They differ only in round 1 pre-release (15.8% against 13.9%, all on problem 3395). Both are correct for their stated label.
++
+ ---
+ 
+ ## Thread 5: POMDP controllers, simulator and fitter (Tara, `src/`)
+@@ -534,6 +557,35 @@ held-out problems). Run IDs `A<n>`; each `config.json` lists its input run IDs.
+ - Interpretation. Cross-fitted on real outputs, the earlier results hold. The controllers' gains over the fixed policies come from not repairing: submit, test once, or give up. Give-up turns "submit untested" into "test once, give up on fail" (`fast`) or "give up at once" (`slow`) on post-release. It does not make repair, rollback or planning depth matter. Under all three cost columns at this model's repair rates, the best policy is close to one of the two trivial baselines.
+ - Limits: fixed rollback rows unusable (15–63% of episodes ask for a repair after a rollback, which no recording has). RESAMPLE capped at 2 fresh draws (cap binds in 14–67% of episodes). Off-chain requests return unchanged code at full cost, so both are biased down. Q7 is all pre-release. Only 45 uncontaminated problems, CIs 13–20 units wide. One prompt (`multi_none`), temperature 0.7. Run folder `repro/experiments/2026-12-04_A6_offline_replay/`.
+ 
++**2026-12-04 20:55: A7, A6 rerun with the last-action and fresh-draw fixes, plus attempt-indexed repair rates (no model calls)**
++- Why: two problems found in review (thread 4, 20:40 and 20:50). Fixed policies gave up on a last-action public pass in `slow`. A third RESAMPLE was charged and returned the same code (14–67% of RESAMPLE episodes). Also, A6's "the controllers never repair in a paper column" came from the pooled repair rate (about 0.08 pre-release), which is below `fast`'s break-even of 0.10, while the first-repair rate is about 0.14–0.17. Run folder `2026-12-04_A7_offline_replay_fixed`, status `pilot` (uncommitted code); A6 is `superseded`.
++- Checks: rows the fixes do not touch equal A6 exactly; 0 requests for a missing fresh draw (A6: 99 on q7 and 219 on lcb_pre for `pomdp_resample` alone).
++- Per-round repair rates on the training folds: q7 0.13–0.19 / 0.02–0.05 / 0.011–0.013; pre-release 0.13–0.17 / 0.04–0.07 / 0.011–0.024; post-release 0.04–0.06 / 0.007–0.021 / 0.007–0.015.
++- **With per-round rates the planner repairs in `fast` on pre-release problems** (0.22 model calls per episode on q7, 0.33 on lcb_pre, against 0.00). Its gain over the pooled-rate POMDP is not resolved: `fast` +0.76 [−0.70, +2.34] (q7) and +0.59 [−1.27, +2.82] (lcb_pre); lcb_pre `tara` +1.76 [−0.08, +4.12]. Over test once in lcb_pre `tara`: +2.79 [+0.85, +5.06]. Post-release and in `slow` it is identical to the pooled POMDP.
++- POMDP − one-step VoI, both with per-round rates: first nonzero cells, q7 `fast` +0.76 [−0.26, +1.98] and lcb_pre `fast` +1.35 [−0.28, +3.30], not resolved.
++- RESAMPLE after the fix: fixed resample − fixed retry is positive in 7 of 9 cells (e.g. q7 `fast` +3.77 [+1.85, +5.79], lcb_post `slow` +6.99 [+0.70, +14.21]). POMDP + RESAMPLE − POMDP: lcb_pre `tara` +3.52 [+0.50, +7.15]. On pre-release in `tara` and `fast`, RESAMPLE policies now have the best point estimates, 1–3 units above the trivial baselines; no paired difference with the best baseline is computed yet.
++- Fixed policies after the last-action fix: only `slow` rows move, by under 1 unit.
++- Reading: post-release and in `slow`, A6's conclusion stands (the best policy is a trivial baseline). On pre-release problems in `tara` and `fast`, it was partly an artefact of the pooled repair rate and the charged extra RESAMPLE: there the attempt-indexed planner repairs and RESAMPLE leads, but none of these gains over the baselines is resolved.
++- Next: add paired differences against the best baseline for every policy; commit and rerun as `final`.
++
++**2026-12-04 20:49: A8, offline replay on HumanEvalComm with ASK; A9, which visible signals predict that trying again pays (no model calls)**
++- A8 why: HumanEvalComm is the one benchmark where repair (17.7%) and asking (realistic user 35.4%, whole description 67.0%) are high enough for the controller to face a real choice (Q9). Same method as A6/A7 (cross-fitted rates, every policy on the same recorded outputs). Q9 recorded one call per failed attempt, so episodes allow one model call: test, then repair, ask-and-repair or fresh draw, then test and stop. Ask price = C_human + the question call, C_human swept 0 / 6.5 / 20 / 50. Run folder `2026-12-04_A8_hec_replay`.
++- A8 results (118 train problems, damaged descriptions):
++  - Without ask, the controllers repair once after a failure, which is what fixed retry does. `fast` +2.07 [+0.38, +3.71] over test once; her column +4.51 [+2.81, +6.24]. In `slow` they give up on everything, which is correct there (even after a visible pass, P(correct) ≈ 0.82 is worth less than C_ver 90). RESAMPLE is never chosen (fresh 4.3%).
++  - Realistic user: the planner asks only where asking pays. POMDP+ask − POMDP: `fast` +2.12 [+0.03, +4.37] at C_human 0, about 0 at 6.5, and it stops asking at 20, where always-ask loses −4.35 [−6.48, −2.08]. Her column +4.26 [+2.02, +6.76] at 0, +2.16 [−0.03, +4.52] at 6.5. The gain from this user is small, at most 2–4 points.
++  - Whole-description user: asking pays up to C_human 20 (`fast` +5.15 [+2.28, +8.21]; her column +7.78 [+4.68, +11.24]), not at 50.
++  - Placebo (intact descriptions): the planner never asks; always-ask loses (`fast` −1.12 [−1.80, −0.42]).
++  - Beyond reach (14 problems the model cannot solve from the intact description): repairing loses, −4.21 [−7.36, −0.36] in `fast`. With one pooled rate the controller still repairs there.
++  - POMDP = one-step VoI in every usable cell. Unusable: her column with the whole-description user at C_human 0, where the planners ask and then repair code that passed its visible tests (Q9 has no such repairs; 14–39% of episodes off-chain).
++- A9 why: the controllers use one rate per fold, so the fitted rates fix the same decision for every problem. A9 checks whether anything visible at the first failure splits attempts across the planner's repair threshold (her column 4.5%, `fast` 12.0–12.9%, `slow` never). Run folder `2026-12-04_A9_repair_signals`.
++- A9 results: **whether the problem's other samples passed their visible tests is the one strong signal.**
++  - First-repair success with 0 / 1 / 2 of the 2 other samples passing: lcb_pre 5.1% [0.0, 12.1] / 22.4% [7.9, 39.5] / 61.5% [34.6, 84.6]; q7 5.4% / 31.2% / 37.5%; HumanEvalComm 14.9% / 30.8% / 37.9%.
++  - On lcb_pre and q7 the "none pass" stratum (about two thirds of failures) is below the `fast` threshold and the rest are above it. So one pooled rate gives the wrong decision for part of the attempts there. On HumanEvalComm every stratum is above it; on post-release almost every failure is in "none pass".
++  - Asking on HumanEvalComm does not depend on agreement (`ask_q` 35.1 / 30.8 / 48.3%).
++  - Public-test pass fraction, code length and difficulty do not separate beyond noise. After a repair that returned the same code, the next repair works 0–1.9% (small n), the direction the two-type model predicts.
++- Interpretation. Where the help carries missing information (HumanEvalComm), the controller's ask decision follows the cost: it asks below a human cost of about 6.5 and stops by 20, which a fixed always-ask policy does not. Its value over the better fixed rule at each cost is small. The clearest place a controller could do better than a fixed rule is deciding per problem whether to keep trying, and agreement among samples is the visible signal for that. It needs extra samples up front (2 model calls), so a policy built on it has to be scored with those calls charged before any claim of a gain.
++- Limits: one call per episode on HumanEvalComm, and the train split only (HumanEval, likely contaminated; the placebo and reach split are the controls). The simulated user is the same 32B. A9 is descriptive, with five signals by four datasets. On LCB, the fresh-draw rate split by agreement is circular (the fresh draws are those samples) and is not used.
++
+ ---
+ 
+ ## Thread 7: ASK (human help, E6)
+diff --git a/repro/adapters/costs.py b/repro/adapters/costs.py
+index ce5c3e0..82a702c 100644
+--- a/repro/adapters/costs.py
++++ b/repro/adapters/costs.py
+@@ -9,7 +9,8 @@ module on the patch's own grid. Her code stays runnable as the reference.
+                     is her 20 * P - 10, and every decision is hers.
+   GiveUpController  her Controller with "give_up" (value 0, ends the episode, no submission) as
+                     one more terminal choice for the planner and one-step VoI; fixed policies give
+-                    up instead of submitting when repairs are spent and tests still fail.
++                    up instead of submitting when repairs or actions are spent and tests still
++                    fail, and submit on a public pass whatever the budget.
+   PaperResampleController   the same for repro.adapters.resample's policies.
+ 
+ break_ties: her planners pick max over (value, action name), so an exact tie goes to the name
+@@ -71,7 +72,11 @@ class GiveUpController(Controller):
+         submit = paper_value(belief, self.priors)
+         return max(submit, 0.0) if self.allow_give_up else submit
+ 
+-    def final_stop(self, belief):
++    def final_stop(self, belief, feedback=None):
++        """The choice when no action is left. Fixed policies keep their gate (submit on a public
++        pass, give up on a failure); the planners stop on the belief."""
++        if self.kind.startswith("fixed"):
++            return "give_up" if self.allow_give_up and feedback and not feedback["passed"] else "submit"
+         return "give_up" if self.stop_value(belief) > paper_value(belief, self.priors) else "submit"
+ 
+     def actions(self, remaining, tested, changed, rolled_back, asked, repairs_left=None):
+@@ -139,7 +144,7 @@ class GiveUpController(Controller):
+     def choose(self, belief, remaining, tested, changed, rolled_back, asked,
+                original_tested, feedback, history):
+         if remaining == 0:
+-            return self.final_stop(belief)
++            return self.final_stop(belief, feedback)
+         if self.kind == "pomdp" and self.break_ties:
+             repairs_left = max(0, self.priors.max_repairs - sum(e["action"] == "debug" for e in history))
+             return self.plan(belief, remaining, tested, changed, rolled_back, asked, original_tested, repairs_left)
+@@ -159,7 +164,7 @@ class PaperResampleController(ResampleController, GiveUpController):
+     def choose(self, belief, remaining, tested, changed, rolled_back, asked,
+                original_tested, feedback, history):
+         if remaining == 0:
+-            return self.final_stop(belief)
++            return self.final_stop(belief, feedback)
+         if self.policy == "pomdp_resample" and self.break_ties:
+             calls_left = max(0, self.priors.max_repairs - sum(e["action"] in ("debug", "resample") for e in history))
+             return self.plan(belief, remaining, tested, changed, rolled_back, asked, original_tested, calls_left)
+diff --git a/repro/adapters/resample.py b/repro/adapters/resample.py
+index 49b8247..15b1f87 100644
+--- a/repro/adapters/resample.py
++++ b/repro/adapters/resample.py
+@@ -231,7 +231,8 @@ def run_trajectory(problem, agent, sandbox, policy, priors, budget, seed, output
+                 elif new_code != code:
+                     if digest(new_code) in seen_codes:
+                         raise RuntimeError("Repair revisited a non-original version; unsupported belief history")
+-                    belief = repair_belief(belief, priors, asked)
++                    update = getattr(controller, "repair_update", None)  # repro.adapters.attempt_rates: rate by attempt
++                    belief = update(belief, asked, history) if update else repair_belief(belief, priors, asked)
+                 code = new_code
+                 seen_codes.add(digest(code))
+                 version = new_version
+diff --git a/repro/adapters/run.py b/repro/adapters/run.py
+index c420841..9c65fbe 100644
+--- a/repro/adapters/run.py
++++ b/repro/adapters/run.py
+@@ -119,6 +119,13 @@ def default_break_ties(column: str) -> bool:
+     return column != "tara"
+ 
+ 
++def planner_may_ask_unpriced(column: str, has_hints: bool, priors) -> bool:
++    """True when a controller could choose ASK in a paper column. There ASK is not wired: the
++    planner would price it at human_cost on her scale (1.3 against a model call at 10), and
++    paper_utility has no price for it, so the run would fail at scoring after its model calls."""
++    return column != "tara" and has_hints and priors.allow_human
++
++
+ def paper_utility(trace: dict, correct: bool, column: str, ask_price: float | None = None) -> dict:
+     """Per-problem utility in paper units: R if submitted and correct, minus C_ver if submitted,
+     minus the column's price of every action taken. The first generation is free. ASK has no
+@@ -354,6 +361,11 @@ def cmd_evaluate(args):
+     break_ties = default_break_ties(args.costs) if args.break_ties is None else args.break_ties
+     if paper_column and (realistic or set(args.policies) & set(ASK_POLICIES)):
+         sys.exit(f"--costs {args.costs} (give-up) is not wired into the ASK runner yet; use --costs tara for ASK")
++    if planner_may_ask_unpriced(args.costs, has_hints, priors):
++        sys.exit(f"--costs {args.costs}: these tasks have hints and ASK is allowed, so the planners and "
++                 "fixed_escalation can ask, but ASK has no price in the paper columns (human_cost stays on her "
++                 "scale and utility.json cannot be scored). Use --costs tara for ASK, or a fitted model without "
++                 "--ask-success, which turns ASK off.")
+     if set(args.policies) & set(ASK_POLICIES) and not (has_hints and priors.allow_human):
+         sys.exit("always_ask needs tasks with hints and ASK allowed (--ask-success with --fitted-model)")
+     if has_hints and args.ask_user == "hint" and priors.allow_human:
+@@ -434,7 +446,12 @@ def cmd_evaluate(args):
+     manifest.update(status="error" if errors else "complete", stopped_after_error=bool(errors), task_errors=errors)
+     save_json(run_dir / "manifest.json", manifest)
+     print(f"{len(tasks) - len(errors)}/{len(tasks)} eval tasks finished -> {run_dir}")
+-    print(f"summarize with: python src/summarize_real.py {run_dir}")
++    if paper_column:
++        # Her summarizer counts the final code of an episode that gave up as a submission.
++        print(f"paper-column results are in {run_dir}/*/utility.json (submitted, correct, utility); "
++              "src/summarize_real.py does not know give-up")
++    else:
++        print(f"summarize with: python src/summarize_real.py {run_dir}")
+ 
+ 
+ def cmd_parity(args):
+diff --git a/repro/analysis/replay.py b/repro/analysis/replay.py
+index 964e8c4..bbafee6 100644
+--- a/repro/analysis/replay.py
++++ b/repro/analysis/replay.py
+@@ -22,10 +22,26 @@ the policies replayed on the 5th. preserve_correct is not measured (no chain rep
+ code) and stays at her default. RESAMPLE's success q is P(another first attempt is correct |
+ this one failed its public tests) on the training folds (A2's method).
+ 
++Attempt-indexed repair rates (E3c, repro/adapters/attempt_rates.py): the `*_by_attempt` policies
++are the planners with p_k = P(k-th repair correct | earlier repairs failed), fitted per round on
++the training folds, in place of the pooled repair_success. The `*_two_type` policies get their
++p_k from a two-type fit on the same folds (a share of failed first attempts is fixable, each
++repair fixes one with a fixed rate; maximum likelihood over each attempt's chains together),
++which has 2 parameters instead of one per round.
++
++best_baseline: in each fold, whichever of submit_untested and test_only has the higher utility on
++the training folds, replayed on the held-out fold. Every policy is compared with it, so the
++comparison does not pick the baseline on the data it is scored on.
++
++Fresh draws: a problem has only its other first attempts (usually 2). Once they are used, a
++RESAMPLE policy continues as the same policy without RESAMPLE (planners: her planner; restart
++schedules: fixed_retry; fixed_resample: stop), with the model calls it has left. Its planner
++still assumes RESAMPLE stays available when it looks ahead.
++
+ Off the recording: a request with no recorded outcome (repairing code that passed its public
+-tests, repairing after a rollback, a 4th repair, a repair that would revisit an earlier version,
+-a third fresh draw) returns the current code unchanged; the call is still charged. Every such
+-request is counted per policy.
++tests, repairing after a rollback, a 4th repair, a repair that would revisit an earlier version)
++returns the current code unchanged; the call is still charged. Every such request is counted per
++policy.
+ 
+   .venv/bin/python -m repro.analysis.replay --out repro/experiments/<run>/eval
+ """
+@@ -38,10 +54,12 @@ import tempfile
+ from collections import defaultdict
+ from concurrent.futures import ThreadPoolExecutor
+ from contextlib import contextmanager
++from dataclasses import replace
+ from pathlib import Path
+ 
+ import numpy as np
+ 
++from repro.adapters import attempt_rates as ar
+ from repro.adapters import costs
+ from repro.adapters import resample as rs
+ from repro.adapters.run import COST_COLUMNS, cost_priors, default_break_ties, paper_utility, priors_class
+@@ -59,11 +77,22 @@ DATASETS = {
+ }
+ CHAIN_CONDITION = "multi_none"
+ HER_POLICIES = ("fixed_retry", "fixed_rollback", "one_step_voi", "pomdp")
+-POLICIES = HER_POLICIES + rs.RESAMPLE_POLICIES
++BY_ATTEMPT = {"one_step_voi_by_attempt": "one_step_voi", "pomdp_by_attempt": "pomdp",
++              "pomdp_resample_by_attempt": "pomdp_resample"}
++TWO_TYPE = {"one_step_voi_two_type": "one_step_voi", "pomdp_two_type": "pomdp"}
++ATTEMPT_RATES = {**{p: "repair_by_round" for p in BY_ATTEMPT}, **{p: "repair_two_type" for p in TWO_TYPE}}
++POLICIES = HER_POLICIES + rs.RESAMPLE_POLICIES + tuple(BY_ATTEMPT) + tuple(TWO_TYPE)
++# What a RESAMPLE policy becomes once the problem's fresh draws are used up.
++WITHOUT_RESAMPLE = {"pomdp_resample": "pomdp", "one_step_voi_resample": "one_step_voi",
++                    "restart_cutoff1": "fixed_retry", "restart_cutoff2": "fixed_retry",
++                    "restart_luby": "fixed_retry", "fixed_resample": "fixed_retry"}
+ BASELINES = ("submit_untested", "test_only")
+ COLUMNS = ("tara", "fast", "slow")
+ BUDGET, MAX_REPAIRS, FOLDS, SEED, BOOT = 7, 3, 5, 42, 1000
+-PAIRS = (("pomdp", "one_step_voi"), ("pomdp_resample", "pomdp"), ("pomdp", "test_only"))
++PAIRS = (("pomdp", "one_step_voi"), ("pomdp_resample", "pomdp"), ("pomdp", "test_only"),
++         ("pomdp_by_attempt", "pomdp"), ("pomdp_by_attempt", "test_only"), ("pomdp_by_attempt", "submit_untested"),
++         ("pomdp_by_attempt", "one_step_voi_by_attempt"), ("pomdp_resample_by_attempt", "pomdp_by_attempt"),
++         ("pomdp_two_type", "pomdp_by_attempt"))
+ 
+ 
+ # ---------------------------------------------------------------- recordings
+@@ -162,6 +191,7 @@ def fit_rates(recording: dict, problems: list[str]) -> dict:
+     first = [a["first"] for q in problems for a in recording[q]["attempts"]]
+     versions = {}
+     repairs = [0, 0]
++    by_round = [[0, 0] for _ in range(MAX_REPAIRS)]
+     fresh = [0.0, 0]
+     for q in problems:
+         attempts = recording[q]["attempts"]
+@@ -169,23 +199,55 @@ def fit_rates(recording: dict, problems: list[str]) -> dict:
+             versions[(q, a["first"]["code"])] = a["first"]
+             for chain in a["chains"].values():
+                 parent = a["first"]
+-                for v in chain:
++                for k, v in enumerate(chain):
+                     versions[(q, v["code"])] = v
+                     if not parent["correct"]:
+                         repairs[0] += v["correct"]
+                         repairs[1] += 1
++                        if k < MAX_REPAIRS:
++                            by_round[k][0] += v["correct"]
++                            by_round[k][1] += 1
+                     parent = v
+             if not a["first"]["public"] and len(attempts) > 1:
+                 others = [b["first"]["correct"] for j, b in enumerate(attempts) if j != i]
+                 fresh[0] += sum(others) / len(others)
+                 fresh[1] += 1
+     wrong = [v for v in versions.values() if not v["correct"]]
++    share, fix = two_type_fit(recording, problems)
+     return {"initial_correct": smoothed(sum(v["correct"] for v in first), len(first)),
+             "false_pass": smoothed(sum(v["public"] for v in wrong), len(wrong)),
+             "repair_success": smoothed(*repairs),
++            "repair_by_round": [smoothed(*c) for c in by_round],
++            "two_type": {"share_fixable": share, "fix_rate": fix},
++            "repair_two_type": list(ar.two_type_rates(share, fix, MAX_REPAIRS)),
+             "resample_success": (fresh[0] + 1) / (fresh[1] + 2),
+             "counts": {"first_attempts": len(first), "wrong_versions": len(wrong), "repairs_of_wrong_code": repairs[1],
+-                       "failed_attempts_for_resample": fresh[1]}}
++                       "repairs_by_round": [c[1] for c in by_round], "failed_attempts_for_resample": fresh[1]}}
++
++
++GRID = np.linspace(0.005, 0.995, 199)
++
++
++def two_type_fit(recording: dict, problems: list[str]) -> tuple[float, float]:
++    """Grid maximum likelihood of (share fixable, fix rate per repair) from the repair chains of
++    failed first attempts. A fixable attempt's repairs succeed independently with the fix rate;
++    an unfixable one's never do. All chains of one attempt share its type."""
++    trials = []
++    for q in problems:
++        for a in recording[q]["attempts"]:
++            if a["first"]["correct"] or not a["chains"]:
++                continue
++            k = sum(v["correct"] for c in a["chains"].values() for v in c)
++            n = sum(len(c) for c in a["chains"].values())
++            trials.append((k, n))
++    if not trials:
++        return 0.5, 0.5
++    k, n = np.array(trials, dtype=float).T
++    pi, r = GRID[:, None, None], GRID[None, :, None]
++    fixable = pi * r ** k * (1 - r) ** (n - k)
++    ll = np.log(fixable + (1 - pi) * (k == 0)).sum(axis=2)
++    i, j = np.unravel_index(np.argmax(ll), ll.shape)
++    return float(GRID[i]), float(GRID[j])
+ 
+ 
+ def priors_for(rates: dict, column: str, max_repairs: int = MAX_REPAIRS):
+@@ -194,6 +256,56 @@ def priors_for(rates: dict, column: str, max_repairs: int = MAX_REPAIRS):
+                                 **cost_priors(column))
+ 
+ 
++def base_policy(policy: str) -> str:
++    return {**BY_ATTEMPT, **TWO_TYPE}.get(policy, policy)
++
++
++def make_controller(policy, priors, rates, column):
++    base = base_policy(policy)
++    args = (priors, False, rates["resample_success"], None, default_break_ties(column))
++    if policy in ATTEMPT_RATES:
++        return ar.make_controller(base, priors, rates[ATTEMPT_RATES[policy]], *args[1:])
++    return costs.make_controller(base, *args)
++
++
++class FreshDrawLimit:
++    """A RESAMPLE controller until `limit` fresh draws are taken, then `after`: the same policy
++    without RESAMPLE, built with max_repairs reduced by `limit`, so that its own count of repairs
++    gives the model calls left in the shared budget."""
++
++    def __init__(self, inner, after, limit):
++        self.inner, self.after, self.limit = inner, after, limit
++
++    def __getattr__(self, name):
++        return getattr(self.inner, name)
++
++    def choose(self, belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history):
++        used = sum(e["action"] == "resample" for e in history)
++        c = self.inner if used < self.limit else self.after
++        return c.choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
++
++
++def episode_controllers(policy, priors, rates, column):
++    """limit -> controller for a problem with `limit` fresh draws (built on first use)."""
++    inner = make_controller(policy, priors, rates, column)
++    base = base_policy(policy)
++    if base not in WITHOUT_RESAMPLE:
++        return lambda limit: inner
++    cache = {}
++
++    def get(limit):
++        if limit not in cache:
++            left = 0 if base == "fixed_resample" else max(0, priors.max_repairs - limit)
++            after_policy = WITHOUT_RESAMPLE[base]
++            if policy in ATTEMPT_RATES:  # keep the same repair rates after the switch
++                family = BY_ATTEMPT if policy in BY_ATTEMPT else TWO_TYPE
++                after_policy = {v: k for k, v in family.items()}[after_policy]
++            cache[limit] = FreshDrawLimit(inner, make_controller(after_policy, replace(priors, max_repairs=left),
++                                                                 rates, column), limit)
++        return cache[limit]
++    return get
++
++
+ # ---------------------------------------------------------------- replay agent and runner
+ 
+ class ReplayAgent:
+@@ -317,10 +429,10 @@ def replay(recording: dict, columns=COLUMNS, policies=POLICIES, folds=FOLDS, see
+             for column in columns:
+                 priors = priors_for(rates, column)
+                 for policy in policies:
+-                    controller = costs.make_controller(policy, priors, False, rates["resample_success"], None,
+-                                                       default_break_ties(column))
++                    controllers = episode_controllers(policy, priors, rates, column)
+                     for q in test:
+                         problem = recording[q]
++                        controller = controllers(len(problem["attempts"]) - 1)
+                         for start in range(len(problem["attempts"])):
+                             for sample in samples(problem):
+                                 episodes[(column, policy)][q].append(replay_episode(
+@@ -329,9 +441,21 @@ def replay(recording: dict, columns=COLUMNS, policies=POLICIES, folds=FOLDS, see
+                     for q in test:
+                         for start in range(len(recording[q]["attempts"])):
+                             episodes[(column, policy)][q].append(baseline_episode(recording[q], start, policy, column))
++                best = best_baseline(recording, [q for q in ids if fold_of[q] != fold], column)
++                fits[-1].setdefault("best_baseline", {})[column] = best
++                for q in test:
++                    episodes[(column, "best_baseline")][q] = list(episodes[(column, best)][q])
+     return {"fold_of": fold_of, "fits": fits, "episodes": episodes}
+ 
+ 
++def best_baseline(recording: dict, train: list[str], column: str) -> str:
++    """The baseline with the higher mean per-problem utility on the training problems."""
++    def utility(policy):
++        return np.mean([np.mean([baseline_episode(recording[q], s, policy, column)["utility"]
++                                 for s in range(len(recording[q]["attempts"]))]) for q in train])
++    return max(BASELINES, key=lambda b: (utility(b), b == "test_only"))
++
++
+ # ---------------------------------------------------------------- summaries
+ 
+ METRICS = ("utility", "correct", "gave_up", "calls", "tests", "rollbacks", "resamples", "off_chain")
+@@ -369,7 +493,8 @@ def summarize(result: dict, recording: dict, groups: dict | None = None) -> dict
+                             reasons[r] += 1
+                 col[policy]["off_chain_requests"] = dict(reasons)
+             names = [p for (c, p) in table if c == column]
+-            pairs = [(p, "fixed_retry") for p in names if p != "fixed_retry"] + list(PAIRS)
++            pairs = ([(p, "fixed_retry") for p in names if p != "fixed_retry"]
++                     + [(p, "best_baseline") for p in names if p not in BASELINES + ("best_baseline",)] + list(PAIRS))
+             diffs = {}
+             for a, base in pairs:
+                 if a in names and base in names:
+@@ -385,21 +510,24 @@ def text_report(summary: dict, fits: list, checks: dict) -> str:
+     lines = [f"recording: {json.dumps(checks)}", "fitted rates per fold (train folds):"]
+     for f in fits:
+         lines.append(f"  fold {f['fold']}: " + ", ".join(f"{k} {f[k]:.3f}" for k in
+-                     ("initial_correct", "false_pass", "repair_success", "resample_success")))
++                     ("initial_correct", "false_pass", "repair_success", "resample_success"))
++                     + ", repair_by_round " + " / ".join(f"{r:.3f}" for r in f["repair_by_round"])
++                     + f", two_type share {f['two_type']['share_fixable']:.3f} fix {f['two_type']['fix_rate']:.3f}"
++                     + (f", best_baseline {f['best_baseline']}" if "best_baseline" in f else ""))
+     fmt = lambda s: f"{s['est']:7.2f} [{s['lo']:7.2f}, {s['hi']:7.2f}]"
+     for gname, g in summary.items():
+         for column, col in g["columns"].items():
+             lines.append(f"\n== {gname} ({g['n_problems']} problems), column {column}")
+-            lines.append(f"  {'policy':22s} {'utility [95% CI]':28s} correct  gave_up  calls  tests  rollbacks  off_chain")
++            lines.append(f"  {'policy':26s} {'utility [95% CI]':28s} correct  gave_up  calls  tests  rollbacks  off_chain")
+             for policy, s in col.items():
+                 if policy == "utility_differences":
+                     continue
+-                lines.append(f"  {policy:22s} {fmt(s['utility'])}  {100 * s['correct']['est']:5.1f}%  "
++                lines.append(f"  {policy:26s} {fmt(s['utility'])}  {100 * s['correct']['est']:5.1f}%  "
+                              f"{100 * s['gave_up']['est']:5.1f}%  {s['calls']['est']:5.2f}  {s['tests']['est']:5.2f}  "
+                              f"{s['rollbacks']['est']:5.2f}      {100 * s['off_chain']['est']:5.1f}%")
+             lines.append("  paired utility differences:")
+             for k, s in col["utility_differences"].items():
+-                lines.append(f"    {k:40s} {fmt(s)}")
++                lines.append(f"    {k:52s} {fmt(s)}")
+     return "\n".join(lines) + "\n"
+ 
+ 
+diff --git a/repro/experiments/2026-12-04_A6_offline_replay/config.json b/repro/experiments/2026-12-04_A6_offline_replay/config.json
+index 1b50f62..0b60ad1 100644
+--- a/repro/experiments/2026-12-04_A6_offline_replay/config.json
++++ b/repro/experiments/2026-12-04_A6_offline_replay/config.json
+@@ -4,7 +4,7 @@
+   "date": "2026-12-04",
+   "owner": "iris",
+   "component": "analysis",
+-  "status": "done",
++  "status": "superseded",
+   "question": "Run through the same saved first attempts, repair chains and fresh draws, with rates fitted on other problems, which policies do best under each cost column, and does give-up change the post-release result?",
+   "checks": "Whether simulation-only findings (submit untested at post-release rates, rollback only via a tie, POMDP = one-step VoI) hold on real model outputs. Failure: a controller that differs from the trivial baselines and beats them with a CI above 0.",
+   "inputs": ["Q7", "F1", "Q5", "Q6"],
+@@ -68,5 +68,5 @@
+   },
+   "log_entry": "repro/EXPERIMENT_LOG.md, thread 6, 2026-12-04 20:28",
+   "supersedes": null,
+-  "superseded_by": null
++  "superseded_by": "A7"
+ }
+diff --git a/repro/experiments/2026-12-04_A6_offline_replay/results.md b/repro/experiments/2026-12-04_A6_offline_replay/results.md
+index a15a49b..a5ce430 100644
+--- a/repro/experiments/2026-12-04_A6_offline_replay/results.md
++++ b/repro/experiments/2026-12-04_A6_offline_replay/results.md
+@@ -5,10 +5,16 @@
+ | Date | 2026-12-04 |
+ | Owner | iris |
+ | Component | analysis |
+-| Status | done |
++| Status | superseded by A7 |
+ | Log entry | `repro/EXPERIMENT_LOG.md`, thread 6, entry "2026-12-04 20:28" |
+ | Code | `933a102` plus uncommitted and untracked files in `code.diff` |
+ 
++**Superseded by A7** (`2026-12-04_A7_offline_replay_fixed`), which reruns this replay with two fixes: fixed
++policies at the last action now keep their gate (A6 gave up on code that passed its last test in `slow`), and
++RESAMPLE stops at the recorded fresh draws (A6 charged a third draw that returned the same code). A7 also adds
++the planners with per-round repair rates (E3c); with them the controllers do repair in the `fast` column, so
++"they never repair in a paper column" below holds only for the pooled repair rate. Numbers below are A6's, unchanged.
++
+ ## What and why
+ 
+ Every policy is run through the same saved model outputs: the same first attempts, the same
+diff --git a/repro/patches/0001-cost-vector-and-give-up.patch b/repro/patches/0001-cost-vector-and-give-up.patch
+index 0d8793f..bea8067 100644
+--- a/repro/patches/0001-cost-vector-and-give-up.patch
++++ b/repro/patches/0001-cost-vector-and-give-up.patch
+@@ -7,8 +7,8 @@ What it does
+   becomes reward*P - verify_cost; with the defaults that is the current 20*P - 10.
+ - With allow_give_up, "give_up" (value 0, ends the episode, no submission) is one more
+   terminal choice for the planner and one-step VoI, and fixed policies give up instead
+-  of submitting when repairs are exhausted and tests still fail (the paper's gates do
+-  the same).
++  of submitting when repairs or actions are exhausted and tests still fail (the paper's
++  gates do the same); out of actions, they still submit code that passed.
+ - run_real.py ends the episode on give_up and records gave_up in the trace; status stays
+   "submitted" (= episode ended) so grading and summaries work unchanged.
+ 
+@@ -16,8 +16,8 @@ With the defaults every decision is identical to the current code; repro/tests/t
+ checks this on a grid of beliefs and states, plus scale invariance (all costs and the
+ reward x5 give the same decisions) and the give-up behaviour.
+ 
+---- a/src/real_policies.py	2026-12-02 21:42:48
+-+++ b/src/real_policies.py	2026-12-02 21:42:48
++--- a/src/real_policies.py
+++++ b/src/real_policies.py
+ @@ -25,19 +25,25 @@
+      human_cost: float = 1.3
+      allow_human: bool = True
+@@ -111,16 +111,20 @@ reward x5 give the same decisions) and the give-up behaviour.
+                                  - self.priors.rollback_cost, "rollback"))
+          return choices
+  
+-@@ -166,7 +183,7 @@
++@@ -166,7 +183,11 @@
+      def choose(self, belief, remaining, tested, changed, rolled_back, asked,
+                 original_tested, feedback, history):
+          if remaining == 0:
+ -            return "submit"
+++            if self.kind.startswith("fixed"):
+++                # Out of actions, a fixed policy keeps its gate: submit on a pass, give up on a failure.
+++                failed = feedback is not None and not feedback["passed"]
+++                return "give_up" if self.priors.allow_give_up and failed else "submit"
+ +            return "give_up" if self.stop_value(belief) > value(belief, self.priors) else "submit"
+          repairs = sum(e["action"] == "debug" for e in history)
+          repairs_left = max(0, self.priors.max_repairs - repairs)
+          if self.kind.startswith("fixed"):
+-@@ -178,7 +195,10 @@
++@@ -178,7 +199,10 @@
+                  return "ask"
+              if self.kind == "fixed_rollback" and repairs and changed and not rolled_back:
+                  return "rollback"
+@@ -132,8 +136,8 @@ reward x5 give the same decisions) and the give-up behaviour.
+          if self.kind == "one_step_voi":
+              return self.one_step(belief, remaining, tested, changed, rolled_back, asked, repairs_left)
+          horizon = min(remaining, 5)
+---- a/src/run_real.py	2026-12-02 21:42:48
+-+++ b/src/run_real.py	2026-12-02 21:42:48
++--- a/src/run_real.py
+++++ b/src/run_real.py
+ @@ -87,7 +87,7 @@
+                                         rolled_back, asked, original_tested, feedback, history)
+              event = {"step": step, "action": action, "version_before": version,
+diff --git a/repro/tests/test_cost_patch.py b/repro/tests/test_cost_patch.py
+index 2c5ad68..ef763fb 100644
+--- a/repro/tests/test_cost_patch.py
++++ b/repro/tests/test_cost_patch.py
+@@ -97,3 +97,15 @@ def test_paper_utility():
+     native = {"test": 0.4, "debug": 0.9, "rollback": 0.55}
+     assert all(abs(tara[k] - 5 * native[a]) < 1e-12 for k, a in (("test", "test"), ("model_call", "debug"),
+                                                                   ("rollback", "rollback")))
++
++
++def test_fixed_policies_keep_their_gate_when_the_actions_run_out(patched):
++    """A public pass on the last action is submitted, a failure is given up, as one action earlier."""
++    slow = {"allow_human": False, "reward": 100.0, "verify_cost": 90.0, "test_cost": 2.0,
++            "debug_cost": 10.0, "rollback_cost": 0.0, "allow_give_up": True}
++    ctrl = patched.Controller("fixed_retry", patched.Priors(**slow, initial_correct=0.3, repair_success=0.05))
++    low = patched.test_belief(patched.initial_belief(ctrl.priors), False, ctrl.priors)
++    history = [{"action": "test"}, {"action": "debug"}] * 3 + [{"action": "test"}]
++    for remaining in (0, 1):
++        assert ctrl.choose(low, remaining, True, True, False, False, True, {"passed": True}, history) == "submit"
++        assert ctrl.choose(low, remaining, True, True, False, False, True, {"passed": False}, history) == "give_up"
+diff --git a/repro/tests/test_costs.py b/repro/tests/test_costs.py
+index 37788ca..9099f49 100644
+--- a/repro/tests/test_costs.py
++++ b/repro/tests/test_costs.py
+@@ -114,3 +114,15 @@ def test_run_trajectory_without_give_up_matches_hers(tmp_path):
+     assert [e["action"] for e in ours["events"]] == [e["action"] for e in theirs["events"]]
+     assert "gave_up" not in ours
+     assert strip(ours)["versions"] == strip(theirs)["versions"]
++
++
++@pytest.mark.parametrize("policy", ["fixed_retry", "fixed_rollback", "restart_cutoff1", "fixed_resample"])
++def test_fixed_policies_keep_their_gate_when_the_actions_run_out(policy):
++    p = costs.PaperPriors(**{**SLOW, "initial_correct": 0.3, "repair_success": 0.05})
++    c = costs.make_controller(policy, p, resample_success=0.05)
++    low = original.test_belief(original.initial_belief(p), False, p)
++    history = [{"action": "test"}, {"action": "debug"}] * 3 + [{"action": "test"}]
++    for remaining in (0, 1):  # rolled back already, so fixed_rollback has no rollback left
++        assert c.choose(low, remaining, True, True, True, False, True, {"passed": True}, history) == "submit"
++        assert c.choose(low, remaining, True, True, True, False, True, {"passed": False}, history) == "give_up"
++    assert c.choose(low, 0, False, True, True, False, True, None, history) == "submit"  # untested: her rule
+diff --git a/repro/tests/test_replay.py b/repro/tests/test_replay.py
+index cf4e935..a1d48eb 100644
+--- a/repro/tests/test_replay.py
++++ b/repro/tests/test_replay.py
+@@ -3,6 +3,7 @@ problem's other first attempts, off-recording requests are counted, rates are co
+ Tara's fitter. No model calls, no grading."""
+ import pytest
+ 
++from repro.adapters import attempt_rates as ar
+ from repro.adapters import costs
+ from repro.analysis import replay as rp
+ 
+@@ -101,3 +102,97 @@ def test_replay_and_summary_end_to_end():
+     assert "pomdp - fixed_retry" in col["utility_differences"]
+     assert len(result["episodes"][("fast", "pomdp")]["A"]) == 3
+     assert "fold 0" in rp.text_report(s, result["fits"], {"problems": 2})
++
++
++def limited_episode(policy, problem="B", start=0, column="tara", max_repairs=3, **rates):
++    rates = {"initial_correct": 0.3, "false_pass": 0.2, "repair_success": 0.3, "resample_success": 0.3,
++             "repair_by_round": [0.3, 0.1, 0.05], "repair_two_type": [0.3, 0.1, 0.05], **rates}
++    priors = rp.priors_for(rates, column, max_repairs)
++    p = recording()[problem]
++    controller = rp.episode_controllers(policy, priors, rates, column)(len(p["attempts"]) - 1)
++    import tempfile
++    from pathlib import Path
++    with tempfile.TemporaryDirectory() as tmp, rp.no_trace_files():
++        return rp.replay_episode(p, start, 0, policy, controller, priors, column, Path(tmp))
++
++
++def test_fixed_resample_stops_when_the_fresh_draws_are_used_up():
++    """B has 2 other first attempts, both wrong: two resamples, then stop instead of a charged no-op."""
++    e = limited_episode("fixed_resample")
++    assert e["resamples"] == 2 and e["calls"] == 2 and e["off_chain"] == 0
++    assert e["utility"] == -50 - 3 * 2 - 2 * 4.5
++
++
++def test_restart_schedule_repairs_with_the_calls_left_after_the_fresh_draws():
++    e = limited_episode("restart_cutoff1", max_repairs=4)
++    assert e["resamples"] == 2 and e["calls"] <= 4
++    assert "no_fresh_draw_left" not in e["off_chain_reasons"]
++
++
++def test_planner_with_resample_never_asks_for_a_missing_fresh_draw():
++    for column in ("tara", "fast"):
++        for start in range(3):
++            e = limited_episode("pomdp_resample", start=start, column=column, resample_success=0.6,
++                                repair_success=0.01, repair_by_round=[0.01])
++            assert "no_fresh_draw_left" not in e["off_chain_reasons"] and e["resamples"] <= 2
++
++
++def test_fit_rates_by_round():
++    r = rp.fit_rates(recording(), ["A", "B"])
++    # round 1: a0->a0r1 (no), b0->b0r1 (no); round 2: a0r1->a0r2 (yes); round 3: none
++    assert r["repair_by_round"] == pytest.approx([1 / 4, 2 / 3, 1 / 2])
++    assert r["counts"]["repairs_by_round"] == [2, 1, 0]
++
++
++def test_by_attempt_policies_use_the_per_round_rates():
++    rates = {"initial_correct": 0.3, "false_pass": 0.2, "repair_success": 0.3, "resample_success": 0.3,
++             "repair_by_round": [0.4, 0.02, 0.02]}
++    c = rp.make_controller("pomdp_by_attempt", rp.priors_for(rates, "tara"), rates, "tara")
++    assert c.repair_rates == (0.4, 0.02, 0.02) and c.kind == "pomdp"
++    flat = limited_episode("pomdp", problem="A", repair_success=0.4)
++    falling = limited_episode("pomdp_by_attempt", problem="A", repair_success=0.4, repair_by_round=[0.4, 0.02, 0.02])
++    assert flat["calls"] > falling["calls"]
++
++
++def test_two_type_fit_recovers_the_parameters_of_a_simulated_recording():
++    import random
++    rng = random.Random(3)
++    rec = {}
++    for i in range(400):
++        fixable = rng.random() < 0.3
++        chains = {}
++        for s in range(2):
++            chain = []
++            for _ in range(3):
++                ok = fixable and rng.random() < 0.6
++                chain.append(v(f"{i}_{s}_{len(chain)}", ok, ok))
++                if ok:
++                    break
++            chains[s] = chain
++        rec[str(i)] = {"difficulty": "medium", "attempts": [{"key": f"{i}_p0", "first": v(f"{i}", False, False),
++                                                             "chains": chains}]}
++    share, fix = rp.two_type_fit(rec, sorted(rec))
++    assert abs(share - 0.3) < 0.07 and abs(fix - 0.6) < 0.07
++
++
++def test_fit_rates_reports_the_two_type_rates():
++    r = rp.fit_rates(recording(), ["A", "B"])
++    t = r["two_type"]
++    assert r["repair_two_type"] == pytest.approx(list(ar.two_type_rates(t["share_fixable"], t["fix_rate"], 3)))
++
++
++def test_best_baseline_is_chosen_on_the_training_problems_only():
++    rec = recording()
++    # A: test_only beats submit_untested in slow (a0 fails its test); B: every first attempt wrong.
++    assert rp.best_baseline(rec, ["A"], "slow") == "test_only"
++    assert rp.best_baseline(rec, ["B"], "tara") == "submit_untested"
++    result = rp.replay(rec, columns=("slow",), policies=("pomdp",), folds=2)
++    for f in result["fits"]:
++        assert f["best_baseline"]["slow"] in rp.BASELINES
++    s = rp.summarize(result, rec)
++    assert "pomdp - best_baseline" in s["all"]["columns"]["slow"]["utility_differences"]
++
++
++def test_two_type_policies_run():
++    e = limited_episode("pomdp_two_type", problem="A", repair_two_type=[0.4, 0.1, 0.05])
++    assert e["calls"] >= 0
+
+# untracked files:
+repro/adapters/attempt_rates.py
+repro/analysis/regime_map.py
+repro/analysis/repair_signals.py
+repro/analysis/replay_hec.py
+repro/experiments/2026-12-04_A7_offline_replay_fixed/code.diff
+repro/experiments/2026-12-04_A7_offline_replay_fixed/config.json
+repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_lcb_post.json
+repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_lcb_post.png
+repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_lcb_post.txt
+repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_lcb_pre.json
+repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_lcb_pre.png
+repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_lcb_pre.txt
+repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_q7.json
+repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_q7.png
+repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_q7.txt
+repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/strict_cache_lcb_post.json
+repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/strict_cache_lcb_pre.json
+repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/strict_cache_q7.json
+repro/experiments/2026-12-04_A7_offline_replay_fixed/results.md
+repro/experiments/2026-12-04_A8_hec_replay/code.diff
+repro/experiments/2026-12-04_A8_hec_replay/config.json
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_damaged_ask.json
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_damaged_ask.png
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_damaged_ask.txt
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_damaged_ask_q.json
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_damaged_ask_q.png
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_damaged_ask_q.txt
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_original_ask.json
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_original_ask.png
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_original_ask.txt
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_original_ask_q.json
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_original_ask_q.png
+repro/experiments/2026-12-04_A8_hec_replay/eval/replay_hec_original_ask_q.txt
+repro/experiments/2026-12-04_A8_hec_replay/results.md
+repro/experiments/2026-12-04_A9_repair_signals/code.diff
+repro/experiments/2026-12-04_A9_repair_signals/config.json
+repro/experiments/2026-12-04_A9_repair_signals/eval/repair_signals.json
+repro/experiments/2026-12-04_A9_repair_signals/eval/repair_signals.txt
+repro/experiments/2026-12-04_A9_repair_signals/results.md
+repro/tests/test_attempt_rates.py
+repro/tests/test_regime_map.py
+repro/tests/test_replay_hec.py
+repro/tests/test_run_guards.py

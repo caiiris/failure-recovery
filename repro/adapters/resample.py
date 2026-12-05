@@ -231,7 +231,8 @@ def run_trajectory(problem, agent, sandbox, policy, priors, budget, seed, output
                 elif new_code != code:
                     if digest(new_code) in seen_codes:
                         raise RuntimeError("Repair revisited a non-original version; unsupported belief history")
-                    belief = repair_belief(belief, priors, asked)
+                    update = getattr(controller, "repair_update", None)  # repro.adapters.attempt_rates: rate by attempt
+                    belief = update(belief, asked, history) if update else repair_belief(belief, priors, asked)
                 code = new_code
                 seen_codes.add(digest(code))
                 version = new_version

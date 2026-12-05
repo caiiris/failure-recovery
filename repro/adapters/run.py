@@ -119,6 +119,13 @@ def default_break_ties(column: str) -> bool:
     return column != "tara"
 
 
+def planner_may_ask_unpriced(column: str, has_hints: bool, priors) -> bool:
+    """True when a controller could choose ASK in a paper column. There ASK is not wired: the
+    planner would price it at human_cost on her scale (1.3 against a model call at 10), and
+    paper_utility has no price for it, so the run would fail at scoring after its model calls."""
+    return column != "tara" and has_hints and priors.allow_human
+
+
 def paper_utility(trace: dict, correct: bool, column: str, ask_price: float | None = None) -> dict:
     """Per-problem utility in paper units: R if submitted and correct, minus C_ver if submitted,
     minus the column's price of every action taken. The first generation is free. ASK has no
@@ -354,6 +361,11 @@ def cmd_evaluate(args):
     break_ties = default_break_ties(args.costs) if args.break_ties is None else args.break_ties
     if paper_column and (realistic or set(args.policies) & set(ASK_POLICIES)):
         sys.exit(f"--costs {args.costs} (give-up) is not wired into the ASK runner yet; use --costs tara for ASK")
+    if planner_may_ask_unpriced(args.costs, has_hints, priors):
+        sys.exit(f"--costs {args.costs}: these tasks have hints and ASK is allowed, so the planners and "
+                 "fixed_escalation can ask, but ASK has no price in the paper columns (human_cost stays on her "
+                 "scale and utility.json cannot be scored). Use --costs tara for ASK, or a fitted model without "
+                 "--ask-success, which turns ASK off.")
     if set(args.policies) & set(ASK_POLICIES) and not (has_hints and priors.allow_human):
         sys.exit("always_ask needs tasks with hints and ASK allowed (--ask-success with --fitted-model)")
     if has_hints and args.ask_user == "hint" and priors.allow_human:
@@ -434,7 +446,12 @@ def cmd_evaluate(args):
     manifest.update(status="error" if errors else "complete", stopped_after_error=bool(errors), task_errors=errors)
     save_json(run_dir / "manifest.json", manifest)
     print(f"{len(tasks) - len(errors)}/{len(tasks)} eval tasks finished -> {run_dir}")
-    print(f"summarize with: python src/summarize_real.py {run_dir}")
+    if paper_column:
+        # Her summarizer counts the final code of an episode that gave up as a submission.
+        print(f"paper-column results are in {run_dir}/*/utility.json (submitted, correct, utility); "
+              "src/summarize_real.py does not know give-up")
+    else:
+        print(f"summarize with: python src/summarize_real.py {run_dir}")
 
 
 def cmd_parity(args):

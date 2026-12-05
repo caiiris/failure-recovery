@@ -1,0 +1,130 @@
+recording: {"problems": 162, "first_attempts": 486, "first_attempt_correct": 284, "public_failures": 162, "public_failures_with_chain": 158, "chains": 316, "chain_repairs": 801, "correct_without_public_pass": 0, "pool_code_mismatch": 0}
+fitted rates per fold (train folds):
+  fold 0: initial_correct 0.620, false_pass 0.109, repair_success 0.094, resample_success 0.153, repair_by_round 0.167 / 0.072 / 0.024
+  fold 1: initial_correct 0.589, false_pass 0.113, repair_success 0.068, resample_success 0.154, repair_by_round 0.131 / 0.046 / 0.016
+  fold 2: initial_correct 0.574, false_pass 0.115, repair_success 0.077, resample_success 0.174, repair_by_round 0.162 / 0.040 / 0.011
+  fold 3: initial_correct 0.569, false_pass 0.108, repair_success 0.071, resample_success 0.138, repair_by_round 0.126 / 0.058 / 0.019
+  fold 4: initial_correct 0.569, false_pass 0.111, repair_success 0.074, resample_success 0.164, repair_by_round 0.128 / 0.066 / 0.020
+
+== all (162 problems), column fast
+  policy                     utility [95% CI]             correct  gave_up  calls  tests  rollbacks  off_chain
+  fixed_resample               54.96 [  47.87,   62.45]   66.5%   22.8%   0.61   1.53   0.00        0.0%
+  fixed_retry                  50.80 [  43.28,   58.34]   64.6%   24.2%   0.85   1.53   0.00        2.3%
+  fixed_rollback               49.64 [  42.16,   57.48]   63.3%   26.2%   0.87   1.29   0.22       22.1%
+  one_step_voi                 54.10 [  48.13,   60.26]   58.4%   33.3%   0.00   1.00   0.00        0.0%
+  one_step_voi_by_attempt      53.34 [  47.10,   59.84]   59.4%   31.6%   0.15   1.12   0.00        0.2%
+  one_step_voi_resample        54.11 [  46.96,   61.37]   64.6%   25.7%   0.53   1.45   0.00        0.0%
+  pomdp                        54.10 [  48.13,   60.26]   58.4%   33.3%   0.00   1.00   0.00        0.0%
+  pomdp_by_attempt             54.69 [  47.98,   61.37]   63.0%   26.6%   0.33   1.27   0.00        0.8%
+  pomdp_resample               54.96 [  47.87,   62.45]   66.5%   22.8%   0.61   1.53   0.00        0.0%
+  pomdp_resample_by_attempt    52.12 [  44.19,   60.12]   66.4%   21.4%   0.86   1.72   0.00        0.8%
+  restart_cutoff1              52.00 [  44.33,   59.98]   65.9%   22.0%   0.84   1.68   0.00        1.2%
+  restart_cutoff2              52.23 [  44.86,   59.99]   66.3%   22.1%   0.85   1.64   0.00        0.8%
+  restart_luby                 52.00 [  44.33,   59.98]   65.9%   22.0%   0.84   1.68   0.00        1.2%
+  submit_untested              53.44 [  47.26,   59.82]   58.4%    0.0%   0.00   0.00   0.00        0.0%
+  test_only                    54.10 [  48.13,   60.26]   58.4%   33.3%   0.00   1.00   0.00        0.0%
+  paired utility differences:
+    fixed_rollback - fixed_retry                           -1.16 [  -2.22,   -0.26]
+    one_step_voi - fixed_retry                              3.31 [   0.16,    6.18]
+    pomdp - fixed_retry                                     3.31 [   0.16,    6.18]
+    fixed_resample - fixed_retry                            4.16 [   1.01,    7.11]
+    restart_cutoff1 - fixed_retry                           1.20 [  -0.54,    3.19]
+    restart_cutoff2 - fixed_retry                           1.43 [   0.22,    2.97]
+    restart_luby - fixed_retry                              1.20 [  -0.54,    3.19]
+    one_step_voi_resample - fixed_retry                     3.32 [   0.20,    6.43]
+    pomdp_resample - fixed_retry                            4.16 [   1.01,    7.11]
+    one_step_voi_by_attempt - fixed_retry                   2.54 [  -0.18,    5.14]
+    pomdp_by_attempt - fixed_retry                          3.90 [   2.41,    5.41]
+    pomdp_resample_by_attempt - fixed_retry                 1.33 [  -0.96,    3.78]
+    submit_untested - fixed_retry                           2.64 [  -0.43,    5.36]
+    test_only - fixed_retry                                 3.31 [   0.16,    6.18]
+    pomdp - one_step_voi                                    0.00 [   0.00,    0.00]
+    pomdp_resample - pomdp                                  0.86 [  -1.96,    4.17]
+    pomdp - test_only                                       0.00 [   0.00,    0.00]
+    pomdp_by_attempt - pomdp                                0.59 [  -1.27,    2.82]
+    pomdp_by_attempt - test_only                            0.59 [  -1.27,    2.82]
+    pomdp_by_attempt - submit_untested                      1.26 [  -0.58,    3.45]
+    pomdp_by_attempt - one_step_voi_by_attempt              1.35 [  -0.28,    3.30]
+    pomdp_resample_by_attempt - pomdp_by_attempt           -2.57 [  -4.90,   -0.02]
+
+== all (162 problems), column slow
+  policy                     utility [95% CI]             correct  gave_up  calls  tests  rollbacks  off_chain
+  fixed_resample              -12.16 [ -16.74,   -7.83]   66.5%   22.8%   0.61   1.53   0.00        0.0%
+  fixed_retry                 -15.19 [ -19.68,  -10.63]   64.6%   24.2%   0.85   1.53   0.00        2.3%
+  fixed_rollback              -14.35 [ -18.77,   -9.93]   63.3%   26.2%   0.87   1.29   0.22       22.1%
+  one_step_voi                 -1.72 [  -3.90,   -0.05]    9.1%   88.5%   0.00   0.20   0.00        0.0%
+  one_step_voi_by_attempt      -1.72 [  -3.90,   -0.05]    9.1%   88.5%   0.00   0.20   0.00        0.0%
+  one_step_voi_resample        -1.72 [  -3.90,   -0.05]    9.1%   88.5%   0.00   0.20   0.00        0.0%
+  pomdp                        -1.72 [  -3.90,   -0.05]    9.1%   88.5%   0.00   0.20   0.00        0.0%
+  pomdp_by_attempt             -1.72 [  -3.90,   -0.05]    9.1%   88.5%   0.00   0.20   0.00        0.0%
+  pomdp_resample               -1.72 [  -3.90,   -0.05]    9.1%   88.5%   0.00   0.20   0.00        0.0%
+  pomdp_resample_by_attempt    -1.72 [  -3.90,   -0.05]    9.1%   88.5%   0.00   0.20   0.00        0.0%
+  restart_cutoff1             -15.97 [ -20.76,  -11.12]   65.9%   22.0%   0.84   1.68   0.00        1.2%
+  restart_cutoff2             -15.61 [ -20.21,  -11.13]   66.3%   22.1%   0.85   1.64   0.00        0.8%
+  restart_luby                -15.97 [ -20.76,  -11.12]   65.9%   22.0%   0.84   1.68   0.00        1.2%
+  submit_untested             -31.56 [ -37.74,  -25.18]   58.4%    0.0%   0.00   0.00   0.00        0.0%
+  test_only                    -3.56 [  -7.27,   -0.35]   58.4%   33.3%   0.00   1.00   0.00        0.0%
+  paired utility differences:
+    fixed_rollback - fixed_retry                            0.84 [   0.33,    1.52]
+    one_step_voi - fixed_retry                             13.46 [   9.45,   17.60]
+    pomdp - fixed_retry                                    13.46 [   9.45,   17.60]
+    fixed_resample - fixed_retry                            3.03 [   0.73,    5.24]
+    restart_cutoff1 - fixed_retry                          -0.78 [  -2.05,    0.16]
+    restart_cutoff2 - fixed_retry                          -0.43 [  -1.57,    0.42]
+    restart_luby - fixed_retry                             -0.78 [  -2.05,    0.16]
+    one_step_voi_resample - fixed_retry                    13.46 [   9.45,   17.60]
+    pomdp_resample - fixed_retry                           13.46 [   9.45,   17.60]
+    one_step_voi_by_attempt - fixed_retry                  13.46 [   9.45,   17.60]
+    pomdp_by_attempt - fixed_retry                         13.46 [   9.45,   17.60]
+    pomdp_resample_by_attempt - fixed_retry                13.46 [   9.45,   17.60]
+    submit_untested - fixed_retry                         -16.38 [ -19.95,  -12.58]
+    test_only - fixed_retry                                11.62 [   8.63,   14.78]
+    pomdp - one_step_voi                                    0.00 [   0.00,    0.00]
+    pomdp_resample - pomdp                                  0.00 [   0.00,    0.00]
+    pomdp - test_only                                       1.84 [  -0.86,    4.91]
+    pomdp_by_attempt - pomdp                                0.00 [   0.00,    0.00]
+    pomdp_by_attempt - test_only                            1.84 [  -0.86,    4.91]
+    pomdp_by_attempt - submit_untested                     29.84 [  23.29,   35.83]
+    pomdp_by_attempt - one_step_voi_by_attempt              0.00 [   0.00,    0.00]
+    pomdp_resample_by_attempt - pomdp_by_attempt            0.00 [   0.00,    0.00]
+
+== all (162 problems), column tara
+  policy                     utility [95% CI]             correct  gave_up  calls  tests  rollbacks  off_chain
+  fixed_resample               10.65 [   3.71,   17.85]   66.5%    0.0%   0.61   1.53   0.00        0.0%
+  fixed_retry                   7.72 [   0.61,   14.96]   64.6%    0.0%   0.85   1.53   0.00        2.3%
+  fixed_rollback                6.20 [  -0.90,   13.51]   63.3%    0.0%   0.87   1.29   0.22       22.1%
+  one_step_voi                  8.44 [   2.26,   14.82]   58.4%    0.0%   0.00   0.00   0.00        0.0%
+  one_step_voi_by_attempt       9.22 [   2.59,   15.86]   63.0%    0.0%   0.39   1.00   0.00        0.8%
+  one_step_voi_resample        10.98 [   3.81,   18.50]   67.4%    0.0%   0.78   1.45   0.00        0.4%
+  pomdp                         7.46 [   0.92,   14.19]   59.2%    0.0%   0.24   0.31   0.00        0.6%
+  pomdp_by_attempt              9.22 [   2.59,   15.86]   63.0%    0.0%   0.39   1.00   0.00        0.8%
+  pomdp_resample               10.98 [   3.81,   18.50]   67.4%    0.0%   0.78   1.45   0.00        0.4%
+  pomdp_resample_by_attempt     9.44 [   2.17,   16.96]   66.4%    0.0%   0.86   1.53   0.00        0.8%
+  restart_cutoff1               8.82 [   1.64,   16.27]   65.9%    0.0%   0.84   1.68   0.00        1.2%
+  restart_cutoff2               9.15 [   2.30,   16.35]   66.3%    0.0%   0.85   1.64   0.00        0.8%
+  restart_luby                  8.82 [   1.64,   16.27]   65.9%    0.0%   0.84   1.68   0.00        1.2%
+  submit_untested               8.44 [   2.26,   14.82]   58.4%    0.0%   0.00   0.00   0.00        0.0%
+  test_only                     6.44 [   0.26,   12.82]   58.4%    0.0%   0.00   1.00   0.00        0.0%
+  paired utility differences:
+    fixed_rollback - fixed_retry                           -1.52 [  -2.60,   -0.62]
+    one_step_voi - fixed_retry                              0.71 [  -2.06,    3.32]
+    pomdp - fixed_retry                                    -0.26 [  -2.98,    2.10]
+    fixed_resample - fixed_retry                            2.93 [  -0.09,    5.84]
+    restart_cutoff1 - fixed_retry                           1.09 [  -0.65,    3.10]
+    restart_cutoff2 - fixed_retry                           1.42 [   0.15,    3.02]
+    restart_luby - fixed_retry                              1.09 [  -0.65,    3.10]
+    one_step_voi_resample - fixed_retry                     3.26 [   0.82,    5.92]
+    pomdp_resample - fixed_retry                            3.26 [   0.82,    5.92]
+    one_step_voi_by_attempt - fixed_retry                   1.50 [   0.30,    2.62]
+    pomdp_by_attempt - fixed_retry                          1.50 [   0.30,    2.62]
+    pomdp_resample_by_attempt - fixed_retry                 1.71 [  -0.44,    4.07]
+    submit_untested - fixed_retry                           0.71 [  -2.06,    3.32]
+    test_only - fixed_retry                                -1.29 [  -4.06,    1.32]
+    pomdp - one_step_voi                                   -0.98 [  -1.95,   -0.04]
+    pomdp_resample - pomdp                                  3.52 [   0.50,    7.15]
+    pomdp - test_only                                       1.02 [   0.05,    1.96]
+    pomdp_by_attempt - pomdp                                1.76 [  -0.08,    4.12]
+    pomdp_by_attempt - test_only                            2.79 [   0.85,    5.06]
+    pomdp_by_attempt - submit_untested                      0.79 [  -1.15,    3.06]
+    pomdp_by_attempt - one_step_voi_by_attempt              0.00 [   0.00,    0.00]
+    pomdp_resample_by_attempt - pomdp_by_attempt            0.21 [  -1.80,    2.52]

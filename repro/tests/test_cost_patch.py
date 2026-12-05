@@ -97,3 +97,15 @@ def test_paper_utility():
     native = {"test": 0.4, "debug": 0.9, "rollback": 0.55}
     assert all(abs(tara[k] - 5 * native[a]) < 1e-12 for k, a in (("test", "test"), ("model_call", "debug"),
                                                                   ("rollback", "rollback")))
+
+
+def test_fixed_policies_keep_their_gate_when_the_actions_run_out(patched):
+    """A public pass on the last action is submitted, a failure is given up, as one action earlier."""
+    slow = {"allow_human": False, "reward": 100.0, "verify_cost": 90.0, "test_cost": 2.0,
+            "debug_cost": 10.0, "rollback_cost": 0.0, "allow_give_up": True}
+    ctrl = patched.Controller("fixed_retry", patched.Priors(**slow, initial_correct=0.3, repair_success=0.05))
+    low = patched.test_belief(patched.initial_belief(ctrl.priors), False, ctrl.priors)
+    history = [{"action": "test"}, {"action": "debug"}] * 3 + [{"action": "test"}]
+    for remaining in (0, 1):
+        assert ctrl.choose(low, remaining, True, True, False, False, True, {"passed": True}, history) == "submit"
+        assert ctrl.choose(low, remaining, True, True, False, False, True, {"passed": False}, history) == "give_up"

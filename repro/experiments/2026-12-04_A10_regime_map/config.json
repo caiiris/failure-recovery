@@ -1,0 +1,106 @@
+{
+  "id": "A10",
+  "title": "A10: Regime map, where planning beats the simple baselines in a synthetic two-type world",
+  "date": "2026-12-04",
+  "owner": "iris",
+  "component": "analysis",
+  "status": "pilot",
+  "question": "Over a hand-set grid of worlds (first-try correctness, false-pass rate, share of failures fixable, fix rate, fresh-draw rate) and the three cost columns, where does each controller beat the better of submit-untested and test-once, and where do planning depth and attempt-indexed rates matter?",
+  "checks": "Exact evaluator against Monte Carlo through the real runner (repro.adapters.costs.run_trajectory, 15,000 episodes per policy and column); closed forms for submit_untested and test_only; pooled and per-round rates against hand computation; *_by_attempt equals the pooled planner when pi = 1 (repro/tests/test_regime_map.py, 16 tests). Failure: any of these off, or a planner below its own pooled counterpart by more than a tie in pi = 1 worlds.",
+  "git": {
+    "commit": "21019e5",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    ".venv/bin/python -m repro.analysis.regime_map --out repro/experiments/2026-12-04_A10_regime_map/eval"
+  ],
+  "model": {
+    "name": "none (synthetic worlds, no model outputs read)",
+    "snapshot": "",
+    "serving": "none"
+  },
+  "hyperparameters": {
+    "budget": 7,
+    "max_repairs": 3,
+    "preserve_correct_s": 0.95,
+    "true_pass": 1.0,
+    "grid": {
+      "c0": [
+        0.1,
+        0.3,
+        0.5,
+        0.7
+      ],
+      "f": [
+        0.05,
+        0.2
+      ],
+      "pi": [
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "r": [
+        0.1,
+        0.25,
+        0.5,
+        0.75
+      ],
+      "q_over_c0": [
+        0.25,
+        1.0
+      ]
+    },
+    "worlds_per_column": 320,
+    "cost_columns": [
+      "tara",
+      "fast",
+      "slow"
+    ],
+    "world_model": "two-type repair: share pi of wrong attempts fixable at rate r per repair, the rest never; a fresh draw is correct with prob q, else fixable with prob pi",
+    "planner_rates": {
+      "pooled": "rate a 3-round chain fit would give in this world",
+      "by_attempt": "exact p_k = two_type_rates(pi, r)"
+    },
+    "baselines": [
+      "submit_untested",
+      "test_only"
+    ],
+    "ties": "utilities within 1e-9 count as tied; every tied policy counts as best",
+    "evaluation": "exact enumeration over test outcomes (pruned below 1e-14 mass)"
+  },
+  "data": {
+    "dataset": "none",
+    "selection": "hand-set grid, not fitted to any recording",
+    "n_problems": null,
+    "split": "none",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {
+    "table": "eval/regime_map.txt",
+    "json": "eval/regime_map.json",
+    "plots": "eval/regime_map_{pomdp_by_attempt,pomdp,pomdp_resample_by_attempt}.png"
+  },
+  "compute": {
+    "where": "local",
+    "hardware": "CPU",
+    "host": "mac.lan"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "repro/EXPERIMENT_LOG.md, thread 6, 2026-12-04 20:57",
+  "supersedes": null,
+  "superseded_by": null,
+  "inputs": []
+}

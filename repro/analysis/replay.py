@@ -22,10 +22,26 @@ the policies replayed on the 5th. preserve_correct is not measured (no chain rep
 code) and stays at her default. RESAMPLE's success q is P(another first attempt is correct |
 this one failed its public tests) on the training folds (A2's method).
 
+Attempt-indexed repair rates (E3c, repro/adapters/attempt_rates.py): the `*_by_attempt` policies
+are the planners with p_k = P(k-th repair correct | earlier repairs failed), fitted per round on
+the training folds, in place of the pooled repair_success. The `*_two_type` policies get their
+p_k from a two-type fit on the same folds (a share of failed first attempts is fixable, each
+repair fixes one with a fixed rate; maximum likelihood over each attempt's chains together),
+which has 2 parameters instead of one per round.
+
+best_baseline: in each fold, whichever of submit_untested and test_only has the higher utility on
+the training folds, replayed on the held-out fold. Every policy is compared with it, so the
+comparison does not pick the baseline on the data it is scored on.
+
+Fresh draws: a problem has only its other first attempts (usually 2). Once they are used, a
+RESAMPLE policy continues as the same policy without RESAMPLE (planners: her planner; restart
+schedules: fixed_retry; fixed_resample: stop), with the model calls it has left. Its planner
+still assumes RESAMPLE stays available when it looks ahead.
+
 Off the recording: a request with no recorded outcome (repairing code that passed its public
-tests, repairing after a rollback, a 4th repair, a repair that would revisit an earlier version,
-a third fresh draw) returns the current code unchanged; the call is still charged. Every such
-request is counted per policy.
+tests, repairing after a rollback, a 4th repair, a repair that would revisit an earlier version)
+returns the current code unchanged; the call is still charged. Every such request is counted per
+policy.
 
   .venv/bin/python -m repro.analysis.replay --out repro/experiments/<run>/eval
 """
@@ -38,10 +54,12 @@ import tempfile
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 
+from repro.adapters import attempt_rates as ar
 from repro.adapters import costs
 from repro.adapters import resample as rs
 from repro.adapters.run import COST_COLUMNS, cost_priors, default_break_ties, paper_utility, priors_class
@@ -59,11 +77,22 @@ DATASETS = {
 }
 CHAIN_CONDITION = "multi_none"
 HER_POLICIES = ("fixed_retry", "fixed_rollback", "one_step_voi", "pomdp")
-POLICIES = HER_POLICIES + rs.RESAMPLE_POLICIES
+BY_ATTEMPT = {"one_step_voi_by_attempt": "one_step_voi", "pomdp_by_attempt": "pomdp",
+              "pomdp_resample_by_attempt": "pomdp_resample"}
+TWO_TYPE = {"one_step_voi_two_type": "one_step_voi", "pomdp_two_type": "pomdp"}
+ATTEMPT_RATES = {**{p: "repair_by_round" for p in BY_ATTEMPT}, **{p: "repair_two_type" for p in TWO_TYPE}}
+POLICIES = HER_POLICIES + rs.RESAMPLE_POLICIES + tuple(BY_ATTEMPT) + tuple(TWO_TYPE)
+# What a RESAMPLE policy becomes once the problem's fresh draws are used up.
+WITHOUT_RESAMPLE = {"pomdp_resample": "pomdp", "one_step_voi_resample": "one_step_voi",
+                    "restart_cutoff1": "fixed_retry", "restart_cutoff2": "fixed_retry",
+                    "restart_luby": "fixed_retry", "fixed_resample": "fixed_retry"}
 BASELINES = ("submit_untested", "test_only")
 COLUMNS = ("tara", "fast", "slow")
 BUDGET, MAX_REPAIRS, FOLDS, SEED, BOOT = 7, 3, 5, 42, 1000
-PAIRS = (("pomdp", "one_step_voi"), ("pomdp_resample", "pomdp"), ("pomdp", "test_only"))
+PAIRS = (("pomdp", "one_step_voi"), ("pomdp_resample", "pomdp"), ("pomdp", "test_only"),
+         ("pomdp_by_attempt", "pomdp"), ("pomdp_by_attempt", "test_only"), ("pomdp_by_attempt", "submit_untested"),
+         ("pomdp_by_attempt", "one_step_voi_by_attempt"), ("pomdp_resample_by_attempt", "pomdp_by_attempt"),
+         ("pomdp_two_type", "pomdp_by_attempt"))
 
 
 # ---------------------------------------------------------------- recordings
@@ -162,6 +191,7 @@ def fit_rates(recording: dict, problems: list[str]) -> dict:
     first = [a["first"] for q in problems for a in recording[q]["attempts"]]
     versions = {}
     repairs = [0, 0]
+    by_round = [[0, 0] for _ in range(MAX_REPAIRS)]
     fresh = [0.0, 0]
     for q in problems:
         attempts = recording[q]["attempts"]
@@ -169,29 +199,111 @@ def fit_rates(recording: dict, problems: list[str]) -> dict:
             versions[(q, a["first"]["code"])] = a["first"]
             for chain in a["chains"].values():
                 parent = a["first"]
-                for v in chain:
+                for k, v in enumerate(chain):
                     versions[(q, v["code"])] = v
                     if not parent["correct"]:
                         repairs[0] += v["correct"]
                         repairs[1] += 1
+                        if k < MAX_REPAIRS:
+                            by_round[k][0] += v["correct"]
+                            by_round[k][1] += 1
                     parent = v
             if not a["first"]["public"] and len(attempts) > 1:
                 others = [b["first"]["correct"] for j, b in enumerate(attempts) if j != i]
                 fresh[0] += sum(others) / len(others)
                 fresh[1] += 1
     wrong = [v for v in versions.values() if not v["correct"]]
+    share, fix = two_type_fit(recording, problems)
     return {"initial_correct": smoothed(sum(v["correct"] for v in first), len(first)),
             "false_pass": smoothed(sum(v["public"] for v in wrong), len(wrong)),
             "repair_success": smoothed(*repairs),
+            "repair_by_round": [smoothed(*c) for c in by_round],
+            "two_type": {"share_fixable": share, "fix_rate": fix},
+            "repair_two_type": list(ar.two_type_rates(share, fix, MAX_REPAIRS)),
             "resample_success": (fresh[0] + 1) / (fresh[1] + 2),
             "counts": {"first_attempts": len(first), "wrong_versions": len(wrong), "repairs_of_wrong_code": repairs[1],
-                       "failed_attempts_for_resample": fresh[1]}}
+                       "repairs_by_round": [c[1] for c in by_round], "failed_attempts_for_resample": fresh[1]}}
+
+
+GRID = np.linspace(0.005, 0.995, 199)
+
+
+def two_type_fit(recording: dict, problems: list[str]) -> tuple[float, float]:
+    """Grid maximum likelihood of (share fixable, fix rate per repair) from the repair chains of
+    failed first attempts. A fixable attempt's repairs succeed independently with the fix rate;
+    an unfixable one's never do. All chains of one attempt share its type."""
+    trials = []
+    for q in problems:
+        for a in recording[q]["attempts"]:
+            if a["first"]["correct"] or not a["chains"]:
+                continue
+            k = sum(v["correct"] for c in a["chains"].values() for v in c)
+            n = sum(len(c) for c in a["chains"].values())
+            trials.append((k, n))
+    if not trials:
+        return 0.5, 0.5
+    k, n = np.array(trials, dtype=float).T
+    pi, r = GRID[:, None, None], GRID[None, :, None]
+    fixable = pi * r ** k * (1 - r) ** (n - k)
+    ll = np.log(fixable + (1 - pi) * (k == 0)).sum(axis=2)
+    i, j = np.unravel_index(np.argmax(ll), ll.shape)
+    return float(GRID[i]), float(GRID[j])
 
 
 def priors_for(rates: dict, column: str, max_repairs: int = MAX_REPAIRS):
     fields = {k: rates[k] for k in ("initial_correct", "false_pass", "repair_success")}
     return priors_class(column)(**fields, true_pass=1.0, allow_human=False, max_repairs=max_repairs,
                                 **cost_priors(column))
+
+
+def base_policy(policy: str) -> str:
+    return {**BY_ATTEMPT, **TWO_TYPE}.get(policy, policy)
+
+
+def make_controller(policy, priors, rates, column):
+    base = base_policy(policy)
+    args = (priors, False, rates["resample_success"], None, default_break_ties(column))
+    if policy in ATTEMPT_RATES:
+        return ar.make_controller(base, priors, rates[ATTEMPT_RATES[policy]], *args[1:])
+    return costs.make_controller(base, *args)
+
+
+class FreshDrawLimit:
+    """A RESAMPLE controller until `limit` fresh draws are taken, then `after`: the same policy
+    without RESAMPLE, built with max_repairs reduced by `limit`, so that its own count of repairs
+    gives the model calls left in the shared budget."""
+
+    def __init__(self, inner, after, limit):
+        self.inner, self.after, self.limit = inner, after, limit
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
+
+    def choose(self, belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history):
+        used = sum(e["action"] == "resample" for e in history)
+        c = self.inner if used < self.limit else self.after
+        return c.choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
+
+
+def episode_controllers(policy, priors, rates, column):
+    """limit -> controller for a problem with `limit` fresh draws (built on first use)."""
+    inner = make_controller(policy, priors, rates, column)
+    base = base_policy(policy)
+    if base not in WITHOUT_RESAMPLE:
+        return lambda limit: inner
+    cache = {}
+
+    def get(limit):
+        if limit not in cache:
+            left = 0 if base == "fixed_resample" else max(0, priors.max_repairs - limit)
+            after_policy = WITHOUT_RESAMPLE[base]
+            if policy in ATTEMPT_RATES:  # keep the same repair rates after the switch
+                family = BY_ATTEMPT if policy in BY_ATTEMPT else TWO_TYPE
+                after_policy = {v: k for k, v in family.items()}[after_policy]
+            cache[limit] = FreshDrawLimit(inner, make_controller(after_policy, replace(priors, max_repairs=left),
+                                                                 rates, column), limit)
+        return cache[limit]
+    return get
 
 
 # ---------------------------------------------------------------- replay agent and runner
@@ -317,10 +429,10 @@ def replay(recording: dict, columns=COLUMNS, policies=POLICIES, folds=FOLDS, see
             for column in columns:
                 priors = priors_for(rates, column)
                 for policy in policies:
-                    controller = costs.make_controller(policy, priors, False, rates["resample_success"], None,
-                                                       default_break_ties(column))
+                    controllers = episode_controllers(policy, priors, rates, column)
                     for q in test:
                         problem = recording[q]
+                        controller = controllers(len(problem["attempts"]) - 1)
                         for start in range(len(problem["attempts"])):
                             for sample in samples(problem):
                                 episodes[(column, policy)][q].append(replay_episode(
@@ -329,7 +441,19 @@ def replay(recording: dict, columns=COLUMNS, policies=POLICIES, folds=FOLDS, see
                     for q in test:
                         for start in range(len(recording[q]["attempts"])):
                             episodes[(column, policy)][q].append(baseline_episode(recording[q], start, policy, column))
+                best = best_baseline(recording, [q for q in ids if fold_of[q] != fold], column)
+                fits[-1].setdefault("best_baseline", {})[column] = best
+                for q in test:
+                    episodes[(column, "best_baseline")][q] = list(episodes[(column, best)][q])
     return {"fold_of": fold_of, "fits": fits, "episodes": episodes}
+
+
+def best_baseline(recording: dict, train: list[str], column: str) -> str:
+    """The baseline with the higher mean per-problem utility on the training problems."""
+    def utility(policy):
+        return np.mean([np.mean([baseline_episode(recording[q], s, policy, column)["utility"]
+                                 for s in range(len(recording[q]["attempts"]))]) for q in train])
+    return max(BASELINES, key=lambda b: (utility(b), b == "test_only"))
 
 
 # ---------------------------------------------------------------- summaries
@@ -369,7 +493,8 @@ def summarize(result: dict, recording: dict, groups: dict | None = None) -> dict
                             reasons[r] += 1
                 col[policy]["off_chain_requests"] = dict(reasons)
             names = [p for (c, p) in table if c == column]
-            pairs = [(p, "fixed_retry") for p in names if p != "fixed_retry"] + list(PAIRS)
+            pairs = ([(p, "fixed_retry") for p in names if p != "fixed_retry"]
+                     + [(p, "best_baseline") for p in names if p not in BASELINES + ("best_baseline",)] + list(PAIRS))
             diffs = {}
             for a, base in pairs:
                 if a in names and base in names:
@@ -385,21 +510,24 @@ def text_report(summary: dict, fits: list, checks: dict) -> str:
     lines = [f"recording: {json.dumps(checks)}", "fitted rates per fold (train folds):"]
     for f in fits:
         lines.append(f"  fold {f['fold']}: " + ", ".join(f"{k} {f[k]:.3f}" for k in
-                     ("initial_correct", "false_pass", "repair_success", "resample_success")))
+                     ("initial_correct", "false_pass", "repair_success", "resample_success"))
+                     + ", repair_by_round " + " / ".join(f"{r:.3f}" for r in f["repair_by_round"])
+                     + f", two_type share {f['two_type']['share_fixable']:.3f} fix {f['two_type']['fix_rate']:.3f}"
+                     + (f", best_baseline {f['best_baseline']}" if "best_baseline" in f else ""))
     fmt = lambda s: f"{s['est']:7.2f} [{s['lo']:7.2f}, {s['hi']:7.2f}]"
     for gname, g in summary.items():
         for column, col in g["columns"].items():
             lines.append(f"\n== {gname} ({g['n_problems']} problems), column {column}")
-            lines.append(f"  {'policy':22s} {'utility [95% CI]':28s} correct  gave_up  calls  tests  rollbacks  off_chain")
+            lines.append(f"  {'policy':26s} {'utility [95% CI]':28s} correct  gave_up  calls  tests  rollbacks  off_chain")
             for policy, s in col.items():
                 if policy == "utility_differences":
                     continue
-                lines.append(f"  {policy:22s} {fmt(s['utility'])}  {100 * s['correct']['est']:5.1f}%  "
+                lines.append(f"  {policy:26s} {fmt(s['utility'])}  {100 * s['correct']['est']:5.1f}%  "
                              f"{100 * s['gave_up']['est']:5.1f}%  {s['calls']['est']:5.2f}  {s['tests']['est']:5.2f}  "
                              f"{s['rollbacks']['est']:5.2f}      {100 * s['off_chain']['est']:5.1f}%")
             lines.append("  paired utility differences:")
             for k, s in col["utility_differences"].items():
-                lines.append(f"    {k:40s} {fmt(s)}")
+                lines.append(f"    {k:52s} {fmt(s)}")
     return "\n".join(lines) + "\n"
 
 

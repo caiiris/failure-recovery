@@ -3,6 +3,7 @@ problem's other first attempts, off-recording requests are counted, rates are co
 Tara's fitter. No model calls, no grading."""
 import pytest
 
+from repro.adapters import attempt_rates as ar
 from repro.adapters import costs
 from repro.analysis import replay as rp
 
@@ -101,3 +102,97 @@ def test_replay_and_summary_end_to_end():
     assert "pomdp - fixed_retry" in col["utility_differences"]
     assert len(result["episodes"][("fast", "pomdp")]["A"]) == 3
     assert "fold 0" in rp.text_report(s, result["fits"], {"problems": 2})
+
+
+def limited_episode(policy, problem="B", start=0, column="tara", max_repairs=3, **rates):
+    rates = {"initial_correct": 0.3, "false_pass": 0.2, "repair_success": 0.3, "resample_success": 0.3,
+             "repair_by_round": [0.3, 0.1, 0.05], "repair_two_type": [0.3, 0.1, 0.05], **rates}
+    priors = rp.priors_for(rates, column, max_repairs)
+    p = recording()[problem]
+    controller = rp.episode_controllers(policy, priors, rates, column)(len(p["attempts"]) - 1)
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as tmp, rp.no_trace_files():
+        return rp.replay_episode(p, start, 0, policy, controller, priors, column, Path(tmp))
+
+
+def test_fixed_resample_stops_when_the_fresh_draws_are_used_up():
+    """B has 2 other first attempts, both wrong: two resamples, then stop instead of a charged no-op."""
+    e = limited_episode("fixed_resample")
+    assert e["resamples"] == 2 and e["calls"] == 2 and e["off_chain"] == 0
+    assert e["utility"] == -50 - 3 * 2 - 2 * 4.5
+
+
+def test_restart_schedule_repairs_with_the_calls_left_after_the_fresh_draws():
+    e = limited_episode("restart_cutoff1", max_repairs=4)
+    assert e["resamples"] == 2 and e["calls"] <= 4
+    assert "no_fresh_draw_left" not in e["off_chain_reasons"]
+
+
+def test_planner_with_resample_never_asks_for_a_missing_fresh_draw():
+    for column in ("tara", "fast"):
+        for start in range(3):
+            e = limited_episode("pomdp_resample", start=start, column=column, resample_success=0.6,
+                                repair_success=0.01, repair_by_round=[0.01])
+            assert "no_fresh_draw_left" not in e["off_chain_reasons"] and e["resamples"] <= 2
+
+
+def test_fit_rates_by_round():
+    r = rp.fit_rates(recording(), ["A", "B"])
+    # round 1: a0->a0r1 (no), b0->b0r1 (no); round 2: a0r1->a0r2 (yes); round 3: none
+    assert r["repair_by_round"] == pytest.approx([1 / 4, 2 / 3, 1 / 2])
+    assert r["counts"]["repairs_by_round"] == [2, 1, 0]
+
+
+def test_by_attempt_policies_use_the_per_round_rates():
+    rates = {"initial_correct": 0.3, "false_pass": 0.2, "repair_success": 0.3, "resample_success": 0.3,
+             "repair_by_round": [0.4, 0.02, 0.02]}
+    c = rp.make_controller("pomdp_by_attempt", rp.priors_for(rates, "tara"), rates, "tara")
+    assert c.repair_rates == (0.4, 0.02, 0.02) and c.kind == "pomdp"
+    flat = limited_episode("pomdp", problem="A", repair_success=0.4)
+    falling = limited_episode("pomdp_by_attempt", problem="A", repair_success=0.4, repair_by_round=[0.4, 0.02, 0.02])
+    assert flat["calls"] > falling["calls"]
+
+
+def test_two_type_fit_recovers_the_parameters_of_a_simulated_recording():
+    import random
+    rng = random.Random(3)
+    rec = {}
+    for i in range(400):
+        fixable = rng.random() < 0.3
+        chains = {}
+        for s in range(2):
+            chain = []
+            for _ in range(3):
+                ok = fixable and rng.random() < 0.6
+                chain.append(v(f"{i}_{s}_{len(chain)}", ok, ok))
+                if ok:
+                    break
+            chains[s] = chain
+        rec[str(i)] = {"difficulty": "medium", "attempts": [{"key": f"{i}_p0", "first": v(f"{i}", False, False),
+                                                             "chains": chains}]}
+    share, fix = rp.two_type_fit(rec, sorted(rec))
+    assert abs(share - 0.3) < 0.07 and abs(fix - 0.6) < 0.07
+
+
+def test_fit_rates_reports_the_two_type_rates():
+    r = rp.fit_rates(recording(), ["A", "B"])
+    t = r["two_type"]
+    assert r["repair_two_type"] == pytest.approx(list(ar.two_type_rates(t["share_fixable"], t["fix_rate"], 3)))
+
+
+def test_best_baseline_is_chosen_on_the_training_problems_only():
+    rec = recording()
+    # A: test_only beats submit_untested in slow (a0 fails its test); B: every first attempt wrong.
+    assert rp.best_baseline(rec, ["A"], "slow") == "test_only"
+    assert rp.best_baseline(rec, ["B"], "tara") == "submit_untested"
+    result = rp.replay(rec, columns=("slow",), policies=("pomdp",), folds=2)
+    for f in result["fits"]:
+        assert f["best_baseline"]["slow"] in rp.BASELINES
+    s = rp.summarize(result, rec)
+    assert "pomdp - best_baseline" in s["all"]["columns"]["slow"]["utility_differences"]
+
+
+def test_two_type_policies_run():
+    e = limited_episode("pomdp_two_type", problem="A", repair_two_type=[0.4, 0.1, 0.05])
+    assert e["calls"] >= 0

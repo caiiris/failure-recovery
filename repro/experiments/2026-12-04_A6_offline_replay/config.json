@@ -4,7 +4,7 @@
   "date": "2026-12-04",
   "owner": "iris",
   "component": "analysis",
-  "status": "done",
+  "status": "superseded",
   "question": "Run through the same saved first attempts, repair chains and fresh draws, with rates fitted on other problems, which policies do best under each cost column, and does give-up change the post-release result?",
   "checks": "Whether simulation-only findings (submit untested at post-release rates, rollback only via a tie, POMDP = one-step VoI) hold on real model outputs. Failure: a controller that differs from the trivial baselines and beats them with a CI above 0.",
   "inputs": ["Q7", "F1", "Q5", "Q6"],
@@ -68,5 +68,5 @@
   },
   "log_entry": "repro/EXPERIMENT_LOG.md, thread 6, 2026-12-04 20:28",
   "supersedes": null,
-  "superseded_by": null
+  "superseded_by": "A7"
 }

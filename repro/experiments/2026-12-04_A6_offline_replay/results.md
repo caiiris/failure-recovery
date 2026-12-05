@@ -5,9 +5,15 @@
 | Date | 2026-12-04 |
 | Owner | iris |
 | Component | analysis |
-| Status | done |
+| Status | superseded by A7 |
 | Log entry | `repro/EXPERIMENT_LOG.md`, thread 6, entry "2026-12-04 20:28" |
 | Code | `933a102` plus uncommitted and untracked files in `code.diff` |
+
+**Superseded by A7** (`2026-12-04_A7_offline_replay_fixed`), which reruns this replay with two fixes: fixed
+policies at the last action now keep their gate (A6 gave up on code that passed its last test in `slow`), and
+RESAMPLE stops at the recorded fresh draws (A6 charged a third draw that returned the same code). A7 also adds
+the planners with per-round repair rates (E3c); with them the controllers do repair in the `fast` column, so
+"they never repair in a paper column" below holds only for the pooled repair rate. Numbers below are A6's, unchanged.
 
 ## What and why
 

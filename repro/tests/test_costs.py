@@ -114,3 +114,15 @@ def test_run_trajectory_without_give_up_matches_hers(tmp_path):
     assert [e["action"] for e in ours["events"]] == [e["action"] for e in theirs["events"]]
     assert "gave_up" not in ours
     assert strip(ours)["versions"] == strip(theirs)["versions"]
+
+
+@pytest.mark.parametrize("policy", ["fixed_retry", "fixed_rollback", "restart_cutoff1", "fixed_resample"])
+def test_fixed_policies_keep_their_gate_when_the_actions_run_out(policy):
+    p = costs.PaperPriors(**{**SLOW, "initial_correct": 0.3, "repair_success": 0.05})
+    c = costs.make_controller(policy, p, resample_success=0.05)
+    low = original.test_belief(original.initial_belief(p), False, p)
+    history = [{"action": "test"}, {"action": "debug"}] * 3 + [{"action": "test"}]
+    for remaining in (0, 1):  # rolled back already, so fixed_rollback has no rollback left
+        assert c.choose(low, remaining, True, True, True, False, True, {"passed": True}, history) == "submit"
+        assert c.choose(low, remaining, True, True, True, False, True, {"passed": False}, history) == "give_up"
+    assert c.choose(low, 0, False, True, True, False, True, None, history) == "submit"  # untested: her rule

@@ -9,7 +9,8 @@ module on the patch's own grid. Her code stays runnable as the reference.
                     is her 20 * P - 10, and every decision is hers.
   GiveUpController  her Controller with "give_up" (value 0, ends the episode, no submission) as
                     one more terminal choice for the planner and one-step VoI; fixed policies give
-                    up instead of submitting when repairs are spent and tests still fail.
+                    up instead of submitting when repairs or actions are spent and tests still
+                    fail, and submit on a public pass whatever the budget.
   PaperResampleController   the same for repro.adapters.resample's policies.
 
 break_ties: her planners pick max over (value, action name), so an exact tie goes to the name
@@ -71,7 +72,11 @@ class GiveUpController(Controller):
         submit = paper_value(belief, self.priors)
         return max(submit, 0.0) if self.allow_give_up else submit
 
-    def final_stop(self, belief):
+    def final_stop(self, belief, feedback=None):
+        """The choice when no action is left. Fixed policies keep their gate (submit on a public
+        pass, give up on a failure); the planners stop on the belief."""
+        if self.kind.startswith("fixed"):
+            return "give_up" if self.allow_give_up and feedback and not feedback["passed"] else "submit"
         return "give_up" if self.stop_value(belief) > paper_value(belief, self.priors) else "submit"
 
     def actions(self, remaining, tested, changed, rolled_back, asked, repairs_left=None):
@@ -139,7 +144,7 @@ class GiveUpController(Controller):
     def choose(self, belief, remaining, tested, changed, rolled_back, asked,
                original_tested, feedback, history):
         if remaining == 0:
-            return self.final_stop(belief)
+            return self.final_stop(belief, feedback)
         if self.kind == "pomdp" and self.break_ties:
             repairs_left = max(0, self.priors.max_repairs - sum(e["action"] == "debug" for e in history))
             return self.plan(belief, remaining, tested, changed, rolled_back, asked, original_tested, repairs_left)
@@ -159,7 +164,7 @@ class PaperResampleController(ResampleController, GiveUpController):
     def choose(self, belief, remaining, tested, changed, rolled_back, asked,
                original_tested, feedback, history):
         if remaining == 0:
-            return self.final_stop(belief)
+            return self.final_stop(belief, feedback)
         if self.policy == "pomdp_resample" and self.break_ties:
             calls_left = max(0, self.priors.max_repairs - sum(e["action"] in ("debug", "resample") for e in history))
             return self.plan(belief, remaining, tested, changed, rolled_back, asked, original_tested, calls_left)
