@@ -9,6 +9,10 @@
 | Log entry | `repro/EXPERIMENT_LOG.md`, thread 4, entry "2026-12-05 15:00" |
 | Code | `9e13d1e` plus uncommitted changes in `code.diff` |
 
+**Superseded (12-05):** E1 was built with a tape that shares model calls across policies and give-up
+prices, which this estimate does not assume. R4 put the full run at about $15 to $50, and R5 used about
+8 A100-hours (thread 4, 12-05 16:16 and 21:10). Kept for its method and measured seconds per request.
+
 ## What and why
 
 What would E1 (redefined 12-05: both datasets, every action, 5-fold cross-fitting, give-up at
