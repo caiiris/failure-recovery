@@ -1,0 +1,76 @@
+{
+  "id": "A18",
+  "title": "E3b: repair success by attempt number, and how much of the drop is the problems (from R5)",
+  "date": "2026-12-05",
+  "owner": "iris",
+  "component": "analysis",
+  "status": "pilot",
+  "question": "Does repair success fall with the attempt number on E1's full sets, and is the fall in the attempts or in which problems reach later rounds?",
+  "checks": "Fresh attempts against the same task's first attempt in other repeats (should be ~0: all six intervals include 0); round-1 rates against R5's fold fits; no-new-code rule against grades (every such call has its parent's grade and visible result); LCB post-release against A4",
+  "git": {
+    "commit": "637f540",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    ".venv/bin/python -m repro.analysis.e3b_repair_rounds --run repro/experiments/2026-12-05_R5_e1_full_32b --out repro/experiments/2026-12-05_A18_e3b_repair_by_round/eval"
+  ],
+  "model": {
+    "name": "Qwen/Qwen2.5-Coder-32B-Instruct (R5's calls; no new calls)",
+    "snapshot": "381fc969",
+    "serving": ""
+  },
+  "hyperparameters": {
+    "bootstrap": 10000,
+    "seed": 238,
+    "rounds": [
+      1,
+      2,
+      3
+    ],
+    "give_up_price_used": 0,
+    "chains": {
+      "plain": "fixed_retry",
+      "ask": "always_ask (episodes that asked)",
+      "fresh": "fixed_resample"
+    }
+  },
+  "data": {
+    "dataset": "R5 rule episodes: HumanEvalComm (899 tasks, 157 problems) and lcb_user (265 problems), 3 repeats",
+    "selection": "every rule episode at G = 0",
+    "n_problems": 422,
+    "split": "none (descriptive; R5's folds unused)",
+    "split_manifest_sha256": {
+      "hec": "4064adf68921eb92b4dae747f01816a3b2a155287b41e0ad211bc2fdd4a1ef77",
+      "lcb_user": "475c8ff6f3d408e21a2b0b8901edfdfae7ab35dc6dab288b3f8e956a029dd3dd"
+    }
+  },
+  "outputs": {
+    "tables": "eval/e3b_<set>.txt and .json (humanevalcomm, lcb_user, lcb_user_pre, lcb_user_post)",
+    "plot": "eval/repair_by_round.png"
+  },
+  "compute": {
+    "where": "local CPU, no model calls",
+    "hardware": "",
+    "host": "MacBook-Pro-5.local"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.15.0",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "thread 6, 2026-12-05 21:49",
+  "supersedes": null,
+  "superseded_by": null,
+  "inputs": [
+    "R5",
+    "A4",
+    "A13"
+  ]
+}
