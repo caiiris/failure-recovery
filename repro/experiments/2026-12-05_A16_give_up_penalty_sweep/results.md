@@ -6,8 +6,8 @@
 | Owner | iris |
 | Component | analysis |
 | Status | pilot (uncommitted code) |
-| Log entry | `repro/EXPERIMENT_LOG.md`, thread 6, entry "2026-12-05 14:05" |
-| Code | `8fbe2b6` plus `give_up_value` in `repro/adapters/costs.py`, `--penalties` and the test-and-quit rule in `repro/analysis/e6_give_up.py`, tests in `repro/tests/test_e6_give_up.py` |
+| Log entry | `repro/EXPERIMENT_LOG.md`, thread 6, entries "2026-12-05 14:05" and "2026-12-05 14:42" |
+| Code | `8fbe2b6` plus `give_up_value` in `repro/adapters/costs.py`, `--penalties` and the test-and-quit rule in `repro/analysis/e6_give_up.py`, the repaired-code false-pass fix in `repro/adapters/ask_rates.py`, tests in `repro/tests/test_e6_give_up.py` and `test_ask_rates.py` |
 
 ## Question
 
@@ -42,6 +42,7 @@ A15 gave give-up the paper's value, 0. Leaving a task unsolved may cost somethin
 - Resolved ends: quitting beats both ask rules at G = 0 for costs 3 and 5, and fixed escalation at every cost. At cost 5, quitting beats both rules up to G = 10 (always ask at G = 20 only borderline, upper end −0.00). At G = 50, fixed escalation beats quitting at cost 0.5 (+2.77 [+0.15, +5.58]; Q12 always ask +3.78 [+0.18, +8.03]). Everything in between is unresolved.
 - Never-ask with repairs (fixed retry) is at or below test-and-quit at every G and cost (point estimates −2.47 to +0.09). It is resolved only at low G; at G = 50 it is −0.98 to +0.09.
 - The planners' own switch: one-step VoI quits at the first failure up to G = 30 at costs 1.3, 3 and 5 (up to 20 at 0.5), and starts to try at G = 40. Her POMDP and `pomdp_rounds` leave the recording at most G values and are not scored there.
+- `pomdp_rounds` after the false-pass fix (0.068 only for repairs of failing code): at G = 0 it quits at the first failure like the others at costs 1.3, 3 and 5 (21.55, 21.43, 21.46) and no longer repairs a passing first attempt. At cost 0.5 and G = 0 it does something new at the first failure, which leaves the recording. At cost 3 it is scoreable up to G = 30 (19.40, 18.26, 17.12 at G = 10, 20, 30). Before the fix it wanted to repair passing first attempts at low G. Only its rows changed.
 
 ## Reading
 
@@ -51,6 +52,6 @@ A15 gave give-up the paper's value, 0. Leaving a task unsolved may cost somethin
 
 ## Caveats
 
-- Offline from Q12 and Q13; her column only; the same limits as A15 (no live give-up, the runner has no give-up action, simulated user, pilot runs, Q13 incomplete).
+- Offline from Q12 and Q13; her column only; the same limits as A15 (no live give-up run, though the runner now takes `--give-up-penalty`; simulated user, pilot runs, Q13 incomplete).
 - Test-and-quit is scored exactly. The planners between G = 30 and 40 are not, because they leave the recording.
 - The cost runs differ in their first attempts (Q12: 86% identical), so the planner's switch and the crossovers are compared across runs only loosely.

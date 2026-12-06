@@ -71,3 +71,58 @@ def test_test_and_quit_is_scored_from_the_first_attempt():
 def test_a_recorded_action_her_controller_would_not_take_is_a_mismatch():
     r = walk("pomdp", episode("pomdp", [{"action": "submit"}], ["a"], utility=0.0))
     assert r["status"] == "mismatch" and r["as_run"] == "test"
+
+
+def e6_trajectory(tmp_path, policy, penalty=0.0, human_cost=2.2):
+    from repro.adapters import realistic_user as ru
+    from repro.adapters.costs import PaperPriors
+    from repro.tests.test_realistic_user import PROBLEM, FakeAgent, FakeSandbox, FakeUser
+    priors = PaperPriors(**{**PRIORS, "human_cost": human_cost}, allow_give_up=True, give_up_value=-penalty / 5)
+    return ru.run_trajectory(PROBLEM, FakeAgent(), FakeSandbox(), policy, priors, 7, 238, tmp_path / f"{policy}-{penalty:g}",
+                             FakeUser(), initial_generation={"code": "bad0", "model": "fake"},
+                             ask_rates={**RATES, "source": "t", "path": "t"})
+
+
+def test_e6_runner_ends_on_give_up(tmp_path):
+    acts = lambda t: [e["action"] for e in t["events"][1:]]
+    for policy in ("pomdp", "one_step_voi", "pomdp_rounds"):
+        trace = e6_trajectory(tmp_path, policy)
+        assert acts(trace) == ["test", "give_up"] and trace["gave_up"] and trace["status"] == "submitted"
+    trace = e6_trajectory(tmp_path, "fixed_retry")
+    assert acts(trace) == ["test", "debug"] * 3 + ["test", "give_up"] and trace["gave_up"]
+    trace = e6_trajectory(tmp_path, "always_ask")  # the ask uses an action: the last repair is untested,
+    assert acts(trace) == ["test", "ask"] + ["debug", "test"] * 2 + ["debug", "submit"]  # and is submitted
+    trace = e6_trajectory(tmp_path, "pomdp", penalty=50.0)  # = C_ver: no better than submitting
+    assert acts(trace)[-1] == "submit" and not trace.get("gave_up")
+
+
+def test_evaluate_with_give_up_penalty_scores_and_records_it(tmp_path, monkeypatch):
+    import json
+    import sys
+    from repro.adapters import run as adapter
+    from repro.tests.test_realistic_user import FakeUser, StubServerAgent
+    tasks = tmp_path / "tasks"
+    monkeypatch.setattr(sys, "argv", ["run", "prepare", "--dataset", "fixtures", "--out", str(tasks)])
+    adapter.main()
+    monkeypatch.setattr(adapter, "make_agent", lambda *a, **k: StubServerAgent())
+    monkeypatch.setattr(adapter, "make_user", lambda *a, **k: FakeUser())
+    base = ["run", "evaluate", "--tasks-dir", str(tasks), "--model", "stub", "--limit", "2", "--workers", "1",
+            "--allow-assumed-priors", "--ask-user", "realistic", "--ask-success", "0.354", "--human-cost", "1.3"]
+    import pytest
+    for bad in (["--give-up-penalty", "-1"], ["--give-up-penalty", "10", "--costs", "fast"]):
+        monkeypatch.setattr(sys, "argv", base + ["--out", str(tmp_path / "bad"), "--policies", "pomdp"] + bad)
+        with pytest.raises(SystemExit):
+            adapter.main()
+    out = tmp_path / "e"
+    monkeypatch.setattr(sys, "argv", base + ["--out", str(out), "--policies", "fixed_retry", "always_ask", "pomdp",
+                                             "--give-up-penalty", "20"])
+    adapter.main()
+    run_dir = next(out.iterdir())
+    manifest = json.loads((run_dir / "manifest.json").read_text())
+    assert manifest["status"] == "complete" and manifest["controller"]["give_up_penalty_paper_units"] == 20
+    assert manifest["priors"]["allow_give_up"] and manifest["priors"]["give_up_value"] == -4.0
+    utilities = [json.loads(p.read_text()) for p in run_dir.glob("*/utility.json")]
+    assert utilities
+    for u in utilities:
+        expected = (100 * u["correct"] - 50) if u["submitted"] else -20.0
+        assert u["utility"] == pytest.approx(expected - u["action_cost"])

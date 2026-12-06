@@ -1,0 +1,25 @@
+{
+ "app": "fr-e1",
+ "stage": "plan",
+ "out": "/results/e1_smoke_lcb",
+ "calls": {
+  "all": {
+   "call_id": "fc-01M9483K3R8H7DPZ8VX8VZCFXZ",
+   "argv": [
+    "--limit",
+    "40",
+    "--repeats",
+    "2",
+    "--workers",
+    "32",
+    "--allow-thin",
+    "--give-up",
+    "0",
+    "25",
+    "50",
+    "--human-costs",
+    "1.3"
+   ]
+  }
+ }
+}

@@ -217,13 +217,30 @@ def test_round_rates_stop_repairing_a_visible_pass_and_ask_after_a_failed_repair
     assert beliefs[0] == pytest.approx(0.178) and beliefs[1] == pytest.approx(0.334)
 
 
-def test_false_pass_of_repaired_code_is_used_only_for_changed_code():
+def test_false_pass_of_repaired_code_is_used_only_for_repairs_of_failing_code():
     priors = original.Priors(**Q12_PRIORS)
     c = ar.AskRateController("pomdp", priors, True, plain=(0.178,), ask_first=0.3, ask_later=0.05, false_pass_repaired=0.068)
     b = (0.4, 0.1, 0.2, 0.3)
-    assert c.test_update(b, True, False) == original.test_belief(b, True, priors)
-    assert c.test_update(b, True, True) == original.test_belief(b, True, replace(priors, false_pass=0.068))
+    low = original.test_belief(b, True, replace(priors, false_pass=0.068))
+    hers = original.test_belief(b, True, priors)
+    for first_passed, expected in ((False, low), (True, hers)):
+        c.choose(b, 7, False, False, False, False, False, None, [])
+        assert c.test_update(b, True, False) == hers  # the first attempt
+        c.choose(b, 6, True, False, False, False, True, {"passed": first_passed}, [{"action": "test"}])
+        c.choose(b, 5, False, True, False, False, True, None, [{"action": "test"}, {"action": "debug"}])
+        assert c.test_update(b, True, True) == expected
     assert c.priors is priors
+
+
+def test_with_give_up_a_passing_first_attempt_is_submitted_not_repaired():
+    from repro.adapters.costs import PaperPriors
+    paper = PaperPriors(**{**Q12_PRIORS, "human_cost": 2.2}, allow_give_up=True)
+    rates = {k: Q10_RATES[k] for k in ("plain", "ask_first", "ask_later", "false_pass_repaired")}
+    c = ar.AskRateController("pomdp", paper, True, **rates)
+    b = original.initial_belief(paper)
+    assert c.choose(b, 7, False, False, False, False, False, None, []) == "test"
+    passed = c.test_update(b, True, False)
+    assert c.choose(passed, 6, True, False, False, False, True, {"passed": True}, [{"action": "test"}]) == "submit"
 
 
 def test_evaluate_needs_ask_rates_for_round_policies_and_records_them(tmp_path, monkeypatch):

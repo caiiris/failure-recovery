@@ -1,0 +1,18 @@
+{
+ "app": "fr-e1",
+ "stage": "rules",
+ "out": "/results/e1_smoke_lcb",
+ "calls": {
+  "all": {
+   "call_id": "fc-01M9478SRPVRP3Q157VW713DY6",
+   "argv": [
+    "--limit",
+    "40",
+    "--repeats",
+    "2",
+    "--workers",
+    "32"
+   ]
+  }
+ }
+}

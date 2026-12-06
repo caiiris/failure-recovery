@@ -100,8 +100,9 @@ def at_passing_repairs(ep: dict, ours: AskRateController, priors: Priors) -> lis
     asked, next_version, b = False, 1, initial_belief(priors)
     for step, e in enumerate(ep["events"]):
         a, fb = e["action"], cache.get(code)
+        choice = ours.choose(b, BUDGET - step, fb is not None, code != original, False, asked, original in cache, fb, history)
         if a == "debug" and fb and fb["passed"]:
-            choices.append(ours.choose(b, BUDGET - step, True, code != original, False, asked, original in cache, fb, history))
+            choices.append(choice)
         if a == "submit":
             break
         if a == "test":
@@ -129,10 +130,11 @@ def at_visible_passes(ep: dict, ours: AskRateController, priors: Priors) -> list
     next_version, b = 1, initial_belief(priors)
     for step, e in enumerate(ep["events"]):
         a, fb = e["action"], cache.get(code)
+        choice = ours.choose(b, BUDGET - step, fb is not None, code != original, rolled_back, asked,
+                             original in cache, fb, history)
         if fb and fb["passed"]:
             where = ("repaired code" if code != original else "first attempt") + (", asked" if asked else "")
-            choices.append((where, ours.choose(b, BUDGET - step, True, code != original, rolled_back, asked,
-                                               original in cache, fb, history)))
+            choices.append((where, choice))
         if a == "submit":
             break
         if a == "test":

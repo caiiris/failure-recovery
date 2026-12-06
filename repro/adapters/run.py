@@ -133,10 +133,11 @@ def planner_may_ask_unpriced(column: str, has_hints: bool, priors) -> bool:
     return column != "tara" and has_hints and priors.allow_human
 
 
-def paper_utility(trace: dict, correct: bool, column: str, ask_price: float | None = None) -> dict:
+def paper_utility(trace: dict, correct: bool, column: str, ask_price: float | None = None,
+                  give_up_penalty: float = 0.0) -> dict:
     """Per-problem utility in paper units: R if submitted and correct, minus C_ver if submitted,
-    minus the column's price of every action taken. The first generation is free. ASK has no
-    column price (C_human is swept in E6); pass it as ask_price."""
+    minus give_up_penalty if it gave up, minus the column's price of every action taken. The first
+    generation is free. ASK has no column price (C_human is swept in E6); pass it as ask_price."""
     c = COST_COLUMNS[column]
     price = {"test": c["test"], "debug": c["model_call"], "resample": c["model_call"], "rollback": c["rollback"]}
     if ask_price is not None:
@@ -148,7 +149,9 @@ def paper_utility(trace: dict, correct: bool, column: str, ask_price: float | No
     submitted = not trace.get("gave_up", False)
     spent = sum(price[a] for a in actions)
     return {"cost_column": column, "submitted": submitted, "correct": correct, "action_cost": spent,
-            "utility": c["reward"] * (submitted and correct) - c["verify"] * submitted - spent}
+            "give_up_penalty": give_up_penalty,
+            "utility": c["reward"] * (submitted and correct) - c["verify"] * submitted
+                       - give_up_penalty * (not submitted) - spent}
 
 
 def now_id() -> str:
@@ -421,6 +424,16 @@ def cmd_evaluate(args):
     if bool(rounds) != bool(args.ask_rates):
         sys.exit(f"{', '.join(ROUND_POLICIES)} need --ask-rates, and --ask-rates is only used by them")
     ask_rates = load_ask_rates(args.ask_rates) if args.ask_rates else None
+    give_up = args.give_up_penalty is not None
+    if give_up:
+        if paper_column or args.give_up_penalty < 0:
+            sys.exit("--give-up-penalty is for --costs tara (E6) and must be >= 0; the paper columns give up at 0")
+        if set(args.policies) & set(RESAMPLE_POLICIES):
+            sys.exit("--give-up-penalty does not combine with the resample policies yet")
+        # Her units are paper units / 5 (R 20, C_ver 10): giving up is worth -G / 5 to the planner.
+        scale = COST_COLUMNS["tara"]["reward"] / 20.0
+        priors = PaperPriors(**asdict(priors), reward=20.0, verify_cost=COST_COLUMNS["tara"]["verify"] / scale,
+                             allow_give_up=True, give_up_value=-args.give_up_penalty / scale)
     if paper_column and (realistic or set(args.policies) & set(ASK_POLICIES + ROUND_POLICIES)):
         sys.exit(f"--costs {args.costs} (give-up) is not wired into the ASK runner yet; use --costs tara for ASK")
     if planner_may_ask_unpriced(args.costs, has_hints, priors):
@@ -456,8 +469,9 @@ def cmd_evaluate(args):
                                     "max_output_tokens_per_call": agent.max_tokens},
                 "adapter": "repro.adapters.run evaluate", "stopped_after_error": False,
                 "cost_column": {"name": args.costs, **COST_COLUMNS[args.costs]},
-                "controller": {"adapter": "repro.adapters.costs" if paper_column else "src (hers)",
-                               "give_up": COST_COLUMNS[args.costs]["give_up"], "break_ties": break_ties},
+                "controller": {"adapter": "repro.adapters.costs" if paper_column or give_up else "src (hers)",
+                               "give_up": COST_COLUMNS[args.costs]["give_up"] or give_up,
+                               "give_up_penalty_paper_units": args.give_up_penalty, "break_ties": break_ties},
                 "ask_rates": ask_rates,
                 "resample": {"success": args.resample_success, "cost": args.resample_cost,
                              "success_source": args.resample_source},
@@ -494,7 +508,7 @@ def cmd_evaluate(args):
                     trace = run_trajectory_resample(task, worker_agent, sandbox, policy, priors, args.max_actions,
                                                     seed, directory, initial, initial_path.name, priors_metadata,
                                                     args.resample_success, args.resample_cost, args.resample_source)
-                elif realistic or policy in ASK_POLICIES + ROUND_POLICIES:
+                elif realistic or give_up or policy in ASK_POLICIES + ROUND_POLICIES:
                     trace = run_trajectory_realistic(task, worker_agent, sandbox, policy, priors, args.max_actions,
                                                      seed, directory, user, initial, initial_path.name,
                                                      priors_metadata, "realistic" if realistic else "hint",
@@ -506,7 +520,8 @@ def cmd_evaluate(args):
                 score = grade_submission(trace, withheld, sandbox, directory)
                 if measured:
                     mark_measured(directory, str(args.measured_priors))
-                utility = paper_utility(trace, score["final"]["passed"], args.costs, ask_price(args, realistic))
+                utility = paper_utility(trace, score["final"]["passed"], args.costs, ask_price(args, realistic),
+                                        args.give_up_penalty or 0.0)
                 save_json(directory / "utility.json", {"task_id": qid, "policy": policy, "repeat": repeat, **utility})
                 print(qid, policy, "correct=", score["final"]["passed"], "utility=", utility["utility"], flush=True)
 
@@ -628,6 +643,10 @@ def main():
     s.add_argument("--ask-rates", type=Path, default=None,
                    help="JSON with plain / ask_first / ask_later repair rates for the *_rounds policies "
                         "(repro/adapters/ask_rates.py; Q9 + Q10 train: repro/experiments/2026-12-05_A14_q12_decisions/eval/ask_rates_train.json)")
+    s.add_argument("--give-up-penalty", type=float, default=None,
+                   help="E6 in her column with a give-up action: what leaving a task unsolved costs, paper units "
+                        "(0 = the paper's give-up; 50 = C_ver, no better than submitting failing code). One value "
+                        "per run; sweep with several runs (A16)")
     s.add_argument("--ask-price", type=float, default=None,
                    help="paper-unit price of one ASK in utility.json; default 5 x --human-cost for --costs tara")
     s.set_defaults(func=cmd_evaluate)

@@ -1,0 +1,13 @@
+{
+ "app": "fr-e1",
+ "stage": "fit",
+ "out": "/results/e1_smoke_hec",
+ "calls": {
+  "all": {
+   "call_id": "fc-01M948193SA6FZWEKWPC6QA25T",
+   "argv": [
+    "--allow-thin"
+   ]
+  }
+ }
+}

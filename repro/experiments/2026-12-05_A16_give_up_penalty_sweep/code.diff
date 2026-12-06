@@ -1,278 +1,494 @@
-diff --git a/repro/adapters/costs.py b/repro/adapters/costs.py
-index 82a702c..64fa797 100644
---- a/repro/adapters/costs.py
-+++ b/repro/adapters/costs.py
-@@ -4,10 +4,11 @@ Same behaviour as repro/patches/0001-cost-vector-and-give-up.patch (INTEGRATION.
- without editing src/: repro/tests/test_costs.py checks that every decision matches the patched
- module on the patch's own grid. Her code stays runnable as the reference.
+diff --git a/repro/adapters/ask_policies.py b/repro/adapters/ask_policies.py
+index d3a19f9..5fa8117 100644
+--- a/repro/adapters/ask_policies.py
++++ b/repro/adapters/ask_policies.py
+@@ -14,6 +14,8 @@ from __future__ import annotations
  
--  PaperPriors       her Priors plus reward (20), verify_cost (10) and allow_give_up (False);
-+  PaperPriors       her Priors plus reward (20), verify_cost (10), allow_give_up (False) and
-+                    give_up_value (0, the paper's; negative prices leaving a task unsolved);
-                     submitting is worth reward * P(correct) - verify_cost. With the defaults this
-                     is her 20 * P - 10, and every decision is hers.
--  GiveUpController  her Controller with "give_up" (value 0, ends the episode, no submission) as
-+  GiveUpController  her Controller with "give_up" (give_up_value, ends the episode, no submission) as
-                     one more terminal choice for the planner and one-step VoI; fixed policies give
-                     up instead of submitting when repairs or actions are spent and tests still
-                     fail, and submit on a public pass whatever the budget.
-@@ -38,9 +39,12 @@ class PaperPriors(Priors):
-     reward: float = 20.0
-     verify_cost: float = 10.0
-     allow_give_up: bool = False
-+    give_up_value: float = 0.0
+ from repro.adapters import SRC  # noqa: F401  (puts src/ on sys.path)
  
-     def __post_init__(self):
-         super().__post_init__()
-+        if not math.isfinite(self.give_up_value) or self.give_up_value > 0:
-+            raise ValueError("give_up_value must be zero or negative")
-         if not math.isfinite(self.verify_cost) or self.verify_cost < 0:
-             raise ValueError("verify_cost must be nonnegative")
-         if not math.isfinite(self.reward) or self.reward <= 0:
-@@ -68,9 +72,13 @@ class GiveUpController(Controller):
-     def allow_give_up(self) -> bool:
-         return bool(getattr(self.priors, "allow_give_up", False))
- 
-+    @property
-+    def give_up_value(self) -> float:
-+        return float(getattr(self.priors, "give_up_value", 0.0))
++from repro.adapters.costs import GiveUpController
 +
-     def stop_value(self, belief):
-         submit = paper_value(belief, self.priors)
--        return max(submit, 0.0) if self.allow_give_up else submit
-+        return max(submit, self.give_up_value) if self.allow_give_up else submit
+ from real_policies import Controller  # noqa: E402
  
-     def final_stop(self, belief, feedback=None):
-         """The choice when no action is left. Fixed policies keep their gate (submit on a public
-@@ -90,7 +98,7 @@ class GiveUpController(Controller):
-         if action == "submit":
-             return paper_value(belief, self.priors)
-         if action == "give_up":
--            return 0.0
-+            return self.give_up_value
-         return super().action_value(action, belief, h, tested, changed, rolled_back, asked,
-                                     original_tested, repairs_left)
+ ASK_POLICIES = ("always_ask",)
+@@ -32,15 +34,31 @@ class AlwaysAskController(Controller):
+                               original_tested, feedback, history)
  
-@@ -104,7 +112,7 @@ class GiveUpController(Controller):
+ 
++class AlwaysAskGiveUp(GiveUpController):
++    """always_ask on GiveUpController: ask once at the first visible failure, then fixed_retry's
++    rule with its give-up gate (give up instead of submitting code without a visible pass)."""
++
++    def __init__(self, priors, has_hints=False):
++        super().__init__("fixed_retry", priors, has_hints)
++        self.policy = "always_ask"
++
++    def choose(self, belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history):
++        if remaining and tested and not feedback["passed"] and self.has_hints and not asked:
++            return "ask"
++        return super().choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
++
++
+ def make_controller(policy, priors, has_hints, ask_rates=None):
+     """ask_rates (repro/adapters/ask_rates.load_ask_rates) is needed by, and only used by, the
+-    `*_rounds` policies: her planners with repair rates by round and since the ask."""
++    `*_rounds` policies: her planners with repair rates by round and since the ask. Priors that
++    allow give-up (repro.adapters.costs.PaperPriors) give every policy the give-up action."""
+     from repro.adapters.ask_rates import ROUND_POLICIES, make_round_controller
+ 
++    give_up = bool(getattr(priors, "allow_give_up", False))
+     if policy == "always_ask":
+-        return AlwaysAskController(priors, has_hints)
++        return AlwaysAskGiveUp(priors, has_hints) if give_up else AlwaysAskController(priors, has_hints)
+     if policy in ROUND_POLICIES:
+         if ask_rates is None:
+             raise ValueError(f"{policy} needs ask_rates")
+         return make_round_controller(policy, priors, has_hints, ask_rates)
+-    return Controller(policy, priors, has_hints)
++    return GiveUpController(policy, priors, has_hints) if give_up else Controller(policy, priors, has_hints)
+diff --git a/repro/adapters/ask_rates.py b/repro/adapters/ask_rates.py
+index 3765a94..ee94579 100644
+--- a/repro/adapters/ask_rates.py
++++ b/repro/adapters/ask_rates.py
+@@ -11,8 +11,10 @@ failed repairs), and the repairs after that fall back near the plain rate. Here
+     ask_first    P(the first repair after the ask fixes wrong code), whatever the round
+     ask_later    P(a later repair after the ask fixes wrong code)
+ 
+-Optionally, `false_pass_repaired` replaces her false_pass for a visible test of code a repair
+-changed (Q9 + Q10 train: 0.068 against 0.280 for first attempts); unset, every test uses hers.
++Optionally, `false_pass_repaired` replaces her false_pass for a visible test of code made by
++repairing code that failed its visible tests (Q9 + Q10 train: 0.068 against 0.280 for first
++attempts). Q9/Q10 have no repairs of passing code, so a test of such a repair keeps hers, as does
++the first attempt. Unset, every test uses hers.
+ 
+ A repair past the end of `plain` uses its last rate. The repair count and the round of the ask
+ are observed, so the planner carries both in its state (`Count`); everything else (belief, tests,
+@@ -26,11 +28,10 @@ import json
+ import math
+ from dataclasses import replace
+ from pathlib import Path
+-
+ from repro.adapters import SRC  # noqa: F401  (puts src/ on sys.path)
+ from repro.adapters import costs
+ 
+-from real_policies import repair_belief, test_belief  # noqa: E402
++from real_policies import repair_belief, rollback_belief, test_belief  # noqa: E402
+ 
+ # Policies for the E6 runner (`run.py evaluate --ask-rates`): her planners with these rates.
+ ROUND_POLICIES = ("one_step_voi_rounds", "pomdp_rounds")
+@@ -59,27 +60,42 @@ def make_round_controller(policy: str, priors, has_hints: bool, rates: dict, bre
+ 
+ class Count(int):
+     """Repair calls left (an int, so her code works unchanged) that also carries `since`, repairs
+-    made so far, and `ask_at`, the value of `since` when the ask was made (None before it)."""
++    made so far, `ask_at`, the value of `since` when the ask was made (None before it), and what
++    the test model needs: `fail_parent` (the current code is a repair of code that failed its
++    visible tests), `cur_failed` and `orig_failed` (the visible result of the current and of the
++    original code, None if not tested)."""
++
++    FIELDS = ("since", "ask_at", "fail_parent", "cur_failed", "orig_failed")
++    DEFAULTS = (0, None, False, None, None)
+ 
+-    def __new__(cls, left, since=0, ask_at=None):
++    def __new__(cls, left, since=0, ask_at=None, fail_parent=False, cur_failed=None, orig_failed=None):
+         obj = super().__new__(cls, left)
+         obj.since, obj.ask_at = since, ask_at
++        obj.fail_parent, obj.cur_failed, obj.orig_failed = fail_parent, cur_failed, orig_failed
+         return obj
+ 
++    def state(self) -> tuple:
++        return tuple(getattr(self, f) for f in self.FIELDS)
++
++    def replace(self, left=None, **changes) -> "Count":
++        values = dict(zip(self.FIELDS, self.state()), **changes)
++        return Count(int(self) if left is None else left, **values)
++
+     def __eq__(self, other):
+         if not isinstance(other, int):
+             return NotImplemented
+-        return (int(self), self.since, self.ask_at) == (int(other), getattr(other, "since", 0), getattr(other, "ask_at", None))
++        theirs = other.state() if isinstance(other, Count) else self.DEFAULTS
++        return (int(self), self.state()) == (int(other), theirs)
+ 
+     def __ne__(self, other):
+         result = self.__eq__(other)
+         return result if result is NotImplemented else not result
+ 
+     def __hash__(self):
+-        return hash((int(self), self.since, self.ask_at)) if self.since or self.ask_at is not None else hash(int(self))
++        return hash(int(self)) if self.state() == self.DEFAULTS else hash((int(self), self.state()))
+ 
+     def __repr__(self):
+-        return f"Count({int(self)}, since={self.since}, ask_at={self.ask_at})"
++        return f"Count({int(self)}, " + ", ".join(f"{f}={v}" for f, v in zip(self.FIELDS, self.state())) + ")"
+ 
+ 
+ def counts(history) -> tuple[int, int | None]:
+@@ -106,20 +122,22 @@ class AskRateController(costs.GiveUpController):
+         self.plain, self.ask_first, self.ask_later = tuple(plain), ask_first, ask_later
+         self.false_pass_repaired = false_pass_repaired
+         self.since, self.ask_at = 0, None
++        self._fail_parent, self._cur_failed, self._orig_failed, self._prev_feedback = False, None, None, None
+         self._priors = {}
+         self._base = priors
+         self._repaired = priors if false_pass_repaired is None else replace(priors, false_pass=false_pass_repaired)
+ 
+-    def test_priors(self, changed: bool):
+-        """A visible test of code a repair changed uses false_pass_repaired; of the first attempt, hers."""
+-        return self._repaired if changed else self._base
++    def test_priors(self, changed: bool, fail_parent: bool):
++        """false_pass_repaired was measured on repairs of code that failed its visible tests, so it
++        is used only for those; any other code (the first attempt, a repair of passing code) has hers."""
++        return self._repaired if changed and fail_parent else self._base
+ 
+     def test_update(self, belief, passed, changed):
+-        """The runner's belief update after a visible test."""
+-        return test_belief(belief, passed, self.test_priors(changed))
++        """The runner's belief update after a visible test of the current code (after `choose`)."""
++        return test_belief(belief, passed, self.test_priors(changed, self._fail_parent))
+ 
+-    def _with_test_priors(self, changed, call):
+-        saved, self.priors = self.priors, self.test_priors(changed)
++    def _with_test_priors(self, changed, fail_parent, call):
++        saved, self.priors = self.priors, self.test_priors(changed, fail_parent)
+         try:
+             return call()
+         finally:
+@@ -141,7 +159,9 @@ class AskRateController(costs.GiveUpController):
+         return self.repair_step(belief, asked, *counts(history))
+ 
+     def _count(self, repairs_left) -> Count:
+-        return repairs_left if isinstance(repairs_left, Count) else Count(repairs_left, self.since, self.ask_at)
++        if isinstance(repairs_left, Count):
++            return repairs_left
++        return Count(repairs_left, self.since, self.ask_at, self._fail_parent, self._cur_failed, self._orig_failed)
+ 
+     def action_value(self, action, belief, h, tested, changed, rolled_back, asked, original_tested, repairs_left):
+         c = self._count(repairs_left)
+@@ -150,17 +170,28 @@ class AskRateController(costs.GiveUpController):
+                 raise ValueError("Repair requires current visible feedback and a remaining repair call")
+             return -self.priors.debug_cost + self.search(
+                 self.repair_step(belief, asked, c.since, c.ask_at), h - 1, False, True, rolled_back, asked,
+-                original_tested, Count(c - 1, c.since + 1, c.ask_at))
++                original_tested, c.replace(c - 1, since=c.since + 1, fail_parent=bool(c.cur_failed), cur_failed=None))
+         if action == "ask":
+             return -self.priors.human_cost + self.search(belief, h - 1, tested, changed, rolled_back, True,
+-                                                         original_tested, Count(c, c.since, c.since))
+-        if action == "test" and self._repaired is not self._base:
+-            return self._with_test_priors(changed, lambda: super(AskRateController, self).action_value(
+-                action, belief, h, tested, changed, rolled_back, asked, original_tested, c))
++                                                         original_tested, c.replace(ask_at=c.since))
++        if action == "rollback":
++            return -self.priors.rollback_cost + self.search(
++                rollback_belief(belief), h - 1, original_tested, False, True, asked, original_tested,
++                c.replace(fail_parent=False, cur_failed=c.orig_failed))
++        if action == "test":
++            p = self.test_priors(changed, c.fail_parent)
++            pass_probability = sum(belief[i] * (p.true_pass if i % 2 else p.false_pass) for i in range(4))
++            expected = -p.test_cost
++            for passed, probability in ((True, pass_probability), (False, 1 - pass_probability)):
++                if probability > 1e-12:
++                    after = c.replace(cur_failed=not passed, orig_failed=c.orig_failed if changed else not passed)
++                    expected += probability * self.search(test_belief(belief, passed, p), h - 1, True, changed,
++                                                          rolled_back, asked, original_tested or not changed, after)
++            return expected
+         return super().action_value(action, belief, h, tested, changed, rolled_back, asked, original_tested, c)
+ 
+     def one_step(self, belief, remaining, tested, changed, rolled_back, asked, repairs_left):
+-        return self._with_test_priors(changed, lambda: super(AskRateController, self).one_step(
++        return self._with_test_priors(changed, self._fail_parent, lambda: super(AskRateController, self).one_step(
+             belief, remaining, tested, changed, rolled_back, asked, repairs_left))
+ 
      def terminal_choices(self, belief, remaining, changed, rolled_back, asked, tested, repairs_left):
-         choices = [(paper_value(belief, self.priors), "submit")]
-         if self.allow_give_up:
--            choices.append((0.0, "give_up"))
-+            choices.append((self.give_up_value, "give_up"))
-         if remaining > 0:
-             if tested and repairs_left > 0:
-                 choices.append((self.stop_value(repair_belief(belief, self.priors, asked))
+@@ -169,6 +200,21 @@ class AskRateController(costs.GiveUpController):
+         repaired = self.stop_value(self.repair_step(belief, asked, c.since, c.ask_at)) - self.priors.debug_cost
+         return [(repaired, a) if a == "debug" else (v, a) for v, a in choices]
+ 
++    def observe(self, changed, feedback, history):
++        """Keep the test-model facts for the real episode. Called by `choose` at every step, so the
++        feedback of the previous call is the result of the code the last repair was made from."""
++        if not history:
++            self._fail_parent, self._orig_failed = False, None
++        elif history[-1]["action"] == "debug" and feedback is None:
++            self._fail_parent = self._prev_feedback is not None and not self._prev_feedback["passed"]
++        elif history[-1]["action"] == "rollback":
++            self._fail_parent = False
++        self._cur_failed = None if feedback is None else not feedback["passed"]
++        if not changed and feedback is not None:
++            self._orig_failed = not feedback["passed"]
++        self._prev_feedback = feedback
++
+     def choose(self, belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history):
+         self.since, self.ask_at = counts(history)
++        self.observe(changed, feedback, history)
+         return super().choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
+diff --git a/repro/adapters/realistic_user.py b/repro/adapters/realistic_user.py
+index f889e80..67158a1 100644
+--- a/repro/adapters/realistic_user.py
++++ b/repro/adapters/realistic_user.py
+@@ -135,8 +135,10 @@ def run_trajectory(problem, agent, sandbox, policy, priors, budget, seed, output
+                                        rolled_back, asked, original_tested, feedback, history)
+             event = {"step": step, "action": action, "version_before": version,
+                      "belief_correct_before": belief[1] + belief[3]}
+-            if action == "submit":
++            if action in ("submit", "give_up"):
+                 trace["events"].append(event)
++                if action == "give_up":
++                    trace["gave_up"] = True
+                 break
+             event["status"] = "attempting"
+             trace["events"].append(event)
+diff --git a/repro/adapters/run.py b/repro/adapters/run.py
+index 5141f28..4e6e979 100644
+--- a/repro/adapters/run.py
++++ b/repro/adapters/run.py
+@@ -133,10 +133,11 @@ def planner_may_ask_unpriced(column: str, has_hints: bool, priors) -> bool:
+     return column != "tara" and has_hints and priors.allow_human
+ 
+ 
+-def paper_utility(trace: dict, correct: bool, column: str, ask_price: float | None = None) -> dict:
++def paper_utility(trace: dict, correct: bool, column: str, ask_price: float | None = None,
++                  give_up_penalty: float = 0.0) -> dict:
+     """Per-problem utility in paper units: R if submitted and correct, minus C_ver if submitted,
+-    minus the column's price of every action taken. The first generation is free. ASK has no
+-    column price (C_human is swept in E6); pass it as ask_price."""
++    minus give_up_penalty if it gave up, minus the column's price of every action taken. The first
++    generation is free. ASK has no column price (C_human is swept in E6); pass it as ask_price."""
+     c = COST_COLUMNS[column]
+     price = {"test": c["test"], "debug": c["model_call"], "resample": c["model_call"], "rollback": c["rollback"]}
+     if ask_price is not None:
+@@ -148,7 +149,9 @@ def paper_utility(trace: dict, correct: bool, column: str, ask_price: float | No
+     submitted = not trace.get("gave_up", False)
+     spent = sum(price[a] for a in actions)
+     return {"cost_column": column, "submitted": submitted, "correct": correct, "action_cost": spent,
+-            "utility": c["reward"] * (submitted and correct) - c["verify"] * submitted - spent}
++            "give_up_penalty": give_up_penalty,
++            "utility": c["reward"] * (submitted and correct) - c["verify"] * submitted
++                       - give_up_penalty * (not submitted) - spent}
+ 
+ 
+ def now_id() -> str:
+@@ -421,6 +424,16 @@ def cmd_evaluate(args):
+     if bool(rounds) != bool(args.ask_rates):
+         sys.exit(f"{', '.join(ROUND_POLICIES)} need --ask-rates, and --ask-rates is only used by them")
+     ask_rates = load_ask_rates(args.ask_rates) if args.ask_rates else None
++    give_up = args.give_up_penalty is not None
++    if give_up:
++        if paper_column or args.give_up_penalty < 0:
++            sys.exit("--give-up-penalty is for --costs tara (E6) and must be >= 0; the paper columns give up at 0")
++        if set(args.policies) & set(RESAMPLE_POLICIES):
++            sys.exit("--give-up-penalty does not combine with the resample policies yet")
++        # Her units are paper units / 5 (R 20, C_ver 10): giving up is worth -G / 5 to the planner.
++        scale = COST_COLUMNS["tara"]["reward"] / 20.0
++        priors = PaperPriors(**asdict(priors), reward=20.0, verify_cost=COST_COLUMNS["tara"]["verify"] / scale,
++                             allow_give_up=True, give_up_value=-args.give_up_penalty / scale)
+     if paper_column and (realistic or set(args.policies) & set(ASK_POLICIES + ROUND_POLICIES)):
+         sys.exit(f"--costs {args.costs} (give-up) is not wired into the ASK runner yet; use --costs tara for ASK")
+     if planner_may_ask_unpriced(args.costs, has_hints, priors):
+@@ -456,8 +469,9 @@ def cmd_evaluate(args):
+                                     "max_output_tokens_per_call": agent.max_tokens},
+                 "adapter": "repro.adapters.run evaluate", "stopped_after_error": False,
+                 "cost_column": {"name": args.costs, **COST_COLUMNS[args.costs]},
+-                "controller": {"adapter": "repro.adapters.costs" if paper_column else "src (hers)",
+-                               "give_up": COST_COLUMNS[args.costs]["give_up"], "break_ties": break_ties},
++                "controller": {"adapter": "repro.adapters.costs" if paper_column or give_up else "src (hers)",
++                               "give_up": COST_COLUMNS[args.costs]["give_up"] or give_up,
++                               "give_up_penalty_paper_units": args.give_up_penalty, "break_ties": break_ties},
+                 "ask_rates": ask_rates,
+                 "resample": {"success": args.resample_success, "cost": args.resample_cost,
+                              "success_source": args.resample_source},
+@@ -494,7 +508,7 @@ def cmd_evaluate(args):
+                     trace = run_trajectory_resample(task, worker_agent, sandbox, policy, priors, args.max_actions,
+                                                     seed, directory, initial, initial_path.name, priors_metadata,
+                                                     args.resample_success, args.resample_cost, args.resample_source)
+-                elif realistic or policy in ASK_POLICIES + ROUND_POLICIES:
++                elif realistic or give_up or policy in ASK_POLICIES + ROUND_POLICIES:
+                     trace = run_trajectory_realistic(task, worker_agent, sandbox, policy, priors, args.max_actions,
+                                                      seed, directory, user, initial, initial_path.name,
+                                                      priors_metadata, "realistic" if realistic else "hint",
+@@ -506,7 +520,8 @@ def cmd_evaluate(args):
+                 score = grade_submission(trace, withheld, sandbox, directory)
+                 if measured:
+                     mark_measured(directory, str(args.measured_priors))
+-                utility = paper_utility(trace, score["final"]["passed"], args.costs, ask_price(args, realistic))
++                utility = paper_utility(trace, score["final"]["passed"], args.costs, ask_price(args, realistic),
++                                        args.give_up_penalty or 0.0)
+                 save_json(directory / "utility.json", {"task_id": qid, "policy": policy, "repeat": repeat, **utility})
+                 print(qid, policy, "correct=", score["final"]["passed"], "utility=", utility["utility"], flush=True)
+ 
+@@ -628,6 +643,10 @@ def main():
+     s.add_argument("--ask-rates", type=Path, default=None,
+                    help="JSON with plain / ask_first / ask_later repair rates for the *_rounds policies "
+                         "(repro/adapters/ask_rates.py; Q9 + Q10 train: repro/experiments/2026-12-05_A14_q12_decisions/eval/ask_rates_train.json)")
++    s.add_argument("--give-up-penalty", type=float, default=None,
++                   help="E6 in her column with a give-up action: what leaving a task unsolved costs, paper units "
++                        "(0 = the paper's give-up; 50 = C_ver, no better than submitting failing code). One value "
++                        "per run; sweep with several runs (A16)")
+     s.add_argument("--ask-price", type=float, default=None,
+                    help="paper-unit price of one ASK in utility.json; default 5 x --human-cost for --costs tara")
+     s.set_defaults(func=cmd_evaluate)
 diff --git a/repro/analysis/e6_give_up.py b/repro/analysis/e6_give_up.py
-index 5ae4031..f9a28d2 100644
+index f9a28d2..f1763f7 100644
 --- a/repro/analysis/e6_give_up.py
 +++ b/repro/analysis/e6_give_up.py
-@@ -51,10 +51,12 @@ class AlwaysAskGiveUp(GiveUpController):
-         return super().choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
+@@ -24,7 +24,7 @@ from collections import Counter, defaultdict
+ from pathlib import Path
+ 
+ from repro.adapters import SRC  # noqa: F401
+-from repro.adapters.ask_policies import AlwaysAskController
++from repro.adapters.ask_policies import AlwaysAskController, AlwaysAskGiveUp
+ from repro.adapters.ask_rates import AskRateController, load_ask_rates
+ from repro.adapters.costs import GiveUpController, PaperPriors
+ from repro.analysis import e6_live as live
+@@ -38,19 +38,6 @@ BUDGET = 7
+ PRICE = {"test": 2.0, "debug": 4.5, "rollback": 2.75}  # her column, paper units (repro/adapters/run.py)
  
  
--def controllers(policy: str, priors: dict, rates: dict) -> tuple:
--    """(as run, with give-up). As run is her controller in her column, exactly as the runner made it."""
-+def controllers(policy: str, priors: dict, rates: dict, penalty: float = 0.0) -> tuple:
-+    """(as run, with give-up). As run is her controller in her column, exactly as the runner made it.
-+    `penalty` (paper units) is what leaving the task unsolved costs: give-up is worth -penalty."""
-     hers = Priors(**priors)
--    paper = PaperPriors(**priors, reward=20.0, verify_cost=10.0, allow_give_up=True)
-+    paper = PaperPriors(**priors, reward=20.0, verify_cost=10.0, allow_give_up=True,
-+                        give_up_value=-penalty / live.TARA_SCALE)
-     if policy == "always_ask":
-         return AlwaysAskController(hers, True), AlwaysAskGiveUp(paper, True)
-     if policy.endswith("_rounds"):
-@@ -66,7 +68,7 @@ def controllers(policy: str, priors: dict, rates: dict) -> tuple:
-     return Controller(policy, hers, True), GiveUpController(policy, paper, True)
+-class AlwaysAskGiveUp(GiveUpController):
+-    """always_ask (repro/adapters/ask_policies.py) on GiveUpController: ask once at the first
+-    visible failure, then fixed_retry's rule with its give-up gate."""
+-
+-    def __init__(self, priors, has_hints=False):
+-        super().__init__("fixed_retry", priors, has_hints)
+-
+-    def choose(self, belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history):
+-        if remaining and tested and not feedback["passed"] and self.has_hints and not asked:
+-            return "ask"
+-        return super().choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
+-
+-
+ def controllers(policy: str, priors: dict, rates: dict, penalty: float = 0.0) -> tuple:
+     """(as run, with give-up). As run is her controller in her column, exactly as the runner made it.
+     `penalty` (paper units) is what leaving the task unsolved costs: give-up is worth -penalty."""
+diff --git a/repro/analysis/q12_decisions.py b/repro/analysis/q12_decisions.py
+index 9197180..7d570a7 100644
+--- a/repro/analysis/q12_decisions.py
++++ b/repro/analysis/q12_decisions.py
+@@ -100,8 +100,9 @@ def at_passing_repairs(ep: dict, ours: AskRateController, priors: Priors) -> lis
+     asked, next_version, b = False, 1, initial_belief(priors)
+     for step, e in enumerate(ep["events"]):
+         a, fb = e["action"], cache.get(code)
++        choice = ours.choose(b, BUDGET - step, fb is not None, code != original, False, asked, original in cache, fb, history)
+         if a == "debug" and fb and fb["passed"]:
+-            choices.append(ours.choose(b, BUDGET - step, True, code != original, False, asked, original in cache, fb, history))
++            choices.append(choice)
+         if a == "submit":
+             break
+         if a == "test":
+@@ -129,10 +130,11 @@ def at_visible_passes(ep: dict, ours: AskRateController, priors: Priors) -> list
+     next_version, b = 1, initial_belief(priors)
+     for step, e in enumerate(ep["events"]):
+         a, fb = e["action"], cache.get(code)
++        choice = ours.choose(b, BUDGET - step, fb is not None, code != original, rolled_back, asked,
++                             original in cache, fb, history)
+         if fb and fb["passed"]:
+             where = ("repaired code" if code != original else "first attempt") + (", asked" if asked else "")
+-            choices.append((where, ours.choose(b, BUDGET - step, True, code != original, rolled_back, asked,
+-                                               original in cache, fb, history)))
++            choices.append((where, choice))
+         if a == "submit":
+             break
+         if a == "test":
+diff --git a/repro/tests/test_ask_rates.py b/repro/tests/test_ask_rates.py
+index ef047be..736764e 100644
+--- a/repro/tests/test_ask_rates.py
++++ b/repro/tests/test_ask_rates.py
+@@ -217,15 +217,32 @@ def test_round_rates_stop_repairing_a_visible_pass_and_ask_after_a_failed_repair
+     assert beliefs[0] == pytest.approx(0.178) and beliefs[1] == pytest.approx(0.334)
  
  
--def walk(ep: dict, as_run, with_give_up, priors: Priors) -> dict:
-+def walk(ep: dict, as_run, with_give_up, priors: Priors, penalty: float = 0.0) -> dict:
-     """Follow the recorded episode; see the module docstring."""
-     codes = [v["code"] for v in ep["versions"]]
-     original = code = codes[0]
-@@ -95,7 +97,7 @@ def walk(ep: dict, as_run, with_give_up, priors: Priors) -> dict:
-             return {"status": "mismatch", "step": step, "recorded": recorded, "as_run": mine}
-         alt = with_give_up.choose(b_new, *state)
-         if alt == "give_up":
--            return {"status": "gave_up", "step": step, "utility": -spent, "correct": False,
-+            return {"status": "gave_up", "step": step, "utility": -spent - penalty, "correct": False,
-                     "p_correct": b_new[1] + b_new[3], "current_passed": feedback["passed"] if feedback else None}
-         if alt != recorded:
-             return {"status": "off_recording", "step": step, "recorded": recorded, "new": alt, "asked": asked,
-@@ -129,7 +131,7 @@ def walk(ep: dict, as_run, with_give_up, priors: Priors) -> dict:
-     raise AssertionError("unreachable")
+-def test_false_pass_of_repaired_code_is_used_only_for_changed_code():
++def test_false_pass_of_repaired_code_is_used_only_for_repairs_of_failing_code():
+     priors = original.Priors(**Q12_PRIORS)
+     c = ar.AskRateController("pomdp", priors, True, plain=(0.178,), ask_first=0.3, ask_later=0.05, false_pass_repaired=0.068)
+     b = (0.4, 0.1, 0.2, 0.3)
+-    assert c.test_update(b, True, False) == original.test_belief(b, True, priors)
+-    assert c.test_update(b, True, True) == original.test_belief(b, True, replace(priors, false_pass=0.068))
++    low = original.test_belief(b, True, replace(priors, false_pass=0.068))
++    hers = original.test_belief(b, True, priors)
++    for first_passed, expected in ((False, low), (True, hers)):
++        c.choose(b, 7, False, False, False, False, False, None, [])
++        assert c.test_update(b, True, False) == hers  # the first attempt
++        c.choose(b, 6, True, False, False, False, True, {"passed": first_passed}, [{"action": "test"}])
++        c.choose(b, 5, False, True, False, False, True, None, [{"action": "test"}, {"action": "debug"}])
++        assert c.test_update(b, True, True) == expected
+     assert c.priors is priors
  
  
--def run_one(name: str, path: Path, rates: dict) -> dict:
-+def run_one(name: str, path: Path, rates: dict, penalty: float = 0.0) -> dict:
-     episodes = live.read_episodes(path / "episodes.jsonl.gz")
-     priors_by_cost = {r["human_cost"]: r["priors"] for r in json.loads((path / "runs.json").read_text())}
-     kept = live.complete_tasks(episodes)
-@@ -138,11 +140,22 @@ def run_one(name: str, path: Path, rates: dict) -> dict:
-         if e["task_id"] not in kept or e["category"] == "original":
-             continue
-         pr = priors_by_cost[e["human_cost"]]
--        as_run, with_give_up = controllers(e["policy"], pr, rates)
--        r = walk(e, as_run, with_give_up, Priors(**pr))
-+        as_run, with_give_up = controllers(e["policy"], pr, rates, penalty)
-+        r = walk(e, as_run, with_give_up, Priors(**pr), penalty)
-         rows.append({**{k: e[k] for k in ("human_cost", "policy", "task_id", "problem_id", "repeat")},
--                     "utility_as_run": e["utility"], **r})
--    return summarize(name, rows)
-+                     "utility_as_run": e["utility"], "test_and_quit": test_and_quit(e, penalty), **r})
-+    return {**summarize(name, rows), "penalty": penalty}
++def test_with_give_up_a_passing_first_attempt_is_submitted_not_repaired():
++    from repro.adapters.costs import PaperPriors
++    paper = PaperPriors(**{**Q12_PRIORS, "human_cost": 2.2}, allow_give_up=True)
++    rates = {k: Q10_RATES[k] for k in ("plain", "ask_first", "ask_later", "false_pass_repaired")}
++    c = ar.AskRateController("pomdp", paper, True, **rates)
++    b = original.initial_belief(paper)
++    assert c.choose(b, 7, False, False, False, False, False, None, []) == "test"
++    passed = c.test_update(b, True, False)
++    assert c.choose(passed, 6, True, False, False, False, True, {"passed": True}, [{"action": "test"}]) == "submit"
 +
 +
-+def test_and_quit(e: dict, penalty: float) -> float | None:
-+    """The fixed rule "test once, submit on a pass, give up on a failure" on this episode's first
-+    attempt, exactly (her column, paper units). None if the episode did not start with a test."""
-+    first = e["events"][0]
-+    if first["action"] != "test":
-+        return None
-+    if not first["passed"]:
-+        return -PRICE["test"] - penalty
-+    return 100.0 * e["initial_correct"] - 50.0 - PRICE["test"]
- 
- 
- def summarize(name: str, rows: list[dict]) -> dict:
-@@ -164,8 +177,15 @@ def summarize(name: str, rows: list[dict]) -> dict:
-                      "utility_as_run": live.estimate(live.by_problem(rs, lambda r: r["utility_as_run"]))}
-             if status["off_recording"] == 0 and status["mismatch"] == 0:
-                 entry["utility_give_up"] = live.estimate(live.by_problem(scored, lambda r: r["utility"]))
-+                if policy in FIXED_RULES and all(r["test_and_quit"] is not None for r in rs):
-+                    entry["minus_test_and_quit"] = live.estimate(live.by_problem(
-+                        rs, lambda r: r["utility"] - r["test_and_quit"]))
-+            if policy == "fixed_retry" and all(r["test_and_quit"] is not None for r in rs):
-+                cell["test_and_quit"] = {"utility_give_up": live.estimate(live.by_problem(rs, lambda r: r["test_and_quit"])),
-+                                         "episodes": len(rs), "status": {}, "off_recording": {},
-+                                         "utility_as_run": live.estimate(live.by_problem(rs, lambda r: r["test_and_quit"]))}
-             cell[policy] = entry
--        scoreable = [p for p, v in cell.items() if "utility_give_up" in v]
-+        scoreable = [p for p, v in cell.items() if "utility_give_up" in v and p != "test_and_quit"]
-         diffs = {}
-         for a in scoreable:
-             for b in scoreable:
-@@ -176,8 +196,8 @@ def summarize(name: str, rows: list[dict]) -> dict:
- 
- 
- def text(summary: dict) -> str:
--    lines = [f"== {summary['run']}: give-up added to her column (paper units; complete tasks, damaged descriptions; "
--             "95% bootstrap over problems)"]
-+    lines = [f"== {summary['run']}: give-up added to her column, worth -{summary.get('penalty', 0):g} (paper units; "
-+             "complete tasks, damaged descriptions; 95% bootstrap over problems)"]
-     for cost, cell in summary["cells"].items():
-         lines.append(f"\n-- human cost {cost}")
-         for p, v in sorted(cell["policies"].items()):
-@@ -192,19 +212,70 @@ def text(summary: dict) -> str:
-     return "\n".join(lines)
- 
- 
-+def sweep_text(results: list[dict]) -> str:
-+    """Per human cost: each policy's utility by penalty, and the best scoreable planner minus each
-+    fixed rule."""
-+    name = results[0]["run"]
-+    lines = [f"== {name}: utility with give-up worth -G (paper units), by G; '-' = not scoreable"]
-+    for cost in results[0]["cells"]:
-+        lines.append(f"\n-- human cost {cost}")
-+        policies = sorted(results[0]["cells"][cost]["policies"])
-+        lines.append("  " + f"{'policy':20s}" + "".join(f"{'G=' + format(r['penalty'], 'g'):>9s}" for r in results))
-+        for p in policies:
-+            row = []
-+            for r in results:
-+                g = r["cells"][cost]["policies"][p].get("utility_give_up")
-+                row.append(f"{g['est']:9.2f}" if g else f"{'-':>9s}")
-+            lines.append(f"  {p:20s}" + "".join(row))
-+        lines.append("  planner (one_step_voi) minus rule, by G:")
-+        for rule in FIXED_RULES:
-+            row = []
-+            for r in results:
-+                d = r["cells"][cost]["paired_give_up"].get(f"{rule} - one_step_voi")
-+                row.append(f"{-d['est']:+.2f} [{-d['hi']:+.2f}, {-d['lo']:+.2f}]" if d else "-")
-+            lines.append(f"    - {rule:18s} " + "   ".join(f"G={r['penalty']:g}: {x}" for r, x in zip(results, row)))
-+        lines.append("  each rule minus 'test once, give up on a failure' (same episodes, exact), by G:")
-+        for rule in FIXED_RULES:
-+            row = []
-+            for r in results:
-+                d = r["cells"][cost]["policies"][rule].get("minus_test_and_quit")
-+                row.append(f"{d['est']:+.2f} [{d['lo']:+.2f}, {d['hi']:+.2f}]" if d else "-")
-+            lines.append(f"    {rule:20s} " + "   ".join(f"G={r['penalty']:g}: {x}" for r, x in zip(results, row)))
-+        lines.append("  planner actions, gave up / followed recording / left it:")
-+        for p in ("one_step_voi", "pomdp", "one_step_voi_rounds", "pomdp_rounds"):
-+            if p in results[0]["cells"][cost]["policies"]:
-+                lines.append(f"    {p:20s} " + "  ".join(
-+                    f"G={r['penalty']:g}: " + "/".join(str(r["cells"][cost]["policies"][p]["status"].get(k, 0))
-+                                                       for k in ("gave_up", "same", "off_recording")) for r in results))
-+    return "\n".join(lines)
-+
-+
-+FIXED_RULES = ("always_ask", "fixed_escalation", "fixed_retry")
-+
-+
- def main() -> None:
-     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-     ap.add_argument("--runs", nargs="+", default=list(RUNS))
-     ap.add_argument("--rates", type=Path, default=RATES)
-+    ap.add_argument("--penalties", type=float, nargs="+", default=[0.0],
-+                    help="what leaving a task unsolved costs, paper units; give-up is worth -penalty. "
-+                         "50 (= C_ver) makes give-up no better than submitting failing code, i.e. no give-up")
-     ap.add_argument("--out", type=Path, required=True)
-     args = ap.parse_args()
-     rates = load_ask_rates(args.rates)
-     args.out.mkdir(parents=True, exist_ok=True)
-+    sweep = len(args.penalties) > 1 or args.penalties != [0.0]
-     for name in args.runs:
--        s = run_one(name, RUNS[name], rates)
--        (args.out / f"give_up_{name}.json").write_text(json.dumps(s, indent=1))
--        (args.out / f"give_up_{name}.txt").write_text(text(s) + "\n")
--        print(text(s))
-+        results = []
-+        for penalty in args.penalties:
-+            s = run_one(name, RUNS[name], rates, penalty)
-+            stem = f"give_up_{name}" + (f"_G{penalty:g}" if sweep else "")
-+            (args.out / f"{stem}.json").write_text(json.dumps(s, indent=1))
-+            (args.out / f"{stem}.txt").write_text(text(s) + "\n")
-+            results.append(s)
-+        if sweep:
-+            (args.out / f"sweep_{name}.txt").write_text(sweep_text(results) + "\n")
-+            print(sweep_text(results))
- 
- 
- if __name__ == "__main__":
+ def test_evaluate_needs_ask_rates_for_round_policies_and_records_them(tmp_path, monkeypatch):
+     import sys
+     from repro.adapters import run as adapter
 diff --git a/repro/tests/test_e6_give_up.py b/repro/tests/test_e6_give_up.py
-index 4a8ae90..5e37094 100644
+index 5e37094..8549d3f 100644
 --- a/repro/tests/test_e6_give_up.py
 +++ b/repro/tests/test_e6_give_up.py
-@@ -42,6 +42,32 @@ def test_planner_with_give_up_quits_at_the_first_visible_failure_unless_the_huma
-     assert walk("pomdp", ep, human_cost=1.4)["status"] == "same"
- 
- 
-+def test_penalty_prices_the_give_up_in_planning_and_scoring():
-+    import pytest
-+    from repro.adapters.costs import PaperPriors
-+    with pytest.raises(ValueError):
-+        PaperPriors(**PRIORS, give_up_value=1.0)
-+    events = [{"action": "test", "passed": False}] + [x for i in range(3) for x in (
-+        {"action": "debug"}, {"action": "test", "passed": False})] + [{"action": "submit"}]
-+    ep = episode("fixed_retry", events, ["a", "b", "c", "d"], utility=-50 - 4 * 2 - 3 * 4.5)
-+    priors = Priors(**PRIORS)
-+    as_run, with_give_up = g.controllers("fixed_retry", PRIORS, RATES, penalty=20)
-+    assert g.walk(ep, as_run, with_give_up, priors, penalty=20)["utility"] == -(4 * 2 + 3 * 4.5) - 20
-+    pomdp = episode("pomdp", [{"action": "test", "passed": False}, {"action": "ask"}, {"action": "debug"},
-+                              {"action": "test", "passed": True}, {"action": "debug"},
-+                              {"action": "test", "passed": True}, {"action": "submit"}], ["a", "b", "c"], 0.0)
-+    two = {**PRIORS, "human_cost": 2.2}
-+    as_run, with_give_up = g.controllers("pomdp", two, RATES, penalty=50)  # = submitting failing code
-+    assert g.walk(pomdp, as_run, with_give_up, Priors(**two), penalty=50)["status"] == "same"
-+
-+
-+def test_test_and_quit_is_scored_from_the_first_attempt():
-+    first = {"events": [{"action": "test", "passed": True}], "initial_correct": True}
-+    assert g.test_and_quit(first, 30) == 48.0
-+    assert g.test_and_quit({**first, "initial_correct": False}, 30) == -52.0
-+    assert g.test_and_quit({"events": [{"action": "test", "passed": False}], "initial_correct": False}, 30) == -32.0
-+
-+
+@@ -71,3 +71,58 @@ def test_test_and_quit_is_scored_from_the_first_attempt():
  def test_a_recorded_action_her_controller_would_not_take_is_a_mismatch():
      r = walk("pomdp", episode("pomdp", [{"action": "submit"}], ["a"], utility=0.0))
      assert r["status"] == "mismatch" and r["as_run"] == "test"
++
++
++def e6_trajectory(tmp_path, policy, penalty=0.0, human_cost=2.2):
++    from repro.adapters import realistic_user as ru
++    from repro.adapters.costs import PaperPriors
++    from repro.tests.test_realistic_user import PROBLEM, FakeAgent, FakeSandbox, FakeUser
++    priors = PaperPriors(**{**PRIORS, "human_cost": human_cost}, allow_give_up=True, give_up_value=-penalty / 5)
++    return ru.run_trajectory(PROBLEM, FakeAgent(), FakeSandbox(), policy, priors, 7, 238, tmp_path / f"{policy}-{penalty:g}",
++                             FakeUser(), initial_generation={"code": "bad0", "model": "fake"},
++                             ask_rates={**RATES, "source": "t", "path": "t"})
++
++
++def test_e6_runner_ends_on_give_up(tmp_path):
++    acts = lambda t: [e["action"] for e in t["events"][1:]]
++    for policy in ("pomdp", "one_step_voi", "pomdp_rounds"):
++        trace = e6_trajectory(tmp_path, policy)
++        assert acts(trace) == ["test", "give_up"] and trace["gave_up"] and trace["status"] == "submitted"
++    trace = e6_trajectory(tmp_path, "fixed_retry")
++    assert acts(trace) == ["test", "debug"] * 3 + ["test", "give_up"] and trace["gave_up"]
++    trace = e6_trajectory(tmp_path, "always_ask")  # the ask uses an action: the last repair is untested,
++    assert acts(trace) == ["test", "ask"] + ["debug", "test"] * 2 + ["debug", "submit"]  # and is submitted
++    trace = e6_trajectory(tmp_path, "pomdp", penalty=50.0)  # = C_ver: no better than submitting
++    assert acts(trace)[-1] == "submit" and not trace.get("gave_up")
++
++
++def test_evaluate_with_give_up_penalty_scores_and_records_it(tmp_path, monkeypatch):
++    import json
++    import sys
++    from repro.adapters import run as adapter
++    from repro.tests.test_realistic_user import FakeUser, StubServerAgent
++    tasks = tmp_path / "tasks"
++    monkeypatch.setattr(sys, "argv", ["run", "prepare", "--dataset", "fixtures", "--out", str(tasks)])
++    adapter.main()
++    monkeypatch.setattr(adapter, "make_agent", lambda *a, **k: StubServerAgent())
++    monkeypatch.setattr(adapter, "make_user", lambda *a, **k: FakeUser())
++    base = ["run", "evaluate", "--tasks-dir", str(tasks), "--model", "stub", "--limit", "2", "--workers", "1",
++            "--allow-assumed-priors", "--ask-user", "realistic", "--ask-success", "0.354", "--human-cost", "1.3"]
++    import pytest
++    for bad in (["--give-up-penalty", "-1"], ["--give-up-penalty", "10", "--costs", "fast"]):
++        monkeypatch.setattr(sys, "argv", base + ["--out", str(tmp_path / "bad"), "--policies", "pomdp"] + bad)
++        with pytest.raises(SystemExit):
++            adapter.main()
++    out = tmp_path / "e"
++    monkeypatch.setattr(sys, "argv", base + ["--out", str(out), "--policies", "fixed_retry", "always_ask", "pomdp",
++                                             "--give-up-penalty", "20"])
++    adapter.main()
++    run_dir = next(out.iterdir())
++    manifest = json.loads((run_dir / "manifest.json").read_text())
++    assert manifest["status"] == "complete" and manifest["controller"]["give_up_penalty_paper_units"] == 20
++    assert manifest["priors"]["allow_give_up"] and manifest["priors"]["give_up_value"] == -4.0
++    utilities = [json.loads(p.read_text()) for p in run_dir.glob("*/utility.json")]
++    assert utilities
++    for u in utilities:
++        expected = (100 * u["correct"] - 50) if u["submitted"] else -20.0
++        assert u["utility"] == pytest.approx(expected - u["action_cost"])

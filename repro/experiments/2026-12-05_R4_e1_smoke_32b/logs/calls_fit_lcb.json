@@ -1,0 +1,13 @@
+{
+ "app": "fr-e1",
+ "stage": "fit",
+ "out": "/results/e1_smoke_lcb",
+ "calls": {
+  "all": {
+   "call_id": "fc-01M9481ABPVK0K4T0GBD7SS3YT",
+   "argv": [
+    "--allow-thin"
+   ]
+  }
+ }
+}

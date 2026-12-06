@@ -1,0 +1,275 @@
+{
+ "kind": "e1_tape_stats_v1",
+ "source": "repro/scratch/e1_smoke/lcb/e1",
+ "task_repeats_with_calls": 80,
+ "distinct_calls": 184,
+ "calls_by_stage_and_kind": {
+  "plan.fresh": 1,
+  "plan.repair": 36,
+  "rules.fresh": 15,
+  "rules.generate": 80,
+  "rules.repair": 52
+ },
+ "model_requests": 184,
+ "distinct_calls_per_task_repeat": {
+  "rules": 1.837,
+  "plan_added": 0.463
+ },
+ "tokens_by_kind": {
+  "fresh": {
+   "prompt_tokens": {
+    "n": 16,
+    "mean": 571.44,
+    "median": 542.0,
+    "p90": 819,
+    "max": 819,
+    "sum": 9143
+   },
+   "completion_tokens": {
+    "n": 16,
+    "mean": 187.62,
+    "median": 154.5,
+    "p90": 341,
+    "max": 379,
+    "sum": 3002
+   }
+  },
+  "generate": {
+   "prompt_tokens": {
+    "n": 80,
+    "mean": 522.65,
+    "median": 505.5,
+    "p90": 669,
+    "max": 819,
+    "sum": 41812
+   },
+   "completion_tokens": {
+    "n": 80,
+    "mean": 144.7,
+    "median": 121.5,
+    "p90": 254,
+    "max": 381,
+    "sum": 11576
+   }
+  },
+  "repair": {
+   "prompt_tokens": {
+    "n": 88,
+    "mean": 782.88,
+    "median": 710.0,
+    "p90": 1030,
+    "max": 1390,
+    "sum": 68893
+   },
+   "completion_tokens": {
+    "n": 88,
+    "mean": 253.31,
+    "median": 218.0,
+    "p90": 430,
+    "max": 1046,
+    "sum": 22291
+   }
+  }
+ },
+ "latency_seconds_by_kind": {
+  "fresh": {
+   "n": 16,
+   "mean": 8.55,
+   "median": 6.984999999999999,
+   "p90": 14.52,
+   "max": 16.1,
+   "sum": 136.84
+  },
+  "generate": {
+   "n": 80,
+   "mean": 10.53,
+   "median": 9.440000000000001,
+   "p90": 17.0,
+   "max": 28.94,
+   "sum": 842.79
+  },
+  "repair": {
+   "n": 88,
+   "mean": 13.98,
+   "median": 12.870000000000001,
+   "p90": 22.77,
+   "max": 54.71,
+   "sum": 1230.63
+  }
+ },
+ "finish_reasons": {
+  "fresh.stop": 16,
+  "generate.stop": 80,
+  "repair.stop": 88
+ },
+ "repairs_returning_their_input": {
+  "plain.parent_failed.first_try": {
+   "unchanged": 2,
+   "n": 21
+  },
+  "plain.parent_failed.retry": {
+   "unchanged": 2,
+   "n": 4
+  },
+  "plain.parent_passed.first_try": {
+   "unchanged": 29,
+   "n": 50
+  },
+  "plain.parent_passed.retry": {
+   "unchanged": 12,
+   "n": 13
+  }
+ },
+ "planner_repair_actions_returning_their_input": {
+  "one_step_voi": {
+   "unchanged": 7,
+   "n": 35
+  },
+  "pomdp": {
+   "unchanged": 57,
+   "n": 105
+  },
+  "pomdp_constant": {
+   "unchanged": 8,
+   "n": 32
+  },
+  "pomdp_no_resample": {
+   "unchanged": 65,
+   "n": 130
+  },
+  "pomdp_no_rollback": {
+   "unchanged": 3,
+   "n": 39
+  }
+ },
+ "episodes": {
+  "rules": {
+   "fixed_resample": 80,
+   "fixed_retry": 80,
+   "probe_repair_pass": 40,
+   "submit_untested": 80,
+   "test_only": 80
+  },
+  "plan": {
+   "one_step_voi": 240,
+   "pomdp": 240,
+   "pomdp_constant": 240,
+   "pomdp_no_resample": 240,
+   "pomdp_no_rollback": 240
+  }
+ },
+ "actions_by_policy": {
+  "rules": {
+   "fixed_resample": {
+    "give_up": 1,
+    "resample": 15,
+    "submit": 79,
+    "test": 95
+   },
+   "fixed_retry": {
+    "debug": 17,
+    "give_up": 2,
+    "submit": 78,
+    "test": 93
+   },
+   "probe_repair_pass": {
+    "debug": 35,
+    "give_up": 9,
+    "submit": 31,
+    "test": 49
+   },
+   "submit_untested": {
+    "submit": 80
+   },
+   "test_only": {
+    "give_up": 10,
+    "submit": 70,
+    "test": 80
+   }
+  },
+  "plan": {
+   "one_step_voi": {
+    "debug": 35,
+    "give_up": 7,
+    "resample": 33,
+    "submit": 233,
+    "test": 291
+   },
+   "pomdp": {
+    "debug": 105,
+    "give_up": 6,
+    "resample": 37,
+    "rollback": 3,
+    "submit": 234,
+    "test": 317
+   },
+   "pomdp_constant": {
+    "debug": 32,
+    "give_up": 8,
+    "resample": 39,
+    "submit": 232,
+    "test": 294
+   },
+   "pomdp_no_resample": {
+    "debug": 130,
+    "give_up": 9,
+    "rollback": 3,
+    "submit": 231,
+    "test": 295
+   },
+   "pomdp_no_rollback": {
+    "debug": 39,
+    "give_up": 6,
+    "resample": 37,
+    "submit": 234,
+    "test": 305
+   }
+  }
+ },
+ "manifests": [
+  {
+   "file": "fit_20261205T231939.855088Z.json",
+   "stage": "fit",
+   "n_tasks": 444,
+   "tape": {
+    "calls_made": 0,
+    "calls_reused": 0
+   },
+   "task_errors": 0,
+   "grade_errors": 0
+  },
+  {
+   "file": "fit_20261205T235737.621025Z.json",
+   "stage": "fit",
+   "n_tasks": 444,
+   "tape": {
+    "calls_made": 0,
+    "calls_reused": 0
+   },
+   "task_errors": 0,
+   "grade_errors": 0
+  },
+  {
+   "file": "plan_20261205T232501.784380Z.json",
+   "stage": "plan",
+   "n_tasks": 40,
+   "tape": {
+    "calls_made": 37,
+    "calls_reused": 1650
+   },
+   "task_errors": 0,
+   "grade_errors": 0
+  },
+  {
+   "file": "rules_20261205T231422.794118Z.json",
+   "stage": "rules",
+   "n_tasks": 40,
+   "tape": {
+    "calls_made": 147,
+    "calls_reused": 280
+   },
+   "task_errors": 0,
+   "grade_errors": 0
+  }
+ ]
+}

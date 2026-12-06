@@ -1,0 +1,66 @@
+{
+ "id": "A17",
+ "title": "E1 cost estimate from measured GPU time per call",
+ "date": "2026-12-05",
+ "owner": "iris",
+ "component": "analysis",
+ "status": "pilot",
+ "question": "What would E1 (redefined 12-05) cost on Modal, from the measured GPU time per call of earlier runs?",
+ "checks": "Q13 price and time against its bill and record; call model predicts Q13's logged requests within 1.4%",
+ "git": {
+  "commit": "9e13d1e",
+  "branch": "main",
+  "dirty": true,
+  "diff_file": "code.diff"
+ },
+ "command": [
+  ".venv/bin/python -m repro.analysis.vllm_usage repro/experiments/*/logs/vllm*.log --out repro/experiments/2026-12-05_A17_e1_cost_estimate/eval/vllm_usage.json",
+  ".venv/bin/python -m repro.analysis.e1_cost --out repro/experiments/2026-12-05_A17_e1_cost_estimate/eval"
+ ],
+ "model": {
+  "name": "",
+  "snapshot": "",
+  "serving": ""
+ },
+ "hyperparameters": {},
+ "data": {
+  "dataset": "",
+  "selection": "",
+  "n_problems": null,
+  "split": "",
+  "split_manifest_sha256": ""
+ },
+ "outputs": {
+  "vllm_usage": "eval/vllm_usage.json",
+  "estimate": "eval/e1_cost.json"
+ },
+ "compute": {
+  "where": "local CPU, no model calls",
+  "hardware": "",
+  "host": "mac.lan"
+ },
+ "environment": {
+  "python": "3.11.16",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "openai": "3.51.0",
+  "datasets": "5.2.0",
+  "matplotlib": "3.11.2",
+  "torch": "2.15.0",
+  "wandb": "0.31.3"
+ },
+ "log_entry": "thread 4, 2026-12-05 15:00",
+ "supersedes": null,
+ "superseded_by": null,
+ "inputs": [
+  "F1",
+  "Q2",
+  "Q6",
+  "Q7",
+  "Q9",
+  "Q10",
+  "Q12",
+  "Q13",
+  "R3"
+ ]
+}

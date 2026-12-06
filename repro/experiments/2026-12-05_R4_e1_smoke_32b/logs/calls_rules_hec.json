@@ -1,0 +1,18 @@
+{
+ "app": "fr-e1",
+ "stage": "rules",
+ "out": "/results/e1_smoke_hec",
+ "calls": {
+  "all": {
+   "call_id": "fc-01M9478RJKRMCRPE5AM9G6MGZZ",
+   "argv": [
+    "--limit",
+    "40",
+    "--repeats",
+    "2",
+    "--workers",
+    "32"
+   ]
+  }
+ }
+}

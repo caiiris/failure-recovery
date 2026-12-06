@@ -135,8 +135,10 @@ def run_trajectory(problem, agent, sandbox, policy, priors, budget, seed, output
                                        rolled_back, asked, original_tested, feedback, history)
             event = {"step": step, "action": action, "version_before": version,
                      "belief_correct_before": belief[1] + belief[3]}
-            if action == "submit":
+            if action in ("submit", "give_up"):
                 trace["events"].append(event)
+                if action == "give_up":
+                    trace["gave_up"] = True
                 break
             event["status"] = "attempting"
             trace["events"].append(event)

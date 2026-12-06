@@ -1,0 +1,2092 @@
+diff --git a/repro/EXPERIMENT_LOG.md b/repro/EXPERIMENT_LOG.md
+index 2d48a45..2b88e1c 100644
+--- a/repro/EXPERIMENT_LOG.md
++++ b/repro/EXPERIMENT_LOG.md
+@@ -487,6 +487,29 @@ Scope: `always_verify`, `best_of_3`, `gate(syntax)`, `gate(public tests)`, `fixe
+ - Blockers, budget: the old Modal workspace is out of credits; a new one (`iriscai`) is connected, credit unknown, image and model weights not yet built there. Rough size: Q13 cost $12.42 for 44 minutes on four GPUs (219 tasks, 7 policies, 3 repeats, four human costs).
+ - Limit that the redesign does not remove: 26 and 39 held-out problems. Q13 could not separate policies within 2 utility points; expect the same on LCB.
+ 
++**2026-12-05 14:36: E1 design decisions (Iris): full sets with 5-fold cross-fitting, give-up always available and priced at G = 0, 25, 50, strata fixed before the run (no runs)**
++- Resolves blockers 8 and 9 of the 14:05 entry. Tara and the team still to confirm the redefinition.
++- **Problems: the full sets.** LCB LeetCode v1-v6, all difficulties: 444 problems (135 easy, 207 medium, 102 hard; 103 dated after the model's release, 2024-11-12). HumanEvalComm: 157 problems, all description categories. Two datasets, two tables, separate rates; never pooled.
++- **Cross-fitting, 5 folds over problems.** Each fold is run live with rates measured on the other four, so every problem is evaluated and no problem's rates come from itself. Why: a train/held-out split leaves 39 HumanEvalComm problems, which could not separate policies within 2 utility points (Q13). Cost: the collection step covers every problem and the live run is 4 to 5 times a split's.
++- **Give-up is an action everywhere, worth −G; G = 0, 25, 50 live.** G = 50 (= C_ver) is her column without give-up (Q12, Q13 as run); G = 0 is the paper's convention (A15). A16 (thread 6, 14:05): asking against quitting draws even near G = 20 to 30 for a cheap human. The offline sweep is exact only for the fixed rules (the planners leave the recording between G = 30 and 40), so the planners need live G values.
++- **Strata, fixed now, for reporting only:** LCB by release date (on or before / after 2024-11-12) and by difficulty; HumanEvalComm by description category (original, and each damaged kind). Any other cut is exploratory and labelled so. Small cells (e.g. 28 post-release easy problems) are reported with their intervals and not interpreted alone.
++- **The planner gets one set of rates per dataset (per fold), not per stratum.** On LCB a first repair fixes about 16% of failures before the release date and 5% after (Q6, Q2), so a planner with the full-LCB rate will repair too often on post-release problems and too rarely on older ones. Main result: "planner with dataset-level rates", which is what a controller that cannot see the stratum has. "Planner told the stratum" is a follow-up, not part of E1.
++- Still open from 14:05: the combined runner and planner (1 to 5), ask on LCB (10, proposed unavailable), one human cost (11, proposed 1.3), Tara's agreement (12), budget. New work this adds: fold assignment and per-fold rates in the launcher; a give-up price in the live runner; collection on HumanEvalComm with checkpoint probes (rollback's rate), since Q9's recordings have none.
++- Size, to estimate before launch: 2 datasets × 5 folds × 3 values of G, 7 or more policies, 3 repeats. Q13 (219 tasks, 7 policies, 3 repeats, 4 human costs, 89 to 97% done) cost $12.42.
++
++**2026-12-05 14:53: E1 decisions (Iris): ask available on LCB too, same action set everywhere; one human cost, 1.3 (no runs)**
++- Resolves blockers 10 and 11 of the 14:05 entry; reverses the proposal in 10.
++- **Ask on every dataset.** The 14:05 proposal (ask unavailable on LCB) would give the two datasets different action sets, so a difference in what the planner adds could come from the dataset or from the extra action, and it decides in advance that asking cannot help on LCB instead of letting the controller find that out. Standard practice is one action set everywhere: Machado et al. (JAIR 2018, "Revisiting the ALE") give agents all 18 Atari actions in every game, "not knowing if specific actions have any effect", instead of per-game minimal sets, to avoid game-specific knowledge; ClarifyGPT (FSE 2024) makes asking available on every problem of ordinary benchmarks (HumanEval, MBPP, CoderEval) and lets the method decide when to ask.
++- **LCB user: ClarifyGPT's design.** An LLM that sees the agent's question and the ground-truth (hidden) tests and answers; not the problem's reference solution. Closest earlier measurement: Q2's `clarify` (simulated user who knows a failing hidden test), +1.0 points [−2.8, +4.9] over plain repair on post-release problems. Expected: the measured LCB ask rate is close to plain repair, so the planner mostly declines to ask at human cost 1.3; that is reported as a result (it declines help that does not help). HumanEvalComm keeps Q9's user (answers from the original description). The two users know different things; stated in the report, and the tables are per dataset anyway.
++- **New work this adds:** ask probes in LCB's collection step, to measure the ask rate on each fold's training problems (Q2 covered post-release only); the LCB user in the combined runner; one question call and one user call per ask for `always_ask` and `fixed_escalation` on LCB. Include in the size estimate before launch.
++- **One human cost: 1.3** (her default) instead of 0.5, 1.3, 3, 5. A5 and A11 give the threshold curve offline for other costs.
++
++**2026-12-05 15:00: A17, E1 cost estimate from measured GPU time per call: about $130 to $430, mid $290 (no GPU)**
++- Why: E1's budget had only a size, not a cost. Run folder `experiments/2026-12-05_A17_e1_cost_estimate/`. Method: requests × measured container seconds per request × $4.25 per container-hour (Q13's $12.42 bill over its four containers' logged time), per dataset, since an LCB call takes 2.3 to 4.5 s of container time and a HumanEvalComm call 0.6 to 0.9 s (vLLM logs of 9 runs, `repro/analysis/vllm_usage.py`). Live requests from Q13's episodes (recovery calls per policy after a failed first test); collection from Q9 + Q10 per failed first attempt.
++- Checks: logged container time matches the recorded run times (Q13 43.8 vs 44 min, Q5 101.6 vs 101 min); the call model predicts Q13's logged requests within 1.4%.
++- Estimate (low / mid / high scenarios for LCB's failure share 0.30 / 0.45 / 0.60, LCB seconds per request Q6 / R3 / Q2, rollback probes): **$134 / $286 / $432** (31 / 67 / 101 GPU-hours). LCB live is 60 to 70% of it. Running the fixed rules once instead of at each G (valid if they never give up and are seeded the same) saves about 20%: $109 / $227 / $340. No rerun margin included (plan about 1.3×).
++- Largest uncertainty: LCB's seconds per request were measured at 16 workers, HumanEvalComm's at 32. A 30-minute LCB smoke with the E1 runner at the planned worker count (about $2) would narrow the range more than anything else. Planners with give-up at G = 0 or 25 make fewer calls than Q13's, so their share is an upper bound.
++
+ ---
+ 
+ ## Thread 5: POMDP controllers, simulator and fitter (Tara, `src/`)
+@@ -746,6 +769,13 @@ held-out problems). Run IDs `A<n>`; each `config.json` lists its input run IDs.
+ - Interpretation: E6 has no single answer to "does asking pay". It depends on what an unsolved task costs against a reviewed wrong answer, with a crossover near G = 20–30 when the human is cheap. Q12/Q13 (no give-up) and A15 (give-up at 0) are the two ends of this scale. The report should state G as an assumption or show E6 as a function of G.
+ - Limits: as A15 (offline, her column only, no live give-up, simulated user, pilot runs).
+ 
++**2026-12-05 14:42: Repaired-code false-pass rate fixed; give-up wired into the E6 runner with a priced penalty (no GPU, no live run)**
++- Fix (`repro/adapters/ask_rates.py`): 0.068 was measured on repairs of failing code, but the planner applied it to every repaired version, including repairs of passing code. Planning "repair, then test" then looked like a cheaper, cleaner test, so with give-up it wanted to repair passing first attempts (A15). Now 0.068 applies only to code made by repairing failing code; the first attempt and repairs of passing code keep her 0.281. The planner tracks this in its search state and in the real episode. Nothing forbids repairing passing code; it is just valued with the measured rate. A14's output is unchanged, and Q13's recorded `pomdp_rounds` decisions are all still reproduced.
++- Effect (A16 regenerated; only `pomdp_rounds` rows changed): at G = 0 it now submits passing first attempts and quits at the first failure at human costs 1.3, 3 and 5 (21.55, 21.43, 21.46), like the other planners. At cost 3 it is scoreable up to G = 30.
++- Wiring: `run.py evaluate --give-up-penalty G` (paper units; her column, E6 path). The planner gets give-up worth −G/5 in her units. Every policy gets the give-up action: fixed rules give up instead of submitting a visible failure, and always ask through `AlwaysAskGiveUp`, moved to `ask_policies.py`. The realistic-user runner ends the episode and records `gave_up`. `utility.json` charges −G on a give-up and records `give_up_penalty`. The manifest records the penalty and the priors. One G per run; a sweep is several runs.
++- Tests: the E6 runner ends on give-up (and submits at G = 50); `evaluate` rejects a negative G and the paper columns, and scores every episode as 100·correct − 50 if submitted, −G if not, minus actions; the false-pass rate goes only to repairs of failing code; with give-up, a passing first attempt is submitted. Full `repro/tests` passes.
++- For the live run: fixed rules need one run (rescore at every G offline, as A16). The planners need one run per G at which their policy changes; compute those G values before launching. The Modal launcher does not pass `--give-up-penalty` yet.
++
+ **2026-12-04 21:41: Handoff: repair success is the main open problem (no runs; needs an owner and a team decision)**
+ - Why (raised by Iris): E1 is code-ready but should not run yet. On its set (post-release LCB medium) a first repair fixes 4–6% of visible failures (A4; A7's folds 0.04–0.06), and later rounds less. Break-even for a repair is about 10% in `fast` (A6) and 4.5% at her costs (thread 4). Below it, every controller reduces to submit, test once or give up (A6, A7), so E1 would reproduce A6/A7 offline at GPU cost, and E3 (repair dynamics), E4 (restart) and E7 (PPO vs planning) would compare policies that all avoid repair. The 20:57 decision (do not draw conclusions from these recordings) applies to all of them, including the E7 plan at 21:35.
+ - What has been tried on post-release, all with the 32B: plain repair 4.8% (Q2); a hidden failing test as a hint −1.4 points; a simulated user's answers +1.0 (Q2); "the failing test may be a symptom, rethink" at most +2 (Q4); reasoning before code −0.5; 3 code-only rounds 5.8%; 3 rounds in one chat with reasoning 9.1% [3.8, 15.4], the best, not resolved (+3.4 [−1.8, +9.2], Q5; 14% of its repairs hit the 4,000-token limit). Prior work (thread 7, 12-03 19:28) reads LCB failures as wrong algorithms or misread constraints, which execution feedback does not fix.
+diff --git a/repro/PROJECT_PLAN.md b/repro/PROJECT_PLAN.md
+index 5deca4a..203ee00 100644
+--- a/repro/PROJECT_PLAN.md
++++ b/repro/PROJECT_PLAN.md
+@@ -122,7 +122,7 @@ Each step reuses the previous one's outputs, so stopping early still leaves a co
+ | # | Experiment | Needs | Status |
+ |---|---|---|---|
+ | E0 | Baseline replication: our LCB-medium row vs paper Table 7 (fast oracle), held-out cohort; plus the 45-problem post-release subset | Full 207-problem run | F1 regraded with the shared grader (D5): train prior 0.4839, exactly the paper's fit; γ_syn, γ_test and the three comparable Table 7 deltas inside our 95% CIs; p1 = P(public pass | correct) differs (0.991 [0.980, 0.996] vs 0.956), cause unknown. **Done (12-04)**: audited by Megha Prasad 12-03, numbers match the saved outputs. F1's folder stays `pilot` only because its generation ran from uncommitted code |
+-| E1 | Recovery controllers on the post-release set: fixed retry vs one-step VoI vs POMDP, held-out 26 | Adapter (done), Modal collection + fit + evaluation | Smoke-tested locally with 7B; code ready for Modal, but on hold until the repair-rate decision (Handoff table; thread 6, 12-04 21:41) |
++| E1 | **Redefined 12-05 (Iris; Tara and the team to confirm): one live protocol on every dataset, all actions available together, reported per dataset and never pooled.** Datasets, full sets (decided 12-05 14:36): LCB LeetCode v1-v6, all difficulties, 444 problems (103 post-release), and HumanEvalComm, 157 problems; 5-fold cross-fitting over problems, so every problem is run live with rates from the other folds. Strata fixed before the run, for reporting only: LCB by release date and difficulty, HumanEvalComm by description category. Actions: submit, test, repair, rollback, fresh attempt, ask (every dataset; on LCB an LLM user that sees the hidden tests, as in ClarifyGPT; decided 12-05 14:53), give up. Policies, the same list everywhere: fixed retry, fixed escalation, always ask, one-step VoI, POMDP, and the POMDP with rates by round. Fixed everywhere: model and decoding, 7 actions, 3 model calls after the first, 3 repeats, one cost column with give-up worth −G at G = 0, 25, 50 (50 = no give-up; A16), one human cost (1.3), rates measured on that dataset's other folds (one set per dataset, not per stratum), bootstrap over problems, policies paired within a run. Was: fixed retry vs one-step VoI vs POMDP on the post-release set only. Why: until now each action was studied on a different problem set and only ask has run live (thread 4, 12-05 14:05). The HumanEvalComm stratum replaces E6's live runs; E3, E4 and E7 read its trajectories | One runner and one controller with every action (today three runners that do not combine); rates per dataset; cost column and LCB set decided; Modal credits | **Not ready to run.** Blockers listed in thread 4, 12-05 14:05 and 14:36, and the Handoff table. Old E1 code (her three policies, post-release only) smoke-tested with 7B |
+ | E2 | Joint table: Papamarkou heuristics (from a baseline run on the 103 post-release problems), the paper's greedy and 3-step Bayesian controllers (fitted from the same training trajectories), and Tara's controllers, on the same 26 problems, same costs, hidden-only Y, bootstrap CIs by problem. The POMDP-vs-3-step comparison isolates what rollback adds | E0, E1, cost decision, paper controllers reimplemented | Not started |
+ | E3 | Repair dynamics: (a) repair-budget sweep, max repairs 1, 2, 3; (b) repair success and breakage by attempt number (p01, p10 per attempt; "debugging decays") from the E1 trajectories; (c) if success decays, give the POMDP attempt-dependent rates and re-evaluate | E1 | Not started on E1's trajectories. Evidence so far from pilots (A4, Q5–Q7): later rounds add little (plain repair flat after round 2) and a fresh attempt at equal calls does about as well as repair |
+ | E4 | Restart: add RESAMPLE; fixed-cutoff and Luby schedules; sanity check that the POMDP recovers the fixed-cutoff policy when public tests are perfect | RESAMPLE: wrapper `repro/adapters/resample.py` (done 12-04, `src/` unchanged); q estimated from train failures | Code ready; design on hold pending a reading pass (12-04: constant q ignores what failures say about the problem; on HumanEvalComm a fresh attempt is the worst recovery, 4.3%). No owner (`EXPERIMENT_LOG.md` thread 4, 12-04 15:15). Offline: on pre-release medium a fresh sample beats a third repair by +7.9 [+3.3, +13.7] points; no difference post-release |
+@@ -205,7 +205,7 @@ figures and the report. E6 (ask) and E8 come after, as time allows.
+ ## Next steps
+ 
+ 1. ~~Finish E0~~ Done 12-04 (audited 12-03). Regrade or rerun R0–R2 with the shared grader if their numbers are needed.
+-2. Decide the repair question first (Handoff table, top row), then run E1 on Modal: smoke first (`--n-train 20 --n-eval 5`), then full. On the current post-release set with the current prompt, E1 would reproduce A6/A7's result (no controller repairs).
++2. E1, redefined 12-05 (Experiments table): one live protocol with all actions on every dataset, reported per dataset. Clear its blockers first (thread 4, 12-05 14:05), then smoke each dataset, then the full run. The post-release stratum is expected to reproduce A6/A7 (no controller repairs); in the new design that is one of the reported cases, not a reason to wait.
+ 3. Agree on the cost currency with Tara, then build E2's joint table.
+ 4. The paper's Bayesian controllers (greedy, 3-step) are done offline on F1 (A1, 12-03): none resolved against always-verify. Their rows go into E2's joint table. E4 (RESAMPLE + restart baselines) is on hold until its design is settled (see the E4 row).
+ 5. E6: Q9 (T = 0.7, 12-04) measured the train-split rates: after a visible failure, plain repair fixes 17.7%, repair with a realistic user's answers 35.4% (+17.7 [11.5, 24.3], above the 6.5 bar), with the whole description 67.0%. Counting the agent's question call (one model call), asking is worth +1.3 at human cost 1.3 and stops paying above a human cost of about 2.6. The 35.4% comes from a simulated user (the same 32B, shown the original description), so it is optimistic: sweep P(fixed after asking) from 0.354 down to 0.177 jointly with C_human. Open question, a different or degraded user, or a small human check (`EXPERIMENT_LOG.md` 2026-12-04 15:25). A5 (12-04, no model calls): the controller's choice flips inside that range for any human cost from 0 to about 3 (with the question call), including the default 1.3, so user realism matters. Next: Tara's controllers on the 39 eval problems with Q9's rates, sweeping `human_reliability` and C_human against C_ver (`repro/ask/HEC_SPEC.md`).
+@@ -231,7 +231,7 @@ team decides what the recovery experiments report. Evidence and options:
+ | Item | State | Needs from whoever picks it up | Details |
+ |---|---|---|---|
+ | **Repair rate (blocks E1, E3, E4, E7 conclusions)** | Open, no owner | Research ways to raise first-repair success on the main set; if none clears break-even, a team decision among: change problem set, change model, or report "repair does not pay" as the finding | thread 6, 21:41 |
+-| E1 recovery on Modal | Code ready; **not worth running until the repair item is decided** (on the current set it would reproduce A6/A7 at GPU cost) | After the decision: smoke (`--n-train 20 --n-eval 5`), then full, on the chosen set and prompt | Next steps 2 |
++| E1 recovery on Modal (redefined 12-05: all actions, every dataset, per-dataset report) | **Iris; blocked, not ready to run.** Code: one runner with every action. Decided 12-05 14:36: full sets, 5-fold cross-fitting, give-up at G = 0, 25, 50. Decided 12-05 14:53: ask on every dataset (LCB user sees the hidden tests), human cost 1.3. Open: Tara's agreement. Measurements: LCB train rates, rollback's rate. Budget: Modal credits; estimate $130 to $430, mid $290, before a rerun margin (A17, thread 4, 12-05 15:00) | Tara: agree to the redefinition and to a combined runner in `repro/adapters/` that copies her loop; confirm the restored belief. Team: confirm the design | thread 4, 12-05 14:05 and 14:36; old plan: Next steps 2 |
+ | E6 (ask): live runs Q12, Q13 | **Iris; not up for handoff.** Both done as `pilot` (12-05). Q12: the planners ask when predicted but lose to "ask at the first failure" because they repair code that passes. Q13 (corrected planners; cut off at 89–97% when Modal credits ran out): that mistake is gone, and the POMDP matches but does not beat the best fixed rule at any human cost | Tara: confirm the restored belief when a repair returns an earlier version (`repro/adapters/realistic_user.py`). Modal has no credits left; any GPU run needs credits or a payment method | `experiments/2026-12-04_Q12_e6_hec_eval_32b/results.md`, `experiments/2026-12-05_Q13_e6_hec_eval_rounds_32b/results.md`; thread 7, 12-05 01:20, 13:30, 13:38 |
+ | E6 (ask): how to report it | Open, team decision; needs no run | Decide: (1) report "the planner asks when the model says to and matches the best fixed rule at each price, without beating it" (Iris's proposal, thread 7, 12-05 13:38), and (2) a small human check of the simulated user, or the threshold curve only (A5, A11) | `ask/HEC_SPEC.md` 5b; Next steps 5; thread 7, 12-05 13:38 |
+ | Regime map (A10, A11) | Done on synthetic worlds, `pilot` | Tara to review the cost columns and the two-type world; rerun with measured rates once E1 (LCB) and Q10 (later rounds after an ask) exist; A7 stays `pilot` and is not evidence | `experiments/2026-12-04_A10_regime_map/`, `2026-12-04_A11_ask_regime_map/`; thread 6, 20:57 and 21:25 |
+diff --git a/repro/adapters/ask_policies.py b/repro/adapters/ask_policies.py
+index d3a19f9..5fa8117 100644
+--- a/repro/adapters/ask_policies.py
++++ b/repro/adapters/ask_policies.py
+@@ -14,6 +14,8 @@ from __future__ import annotations
+ 
+ from repro.adapters import SRC  # noqa: F401  (puts src/ on sys.path)
+ 
++from repro.adapters.costs import GiveUpController
++
+ from real_policies import Controller  # noqa: E402
+ 
+ ASK_POLICIES = ("always_ask",)
+@@ -32,15 +34,31 @@ class AlwaysAskController(Controller):
+                               original_tested, feedback, history)
+ 
+ 
++class AlwaysAskGiveUp(GiveUpController):
++    """always_ask on GiveUpController: ask once at the first visible failure, then fixed_retry's
++    rule with its give-up gate (give up instead of submitting code without a visible pass)."""
++
++    def __init__(self, priors, has_hints=False):
++        super().__init__("fixed_retry", priors, has_hints)
++        self.policy = "always_ask"
++
++    def choose(self, belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history):
++        if remaining and tested and not feedback["passed"] and self.has_hints and not asked:
++            return "ask"
++        return super().choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
++
++
+ def make_controller(policy, priors, has_hints, ask_rates=None):
+     """ask_rates (repro/adapters/ask_rates.load_ask_rates) is needed by, and only used by, the
+-    `*_rounds` policies: her planners with repair rates by round and since the ask."""
++    `*_rounds` policies: her planners with repair rates by round and since the ask. Priors that
++    allow give-up (repro.adapters.costs.PaperPriors) give every policy the give-up action."""
+     from repro.adapters.ask_rates import ROUND_POLICIES, make_round_controller
+ 
++    give_up = bool(getattr(priors, "allow_give_up", False))
+     if policy == "always_ask":
+-        return AlwaysAskController(priors, has_hints)
++        return AlwaysAskGiveUp(priors, has_hints) if give_up else AlwaysAskController(priors, has_hints)
+     if policy in ROUND_POLICIES:
+         if ask_rates is None:
+             raise ValueError(f"{policy} needs ask_rates")
+         return make_round_controller(policy, priors, has_hints, ask_rates)
+-    return Controller(policy, priors, has_hints)
++    return GiveUpController(policy, priors, has_hints) if give_up else Controller(policy, priors, has_hints)
+diff --git a/repro/adapters/ask_rates.py b/repro/adapters/ask_rates.py
+index 3765a94..ee94579 100644
+--- a/repro/adapters/ask_rates.py
++++ b/repro/adapters/ask_rates.py
+@@ -11,8 +11,10 @@ failed repairs), and the repairs after that fall back near the plain rate. Here
+     ask_first    P(the first repair after the ask fixes wrong code), whatever the round
+     ask_later    P(a later repair after the ask fixes wrong code)
+ 
+-Optionally, `false_pass_repaired` replaces her false_pass for a visible test of code a repair
+-changed (Q9 + Q10 train: 0.068 against 0.280 for first attempts); unset, every test uses hers.
++Optionally, `false_pass_repaired` replaces her false_pass for a visible test of code made by
++repairing code that failed its visible tests (Q9 + Q10 train: 0.068 against 0.280 for first
++attempts). Q9/Q10 have no repairs of passing code, so a test of such a repair keeps hers, as does
++the first attempt. Unset, every test uses hers.
+ 
+ A repair past the end of `plain` uses its last rate. The repair count and the round of the ask
+ are observed, so the planner carries both in its state (`Count`); everything else (belief, tests,
+@@ -26,11 +28,10 @@ import json
+ import math
+ from dataclasses import replace
+ from pathlib import Path
+-
+ from repro.adapters import SRC  # noqa: F401  (puts src/ on sys.path)
+ from repro.adapters import costs
+ 
+-from real_policies import repair_belief, test_belief  # noqa: E402
++from real_policies import repair_belief, rollback_belief, test_belief  # noqa: E402
+ 
+ # Policies for the E6 runner (`run.py evaluate --ask-rates`): her planners with these rates.
+ ROUND_POLICIES = ("one_step_voi_rounds", "pomdp_rounds")
+@@ -59,27 +60,42 @@ def make_round_controller(policy: str, priors, has_hints: bool, rates: dict, bre
+ 
+ class Count(int):
+     """Repair calls left (an int, so her code works unchanged) that also carries `since`, repairs
+-    made so far, and `ask_at`, the value of `since` when the ask was made (None before it)."""
++    made so far, `ask_at`, the value of `since` when the ask was made (None before it), and what
++    the test model needs: `fail_parent` (the current code is a repair of code that failed its
++    visible tests), `cur_failed` and `orig_failed` (the visible result of the current and of the
++    original code, None if not tested)."""
++
++    FIELDS = ("since", "ask_at", "fail_parent", "cur_failed", "orig_failed")
++    DEFAULTS = (0, None, False, None, None)
+ 
+-    def __new__(cls, left, since=0, ask_at=None):
++    def __new__(cls, left, since=0, ask_at=None, fail_parent=False, cur_failed=None, orig_failed=None):
+         obj = super().__new__(cls, left)
+         obj.since, obj.ask_at = since, ask_at
++        obj.fail_parent, obj.cur_failed, obj.orig_failed = fail_parent, cur_failed, orig_failed
+         return obj
+ 
++    def state(self) -> tuple:
++        return tuple(getattr(self, f) for f in self.FIELDS)
++
++    def replace(self, left=None, **changes) -> "Count":
++        values = dict(zip(self.FIELDS, self.state()), **changes)
++        return Count(int(self) if left is None else left, **values)
++
+     def __eq__(self, other):
+         if not isinstance(other, int):
+             return NotImplemented
+-        return (int(self), self.since, self.ask_at) == (int(other), getattr(other, "since", 0), getattr(other, "ask_at", None))
++        theirs = other.state() if isinstance(other, Count) else self.DEFAULTS
++        return (int(self), self.state()) == (int(other), theirs)
+ 
+     def __ne__(self, other):
+         result = self.__eq__(other)
+         return result if result is NotImplemented else not result
+ 
+     def __hash__(self):
+-        return hash((int(self), self.since, self.ask_at)) if self.since or self.ask_at is not None else hash(int(self))
++        return hash(int(self)) if self.state() == self.DEFAULTS else hash((int(self), self.state()))
+ 
+     def __repr__(self):
+-        return f"Count({int(self)}, since={self.since}, ask_at={self.ask_at})"
++        return f"Count({int(self)}, " + ", ".join(f"{f}={v}" for f, v in zip(self.FIELDS, self.state())) + ")"
+ 
+ 
+ def counts(history) -> tuple[int, int | None]:
+@@ -106,20 +122,22 @@ class AskRateController(costs.GiveUpController):
+         self.plain, self.ask_first, self.ask_later = tuple(plain), ask_first, ask_later
+         self.false_pass_repaired = false_pass_repaired
+         self.since, self.ask_at = 0, None
++        self._fail_parent, self._cur_failed, self._orig_failed, self._prev_feedback = False, None, None, None
+         self._priors = {}
+         self._base = priors
+         self._repaired = priors if false_pass_repaired is None else replace(priors, false_pass=false_pass_repaired)
+ 
+-    def test_priors(self, changed: bool):
+-        """A visible test of code a repair changed uses false_pass_repaired; of the first attempt, hers."""
+-        return self._repaired if changed else self._base
++    def test_priors(self, changed: bool, fail_parent: bool):
++        """false_pass_repaired was measured on repairs of code that failed its visible tests, so it
++        is used only for those; any other code (the first attempt, a repair of passing code) has hers."""
++        return self._repaired if changed and fail_parent else self._base
+ 
+     def test_update(self, belief, passed, changed):
+-        """The runner's belief update after a visible test."""
+-        return test_belief(belief, passed, self.test_priors(changed))
++        """The runner's belief update after a visible test of the current code (after `choose`)."""
++        return test_belief(belief, passed, self.test_priors(changed, self._fail_parent))
+ 
+-    def _with_test_priors(self, changed, call):
+-        saved, self.priors = self.priors, self.test_priors(changed)
++    def _with_test_priors(self, changed, fail_parent, call):
++        saved, self.priors = self.priors, self.test_priors(changed, fail_parent)
+         try:
+             return call()
+         finally:
+@@ -141,7 +159,9 @@ class AskRateController(costs.GiveUpController):
+         return self.repair_step(belief, asked, *counts(history))
+ 
+     def _count(self, repairs_left) -> Count:
+-        return repairs_left if isinstance(repairs_left, Count) else Count(repairs_left, self.since, self.ask_at)
++        if isinstance(repairs_left, Count):
++            return repairs_left
++        return Count(repairs_left, self.since, self.ask_at, self._fail_parent, self._cur_failed, self._orig_failed)
+ 
+     def action_value(self, action, belief, h, tested, changed, rolled_back, asked, original_tested, repairs_left):
+         c = self._count(repairs_left)
+@@ -150,17 +170,28 @@ class AskRateController(costs.GiveUpController):
+                 raise ValueError("Repair requires current visible feedback and a remaining repair call")
+             return -self.priors.debug_cost + self.search(
+                 self.repair_step(belief, asked, c.since, c.ask_at), h - 1, False, True, rolled_back, asked,
+-                original_tested, Count(c - 1, c.since + 1, c.ask_at))
++                original_tested, c.replace(c - 1, since=c.since + 1, fail_parent=bool(c.cur_failed), cur_failed=None))
+         if action == "ask":
+             return -self.priors.human_cost + self.search(belief, h - 1, tested, changed, rolled_back, True,
+-                                                         original_tested, Count(c, c.since, c.since))
+-        if action == "test" and self._repaired is not self._base:
+-            return self._with_test_priors(changed, lambda: super(AskRateController, self).action_value(
+-                action, belief, h, tested, changed, rolled_back, asked, original_tested, c))
++                                                         original_tested, c.replace(ask_at=c.since))
++        if action == "rollback":
++            return -self.priors.rollback_cost + self.search(
++                rollback_belief(belief), h - 1, original_tested, False, True, asked, original_tested,
++                c.replace(fail_parent=False, cur_failed=c.orig_failed))
++        if action == "test":
++            p = self.test_priors(changed, c.fail_parent)
++            pass_probability = sum(belief[i] * (p.true_pass if i % 2 else p.false_pass) for i in range(4))
++            expected = -p.test_cost
++            for passed, probability in ((True, pass_probability), (False, 1 - pass_probability)):
++                if probability > 1e-12:
++                    after = c.replace(cur_failed=not passed, orig_failed=c.orig_failed if changed else not passed)
++                    expected += probability * self.search(test_belief(belief, passed, p), h - 1, True, changed,
++                                                          rolled_back, asked, original_tested or not changed, after)
++            return expected
+         return super().action_value(action, belief, h, tested, changed, rolled_back, asked, original_tested, c)
+ 
+     def one_step(self, belief, remaining, tested, changed, rolled_back, asked, repairs_left):
+-        return self._with_test_priors(changed, lambda: super(AskRateController, self).one_step(
++        return self._with_test_priors(changed, self._fail_parent, lambda: super(AskRateController, self).one_step(
+             belief, remaining, tested, changed, rolled_back, asked, repairs_left))
+ 
+     def terminal_choices(self, belief, remaining, changed, rolled_back, asked, tested, repairs_left):
+@@ -169,6 +200,21 @@ class AskRateController(costs.GiveUpController):
+         repaired = self.stop_value(self.repair_step(belief, asked, c.since, c.ask_at)) - self.priors.debug_cost
+         return [(repaired, a) if a == "debug" else (v, a) for v, a in choices]
+ 
++    def observe(self, changed, feedback, history):
++        """Keep the test-model facts for the real episode. Called by `choose` at every step, so the
++        feedback of the previous call is the result of the code the last repair was made from."""
++        if not history:
++            self._fail_parent, self._orig_failed = False, None
++        elif history[-1]["action"] == "debug" and feedback is None:
++            self._fail_parent = self._prev_feedback is not None and not self._prev_feedback["passed"]
++        elif history[-1]["action"] == "rollback":
++            self._fail_parent = False
++        self._cur_failed = None if feedback is None else not feedback["passed"]
++        if not changed and feedback is not None:
++            self._orig_failed = not feedback["passed"]
++        self._prev_feedback = feedback
++
+     def choose(self, belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history):
+         self.since, self.ask_at = counts(history)
++        self.observe(changed, feedback, history)
+         return super().choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
+diff --git a/repro/adapters/realistic_user.py b/repro/adapters/realistic_user.py
+index f889e80..67158a1 100644
+--- a/repro/adapters/realistic_user.py
++++ b/repro/adapters/realistic_user.py
+@@ -135,8 +135,10 @@ def run_trajectory(problem, agent, sandbox, policy, priors, budget, seed, output
+                                        rolled_back, asked, original_tested, feedback, history)
+             event = {"step": step, "action": action, "version_before": version,
+                      "belief_correct_before": belief[1] + belief[3]}
+-            if action == "submit":
++            if action in ("submit", "give_up"):
+                 trace["events"].append(event)
++                if action == "give_up":
++                    trace["gave_up"] = True
+                 break
+             event["status"] = "attempting"
+             trace["events"].append(event)
+diff --git a/repro/adapters/run.py b/repro/adapters/run.py
+index 5141f28..4e6e979 100644
+--- a/repro/adapters/run.py
++++ b/repro/adapters/run.py
+@@ -133,10 +133,11 @@ def planner_may_ask_unpriced(column: str, has_hints: bool, priors) -> bool:
+     return column != "tara" and has_hints and priors.allow_human
+ 
+ 
+-def paper_utility(trace: dict, correct: bool, column: str, ask_price: float | None = None) -> dict:
++def paper_utility(trace: dict, correct: bool, column: str, ask_price: float | None = None,
++                  give_up_penalty: float = 0.0) -> dict:
+     """Per-problem utility in paper units: R if submitted and correct, minus C_ver if submitted,
+-    minus the column's price of every action taken. The first generation is free. ASK has no
+-    column price (C_human is swept in E6); pass it as ask_price."""
++    minus give_up_penalty if it gave up, minus the column's price of every action taken. The first
++    generation is free. ASK has no column price (C_human is swept in E6); pass it as ask_price."""
+     c = COST_COLUMNS[column]
+     price = {"test": c["test"], "debug": c["model_call"], "resample": c["model_call"], "rollback": c["rollback"]}
+     if ask_price is not None:
+@@ -148,7 +149,9 @@ def paper_utility(trace: dict, correct: bool, column: str, ask_price: float | No
+     submitted = not trace.get("gave_up", False)
+     spent = sum(price[a] for a in actions)
+     return {"cost_column": column, "submitted": submitted, "correct": correct, "action_cost": spent,
+-            "utility": c["reward"] * (submitted and correct) - c["verify"] * submitted - spent}
++            "give_up_penalty": give_up_penalty,
++            "utility": c["reward"] * (submitted and correct) - c["verify"] * submitted
++                       - give_up_penalty * (not submitted) - spent}
+ 
+ 
+ def now_id() -> str:
+@@ -421,6 +424,16 @@ def cmd_evaluate(args):
+     if bool(rounds) != bool(args.ask_rates):
+         sys.exit(f"{', '.join(ROUND_POLICIES)} need --ask-rates, and --ask-rates is only used by them")
+     ask_rates = load_ask_rates(args.ask_rates) if args.ask_rates else None
++    give_up = args.give_up_penalty is not None
++    if give_up:
++        if paper_column or args.give_up_penalty < 0:
++            sys.exit("--give-up-penalty is for --costs tara (E6) and must be >= 0; the paper columns give up at 0")
++        if set(args.policies) & set(RESAMPLE_POLICIES):
++            sys.exit("--give-up-penalty does not combine with the resample policies yet")
++        # Her units are paper units / 5 (R 20, C_ver 10): giving up is worth -G / 5 to the planner.
++        scale = COST_COLUMNS["tara"]["reward"] / 20.0
++        priors = PaperPriors(**asdict(priors), reward=20.0, verify_cost=COST_COLUMNS["tara"]["verify"] / scale,
++                             allow_give_up=True, give_up_value=-args.give_up_penalty / scale)
+     if paper_column and (realistic or set(args.policies) & set(ASK_POLICIES + ROUND_POLICIES)):
+         sys.exit(f"--costs {args.costs} (give-up) is not wired into the ASK runner yet; use --costs tara for ASK")
+     if planner_may_ask_unpriced(args.costs, has_hints, priors):
+@@ -456,8 +469,9 @@ def cmd_evaluate(args):
+                                     "max_output_tokens_per_call": agent.max_tokens},
+                 "adapter": "repro.adapters.run evaluate", "stopped_after_error": False,
+                 "cost_column": {"name": args.costs, **COST_COLUMNS[args.costs]},
+-                "controller": {"adapter": "repro.adapters.costs" if paper_column else "src (hers)",
+-                               "give_up": COST_COLUMNS[args.costs]["give_up"], "break_ties": break_ties},
++                "controller": {"adapter": "repro.adapters.costs" if paper_column or give_up else "src (hers)",
++                               "give_up": COST_COLUMNS[args.costs]["give_up"] or give_up,
++                               "give_up_penalty_paper_units": args.give_up_penalty, "break_ties": break_ties},
+                 "ask_rates": ask_rates,
+                 "resample": {"success": args.resample_success, "cost": args.resample_cost,
+                              "success_source": args.resample_source},
+@@ -494,7 +508,7 @@ def cmd_evaluate(args):
+                     trace = run_trajectory_resample(task, worker_agent, sandbox, policy, priors, args.max_actions,
+                                                     seed, directory, initial, initial_path.name, priors_metadata,
+                                                     args.resample_success, args.resample_cost, args.resample_source)
+-                elif realistic or policy in ASK_POLICIES + ROUND_POLICIES:
++                elif realistic or give_up or policy in ASK_POLICIES + ROUND_POLICIES:
+                     trace = run_trajectory_realistic(task, worker_agent, sandbox, policy, priors, args.max_actions,
+                                                      seed, directory, user, initial, initial_path.name,
+                                                      priors_metadata, "realistic" if realistic else "hint",
+@@ -506,7 +520,8 @@ def cmd_evaluate(args):
+                 score = grade_submission(trace, withheld, sandbox, directory)
+                 if measured:
+                     mark_measured(directory, str(args.measured_priors))
+-                utility = paper_utility(trace, score["final"]["passed"], args.costs, ask_price(args, realistic))
++                utility = paper_utility(trace, score["final"]["passed"], args.costs, ask_price(args, realistic),
++                                        args.give_up_penalty or 0.0)
+                 save_json(directory / "utility.json", {"task_id": qid, "policy": policy, "repeat": repeat, **utility})
+                 print(qid, policy, "correct=", score["final"]["passed"], "utility=", utility["utility"], flush=True)
+ 
+@@ -628,6 +643,10 @@ def main():
+     s.add_argument("--ask-rates", type=Path, default=None,
+                    help="JSON with plain / ask_first / ask_later repair rates for the *_rounds policies "
+                         "(repro/adapters/ask_rates.py; Q9 + Q10 train: repro/experiments/2026-12-05_A14_q12_decisions/eval/ask_rates_train.json)")
++    s.add_argument("--give-up-penalty", type=float, default=None,
++                   help="E6 in her column with a give-up action: what leaving a task unsolved costs, paper units "
++                        "(0 = the paper's give-up; 50 = C_ver, no better than submitting failing code). One value "
++                        "per run; sweep with several runs (A16)")
+     s.add_argument("--ask-price", type=float, default=None,
+                    help="paper-unit price of one ASK in utility.json; default 5 x --human-cost for --costs tara")
+     s.set_defaults(func=cmd_evaluate)
+diff --git a/repro/analysis/e6_give_up.py b/repro/analysis/e6_give_up.py
+index f9a28d2..f1763f7 100644
+--- a/repro/analysis/e6_give_up.py
++++ b/repro/analysis/e6_give_up.py
+@@ -24,7 +24,7 @@ from collections import Counter, defaultdict
+ from pathlib import Path
+ 
+ from repro.adapters import SRC  # noqa: F401
+-from repro.adapters.ask_policies import AlwaysAskController
++from repro.adapters.ask_policies import AlwaysAskController, AlwaysAskGiveUp
+ from repro.adapters.ask_rates import AskRateController, load_ask_rates
+ from repro.adapters.costs import GiveUpController, PaperPriors
+ from repro.analysis import e6_live as live
+@@ -38,19 +38,6 @@ BUDGET = 7
+ PRICE = {"test": 2.0, "debug": 4.5, "rollback": 2.75}  # her column, paper units (repro/adapters/run.py)
+ 
+ 
+-class AlwaysAskGiveUp(GiveUpController):
+-    """always_ask (repro/adapters/ask_policies.py) on GiveUpController: ask once at the first
+-    visible failure, then fixed_retry's rule with its give-up gate."""
+-
+-    def __init__(self, priors, has_hints=False):
+-        super().__init__("fixed_retry", priors, has_hints)
+-
+-    def choose(self, belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history):
+-        if remaining and tested and not feedback["passed"] and self.has_hints and not asked:
+-            return "ask"
+-        return super().choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
+-
+-
+ def controllers(policy: str, priors: dict, rates: dict, penalty: float = 0.0) -> tuple:
+     """(as run, with give-up). As run is her controller in her column, exactly as the runner made it.
+     `penalty` (paper units) is what leaving the task unsolved costs: give-up is worth -penalty."""
+diff --git a/repro/analysis/q12_decisions.py b/repro/analysis/q12_decisions.py
+index 9197180..7d570a7 100644
+--- a/repro/analysis/q12_decisions.py
++++ b/repro/analysis/q12_decisions.py
+@@ -100,8 +100,9 @@ def at_passing_repairs(ep: dict, ours: AskRateController, priors: Priors) -> lis
+     asked, next_version, b = False, 1, initial_belief(priors)
+     for step, e in enumerate(ep["events"]):
+         a, fb = e["action"], cache.get(code)
++        choice = ours.choose(b, BUDGET - step, fb is not None, code != original, False, asked, original in cache, fb, history)
+         if a == "debug" and fb and fb["passed"]:
+-            choices.append(ours.choose(b, BUDGET - step, True, code != original, False, asked, original in cache, fb, history))
++            choices.append(choice)
+         if a == "submit":
+             break
+         if a == "test":
+@@ -129,10 +130,11 @@ def at_visible_passes(ep: dict, ours: AskRateController, priors: Priors) -> list
+     next_version, b = 1, initial_belief(priors)
+     for step, e in enumerate(ep["events"]):
+         a, fb = e["action"], cache.get(code)
++        choice = ours.choose(b, BUDGET - step, fb is not None, code != original, rolled_back, asked,
++                             original in cache, fb, history)
+         if fb and fb["passed"]:
+             where = ("repaired code" if code != original else "first attempt") + (", asked" if asked else "")
+-            choices.append((where, ours.choose(b, BUDGET - step, True, code != original, rolled_back, asked,
+-                                               original in cache, fb, history)))
++            choices.append((where, choice))
+         if a == "submit":
+             break
+         if a == "test":
+diff --git a/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/code.diff b/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/code.diff
+index ad18b24..85a762e 100644
+--- a/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/code.diff
++++ b/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/code.diff
+@@ -1,278 +1,494 @@
+-diff --git a/repro/adapters/costs.py b/repro/adapters/costs.py
+-index 82a702c..64fa797 100644
+---- a/repro/adapters/costs.py
+-+++ b/repro/adapters/costs.py
+-@@ -4,10 +4,11 @@ Same behaviour as repro/patches/0001-cost-vector-and-give-up.patch (INTEGRATION.
+- without editing src/: repro/tests/test_costs.py checks that every decision matches the patched
+- module on the patch's own grid. Her code stays runnable as the reference.
+- 
+--  PaperPriors       her Priors plus reward (20), verify_cost (10) and allow_give_up (False);
+-+  PaperPriors       her Priors plus reward (20), verify_cost (10), allow_give_up (False) and
+-+                    give_up_value (0, the paper's; negative prices leaving a task unsolved);
+-                     submitting is worth reward * P(correct) - verify_cost. With the defaults this
+-                     is her 20 * P - 10, and every decision is hers.
+--  GiveUpController  her Controller with "give_up" (value 0, ends the episode, no submission) as
+-+  GiveUpController  her Controller with "give_up" (give_up_value, ends the episode, no submission) as
+-                     one more terminal choice for the planner and one-step VoI; fixed policies give
+-                     up instead of submitting when repairs or actions are spent and tests still
+-                     fail, and submit on a public pass whatever the budget.
+-@@ -38,9 +39,12 @@ class PaperPriors(Priors):
+-     reward: float = 20.0
+-     verify_cost: float = 10.0
+-     allow_give_up: bool = False
+-+    give_up_value: float = 0.0
+- 
+-     def __post_init__(self):
+-         super().__post_init__()
+-+        if not math.isfinite(self.give_up_value) or self.give_up_value > 0:
+-+            raise ValueError("give_up_value must be zero or negative")
+-         if not math.isfinite(self.verify_cost) or self.verify_cost < 0:
+-             raise ValueError("verify_cost must be nonnegative")
+-         if not math.isfinite(self.reward) or self.reward <= 0:
+-@@ -68,9 +72,13 @@ class GiveUpController(Controller):
+-     def allow_give_up(self) -> bool:
+-         return bool(getattr(self.priors, "allow_give_up", False))
+- 
+-+    @property
+-+    def give_up_value(self) -> float:
+-+        return float(getattr(self.priors, "give_up_value", 0.0))
++diff --git a/repro/adapters/ask_policies.py b/repro/adapters/ask_policies.py
++index d3a19f9..5fa8117 100644
++--- a/repro/adapters/ask_policies.py
+++++ b/repro/adapters/ask_policies.py
++@@ -14,6 +14,8 @@ from __future__ import annotations
++ 
++ from repro.adapters import SRC  # noqa: F401  (puts src/ on sys.path)
++ 
+++from repro.adapters.costs import GiveUpController
+ +
+-     def stop_value(self, belief):
+-         submit = paper_value(belief, self.priors)
+--        return max(submit, 0.0) if self.allow_give_up else submit
+-+        return max(submit, self.give_up_value) if self.allow_give_up else submit
+- 
+-     def final_stop(self, belief, feedback=None):
+-         """The choice when no action is left. Fixed policies keep their gate (submit on a public
+-@@ -90,7 +98,7 @@ class GiveUpController(Controller):
+-         if action == "submit":
+-             return paper_value(belief, self.priors)
+-         if action == "give_up":
+--            return 0.0
+-+            return self.give_up_value
+-         return super().action_value(action, belief, h, tested, changed, rolled_back, asked,
+-                                     original_tested, repairs_left)
+- 
+-@@ -104,7 +112,7 @@ class GiveUpController(Controller):
+-     def terminal_choices(self, belief, remaining, changed, rolled_back, asked, tested, repairs_left):
+-         choices = [(paper_value(belief, self.priors), "submit")]
+-         if self.allow_give_up:
+--            choices.append((0.0, "give_up"))
+-+            choices.append((self.give_up_value, "give_up"))
+-         if remaining > 0:
+-             if tested and repairs_left > 0:
+-                 choices.append((self.stop_value(repair_belief(belief, self.priors, asked))
+-diff --git a/repro/analysis/e6_give_up.py b/repro/analysis/e6_give_up.py
+-index 5ae4031..f9a28d2 100644
+---- a/repro/analysis/e6_give_up.py
+-+++ b/repro/analysis/e6_give_up.py
+-@@ -51,10 +51,12 @@ class AlwaysAskGiveUp(GiveUpController):
+-         return super().choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
++ from real_policies import Controller  # noqa: E402
++ 
++ ASK_POLICIES = ("always_ask",)
++@@ -32,15 +34,31 @@ class AlwaysAskController(Controller):
++                               original_tested, feedback, history)
+  
+  
+--def controllers(policy: str, priors: dict, rates: dict) -> tuple:
+--    """(as run, with give-up). As run is her controller in her column, exactly as the runner made it."""
+-+def controllers(policy: str, priors: dict, rates: dict, penalty: float = 0.0) -> tuple:
+-+    """(as run, with give-up). As run is her controller in her column, exactly as the runner made it.
+-+    `penalty` (paper units) is what leaving the task unsolved costs: give-up is worth -penalty."""
+-     hers = Priors(**priors)
+--    paper = PaperPriors(**priors, reward=20.0, verify_cost=10.0, allow_give_up=True)
+-+    paper = PaperPriors(**priors, reward=20.0, verify_cost=10.0, allow_give_up=True,
+-+                        give_up_value=-penalty / live.TARA_SCALE)
+++class AlwaysAskGiveUp(GiveUpController):
+++    """always_ask on GiveUpController: ask once at the first visible failure, then fixed_retry's
+++    rule with its give-up gate (give up instead of submitting code without a visible pass)."""
+++
+++    def __init__(self, priors, has_hints=False):
+++        super().__init__("fixed_retry", priors, has_hints)
+++        self.policy = "always_ask"
+++
+++    def choose(self, belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history):
+++        if remaining and tested and not feedback["passed"] and self.has_hints and not asked:
+++            return "ask"
+++        return super().choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
+++
+++
++ def make_controller(policy, priors, has_hints, ask_rates=None):
++     """ask_rates (repro/adapters/ask_rates.load_ask_rates) is needed by, and only used by, the
++-    `*_rounds` policies: her planners with repair rates by round and since the ask."""
+++    `*_rounds` policies: her planners with repair rates by round and since the ask. Priors that
+++    allow give-up (repro.adapters.costs.PaperPriors) give every policy the give-up action."""
++     from repro.adapters.ask_rates import ROUND_POLICIES, make_round_controller
++ 
+++    give_up = bool(getattr(priors, "allow_give_up", False))
+      if policy == "always_ask":
+-         return AlwaysAskController(hers, True), AlwaysAskGiveUp(paper, True)
+-     if policy.endswith("_rounds"):
+-@@ -66,7 +68,7 @@ def controllers(policy: str, priors: dict, rates: dict) -> tuple:
+-     return Controller(policy, hers, True), GiveUpController(policy, paper, True)
+- 
+- 
+--def walk(ep: dict, as_run, with_give_up, priors: Priors) -> dict:
+-+def walk(ep: dict, as_run, with_give_up, priors: Priors, penalty: float = 0.0) -> dict:
+-     """Follow the recorded episode; see the module docstring."""
+-     codes = [v["code"] for v in ep["versions"]]
+-     original = code = codes[0]
+-@@ -95,7 +97,7 @@ def walk(ep: dict, as_run, with_give_up, priors: Priors) -> dict:
+-             return {"status": "mismatch", "step": step, "recorded": recorded, "as_run": mine}
+-         alt = with_give_up.choose(b_new, *state)
+-         if alt == "give_up":
+--            return {"status": "gave_up", "step": step, "utility": -spent, "correct": False,
+-+            return {"status": "gave_up", "step": step, "utility": -spent - penalty, "correct": False,
+-                     "p_correct": b_new[1] + b_new[3], "current_passed": feedback["passed"] if feedback else None}
+-         if alt != recorded:
+-             return {"status": "off_recording", "step": step, "recorded": recorded, "new": alt, "asked": asked,
+-@@ -129,7 +131,7 @@ def walk(ep: dict, as_run, with_give_up, priors: Priors) -> dict:
+-     raise AssertionError("unreachable")
+- 
+- 
+--def run_one(name: str, path: Path, rates: dict) -> dict:
+-+def run_one(name: str, path: Path, rates: dict, penalty: float = 0.0) -> dict:
+-     episodes = live.read_episodes(path / "episodes.jsonl.gz")
+-     priors_by_cost = {r["human_cost"]: r["priors"] for r in json.loads((path / "runs.json").read_text())}
+-     kept = live.complete_tasks(episodes)
+-@@ -138,11 +140,22 @@ def run_one(name: str, path: Path, rates: dict) -> dict:
+-         if e["task_id"] not in kept or e["category"] == "original":
+-             continue
+-         pr = priors_by_cost[e["human_cost"]]
+--        as_run, with_give_up = controllers(e["policy"], pr, rates)
+--        r = walk(e, as_run, with_give_up, Priors(**pr))
+-+        as_run, with_give_up = controllers(e["policy"], pr, rates, penalty)
+-+        r = walk(e, as_run, with_give_up, Priors(**pr), penalty)
+-         rows.append({**{k: e[k] for k in ("human_cost", "policy", "task_id", "problem_id", "repeat")},
+--                     "utility_as_run": e["utility"], **r})
+--    return summarize(name, rows)
+-+                     "utility_as_run": e["utility"], "test_and_quit": test_and_quit(e, penalty), **r})
+-+    return {**summarize(name, rows), "penalty": penalty}
++-        return AlwaysAskController(priors, has_hints)
+++        return AlwaysAskGiveUp(priors, has_hints) if give_up else AlwaysAskController(priors, has_hints)
++     if policy in ROUND_POLICIES:
++         if ask_rates is None:
++             raise ValueError(f"{policy} needs ask_rates")
++         return make_round_controller(policy, priors, has_hints, ask_rates)
++-    return Controller(policy, priors, has_hints)
+++    return GiveUpController(policy, priors, has_hints) if give_up else Controller(policy, priors, has_hints)
++diff --git a/repro/adapters/ask_rates.py b/repro/adapters/ask_rates.py
++index 3765a94..ee94579 100644
++--- a/repro/adapters/ask_rates.py
+++++ b/repro/adapters/ask_rates.py
++@@ -11,8 +11,10 @@ failed repairs), and the repairs after that fall back near the plain rate. Here
++     ask_first    P(the first repair after the ask fixes wrong code), whatever the round
++     ask_later    P(a later repair after the ask fixes wrong code)
++ 
++-Optionally, `false_pass_repaired` replaces her false_pass for a visible test of code a repair
++-changed (Q9 + Q10 train: 0.068 against 0.280 for first attempts); unset, every test uses hers.
+++Optionally, `false_pass_repaired` replaces her false_pass for a visible test of code made by
+++repairing code that failed its visible tests (Q9 + Q10 train: 0.068 against 0.280 for first
+++attempts). Q9/Q10 have no repairs of passing code, so a test of such a repair keeps hers, as does
+++the first attempt. Unset, every test uses hers.
++ 
++ A repair past the end of `plain` uses its last rate. The repair count and the round of the ask
++ are observed, so the planner carries both in its state (`Count`); everything else (belief, tests,
++@@ -26,11 +28,10 @@ import json
++ import math
++ from dataclasses import replace
++ from pathlib import Path
++-
++ from repro.adapters import SRC  # noqa: F401  (puts src/ on sys.path)
++ from repro.adapters import costs
++ 
++-from real_policies import repair_belief, test_belief  # noqa: E402
+++from real_policies import repair_belief, rollback_belief, test_belief  # noqa: E402
++ 
++ # Policies for the E6 runner (`run.py evaluate --ask-rates`): her planners with these rates.
++ ROUND_POLICIES = ("one_step_voi_rounds", "pomdp_rounds")
++@@ -59,27 +60,42 @@ def make_round_controller(policy: str, priors, has_hints: bool, rates: dict, bre
++ 
++ class Count(int):
++     """Repair calls left (an int, so her code works unchanged) that also carries `since`, repairs
++-    made so far, and `ask_at`, the value of `since` when the ask was made (None before it)."""
+++    made so far, `ask_at`, the value of `since` when the ask was made (None before it), and what
+++    the test model needs: `fail_parent` (the current code is a repair of code that failed its
+++    visible tests), `cur_failed` and `orig_failed` (the visible result of the current and of the
+++    original code, None if not tested)."""
+ +
+++    FIELDS = ("since", "ask_at", "fail_parent", "cur_failed", "orig_failed")
+++    DEFAULTS = (0, None, False, None, None)
++ 
++-    def __new__(cls, left, since=0, ask_at=None):
+++    def __new__(cls, left, since=0, ask_at=None, fail_parent=False, cur_failed=None, orig_failed=None):
++         obj = super().__new__(cls, left)
++         obj.since, obj.ask_at = since, ask_at
+++        obj.fail_parent, obj.cur_failed, obj.orig_failed = fail_parent, cur_failed, orig_failed
++         return obj
++ 
+++    def state(self) -> tuple:
+++        return tuple(getattr(self, f) for f in self.FIELDS)
+ +
+-+def test_and_quit(e: dict, penalty: float) -> float | None:
+-+    """The fixed rule "test once, submit on a pass, give up on a failure" on this episode's first
+-+    attempt, exactly (her column, paper units). None if the episode did not start with a test."""
+-+    first = e["events"][0]
+-+    if first["action"] != "test":
+-+        return None
+-+    if not first["passed"]:
+-+        return -PRICE["test"] - penalty
+-+    return 100.0 * e["initial_correct"] - 50.0 - PRICE["test"]
+- 
+- 
+- def summarize(name: str, rows: list[dict]) -> dict:
+-@@ -164,8 +177,15 @@ def summarize(name: str, rows: list[dict]) -> dict:
+-                      "utility_as_run": live.estimate(live.by_problem(rs, lambda r: r["utility_as_run"]))}
+-             if status["off_recording"] == 0 and status["mismatch"] == 0:
+-                 entry["utility_give_up"] = live.estimate(live.by_problem(scored, lambda r: r["utility"]))
+-+                if policy in FIXED_RULES and all(r["test_and_quit"] is not None for r in rs):
+-+                    entry["minus_test_and_quit"] = live.estimate(live.by_problem(
+-+                        rs, lambda r: r["utility"] - r["test_and_quit"]))
+-+            if policy == "fixed_retry" and all(r["test_and_quit"] is not None for r in rs):
+-+                cell["test_and_quit"] = {"utility_give_up": live.estimate(live.by_problem(rs, lambda r: r["test_and_quit"])),
+-+                                         "episodes": len(rs), "status": {}, "off_recording": {},
+-+                                         "utility_as_run": live.estimate(live.by_problem(rs, lambda r: r["test_and_quit"]))}
+-             cell[policy] = entry
+--        scoreable = [p for p, v in cell.items() if "utility_give_up" in v]
+-+        scoreable = [p for p, v in cell.items() if "utility_give_up" in v and p != "test_and_quit"]
+-         diffs = {}
+-         for a in scoreable:
+-             for b in scoreable:
+-@@ -176,8 +196,8 @@ def summarize(name: str, rows: list[dict]) -> dict:
+- 
+- 
+- def text(summary: dict) -> str:
+--    lines = [f"== {summary['run']}: give-up added to her column (paper units; complete tasks, damaged descriptions; "
+--             "95% bootstrap over problems)"]
+-+    lines = [f"== {summary['run']}: give-up added to her column, worth -{summary.get('penalty', 0):g} (paper units; "
+-+             "complete tasks, damaged descriptions; 95% bootstrap over problems)"]
+-     for cost, cell in summary["cells"].items():
+-         lines.append(f"\n-- human cost {cost}")
+-         for p, v in sorted(cell["policies"].items()):
+-@@ -192,19 +212,70 @@ def text(summary: dict) -> str:
+-     return "\n".join(lines)
+- 
+- 
+-+def sweep_text(results: list[dict]) -> str:
+-+    """Per human cost: each policy's utility by penalty, and the best scoreable planner minus each
+-+    fixed rule."""
+-+    name = results[0]["run"]
+-+    lines = [f"== {name}: utility with give-up worth -G (paper units), by G; '-' = not scoreable"]
+-+    for cost in results[0]["cells"]:
+-+        lines.append(f"\n-- human cost {cost}")
+-+        policies = sorted(results[0]["cells"][cost]["policies"])
+-+        lines.append("  " + f"{'policy':20s}" + "".join(f"{'G=' + format(r['penalty'], 'g'):>9s}" for r in results))
+-+        for p in policies:
+-+            row = []
+-+            for r in results:
+-+                g = r["cells"][cost]["policies"][p].get("utility_give_up")
+-+                row.append(f"{g['est']:9.2f}" if g else f"{'-':>9s}")
+-+            lines.append(f"  {p:20s}" + "".join(row))
+-+        lines.append("  planner (one_step_voi) minus rule, by G:")
+-+        for rule in FIXED_RULES:
+-+            row = []
+-+            for r in results:
+-+                d = r["cells"][cost]["paired_give_up"].get(f"{rule} - one_step_voi")
+-+                row.append(f"{-d['est']:+.2f} [{-d['hi']:+.2f}, {-d['lo']:+.2f}]" if d else "-")
+-+            lines.append(f"    - {rule:18s} " + "   ".join(f"G={r['penalty']:g}: {x}" for r, x in zip(results, row)))
+-+        lines.append("  each rule minus 'test once, give up on a failure' (same episodes, exact), by G:")
+-+        for rule in FIXED_RULES:
+-+            row = []
+-+            for r in results:
+-+                d = r["cells"][cost]["policies"][rule].get("minus_test_and_quit")
+-+                row.append(f"{d['est']:+.2f} [{d['lo']:+.2f}, {d['hi']:+.2f}]" if d else "-")
+-+            lines.append(f"    {rule:20s} " + "   ".join(f"G={r['penalty']:g}: {x}" for r, x in zip(results, row)))
+-+        lines.append("  planner actions, gave up / followed recording / left it:")
+-+        for p in ("one_step_voi", "pomdp", "one_step_voi_rounds", "pomdp_rounds"):
+-+            if p in results[0]["cells"][cost]["policies"]:
+-+                lines.append(f"    {p:20s} " + "  ".join(
+-+                    f"G={r['penalty']:g}: " + "/".join(str(r["cells"][cost]["policies"][p]["status"].get(k, 0))
+-+                                                       for k in ("gave_up", "same", "off_recording")) for r in results))
+-+    return "\n".join(lines)
+++    def replace(self, left=None, **changes) -> "Count":
+++        values = dict(zip(self.FIELDS, self.state()), **changes)
+++        return Count(int(self) if left is None else left, **values)
+ +
++     def __eq__(self, other):
++         if not isinstance(other, int):
++             return NotImplemented
++-        return (int(self), self.since, self.ask_at) == (int(other), getattr(other, "since", 0), getattr(other, "ask_at", None))
+++        theirs = other.state() if isinstance(other, Count) else self.DEFAULTS
+++        return (int(self), self.state()) == (int(other), theirs)
++ 
++     def __ne__(self, other):
++         result = self.__eq__(other)
++         return result if result is NotImplemented else not result
++ 
++     def __hash__(self):
++-        return hash((int(self), self.since, self.ask_at)) if self.since or self.ask_at is not None else hash(int(self))
+++        return hash(int(self)) if self.state() == self.DEFAULTS else hash((int(self), self.state()))
++ 
++     def __repr__(self):
++-        return f"Count({int(self)}, since={self.since}, ask_at={self.ask_at})"
+++        return f"Count({int(self)}, " + ", ".join(f"{f}={v}" for f, v in zip(self.FIELDS, self.state())) + ")"
++ 
++ 
++ def counts(history) -> tuple[int, int | None]:
++@@ -106,20 +122,22 @@ class AskRateController(costs.GiveUpController):
++         self.plain, self.ask_first, self.ask_later = tuple(plain), ask_first, ask_later
++         self.false_pass_repaired = false_pass_repaired
++         self.since, self.ask_at = 0, None
+++        self._fail_parent, self._cur_failed, self._orig_failed, self._prev_feedback = False, None, None, None
++         self._priors = {}
++         self._base = priors
++         self._repaired = priors if false_pass_repaired is None else replace(priors, false_pass=false_pass_repaired)
++ 
++-    def test_priors(self, changed: bool):
++-        """A visible test of code a repair changed uses false_pass_repaired; of the first attempt, hers."""
++-        return self._repaired if changed else self._base
+++    def test_priors(self, changed: bool, fail_parent: bool):
+++        """false_pass_repaired was measured on repairs of code that failed its visible tests, so it
+++        is used only for those; any other code (the first attempt, a repair of passing code) has hers."""
+++        return self._repaired if changed and fail_parent else self._base
++ 
++     def test_update(self, belief, passed, changed):
++-        """The runner's belief update after a visible test."""
++-        return test_belief(belief, passed, self.test_priors(changed))
+++        """The runner's belief update after a visible test of the current code (after `choose`)."""
+++        return test_belief(belief, passed, self.test_priors(changed, self._fail_parent))
++ 
++-    def _with_test_priors(self, changed, call):
++-        saved, self.priors = self.priors, self.test_priors(changed)
+++    def _with_test_priors(self, changed, fail_parent, call):
+++        saved, self.priors = self.priors, self.test_priors(changed, fail_parent)
++         try:
++             return call()
++         finally:
++@@ -141,7 +159,9 @@ class AskRateController(costs.GiveUpController):
++         return self.repair_step(belief, asked, *counts(history))
++ 
++     def _count(self, repairs_left) -> Count:
++-        return repairs_left if isinstance(repairs_left, Count) else Count(repairs_left, self.since, self.ask_at)
+++        if isinstance(repairs_left, Count):
+++            return repairs_left
+++        return Count(repairs_left, self.since, self.ask_at, self._fail_parent, self._cur_failed, self._orig_failed)
++ 
++     def action_value(self, action, belief, h, tested, changed, rolled_back, asked, original_tested, repairs_left):
++         c = self._count(repairs_left)
++@@ -150,17 +170,28 @@ class AskRateController(costs.GiveUpController):
++                 raise ValueError("Repair requires current visible feedback and a remaining repair call")
++             return -self.priors.debug_cost + self.search(
++                 self.repair_step(belief, asked, c.since, c.ask_at), h - 1, False, True, rolled_back, asked,
++-                original_tested, Count(c - 1, c.since + 1, c.ask_at))
+++                original_tested, c.replace(c - 1, since=c.since + 1, fail_parent=bool(c.cur_failed), cur_failed=None))
++         if action == "ask":
++             return -self.priors.human_cost + self.search(belief, h - 1, tested, changed, rolled_back, True,
++-                                                         original_tested, Count(c, c.since, c.since))
++-        if action == "test" and self._repaired is not self._base:
++-            return self._with_test_priors(changed, lambda: super(AskRateController, self).action_value(
++-                action, belief, h, tested, changed, rolled_back, asked, original_tested, c))
+++                                                         original_tested, c.replace(ask_at=c.since))
+++        if action == "rollback":
+++            return -self.priors.rollback_cost + self.search(
+++                rollback_belief(belief), h - 1, original_tested, False, True, asked, original_tested,
+++                c.replace(fail_parent=False, cur_failed=c.orig_failed))
+++        if action == "test":
+++            p = self.test_priors(changed, c.fail_parent)
+++            pass_probability = sum(belief[i] * (p.true_pass if i % 2 else p.false_pass) for i in range(4))
+++            expected = -p.test_cost
+++            for passed, probability in ((True, pass_probability), (False, 1 - pass_probability)):
+++                if probability > 1e-12:
+++                    after = c.replace(cur_failed=not passed, orig_failed=c.orig_failed if changed else not passed)
+++                    expected += probability * self.search(test_belief(belief, passed, p), h - 1, True, changed,
+++                                                          rolled_back, asked, original_tested or not changed, after)
+++            return expected
++         return super().action_value(action, belief, h, tested, changed, rolled_back, asked, original_tested, c)
++ 
++     def one_step(self, belief, remaining, tested, changed, rolled_back, asked, repairs_left):
++-        return self._with_test_priors(changed, lambda: super(AskRateController, self).one_step(
+++        return self._with_test_priors(changed, self._fail_parent, lambda: super(AskRateController, self).one_step(
++             belief, remaining, tested, changed, rolled_back, asked, repairs_left))
++ 
++     def terminal_choices(self, belief, remaining, changed, rolled_back, asked, tested, repairs_left):
++@@ -169,6 +200,21 @@ class AskRateController(costs.GiveUpController):
++         repaired = self.stop_value(self.repair_step(belief, asked, c.since, c.ask_at)) - self.priors.debug_cost
++         return [(repaired, a) if a == "debug" else (v, a) for v, a in choices]
++ 
+++    def observe(self, changed, feedback, history):
+++        """Keep the test-model facts for the real episode. Called by `choose` at every step, so the
+++        feedback of the previous call is the result of the code the last repair was made from."""
+++        if not history:
+++            self._fail_parent, self._orig_failed = False, None
+++        elif history[-1]["action"] == "debug" and feedback is None:
+++            self._fail_parent = self._prev_feedback is not None and not self._prev_feedback["passed"]
+++        elif history[-1]["action"] == "rollback":
+++            self._fail_parent = False
+++        self._cur_failed = None if feedback is None else not feedback["passed"]
+++        if not changed and feedback is not None:
+++            self._orig_failed = not feedback["passed"]
+++        self._prev_feedback = feedback
+ +
+-+FIXED_RULES = ("always_ask", "fixed_escalation", "fixed_retry")
++     def choose(self, belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history):
++         self.since, self.ask_at = counts(history)
+++        self.observe(changed, feedback, history)
++         return super().choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
++diff --git a/repro/adapters/realistic_user.py b/repro/adapters/realistic_user.py
++index f889e80..67158a1 100644
++--- a/repro/adapters/realistic_user.py
+++++ b/repro/adapters/realistic_user.py
++@@ -135,8 +135,10 @@ def run_trajectory(problem, agent, sandbox, policy, priors, budget, seed, output
++                                        rolled_back, asked, original_tested, feedback, history)
++             event = {"step": step, "action": action, "version_before": version,
++                      "belief_correct_before": belief[1] + belief[3]}
++-            if action == "submit":
+++            if action in ("submit", "give_up"):
++                 trace["events"].append(event)
+++                if action == "give_up":
+++                    trace["gave_up"] = True
++                 break
++             event["status"] = "attempting"
++             trace["events"].append(event)
++diff --git a/repro/adapters/run.py b/repro/adapters/run.py
++index 5141f28..4e6e979 100644
++--- a/repro/adapters/run.py
+++++ b/repro/adapters/run.py
++@@ -133,10 +133,11 @@ def planner_may_ask_unpriced(column: str, has_hints: bool, priors) -> bool:
++     return column != "tara" and has_hints and priors.allow_human
++ 
++ 
++-def paper_utility(trace: dict, correct: bool, column: str, ask_price: float | None = None) -> dict:
+++def paper_utility(trace: dict, correct: bool, column: str, ask_price: float | None = None,
+++                  give_up_penalty: float = 0.0) -> dict:
++     """Per-problem utility in paper units: R if submitted and correct, minus C_ver if submitted,
++-    minus the column's price of every action taken. The first generation is free. ASK has no
++-    column price (C_human is swept in E6); pass it as ask_price."""
+++    minus give_up_penalty if it gave up, minus the column's price of every action taken. The first
+++    generation is free. ASK has no column price (C_human is swept in E6); pass it as ask_price."""
++     c = COST_COLUMNS[column]
++     price = {"test": c["test"], "debug": c["model_call"], "resample": c["model_call"], "rollback": c["rollback"]}
++     if ask_price is not None:
++@@ -148,7 +149,9 @@ def paper_utility(trace: dict, correct: bool, column: str, ask_price: float | No
++     submitted = not trace.get("gave_up", False)
++     spent = sum(price[a] for a in actions)
++     return {"cost_column": column, "submitted": submitted, "correct": correct, "action_cost": spent,
++-            "utility": c["reward"] * (submitted and correct) - c["verify"] * submitted - spent}
+++            "give_up_penalty": give_up_penalty,
+++            "utility": c["reward"] * (submitted and correct) - c["verify"] * submitted
+++                       - give_up_penalty * (not submitted) - spent}
++ 
++ 
++ def now_id() -> str:
++@@ -421,6 +424,16 @@ def cmd_evaluate(args):
++     if bool(rounds) != bool(args.ask_rates):
++         sys.exit(f"{', '.join(ROUND_POLICIES)} need --ask-rates, and --ask-rates is only used by them")
++     ask_rates = load_ask_rates(args.ask_rates) if args.ask_rates else None
+++    give_up = args.give_up_penalty is not None
+++    if give_up:
+++        if paper_column or args.give_up_penalty < 0:
+++            sys.exit("--give-up-penalty is for --costs tara (E6) and must be >= 0; the paper columns give up at 0")
+++        if set(args.policies) & set(RESAMPLE_POLICIES):
+++            sys.exit("--give-up-penalty does not combine with the resample policies yet")
+++        # Her units are paper units / 5 (R 20, C_ver 10): giving up is worth -G / 5 to the planner.
+++        scale = COST_COLUMNS["tara"]["reward"] / 20.0
+++        priors = PaperPriors(**asdict(priors), reward=20.0, verify_cost=COST_COLUMNS["tara"]["verify"] / scale,
+++                             allow_give_up=True, give_up_value=-args.give_up_penalty / scale)
++     if paper_column and (realistic or set(args.policies) & set(ASK_POLICIES + ROUND_POLICIES)):
++         sys.exit(f"--costs {args.costs} (give-up) is not wired into the ASK runner yet; use --costs tara for ASK")
++     if planner_may_ask_unpriced(args.costs, has_hints, priors):
++@@ -456,8 +469,9 @@ def cmd_evaluate(args):
++                                     "max_output_tokens_per_call": agent.max_tokens},
++                 "adapter": "repro.adapters.run evaluate", "stopped_after_error": False,
++                 "cost_column": {"name": args.costs, **COST_COLUMNS[args.costs]},
++-                "controller": {"adapter": "repro.adapters.costs" if paper_column else "src (hers)",
++-                               "give_up": COST_COLUMNS[args.costs]["give_up"], "break_ties": break_ties},
+++                "controller": {"adapter": "repro.adapters.costs" if paper_column or give_up else "src (hers)",
+++                               "give_up": COST_COLUMNS[args.costs]["give_up"] or give_up,
+++                               "give_up_penalty_paper_units": args.give_up_penalty, "break_ties": break_ties},
++                 "ask_rates": ask_rates,
++                 "resample": {"success": args.resample_success, "cost": args.resample_cost,
++                              "success_source": args.resample_source},
++@@ -494,7 +508,7 @@ def cmd_evaluate(args):
++                     trace = run_trajectory_resample(task, worker_agent, sandbox, policy, priors, args.max_actions,
++                                                     seed, directory, initial, initial_path.name, priors_metadata,
++                                                     args.resample_success, args.resample_cost, args.resample_source)
++-                elif realistic or policy in ASK_POLICIES + ROUND_POLICIES:
+++                elif realistic or give_up or policy in ASK_POLICIES + ROUND_POLICIES:
++                     trace = run_trajectory_realistic(task, worker_agent, sandbox, policy, priors, args.max_actions,
++                                                      seed, directory, user, initial, initial_path.name,
++                                                      priors_metadata, "realistic" if realistic else "hint",
++@@ -506,7 +520,8 @@ def cmd_evaluate(args):
++                 score = grade_submission(trace, withheld, sandbox, directory)
++                 if measured:
++                     mark_measured(directory, str(args.measured_priors))
++-                utility = paper_utility(trace, score["final"]["passed"], args.costs, ask_price(args, realistic))
+++                utility = paper_utility(trace, score["final"]["passed"], args.costs, ask_price(args, realistic),
+++                                        args.give_up_penalty or 0.0)
++                 save_json(directory / "utility.json", {"task_id": qid, "policy": policy, "repeat": repeat, **utility})
++                 print(qid, policy, "correct=", score["final"]["passed"], "utility=", utility["utility"], flush=True)
++ 
++@@ -628,6 +643,10 @@ def main():
++     s.add_argument("--ask-rates", type=Path, default=None,
++                    help="JSON with plain / ask_first / ask_later repair rates for the *_rounds policies "
++                         "(repro/adapters/ask_rates.py; Q9 + Q10 train: repro/experiments/2026-12-05_A14_q12_decisions/eval/ask_rates_train.json)")
+++    s.add_argument("--give-up-penalty", type=float, default=None,
+++                   help="E6 in her column with a give-up action: what leaving a task unsolved costs, paper units "
+++                        "(0 = the paper's give-up; 50 = C_ver, no better than submitting failing code). One value "
+++                        "per run; sweep with several runs (A16)")
++     s.add_argument("--ask-price", type=float, default=None,
++                    help="paper-unit price of one ASK in utility.json; default 5 x --human-cost for --costs tara")
++     s.set_defaults(func=cmd_evaluate)
++diff --git a/repro/analysis/e6_give_up.py b/repro/analysis/e6_give_up.py
++index f9a28d2..f1763f7 100644
++--- a/repro/analysis/e6_give_up.py
+++++ b/repro/analysis/e6_give_up.py
++@@ -24,7 +24,7 @@ from collections import Counter, defaultdict
++ from pathlib import Path
++ 
++ from repro.adapters import SRC  # noqa: F401
++-from repro.adapters.ask_policies import AlwaysAskController
+++from repro.adapters.ask_policies import AlwaysAskController, AlwaysAskGiveUp
++ from repro.adapters.ask_rates import AskRateController, load_ask_rates
++ from repro.adapters.costs import GiveUpController, PaperPriors
++ from repro.analysis import e6_live as live
++@@ -38,19 +38,6 @@ BUDGET = 7
++ PRICE = {"test": 2.0, "debug": 4.5, "rollback": 2.75}  # her column, paper units (repro/adapters/run.py)
++ 
++ 
++-class AlwaysAskGiveUp(GiveUpController):
++-    """always_ask (repro/adapters/ask_policies.py) on GiveUpController: ask once at the first
++-    visible failure, then fixed_retry's rule with its give-up gate."""
++-
++-    def __init__(self, priors, has_hints=False):
++-        super().__init__("fixed_retry", priors, has_hints)
++-
++-    def choose(self, belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history):
++-        if remaining and tested and not feedback["passed"] and self.has_hints and not asked:
++-            return "ask"
++-        return super().choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
++-
++-
++ def controllers(policy: str, priors: dict, rates: dict, penalty: float = 0.0) -> tuple:
++     """(as run, with give-up). As run is her controller in her column, exactly as the runner made it.
++     `penalty` (paper units) is what leaving the task unsolved costs: give-up is worth -penalty."""
++diff --git a/repro/analysis/q12_decisions.py b/repro/analysis/q12_decisions.py
++index 9197180..7d570a7 100644
++--- a/repro/analysis/q12_decisions.py
+++++ b/repro/analysis/q12_decisions.py
++@@ -100,8 +100,9 @@ def at_passing_repairs(ep: dict, ours: AskRateController, priors: Priors) -> lis
++     asked, next_version, b = False, 1, initial_belief(priors)
++     for step, e in enumerate(ep["events"]):
++         a, fb = e["action"], cache.get(code)
+++        choice = ours.choose(b, BUDGET - step, fb is not None, code != original, False, asked, original in cache, fb, history)
++         if a == "debug" and fb and fb["passed"]:
++-            choices.append(ours.choose(b, BUDGET - step, True, code != original, False, asked, original in cache, fb, history))
+++            choices.append(choice)
++         if a == "submit":
++             break
++         if a == "test":
++@@ -129,10 +130,11 @@ def at_visible_passes(ep: dict, ours: AskRateController, priors: Priors) -> list
++     next_version, b = 1, initial_belief(priors)
++     for step, e in enumerate(ep["events"]):
++         a, fb = e["action"], cache.get(code)
+++        choice = ours.choose(b, BUDGET - step, fb is not None, code != original, rolled_back, asked,
+++                             original in cache, fb, history)
++         if fb and fb["passed"]:
++             where = ("repaired code" if code != original else "first attempt") + (", asked" if asked else "")
++-            choices.append((where, ours.choose(b, BUDGET - step, True, code != original, rolled_back, asked,
++-                                               original in cache, fb, history)))
+++            choices.append((where, choice))
++         if a == "submit":
++             break
++         if a == "test":
++diff --git a/repro/tests/test_ask_rates.py b/repro/tests/test_ask_rates.py
++index ef047be..736764e 100644
++--- a/repro/tests/test_ask_rates.py
+++++ b/repro/tests/test_ask_rates.py
++@@ -217,15 +217,32 @@ def test_round_rates_stop_repairing_a_visible_pass_and_ask_after_a_failed_repair
++     assert beliefs[0] == pytest.approx(0.178) and beliefs[1] == pytest.approx(0.334)
++ 
++ 
++-def test_false_pass_of_repaired_code_is_used_only_for_changed_code():
+++def test_false_pass_of_repaired_code_is_used_only_for_repairs_of_failing_code():
++     priors = original.Priors(**Q12_PRIORS)
++     c = ar.AskRateController("pomdp", priors, True, plain=(0.178,), ask_first=0.3, ask_later=0.05, false_pass_repaired=0.068)
++     b = (0.4, 0.1, 0.2, 0.3)
++-    assert c.test_update(b, True, False) == original.test_belief(b, True, priors)
++-    assert c.test_update(b, True, True) == original.test_belief(b, True, replace(priors, false_pass=0.068))
+++    low = original.test_belief(b, True, replace(priors, false_pass=0.068))
+++    hers = original.test_belief(b, True, priors)
+++    for first_passed, expected in ((False, low), (True, hers)):
+++        c.choose(b, 7, False, False, False, False, False, None, [])
+++        assert c.test_update(b, True, False) == hers  # the first attempt
+++        c.choose(b, 6, True, False, False, False, True, {"passed": first_passed}, [{"action": "test"}])
+++        c.choose(b, 5, False, True, False, False, True, None, [{"action": "test"}, {"action": "debug"}])
+++        assert c.test_update(b, True, True) == expected
++     assert c.priors is priors
++ 
++ 
+++def test_with_give_up_a_passing_first_attempt_is_submitted_not_repaired():
+++    from repro.adapters.costs import PaperPriors
+++    paper = PaperPriors(**{**Q12_PRIORS, "human_cost": 2.2}, allow_give_up=True)
+++    rates = {k: Q10_RATES[k] for k in ("plain", "ask_first", "ask_later", "false_pass_repaired")}
+++    c = ar.AskRateController("pomdp", paper, True, **rates)
+++    b = original.initial_belief(paper)
+++    assert c.choose(b, 7, False, False, False, False, False, None, []) == "test"
+++    passed = c.test_update(b, True, False)
+++    assert c.choose(passed, 6, True, False, False, False, True, {"passed": True}, [{"action": "test"}]) == "submit"
+ +
+ +
+- def main() -> None:
+-     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+-     ap.add_argument("--runs", nargs="+", default=list(RUNS))
+-     ap.add_argument("--rates", type=Path, default=RATES)
+-+    ap.add_argument("--penalties", type=float, nargs="+", default=[0.0],
+-+                    help="what leaving a task unsolved costs, paper units; give-up is worth -penalty. "
+-+                         "50 (= C_ver) makes give-up no better than submitting failing code, i.e. no give-up")
+-     ap.add_argument("--out", type=Path, required=True)
+-     args = ap.parse_args()
+-     rates = load_ask_rates(args.rates)
+-     args.out.mkdir(parents=True, exist_ok=True)
+-+    sweep = len(args.penalties) > 1 or args.penalties != [0.0]
+-     for name in args.runs:
+--        s = run_one(name, RUNS[name], rates)
+--        (args.out / f"give_up_{name}.json").write_text(json.dumps(s, indent=1))
+--        (args.out / f"give_up_{name}.txt").write_text(text(s) + "\n")
+--        print(text(s))
+-+        results = []
+-+        for penalty in args.penalties:
+-+            s = run_one(name, RUNS[name], rates, penalty)
+-+            stem = f"give_up_{name}" + (f"_G{penalty:g}" if sweep else "")
+-+            (args.out / f"{stem}.json").write_text(json.dumps(s, indent=1))
+-+            (args.out / f"{stem}.txt").write_text(text(s) + "\n")
+-+            results.append(s)
+-+        if sweep:
+-+            (args.out / f"sweep_{name}.txt").write_text(sweep_text(results) + "\n")
+-+            print(sweep_text(results))
+- 
+- 
+- if __name__ == "__main__":
++ def test_evaluate_needs_ask_rates_for_round_policies_and_records_them(tmp_path, monkeypatch):
++     import sys
++     from repro.adapters import run as adapter
+ diff --git a/repro/tests/test_e6_give_up.py b/repro/tests/test_e6_give_up.py
+-index 4a8ae90..5e37094 100644
++index 5e37094..8549d3f 100644
+ --- a/repro/tests/test_e6_give_up.py
+ +++ b/repro/tests/test_e6_give_up.py
+-@@ -42,6 +42,32 @@ def test_planner_with_give_up_quits_at_the_first_visible_failure_unless_the_huma
+-     assert walk("pomdp", ep, human_cost=1.4)["status"] == "same"
+- 
+- 
+-+def test_penalty_prices_the_give_up_in_planning_and_scoring():
+-+    import pytest
++@@ -71,3 +71,58 @@ def test_test_and_quit_is_scored_from_the_first_attempt():
++ def test_a_recorded_action_her_controller_would_not_take_is_a_mismatch():
++     r = walk("pomdp", episode("pomdp", [{"action": "submit"}], ["a"], utility=0.0))
++     assert r["status"] == "mismatch" and r["as_run"] == "test"
+++
+++
+++def e6_trajectory(tmp_path, policy, penalty=0.0, human_cost=2.2):
+++    from repro.adapters import realistic_user as ru
+ +    from repro.adapters.costs import PaperPriors
+-+    with pytest.raises(ValueError):
+-+        PaperPriors(**PRIORS, give_up_value=1.0)
+-+    events = [{"action": "test", "passed": False}] + [x for i in range(3) for x in (
+-+        {"action": "debug"}, {"action": "test", "passed": False})] + [{"action": "submit"}]
+-+    ep = episode("fixed_retry", events, ["a", "b", "c", "d"], utility=-50 - 4 * 2 - 3 * 4.5)
+-+    priors = Priors(**PRIORS)
+-+    as_run, with_give_up = g.controllers("fixed_retry", PRIORS, RATES, penalty=20)
+-+    assert g.walk(ep, as_run, with_give_up, priors, penalty=20)["utility"] == -(4 * 2 + 3 * 4.5) - 20
+-+    pomdp = episode("pomdp", [{"action": "test", "passed": False}, {"action": "ask"}, {"action": "debug"},
+-+                              {"action": "test", "passed": True}, {"action": "debug"},
+-+                              {"action": "test", "passed": True}, {"action": "submit"}], ["a", "b", "c"], 0.0)
+-+    two = {**PRIORS, "human_cost": 2.2}
+-+    as_run, with_give_up = g.controllers("pomdp", two, RATES, penalty=50)  # = submitting failing code
+-+    assert g.walk(pomdp, as_run, with_give_up, Priors(**two), penalty=50)["status"] == "same"
+++    from repro.tests.test_realistic_user import PROBLEM, FakeAgent, FakeSandbox, FakeUser
+++    priors = PaperPriors(**{**PRIORS, "human_cost": human_cost}, allow_give_up=True, give_up_value=-penalty / 5)
+++    return ru.run_trajectory(PROBLEM, FakeAgent(), FakeSandbox(), policy, priors, 7, 238, tmp_path / f"{policy}-{penalty:g}",
+++                             FakeUser(), initial_generation={"code": "bad0", "model": "fake"},
+++                             ask_rates={**RATES, "source": "t", "path": "t"})
+ +
+ +
+-+def test_test_and_quit_is_scored_from_the_first_attempt():
+-+    first = {"events": [{"action": "test", "passed": True}], "initial_correct": True}
+-+    assert g.test_and_quit(first, 30) == 48.0
+-+    assert g.test_and_quit({**first, "initial_correct": False}, 30) == -52.0
+-+    assert g.test_and_quit({"events": [{"action": "test", "passed": False}], "initial_correct": False}, 30) == -32.0
+++def test_e6_runner_ends_on_give_up(tmp_path):
+++    acts = lambda t: [e["action"] for e in t["events"][1:]]
+++    for policy in ("pomdp", "one_step_voi", "pomdp_rounds"):
+++        trace = e6_trajectory(tmp_path, policy)
+++        assert acts(trace) == ["test", "give_up"] and trace["gave_up"] and trace["status"] == "submitted"
+++    trace = e6_trajectory(tmp_path, "fixed_retry")
+++    assert acts(trace) == ["test", "debug"] * 3 + ["test", "give_up"] and trace["gave_up"]
+++    trace = e6_trajectory(tmp_path, "always_ask")  # the ask uses an action: the last repair is untested,
+++    assert acts(trace) == ["test", "ask"] + ["debug", "test"] * 2 + ["debug", "submit"]  # and is submitted
+++    trace = e6_trajectory(tmp_path, "pomdp", penalty=50.0)  # = C_ver: no better than submitting
+++    assert acts(trace)[-1] == "submit" and not trace.get("gave_up")
+ +
+ +
+- def test_a_recorded_action_her_controller_would_not_take_is_a_mismatch():
+-     r = walk("pomdp", episode("pomdp", [{"action": "submit"}], ["a"], utility=0.0))
+-     assert r["status"] == "mismatch" and r["as_run"] == "test"
+++def test_evaluate_with_give_up_penalty_scores_and_records_it(tmp_path, monkeypatch):
+++    import json
+++    import sys
+++    from repro.adapters import run as adapter
+++    from repro.tests.test_realistic_user import FakeUser, StubServerAgent
+++    tasks = tmp_path / "tasks"
+++    monkeypatch.setattr(sys, "argv", ["run", "prepare", "--dataset", "fixtures", "--out", str(tasks)])
+++    adapter.main()
+++    monkeypatch.setattr(adapter, "make_agent", lambda *a, **k: StubServerAgent())
+++    monkeypatch.setattr(adapter, "make_user", lambda *a, **k: FakeUser())
+++    base = ["run", "evaluate", "--tasks-dir", str(tasks), "--model", "stub", "--limit", "2", "--workers", "1",
+++            "--allow-assumed-priors", "--ask-user", "realistic", "--ask-success", "0.354", "--human-cost", "1.3"]
+++    import pytest
+++    for bad in (["--give-up-penalty", "-1"], ["--give-up-penalty", "10", "--costs", "fast"]):
+++        monkeypatch.setattr(sys, "argv", base + ["--out", str(tmp_path / "bad"), "--policies", "pomdp"] + bad)
+++        with pytest.raises(SystemExit):
+++            adapter.main()
+++    out = tmp_path / "e"
+++    monkeypatch.setattr(sys, "argv", base + ["--out", str(out), "--policies", "fixed_retry", "always_ask", "pomdp",
+++                                             "--give-up-penalty", "20"])
+++    adapter.main()
+++    run_dir = next(out.iterdir())
+++    manifest = json.loads((run_dir / "manifest.json").read_text())
+++    assert manifest["status"] == "complete" and manifest["controller"]["give_up_penalty_paper_units"] == 20
+++    assert manifest["priors"]["allow_give_up"] and manifest["priors"]["give_up_value"] == -4.0
+++    utilities = [json.loads(p.read_text()) for p in run_dir.glob("*/utility.json")]
+++    assert utilities
+++    for u in utilities:
+++        expected = (100 * u["correct"] - 50) if u["submitted"] else -20.0
+++        assert u["utility"] == pytest.approx(expected - u["action_cost"])
+diff --git a/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/give_up_Q13_G0.json b/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/give_up_Q13_G0.json
+index f777f8d..47f4de5 100644
+--- a/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/give_up_Q13_G0.json
++++ b/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/give_up_Q13_G0.json
+@@ -158,13 +158,11 @@
+     "pomdp_rounds": {
+      "episodes": 426,
+      "status": {
+-      "off_recording": 414,
+-      "gave_up": 12
++      "same": 365,
++      "off_recording": 61
+      },
+      "off_recording": {
+-      "submit -> debug, pass, not asked, 0 repairs": 365,
+-      "submit -> debug, pass, not asked, 1 repairs": 13,
+-      "submit -> test, untested, asked, 2 repairs": 36
++      "debug -> ask, fail, not asked, 0 repairs": 61
+      },
+      "utility_as_run": {
+       "est": 15.648611111111109,
+@@ -407,18 +405,21 @@
+     "pomdp_rounds": {
+      "episodes": 426,
+      "status": {
+-      "off_recording": 378,
+-      "gave_up": 48
+-     },
+-     "off_recording": {
+-      "submit -> debug, pass, not asked, 0 repairs": 364,
+-      "submit -> debug, pass, not asked, 1 repairs": 14
++      "same": 364,
++      "gave_up": 62
+      },
++     "off_recording": {},
+      "utility_as_run": {
+       "est": 15.116435185185184,
+       "lo": 2.2616145833333343,
+       "hi": 27.15966435185184,
+       "n_problems": 36
++     },
++     "utility_give_up": {
++      "est": 21.549382716049383,
++      "lo": 10.38329475308642,
++      "hi": 32.07407407407407,
++      "n_problems": 36
+      }
+     }
+    },
+@@ -458,6 +459,13 @@
+      "n_problems": 36,
+      "n_pairs": 426
+     },
++    "always_ask - pomdp_rounds": {
++     "est": -2.334027777777778,
++     "lo": -5.702077546296295,
++     "hi": 0.5360956790123452,
++     "n_problems": 36,
++     "n_pairs": 426
++    },
+     "fixed_escalation - fixed_retry": {
+      "est": -0.7493055555555554,
+      "lo": -2.9987847222222226,
+@@ -486,6 +494,13 @@
+      "n_problems": 36,
+      "n_pairs": 426
+     },
++    "fixed_escalation - pomdp_rounds": {
++     "est": -2.8930555555555557,
++     "lo": -6.173998842592591,
++     "hi": -0.04314429012345696,
++     "n_problems": 36,
++     "n_pairs": 426
++    },
+     "fixed_retry - one_step_voi": {
+      "est": -2.14375,
+      "lo": -4.055100308641975,
+@@ -507,6 +522,13 @@
+      "n_problems": 36,
+      "n_pairs": 426
+     },
++    "fixed_retry - pomdp_rounds": {
++     "est": -2.14375,
++     "lo": -4.055100308641975,
++     "hi": -0.5471180555555555,
++     "n_problems": 36,
++     "n_pairs": 426
++    },
+     "one_step_voi - one_step_voi_rounds": {
+      "est": 0.0,
+      "lo": 0.0,
+@@ -521,12 +543,33 @@
+      "n_problems": 36,
+      "n_pairs": 426
+     },
++    "one_step_voi - pomdp_rounds": {
++     "est": 0.0,
++     "lo": 0.0,
++     "hi": 0.0,
++     "n_problems": 36,
++     "n_pairs": 426
++    },
+     "one_step_voi_rounds - pomdp": {
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "n_problems": 36,
+      "n_pairs": 426
++    },
++    "one_step_voi_rounds - pomdp_rounds": {
++     "est": 0.0,
++     "lo": 0.0,
++     "hi": 0.0,
++     "n_problems": 36,
++     "n_pairs": 426
++    },
++    "pomdp - pomdp_rounds": {
++     "est": 0.0,
++     "lo": 0.0,
++     "hi": 0.0,
++     "n_problems": 36,
++     "n_pairs": 426
+     }
+    }
+   },
+@@ -690,18 +733,21 @@
+     "pomdp_rounds": {
+      "episodes": 426,
+      "status": {
+-      "off_recording": 376,
+-      "gave_up": 50
+-     },
+-     "off_recording": {
+-      "submit -> debug, pass, not asked, 0 repairs": 365,
+-      "submit -> debug, pass, not asked, 1 repairs": 11
++      "same": 365,
++      "gave_up": 61
+      },
++     "off_recording": {},
+      "utility_as_run": {
+       "est": 14.841743827160492,
+       "lo": 1.711221064814815,
+       "hi": 27.48294753086419,
+       "n_problems": 36
++     },
++     "utility_give_up": {
++      "est": 21.433641975308642,
++      "lo": 10.38329475308642,
++      "hi": 31.914351851851848,
++      "n_problems": 36
+      }
+     }
+    },
+@@ -741,6 +787,13 @@
+      "n_problems": 36,
+      "n_pairs": 426
+     },
++    "always_ask - pomdp_rounds": {
++     "est": -3.556635802469136,
++     "lo": -7.2179475308641985,
++     "hi": -0.510740740740741,
++     "n_problems": 36,
++     "n_pairs": 426
++    },
+     "fixed_escalation - fixed_retry": {
+      "est": -1.4785493827160492,
+      "lo": -4.190061728395062,
+@@ -769,6 +822,13 @@
+      "n_problems": 36,
+      "n_pairs": 426
+     },
++    "fixed_escalation - pomdp_rounds": {
++     "est": -3.9479166666666665,
++     "lo": -7.987125771604938,
++     "hi": -0.8783159722222225,
++     "n_problems": 36,
++     "n_pairs": 426
++    },
+     "fixed_retry - one_step_voi": {
+      "est": -2.4693672839506173,
+      "lo": -4.359162808641975,
+@@ -790,6 +850,13 @@
+      "n_problems": 36,
+      "n_pairs": 426
+     },
++    "fixed_retry - pomdp_rounds": {
++     "est": -2.4693672839506173,
++     "lo": -4.359162808641975,
++     "hi": -0.7967554012345678,
++     "n_problems": 36,
++     "n_pairs": 426
++    },
+     "one_step_voi - one_step_voi_rounds": {
+      "est": 0.0,
+      "lo": 0.0,
+@@ -804,12 +871,33 @@
+      "n_problems": 36,
+      "n_pairs": 426
+     },
++    "one_step_voi - pomdp_rounds": {
++     "est": 0.0,
++     "lo": 0.0,
++     "hi": 0.0,
++     "n_problems": 36,
++     "n_pairs": 426
++    },
+     "one_step_voi_rounds - pomdp": {
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "n_problems": 36,
+      "n_pairs": 426
++    },
++    "one_step_voi_rounds - pomdp_rounds": {
++     "est": 0.0,
++     "lo": 0.0,
++     "hi": 0.0,
++     "n_problems": 36,
++     "n_pairs": 426
++    },
++    "pomdp - pomdp_rounds": {
++     "est": 0.0,
++     "lo": 0.0,
++     "hi": 0.0,
++     "n_problems": 36,
++     "n_pairs": 426
+     }
+    }
+   },
+@@ -973,18 +1061,21 @@
+     "pomdp_rounds": {
+      "episodes": 426,
+      "status": {
+-      "off_recording": 410,
+-      "gave_up": 16
+-     },
+-     "off_recording": {
+-      "submit -> debug, pass, not asked, 0 repairs": 365,
+-      "submit -> test, untested, not asked, 1 repairs": 45
++      "same": 365,
++      "gave_up": 61
+      },
++     "off_recording": {},
+      "utility_as_run": {
+       "est": 15.299074074074074,
+       "lo": 2.7047241512345677,
+       "hi": 27.266246141975305,
+       "n_problems": 36
++     },
++     "utility_give_up": {
++      "est": 21.45679012345679,
++      "lo": 10.380979938271606,
++      "hi": 31.93634259259259,
++      "n_problems": 36
+      }
+     }
+    },
+@@ -1024,6 +1115,13 @@
+      "n_problems": 36,
+      "n_pairs": 426
+     },
++    "always_ask - pomdp_rounds": {
++     "est": -5.509182098765432,
++     "lo": -10.556400462962962,
++     "hi": -1.1926697530864203,
++     "n_problems": 36,
++     "n_pairs": 426
++    },
+     "fixed_escalation - fixed_retry": {
+      "est": -4.306558641975308,
+      "lo": -8.25858989197531,
+@@ -1052,6 +1150,13 @@
+      "n_problems": 36,
+      "n_pairs": 426
+     },
++    "fixed_escalation - pomdp_rounds": {
++     "est": -6.055324074074075,
++     "lo": -11.049843749999999,
++     "hi": -1.7422858796296297,
++     "n_problems": 36,
++     "n_pairs": 426
++    },
+     "fixed_retry - one_step_voi": {
+      "est": -1.7487654320987653,
+      "lo": -3.39028549382716,
+@@ -1073,6 +1178,13 @@
+      "n_problems": 36,
+      "n_pairs": 426
+     },
++    "fixed_retry - pomdp_rounds": {
++     "est": -1.7487654320987653,
++     "lo": -3.39028549382716,
++     "hi": -0.29250771604938275,
++     "n_problems": 36,
++     "n_pairs": 426
++    },
+     "one_step_voi - one_step_voi_rounds": {
+      "est": 0.0,
+      "lo": 0.0,
+@@ -1087,12 +1199,33 @@
+      "n_problems": 36,
+      "n_pairs": 426
+     },
++    "one_step_voi - pomdp_rounds": {
++     "est": 0.0,
++     "lo": 0.0,
++     "hi": 0.0,
++     "n_problems": 36,
++     "n_pairs": 426
++    },
+     "one_step_voi_rounds - pomdp": {
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "n_problems": 36,
+      "n_pairs": 426
++    },
++    "one_step_voi_rounds - pomdp_rounds": {
++     "est": 0.0,
++     "lo": 0.0,
++     "hi": 0.0,
++     "n_problems": 36,
++     "n_pairs": 426
++    },
++    "pomdp - pomdp_rounds": {
++     "est": 0.0,
++     "lo": 0.0,
++     "hi": 0.0,
++     "n_problems": 36,
++     "n_pairs": 426
+     }
+    }
+   }
+diff --git a/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/give_up_Q13_G0.txt b/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/give_up_Q13_G0.txt
+index 3c09f98..cdcaa86 100644
+--- a/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/give_up_Q13_G0.txt
++++ b/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/give_up_Q13_G0.txt
+@@ -8,10 +8,8 @@
+   one_step_voi_rounds  as run   16.40   with give-up   21.46 [ 10.38,  31.94]   {'same': 365, 'gave_up': 61}
+   pomdp                as run   15.64   with give-up    not scoreable (leaves the recording)   {'same': 388, 'off_recording': 9, 'gave_up': 29}
+       off recording    9: submit -> test, untested, asked, 3 repairs
+-  pomdp_rounds         as run   15.65   with give-up    not scoreable (leaves the recording)   {'off_recording': 414, 'gave_up': 12}
+-      off recording  365: submit -> debug, pass, not asked, 0 repairs
+-      off recording   36: submit -> test, untested, asked, 2 repairs
+-      off recording   13: submit -> debug, pass, not asked, 1 repairs
++  pomdp_rounds         as run   15.65   with give-up    not scoreable (leaves the recording)   {'same': 365, 'off_recording': 61}
++      off recording   61: debug -> ask, fail, not asked, 0 repairs
+   test_and_quit        as run   21.46   with give-up   21.46 [ 10.38,  31.94]   {}
+     always_ask - fixed_escalation               +1.33 [ -0.45,  +3.43]
+     always_ask - fixed_retry                    +0.38 [ -1.62,  +2.09]
+@@ -31,25 +29,29 @@
+   one_step_voi         as run   15.92   with give-up   21.55 [ 10.38,  32.07]   {'same': 364, 'gave_up': 62}
+   one_step_voi_rounds  as run   16.47   with give-up   21.55 [ 10.38,  32.07]   {'same': 364, 'gave_up': 62}
+   pomdp                as run   14.99   with give-up   21.55 [ 10.38,  32.07]   {'same': 364, 'gave_up': 62}
+-  pomdp_rounds         as run   15.12   with give-up    not scoreable (leaves the recording)   {'off_recording': 378, 'gave_up': 48}
+-      off recording  364: submit -> debug, pass, not asked, 0 repairs
+-      off recording   14: submit -> debug, pass, not asked, 1 repairs
++  pomdp_rounds         as run   15.12   with give-up   21.55 [ 10.38,  32.07]   {'same': 364, 'gave_up': 62}
+   test_and_quit        as run   21.55   with give-up   21.55 [ 10.38,  32.07]   {}
+     always_ask - fixed_escalation               +0.56 [ -1.23,  +2.52]
+     always_ask - fixed_retry                    -0.19 [ -2.92,  +2.32]
+     always_ask - one_step_voi                   -2.33 [ -5.70,  +0.54]
+     always_ask - one_step_voi_rounds            -2.33 [ -5.70,  +0.54]
+     always_ask - pomdp                          -2.33 [ -5.70,  +0.54]
++    always_ask - pomdp_rounds                   -2.33 [ -5.70,  +0.54]
+     fixed_escalation - fixed_retry              -0.75 [ -3.00,  +1.12]
+     fixed_escalation - one_step_voi             -2.89 [ -6.17,  -0.04]
+     fixed_escalation - one_step_voi_rounds      -2.89 [ -6.17,  -0.04]
+     fixed_escalation - pomdp                    -2.89 [ -6.17,  -0.04]
++    fixed_escalation - pomdp_rounds             -2.89 [ -6.17,  -0.04]
+     fixed_retry - one_step_voi                  -2.14 [ -4.06,  -0.55]
+     fixed_retry - one_step_voi_rounds           -2.14 [ -4.06,  -0.55]
+     fixed_retry - pomdp                         -2.14 [ -4.06,  -0.55]
++    fixed_retry - pomdp_rounds                  -2.14 [ -4.06,  -0.55]
+     one_step_voi - one_step_voi_rounds          +0.00 [ +0.00,  +0.00]
+     one_step_voi - pomdp                        +0.00 [ +0.00,  +0.00]
++    one_step_voi - pomdp_rounds                 +0.00 [ +0.00,  +0.00]
+     one_step_voi_rounds - pomdp                 +0.00 [ +0.00,  +0.00]
++    one_step_voi_rounds - pomdp_rounds          +0.00 [ +0.00,  +0.00]
++    pomdp - pomdp_rounds                        +0.00 [ +0.00,  +0.00]
+ 
+ -- human cost 3
+   always_ask           as run   15.16   with give-up   17.88 [  5.59,  28.76]   {'same': 403, 'gave_up': 23}
+@@ -58,25 +60,29 @@
+   one_step_voi         as run   13.76   with give-up   21.43 [ 10.38,  31.91]   {'same': 365, 'gave_up': 61}
+   one_step_voi_rounds  as run   15.84   with give-up   21.43 [ 10.38,  31.91]   {'same': 365, 'gave_up': 61}
+   pomdp                as run   14.41   with give-up   21.43 [ 10.38,  31.91]   {'same': 365, 'gave_up': 61}
+-  pomdp_rounds         as run   14.84   with give-up    not scoreable (leaves the recording)   {'off_recording': 376, 'gave_up': 50}
+-      off recording  365: submit -> debug, pass, not asked, 0 repairs
+-      off recording   11: submit -> debug, pass, not asked, 1 repairs
++  pomdp_rounds         as run   14.84   with give-up   21.43 [ 10.38,  31.91]   {'same': 365, 'gave_up': 61}
+   test_and_quit        as run   21.43   with give-up   21.43 [ 10.38,  31.91]   {}
+     always_ask - fixed_escalation               +0.39 [ -0.87,  +1.55]
+     always_ask - fixed_retry                    -1.09 [ -3.85,  +1.22]
+     always_ask - one_step_voi                   -3.56 [ -7.22,  -0.51]
+     always_ask - one_step_voi_rounds            -3.56 [ -7.22,  -0.51]
+     always_ask - pomdp                          -3.56 [ -7.22,  -0.51]
++    always_ask - pomdp_rounds                   -3.56 [ -7.22,  -0.51]
+     fixed_escalation - fixed_retry              -1.48 [ -4.19,  +0.77]
+     fixed_escalation - one_step_voi             -3.95 [ -7.99,  -0.88]
+     fixed_escalation - one_step_voi_rounds      -3.95 [ -7.99,  -0.88]
+     fixed_escalation - pomdp                    -3.95 [ -7.99,  -0.88]
++    fixed_escalation - pomdp_rounds             -3.95 [ -7.99,  -0.88]
+     fixed_retry - one_step_voi                  -2.47 [ -4.36,  -0.80]
+     fixed_retry - one_step_voi_rounds           -2.47 [ -4.36,  -0.80]
+     fixed_retry - pomdp                         -2.47 [ -4.36,  -0.80]
++    fixed_retry - pomdp_rounds                  -2.47 [ -4.36,  -0.80]
+     one_step_voi - one_step_voi_rounds          +0.00 [ +0.00,  +0.00]
+     one_step_voi - pomdp                        +0.00 [ +0.00,  +0.00]
++    one_step_voi - pomdp_rounds                 +0.00 [ +0.00,  +0.00]
+     one_step_voi_rounds - pomdp                 +0.00 [ +0.00,  +0.00]
++    one_step_voi_rounds - pomdp_rounds          +0.00 [ +0.00,  +0.00]
++    pomdp - pomdp_rounds                        +0.00 [ +0.00,  +0.00]
+ 
+ -- human cost 5
+   always_ask           as run   13.65   with give-up   15.95 [  3.33,  27.75]   {'same': 405, 'gave_up': 21}
+@@ -85,22 +91,26 @@
+   one_step_voi         as run   13.66   with give-up   21.46 [ 10.38,  31.94]   {'same': 365, 'gave_up': 61}
+   one_step_voi_rounds  as run   15.12   with give-up   21.46 [ 10.38,  31.94]   {'same': 365, 'gave_up': 61}
+   pomdp                as run   14.02   with give-up   21.46 [ 10.38,  31.94]   {'same': 365, 'gave_up': 61}
+-  pomdp_rounds         as run   15.30   with give-up    not scoreable (leaves the recording)   {'off_recording': 410, 'gave_up': 16}
+-      off recording  365: submit -> debug, pass, not asked, 0 repairs
+-      off recording   45: submit -> test, untested, not asked, 1 repairs
++  pomdp_rounds         as run   15.30   with give-up   21.46 [ 10.38,  31.94]   {'same': 365, 'gave_up': 61}
+   test_and_quit        as run   21.46   with give-up   21.46 [ 10.38,  31.94]   {}
+     always_ask - fixed_escalation               +0.55 [ -1.10,  +2.07]
+     always_ask - fixed_retry                    -3.76 [ -7.79,  -0.18]
+     always_ask - one_step_voi                   -5.51 [-10.56,  -1.19]
+     always_ask - one_step_voi_rounds            -5.51 [-10.56,  -1.19]
+     always_ask - pomdp                          -5.51 [-10.56,  -1.19]
++    always_ask - pomdp_rounds                   -5.51 [-10.56,  -1.19]
+     fixed_escalation - fixed_retry              -4.31 [ -8.26,  -0.93]
+     fixed_escalation - one_step_voi             -6.06 [-11.05,  -1.74]
+     fixed_escalation - one_step_voi_rounds      -6.06 [-11.05,  -1.74]
+     fixed_escalation - pomdp                    -6.06 [-11.05,  -1.74]
++    fixed_escalation - pomdp_rounds             -6.06 [-11.05,  -1.74]
+     fixed_retry - one_step_voi                  -1.75 [ -3.39,  -0.29]
+     fixed_retry - one_step_voi_rounds           -1.75 [ -3.39,  -0.29]
+     fixed_retry - pomdp                         -1.75 [ -3.39,  -0.29]
++    fixed_retry - pomdp_rounds                  -1.75 [ -3.39,  -0.29]
+     one_step_voi - one_step_voi_rounds          +0.00 [ +0.00,  +0.00]
+     one_step_voi - pomdp                        +0.00 [ +0.00,  +0.00]
++    one_step_voi - pomdp_rounds                 +0.00 [ +0.00,  +0.00]
+     one_step_voi_rounds - pomdp                 +0.00 [ +0.00,  +0.00]
++    one_step_voi_rounds - pomdp_rounds          +0.00 [ +0.00,  +0.00]
++    pomdp - pomdp_rounds                        +0.00 [ +0.00,  +0.00]
+diff --git a/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/give_up_Q13_G10.json b/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/give_up_Q13_G10.json
+index b38d898..a0a502d 100644
+--- a/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/give_up_Q13_G10.json
++++ b/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/give_up_Q13_G10.json
+@@ -158,12 +158,11 @@
+     "pomdp_rounds": {
+      "episodes": 426,
+      "status": {
+-      "off_recording": 414,
+-      "gave_up": 12
++      "same": 378,
++      "gave_up": 12,
++      "off_recording": 36
+      },
+      "off_recording": {
+-      "submit -> debug, pass, not asked, 0 repairs": 365,
+-      "submit -> debug, pass, not asked, 1 repairs": 13,
+       "submit -> test, untested, asked, 2 repairs": 36
+      },
+      "utility_as_run": {
+@@ -404,12 +403,11 @@
+     "pomdp_rounds": {
+      "episodes": 426,
+      "status": {
+-      "off_recording": 419,
+-      "gave_up": 7
++      "same": 378,
++      "gave_up": 7,
++      "off_recording": 41
+      },
+      "off_recording": {
+-      "submit -> debug, pass, not asked, 0 repairs": 364,
+-      "submit -> debug, pass, not asked, 1 repairs": 14,
+       "submit -> test, untested, asked, 2 repairs": 41
+      },
+      "utility_as_run": {
+@@ -649,18 +647,21 @@
+     "pomdp_rounds": {
+      "episodes": 426,
+      "status": {
+-      "off_recording": 376,
++      "same": 376,
+       "gave_up": 50
+      },
+-     "off_recording": {
+-      "submit -> debug, pass, not asked, 0 repairs": 365,
+-      "submit -> debug, pass, not asked, 1 repairs": 11
+-     },
++     "off_recording": {},
+      "utility_as_run": {
+       "est": 14.841743827160492,
+       "lo": 1.711221064814815,
+       "hi": 27.48294753086419,
+       "n_problems": 36
++     },
++     "utility_give_up": {
++      "est": 19.39807098765432,
++      "lo": 7.640976080246913,
++      "hi": 30.224635416666672,
++      "n_problems": 36
+      }
+     }
+    },
+@@ -693,6 +694,13 @@
+      "n_problems": 36,
+      "n_pairs": 426
+     },
++    "always_ask - pomdp_rounds": {
++     "est": -2.0642746913580248,
++     "lo": -5.240694444444443,
++     "hi": 0.5333236882716047,
++     "n_problems": 36,
++     "n_pairs": 426
++    },
+     "fixed_escalation - fixed_retry": {
+      "est": -0.8118827160493827,
+      "lo": -3.2602681327160488,
+@@ -714,6 +722,13 @@
+      "n_problems": 36,
+      "n_pairs": 426
+     },
++    "fixed_escalation - pomdp_rounds": {
++     "est": -2.327469135802469,
++     "lo": -5.545615354938271,
++     "hi": 0.023697916666666347,
++     "n_problems": 36,
++     "n_pairs": 426
++    },
+     "fixed_retry - one_step_voi": {
+      "est": -2.136033950617284,
+      "lo": -3.937756558641975,
+@@ -728,12 +743,33 @@
+      "n_problems": 36,
+      "n_pairs": 426
+     },
++    "fixed_retry - pomdp_rounds": {
++     "est": -1.5155864197530864,
++     "lo": -2.6835995370370376,
++     "hi": -0.5305439814814815,
++     "n_problems": 36,
++     "n_pairs": 426
++    },
+     "one_step_voi - one_step_voi_rounds": {
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "n_problems": 36,
+      "n_pairs": 426
++    },
++    "one_step_voi - pomdp_rounds": {
++     "est": 0.6204475308641977,
++     "lo": -0.4663618827160494,
++     "hi": 1.7069868827160493,
++     "n_problems": 36,
++     "n_pairs": 426
++    },
++    "one_step_voi_rounds - pomdp_rounds": {
++     "est": 0.6204475308641977,
++     "lo": -0.4663618827160494,
++     "hi": 1.7069868827160493,
++     "n_problems": 36,
++     "n_pairs": 426
+     }
+    }
+   },
+@@ -894,11 +930,11 @@
+     "pomdp_rounds": {
+      "episodes": 426,
+      "status": {
+-      "off_recording": 410,
++      "same": 365,
++      "off_recording": 45,
+       "gave_up": 16
+      },
+      "off_recording": {
+-      "submit -> debug, pass, not asked, 0 repairs": 365,
+       "submit -> test, untested, not asked, 1 repairs": 45
+      },
+      "utility_as_run": {
+diff --git a/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/give_up_Q13_G10.txt b/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/give_up_Q13_G10.txt
+index 845d489..87905d6 100644
+--- a/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/give_up_Q13_G10.txt
++++ b/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/give_up_Q13_G10.txt
+@@ -8,10 +8,8 @@
+   one_step_voi_rounds  as run   16.40   with give-up   20.04 [  8.63,  30.55]   {'same': 365, 'gave_up': 61}
+   pomdp                as run   15.64   with give-up    not scoreable (leaves the recording)   {'same': 388, 'off_recording': 9, 'gave_up': 29}
+       off recording    9: submit -> test, untested, asked, 3 repairs
+-  pomdp_rounds         as run   15.65   with give-up    not scoreable (leaves the recording)   {'off_recording': 414, 'gave_up': 12}
+-      off recording  365: submit -> debug, pass, not asked, 0 repairs
++  pomdp_rounds         as run   15.65   with give-up    not scoreable (leaves the recording)   {'same': 378, 'gave_up': 12, 'off_recording': 36}
+       off recording   36: submit -> test, untested, asked, 2 repairs
+-      off recording   13: submit -> debug, pass, not asked, 1 repairs
+   test_and_quit        as run   20.04   with give-up   20.04 [  8.63,  30.55]   {}
+     always_ask - fixed_escalation               +0.97 [ -0.83,  +2.89]
+     always_ask - fixed_retry                    +0.79 [ -1.13,  +2.48]
+@@ -32,10 +30,8 @@
+   one_step_voi_rounds  as run   16.47   with give-up   20.11 [  8.71,  30.62]   {'same': 364, 'gave_up': 62}
+   pomdp                as run   14.99   with give-up    not scoreable (leaves the recording)   {'same': 390, 'off_recording': 8, 'gave_up': 28}
+       off recording    8: submit -> test, untested, asked, 3 repairs
+-  pomdp_rounds         as run   15.12   with give-up    not scoreable (leaves the recording)   {'off_recording': 419, 'gave_up': 7}
+-      off recording  364: submit -> debug, pass, not asked, 0 repairs
++  pomdp_rounds         as run   15.12   with give-up    not scoreable (leaves the recording)   {'same': 378, 'gave_up': 7, 'off_recording': 41}
+       off recording   41: submit -> test, untested, asked, 2 repairs
+-      off recording   14: submit -> debug, pass, not asked, 1 repairs
+   test_and_quit        as run   20.11   with give-up   20.11 [  8.71,  30.62]   {}
+     always_ask - fixed_escalation               +0.51 [ -1.34,  +2.59]
+     always_ask - fixed_retry                    +0.34 [ -2.30,  +2.81]
+@@ -56,20 +52,23 @@
+   one_step_voi_rounds  as run   15.84   with give-up   20.02 [  8.62,  30.61]   {'same': 365, 'gave_up': 61}
+   pomdp                as run   14.41   with give-up    not scoreable (leaves the recording)   {'same': 365, 'off_recording': 61}
+       off recording   61: ask -> debug, fail, not asked, 0 repairs
+-  pomdp_rounds         as run   14.84   with give-up    not scoreable (leaves the recording)   {'off_recording': 376, 'gave_up': 50}
+-      off recording  365: submit -> debug, pass, not asked, 0 repairs
+-      off recording   11: submit -> debug, pass, not asked, 1 repairs
++  pomdp_rounds         as run   14.84   with give-up   19.40 [  7.64,  30.22]   {'same': 376, 'gave_up': 50}
+   test_and_quit        as run   20.02   with give-up   20.02 [  8.62,  30.61]   {}
+     always_ask - fixed_escalation               +0.26 [ -0.98,  +1.38]
+     always_ask - fixed_retry                    -0.55 [ -3.22,  +1.72]
+     always_ask - one_step_voi                   -2.68 [ -6.08,  +0.07]
+     always_ask - one_step_voi_rounds            -2.68 [ -6.08,  +0.07]
++    always_ask - pomdp_rounds                   -2.06 [ -5.24,  +0.53]
+     fixed_escalation - fixed_retry              -0.81 [ -3.26,  +1.24]
+     fixed_escalation - one_step_voi             -2.95 [ -6.60,  -0.13]
+     fixed_escalation - one_step_voi_rounds      -2.95 [ -6.60,  -0.13]
++    fixed_escalation - pomdp_rounds             -2.33 [ -5.55,  +0.02]
+     fixed_retry - one_step_voi                  -2.14 [ -3.94,  -0.47]
+     fixed_retry - one_step_voi_rounds           -2.14 [ -3.94,  -0.47]
++    fixed_retry - pomdp_rounds                  -1.52 [ -2.68,  -0.53]
+     one_step_voi - one_step_voi_rounds          +0.00 [ +0.00,  +0.00]
++    one_step_voi - pomdp_rounds                 +0.62 [ -0.47,  +1.71]
++    one_step_voi_rounds - pomdp_rounds          +0.62 [ -0.47,  +1.71]
+ 
+ -- human cost 5
+   always_ask           as run   13.65   with give-up   15.49 [  2.53,  27.42]   {'same': 405, 'gave_up': 21}
+@@ -79,8 +78,7 @@
+   one_step_voi_rounds  as run   15.12   with give-up   20.04 [  8.63,  30.55]   {'same': 365, 'gave_up': 61}
+   pomdp                as run   14.02   with give-up    not scoreable (leaves the recording)   {'same': 376, 'gave_up': 48, 'off_recording': 2}
+       off recording    2: submit -> test, untested, not asked, 3 repairs
+-  pomdp_rounds         as run   15.30   with give-up    not scoreable (leaves the recording)   {'off_recording': 410, 'gave_up': 16}
+-      off recording  365: submit -> debug, pass, not asked, 0 repairs
++  pomdp_rounds         as run   15.30   with give-up    not scoreable (leaves the recording)   {'same': 365, 'off_recording': 45, 'gave_up': 16}
+       off recording   45: submit -> test, untested, not asked, 1 repairs
+   test_and_quit        as run   20.04   with give-up   20.04 [  8.63,  30.55]   {}
+     always_ask - fixed_escalation               +0.50 [ -1.19,  +2.13]
+diff --git a/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/sweep_Q13.txt b/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/sweep_Q13.txt
+index eb33709..3438cc3 100644
+--- a/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/sweep_Q13.txt
++++ b/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/eval/sweep_Q13.txt
+@@ -22,7 +22,7 @@
+     one_step_voi         G=0: 61/365/0  G=10: 61/365/0  G=20: 61/365/0  G=30: 22/399/5  G=40: 22/401/3  G=50: 0/426/0
+     pomdp                G=0: 29/388/9  G=10: 29/388/9  G=20: 24/393/9  G=30: 24/393/9  G=40: 24/398/4  G=50: 0/426/0
+     one_step_voi_rounds  G=0: 61/365/0  G=10: 61/365/0  G=20: 61/365/0  G=30: 6/365/55  G=40: 6/365/55  G=50: 0/426/0
+-    pomdp_rounds         G=0: 12/0/414  G=10: 12/0/414  G=20: 12/378/36  G=30: 12/378/36  G=40: 12/378/36  G=50: 0/426/0
++    pomdp_rounds         G=0: 0/365/61  G=10: 12/378/36  G=20: 12/378/36  G=30: 12/378/36  G=40: 12/378/36  G=50: 0/426/0
+ 
+ -- human cost 1.3
+   policy                    G=0     G=10     G=20     G=30     G=40     G=50
+@@ -32,7 +32,7 @@
+   one_step_voi            21.55    20.11    18.67    17.23        -    15.92
+   one_step_voi_rounds     21.55    20.11    18.67    17.23        -    16.47
+   pomdp                   21.55        -        -        -        -    14.99
+-  pomdp_rounds                -        -        -        -        -    15.12
++  pomdp_rounds            21.55        -        -        -        -    15.12
+   test_and_quit           21.55    20.11    18.67    17.23    15.80    14.36
+   planner (one_step_voi) minus rule, by G:
+     - always_ask         G=0: +2.33 [-0.54, +5.70]   G=10: +1.41 [-1.36, +4.46]   G=20: +0.48 [-2.12, +3.38]   G=30: -0.45 [-2.88, +2.27]   G=40: -   G=50: -0.74 [-1.85, +0.33]
+@@ -46,7 +46,7 @@
+     one_step_voi         G=0: 62/364/0  G=10: 62/364/0  G=20: 62/364/0  G=30: 62/364/0  G=40: 20/401/5  G=50: 0/426/0
+     pomdp                G=0: 62/364/0  G=10: 28/390/8  G=20: 24/394/8  G=30: 24/394/8  G=40: 24/397/5  G=50: 0/426/0
+     one_step_voi_rounds  G=0: 62/364/0  G=10: 62/364/0  G=20: 62/364/0  G=30: 62/364/0  G=40: 2/364/60  G=50: 0/426/0
+-    pomdp_rounds         G=0: 48/0/378  G=10: 7/0/419  G=20: 7/378/41  G=30: 7/378/41  G=40: 7/378/41  G=50: 0/426/0
++    pomdp_rounds         G=0: 62/364/0  G=10: 7/378/41  G=20: 7/378/41  G=30: 7/378/41  G=40: 7/378/41  G=50: 0/426/0
+ 
+ -- human cost 3
+   policy                    G=0     G=10     G=20     G=30     G=40     G=50
+@@ -56,7 +56,7 @@
+   one_step_voi            21.43    20.02    18.60    17.19        -    13.76
+   one_step_voi_rounds     21.43    20.02    18.60    17.19        -    15.84
+   pomdp                   21.43        -        -        -        -    14.41
+-  pomdp_rounds                -        -    18.26    17.12        -    14.84
++  pomdp_rounds            21.43    19.40    18.26    17.12        -    14.84
+   test_and_quit           21.43    20.02    18.60    17.19    15.77    14.36
+   planner (one_step_voi) minus rule, by G:
+     - always_ask         G=0: +3.56 [+0.51, +7.22]   G=10: +2.68 [-0.07, +6.08]   G=20: +1.81 [-0.75, +5.02]   G=30: +0.94 [-1.46, +4.14]   G=40: -   G=50: -1.40 [-3.69, +1.29]
+@@ -70,7 +70,7 @@
+     one_step_voi         G=0: 61/365/0  G=10: 61/365/0  G=20: 61/365/0  G=30: 61/365/0  G=40: 32/377/17  G=50: 0/426/0
+     pomdp                G=0: 61/365/0  G=10: 0/365/61  G=20: 0/365/61  G=30: 18/402/6  G=40: 18/402/6  G=50: 0/426/0
+     one_step_voi_rounds  G=0: 61/365/0  G=10: 61/365/0  G=20: 61/365/0  G=30: 61/365/0  G=40: 18/365/43  G=50: 0/426/0
+-    pomdp_rounds         G=0: 50/0/376  G=10: 50/0/376  G=20: 50/376/0  G=30: 50/376/0  G=40: 11/376/39  G=50: 0/426/0
++    pomdp_rounds         G=0: 61/365/0  G=10: 50/376/0  G=20: 50/376/0  G=30: 50/376/0  G=40: 11/376/39  G=50: 0/426/0
+ 
+ -- human cost 5
+   policy                    G=0     G=10     G=20     G=30     G=40     G=50
+@@ -80,7 +80,7 @@
+   one_step_voi            21.46    20.04    18.62    17.20        -    13.66
+   one_step_voi_rounds     21.46    20.04    18.62    17.20        -    15.12
+   pomdp                   21.46        -        -        -        -    14.02
+-  pomdp_rounds                -        -        -        -        -    15.30
++  pomdp_rounds            21.46        -        -        -        -    15.30
+   test_and_quit           21.46    20.04    18.62    17.20    15.78    14.36
+   planner (one_step_voi) minus rule, by G:
+     - always_ask         G=0: +5.51 [+1.19, +10.56]   G=10: +4.55 [+0.65, +9.22]   G=20: +3.59 [+0.00, +7.76]   G=30: +2.63 [-0.57, +6.53]   G=40: -   G=50: +0.01 [-2.55, +2.73]
+@@ -94,4 +94,4 @@
+     one_step_voi         G=0: 61/365/0  G=10: 61/365/0  G=20: 61/365/0  G=30: 61/365/0  G=40: 24/377/25  G=50: 0/426/0
+     pomdp                G=0: 61/365/0  G=10: 48/376/2  G=20: 48/376/2  G=30: 31/377/18  G=40: 31/377/18  G=50: 0/426/0
+     one_step_voi_rounds  G=0: 61/365/0  G=10: 61/365/0  G=20: 61/365/0  G=30: 61/365/0  G=40: 15/365/46  G=50: 0/426/0
+-    pomdp_rounds         G=0: 16/0/410  G=10: 16/0/410  G=20: 16/365/45  G=30: 16/365/45  G=40: 16/365/45  G=50: 0/426/0
++    pomdp_rounds         G=0: 61/365/0  G=10: 16/365/45  G=20: 16/365/45  G=30: 16/365/45  G=40: 16/365/45  G=50: 0/426/0
+diff --git a/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/results.md b/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/results.md
+index cb3ec38..46b90bc 100644
+--- a/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/results.md
++++ b/repro/experiments/2026-12-05_A16_give_up_penalty_sweep/results.md
+@@ -6,8 +6,8 @@
+ | Owner | iris |
+ | Component | analysis |
+ | Status | pilot (uncommitted code) |
+-| Log entry | `repro/EXPERIMENT_LOG.md`, thread 6, entry "2026-12-05 14:05" |
+-| Code | `8fbe2b6` plus `give_up_value` in `repro/adapters/costs.py`, `--penalties` and the test-and-quit rule in `repro/analysis/e6_give_up.py`, tests in `repro/tests/test_e6_give_up.py` |
++| Log entry | `repro/EXPERIMENT_LOG.md`, thread 6, entries "2026-12-05 14:05" and "2026-12-05 14:42" |
++| Code | `8fbe2b6` plus `give_up_value` in `repro/adapters/costs.py`, `--penalties` and the test-and-quit rule in `repro/analysis/e6_give_up.py`, the repaired-code false-pass fix in `repro/adapters/ask_rates.py`, tests in `repro/tests/test_e6_give_up.py` and `test_ask_rates.py` |
+ 
+ ## Question
+ 
+@@ -42,6 +42,7 @@ A15 gave give-up the paper's value, 0. Leaving a task unsolved may cost somethin
+ - Resolved ends: quitting beats both ask rules at G = 0 for costs 3 and 5, and fixed escalation at every cost. At cost 5, quitting beats both rules up to G = 10 (always ask at G = 20 only borderline, upper end −0.00). At G = 50, fixed escalation beats quitting at cost 0.5 (+2.77 [+0.15, +5.58]; Q12 always ask +3.78 [+0.18, +8.03]). Everything in between is unresolved.
+ - Never-ask with repairs (fixed retry) is at or below test-and-quit at every G and cost (point estimates −2.47 to +0.09). It is resolved only at low G; at G = 50 it is −0.98 to +0.09.
+ - The planners' own switch: one-step VoI quits at the first failure up to G = 30 at costs 1.3, 3 and 5 (up to 20 at 0.5), and starts to try at G = 40. Her POMDP and `pomdp_rounds` leave the recording at most G values and are not scored there.
++- `pomdp_rounds` after the false-pass fix (0.068 only for repairs of failing code): at G = 0 it quits at the first failure like the others at costs 1.3, 3 and 5 (21.55, 21.43, 21.46) and no longer repairs a passing first attempt. At cost 0.5 and G = 0 it does something new at the first failure, which leaves the recording. At cost 3 it is scoreable up to G = 30 (19.40, 18.26, 17.12 at G = 10, 20, 30). Before the fix it wanted to repair passing first attempts at low G. Only its rows changed.
+ 
+ ## Reading
+ 
+@@ -51,6 +52,6 @@ A15 gave give-up the paper's value, 0. Leaving a task unsolved may cost somethin
+ 
+ ## Caveats
+ 
+-- Offline from Q12 and Q13; her column only; the same limits as A15 (no live give-up, the runner has no give-up action, simulated user, pilot runs, Q13 incomplete).
++- Offline from Q12 and Q13; her column only; the same limits as A15 (no live give-up run, though the runner now takes `--give-up-penalty`; simulated user, pilot runs, Q13 incomplete).
+ - Test-and-quit is scored exactly. The planners between G = 30 and 40 are not, because they leave the recording.
+ - The cost runs differ in their first attempts (Q12: 86% identical), so the planner's switch and the crossovers are compared across runs only loosely.
+diff --git a/repro/tests/test_ask_rates.py b/repro/tests/test_ask_rates.py
+index ef047be..736764e 100644
+--- a/repro/tests/test_ask_rates.py
++++ b/repro/tests/test_ask_rates.py
+@@ -217,15 +217,32 @@ def test_round_rates_stop_repairing_a_visible_pass_and_ask_after_a_failed_repair
+     assert beliefs[0] == pytest.approx(0.178) and beliefs[1] == pytest.approx(0.334)
+ 
+ 
+-def test_false_pass_of_repaired_code_is_used_only_for_changed_code():
++def test_false_pass_of_repaired_code_is_used_only_for_repairs_of_failing_code():
+     priors = original.Priors(**Q12_PRIORS)
+     c = ar.AskRateController("pomdp", priors, True, plain=(0.178,), ask_first=0.3, ask_later=0.05, false_pass_repaired=0.068)
+     b = (0.4, 0.1, 0.2, 0.3)
+-    assert c.test_update(b, True, False) == original.test_belief(b, True, priors)
+-    assert c.test_update(b, True, True) == original.test_belief(b, True, replace(priors, false_pass=0.068))
++    low = original.test_belief(b, True, replace(priors, false_pass=0.068))
++    hers = original.test_belief(b, True, priors)
++    for first_passed, expected in ((False, low), (True, hers)):
++        c.choose(b, 7, False, False, False, False, False, None, [])
++        assert c.test_update(b, True, False) == hers  # the first attempt
++        c.choose(b, 6, True, False, False, False, True, {"passed": first_passed}, [{"action": "test"}])
++        c.choose(b, 5, False, True, False, False, True, None, [{"action": "test"}, {"action": "debug"}])
++        assert c.test_update(b, True, True) == expected
+     assert c.priors is priors
+ 
+ 
++def test_with_give_up_a_passing_first_attempt_is_submitted_not_repaired():
++    from repro.adapters.costs import PaperPriors
++    paper = PaperPriors(**{**Q12_PRIORS, "human_cost": 2.2}, allow_give_up=True)
++    rates = {k: Q10_RATES[k] for k in ("plain", "ask_first", "ask_later", "false_pass_repaired")}
++    c = ar.AskRateController("pomdp", paper, True, **rates)
++    b = original.initial_belief(paper)
++    assert c.choose(b, 7, False, False, False, False, False, None, []) == "test"
++    passed = c.test_update(b, True, False)
++    assert c.choose(passed, 6, True, False, False, False, True, {"passed": True}, [{"action": "test"}]) == "submit"
++
++
+ def test_evaluate_needs_ask_rates_for_round_policies_and_records_them(tmp_path, monkeypatch):
+     import sys
+     from repro.adapters import run as adapter
+diff --git a/repro/tests/test_e6_give_up.py b/repro/tests/test_e6_give_up.py
+index 5e37094..8549d3f 100644
+--- a/repro/tests/test_e6_give_up.py
++++ b/repro/tests/test_e6_give_up.py
+@@ -71,3 +71,58 @@ def test_test_and_quit_is_scored_from_the_first_attempt():
+ def test_a_recorded_action_her_controller_would_not_take_is_a_mismatch():
+     r = walk("pomdp", episode("pomdp", [{"action": "submit"}], ["a"], utility=0.0))
+     assert r["status"] == "mismatch" and r["as_run"] == "test"
++
++
++def e6_trajectory(tmp_path, policy, penalty=0.0, human_cost=2.2):
++    from repro.adapters import realistic_user as ru
++    from repro.adapters.costs import PaperPriors
++    from repro.tests.test_realistic_user import PROBLEM, FakeAgent, FakeSandbox, FakeUser
++    priors = PaperPriors(**{**PRIORS, "human_cost": human_cost}, allow_give_up=True, give_up_value=-penalty / 5)
++    return ru.run_trajectory(PROBLEM, FakeAgent(), FakeSandbox(), policy, priors, 7, 238, tmp_path / f"{policy}-{penalty:g}",
++                             FakeUser(), initial_generation={"code": "bad0", "model": "fake"},
++                             ask_rates={**RATES, "source": "t", "path": "t"})
++
++
++def test_e6_runner_ends_on_give_up(tmp_path):
++    acts = lambda t: [e["action"] for e in t["events"][1:]]
++    for policy in ("pomdp", "one_step_voi", "pomdp_rounds"):
++        trace = e6_trajectory(tmp_path, policy)
++        assert acts(trace) == ["test", "give_up"] and trace["gave_up"] and trace["status"] == "submitted"
++    trace = e6_trajectory(tmp_path, "fixed_retry")
++    assert acts(trace) == ["test", "debug"] * 3 + ["test", "give_up"] and trace["gave_up"]
++    trace = e6_trajectory(tmp_path, "always_ask")  # the ask uses an action: the last repair is untested,
++    assert acts(trace) == ["test", "ask"] + ["debug", "test"] * 2 + ["debug", "submit"]  # and is submitted
++    trace = e6_trajectory(tmp_path, "pomdp", penalty=50.0)  # = C_ver: no better than submitting
++    assert acts(trace)[-1] == "submit" and not trace.get("gave_up")
++
++
++def test_evaluate_with_give_up_penalty_scores_and_records_it(tmp_path, monkeypatch):
++    import json
++    import sys
++    from repro.adapters import run as adapter
++    from repro.tests.test_realistic_user import FakeUser, StubServerAgent
++    tasks = tmp_path / "tasks"
++    monkeypatch.setattr(sys, "argv", ["run", "prepare", "--dataset", "fixtures", "--out", str(tasks)])
++    adapter.main()
++    monkeypatch.setattr(adapter, "make_agent", lambda *a, **k: StubServerAgent())
++    monkeypatch.setattr(adapter, "make_user", lambda *a, **k: FakeUser())
++    base = ["run", "evaluate", "--tasks-dir", str(tasks), "--model", "stub", "--limit", "2", "--workers", "1",
++            "--allow-assumed-priors", "--ask-user", "realistic", "--ask-success", "0.354", "--human-cost", "1.3"]
++    import pytest
++    for bad in (["--give-up-penalty", "-1"], ["--give-up-penalty", "10", "--costs", "fast"]):
++        monkeypatch.setattr(sys, "argv", base + ["--out", str(tmp_path / "bad"), "--policies", "pomdp"] + bad)
++        with pytest.raises(SystemExit):
++            adapter.main()
++    out = tmp_path / "e"
++    monkeypatch.setattr(sys, "argv", base + ["--out", str(out), "--policies", "fixed_retry", "always_ask", "pomdp",
++                                             "--give-up-penalty", "20"])
++    adapter.main()
++    run_dir = next(out.iterdir())
++    manifest = json.loads((run_dir / "manifest.json").read_text())
++    assert manifest["status"] == "complete" and manifest["controller"]["give_up_penalty_paper_units"] == 20
++    assert manifest["priors"]["allow_give_up"] and manifest["priors"]["give_up_value"] == -4.0
++    utilities = [json.loads(p.read_text()) for p in run_dir.glob("*/utility.json")]
++    assert utilities
++    for u in utilities:
++        expected = (100 * u["correct"] - 50) if u["submitted"] else -20.0
++        assert u["utility"] == pytest.approx(expected - u["action_cost"])
+
+# untracked files:
+repro/adapters/all_actions.py
+repro/adapters/e1.py
+repro/adapters/tape.py
+repro/analysis/e1_cost.py
+repro/analysis/vllm_usage.py
+repro/experiments/2026-12-05_A17_e1_cost_estimate/code.diff
+repro/experiments/2026-12-05_A17_e1_cost_estimate/config.json
+repro/experiments/2026-12-05_A17_e1_cost_estimate/eval/e1_cost.json
+repro/experiments/2026-12-05_A17_e1_cost_estimate/eval/vllm_usage.json
+repro/experiments/2026-12-05_A17_e1_cost_estimate/results.md
+repro/modal/e1.py
+repro/tests/test_e1.py
+repro/tests/test_e1_cost.py

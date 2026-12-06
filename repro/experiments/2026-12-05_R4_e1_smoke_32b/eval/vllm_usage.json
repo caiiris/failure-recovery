@@ -1,0 +1,54 @@
+[
+ {
+  "log": "repro/experiments/2026-12-05_R4_e1_smoke_32b/logs/vllm_plan_hec.log",
+  "requests": 102,
+  "samples": 16,
+  "prompt_tokens": 30472,
+  "generated_tokens": 22796,
+  "serving_seconds": 160.0,
+  "startup_seconds": 158.0,
+  "seconds_per_request": 1.5686274509803921,
+  "generated_per_request": 223.49019607843138,
+  "prompt_per_request": 298.7450980392157,
+  "max_running": 21
+ },
+ {
+  "log": "repro/experiments/2026-12-05_R4_e1_smoke_32b/logs/vllm_plan_lcb.log",
+  "requests": 37,
+  "samples": 11,
+  "prompt_tokens": 12366,
+  "generated_tokens": 7949,
+  "serving_seconds": 110.0,
+  "startup_seconds": 166.0,
+  "seconds_per_request": 2.972972972972973,
+  "generated_per_request": 214.83783783783784,
+  "prompt_per_request": 334.2162162162162,
+  "max_running": 9
+ },
+ {
+  "log": "repro/experiments/2026-12-05_R4_e1_smoke_32b/logs/vllm_rules_hec.log",
+  "requests": 263,
+  "samples": 62,
+  "prompt_tokens": 67801,
+  "generated_tokens": 63467,
+  "serving_seconds": 621.0,
+  "startup_seconds": 148.0,
+  "seconds_per_request": 2.3612167300380227,
+  "generated_per_request": 241.319391634981,
+  "prompt_per_request": 257.79847908745245,
+  "max_running": 32
+ },
+ {
+  "log": "repro/experiments/2026-12-05_R4_e1_smoke_32b/logs/vllm_rules_lcb.log",
+  "requests": 147,
+  "samples": 20,
+  "prompt_tokens": 62802,
+  "generated_tokens": 28917,
+  "serving_seconds": 200.0,
+  "startup_seconds": 216.0,
+  "seconds_per_request": 1.3605442176870748,
+  "generated_per_request": 196.71428571428572,
+  "prompt_per_request": 427.2244897959184,
+  "max_running": 32
+ }
+]

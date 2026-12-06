@@ -24,7 +24,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from repro.adapters import SRC  # noqa: F401
-from repro.adapters.ask_policies import AlwaysAskController
+from repro.adapters.ask_policies import AlwaysAskController, AlwaysAskGiveUp
 from repro.adapters.ask_rates import AskRateController, load_ask_rates
 from repro.adapters.costs import GiveUpController, PaperPriors
 from repro.analysis import e6_live as live
@@ -36,19 +36,6 @@ RUNS = {"Q12": Path("repro/experiments/2026-12-04_Q12_e6_hec_eval_32b/eval"),
 RATES = Path("repro/experiments/2026-12-05_A14_q12_decisions/eval/ask_rates_train.json")
 BUDGET = 7
 PRICE = {"test": 2.0, "debug": 4.5, "rollback": 2.75}  # her column, paper units (repro/adapters/run.py)
-
-
-class AlwaysAskGiveUp(GiveUpController):
-    """always_ask (repro/adapters/ask_policies.py) on GiveUpController: ask once at the first
-    visible failure, then fixed_retry's rule with its give-up gate."""
-
-    def __init__(self, priors, has_hints=False):
-        super().__init__("fixed_retry", priors, has_hints)
-
-    def choose(self, belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history):
-        if remaining and tested and not feedback["passed"] and self.has_hints and not asked:
-            return "ask"
-        return super().choose(belief, remaining, tested, changed, rolled_back, asked, original_tested, feedback, history)
 
 
 def controllers(policy: str, priors: dict, rates: dict, penalty: float = 0.0) -> tuple:
