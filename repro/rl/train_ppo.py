@@ -90,6 +90,31 @@ def compare_in_model(spec: Spec, mode: str, model, episodes: int, seed: int) -> 
     return out
 
 
+def cold_planning(spec: Spec, mode: str, episodes: int, seed: int, policies=("pomdp", "one_step_voi")) -> dict:
+    """Planning time with an empty search cache: a new controller for every episode. Her controller
+    caches its search per instance, so `compare_in_model`'s times (one controller for all episodes)
+    are warm-cache times."""
+    out = {}
+    for policy in policies:
+        seconds, decisions = 0.0, 0
+        for i in range(episodes):
+            choose = controller_chooser(spec.controller(policy))
+            start_decisions = decisions
+
+            def counted(env):
+                nonlocal decisions
+                decisions += 1
+                return choose(env)
+
+            start = time.perf_counter()
+            simulate(spec, counted, 1, seed + i, mode)
+            seconds += time.perf_counter() - start
+            assert decisions > start_decisions
+        out[policy] = {"episodes": episodes, "seconds_per_episode": seconds / episodes,
+                       "seconds_per_decision": seconds / decisions}
+    return out
+
+
 def load_rates(args) -> tuple[dict, str]:
     if args.rates:
         return json.loads(args.rates.read_text()), str(args.rates)
@@ -112,6 +137,7 @@ def main() -> None:
     ap.add_argument("--n-envs", type=int, default=8)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--eval-episodes", type=int, default=20_000)
+    ap.add_argument("--cold-episodes", type=int, default=500)
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
 
@@ -121,12 +147,16 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     model.save(args.out / "model.zip")
     comparison = compare_in_model(spec, args.observation, model, args.eval_episodes, args.seed + 10**6)
+    cold = cold_planning(spec, args.observation, args.cold_episodes, args.seed + 2 * 10**6)
     run = {"settings": {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()},
            "rates_source": source, "rates": {k: v for k, v in rates.items() if k != "counts"},
            "priors": asdict(spec.priors), "repair_rates": spec.repair_rates, "resample_success": spec.resample_success,
-           "training_seconds": seconds, "in_model_comparison": comparison}
+           "training_seconds": seconds, "in_model_comparison": comparison, "cold_planning": cold}
     (args.out / "run.json").write_text(json.dumps(run, indent=1) + "\n")
     print(f"trained {args.timesteps} steps in {seconds:.0f} s")
+    for name, r in cold.items():
+        print(f"  {name:16s} cold cache: {1e3 * r['seconds_per_episode']:.2f} ms/episode, "
+              f"{1e3 * r['seconds_per_decision']:.3f} ms/decision ({r['episodes']} episodes)")
     for name, r in comparison.items():
         diff = r.get("minus_pomdp")
         print(f"  {name:16s} return {r['return']:8.3f}  correct {100 * r['correct']:5.1f}%  gave up {100 * r['gave_up']:5.1f}%"

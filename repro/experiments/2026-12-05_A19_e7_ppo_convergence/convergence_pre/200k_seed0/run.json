@@ -1,0 +1,175 @@
+{
+ "settings": {
+  "rates": null,
+  "replay_json": "repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_lcb_pre.json",
+  "fold": 0,
+  "costs": "fast",
+  "observation": "belief",
+  "repair_rates": "by_round",
+  "resample": "on",
+  "timesteps": 200000,
+  "n_envs": 8,
+  "seed": 0,
+  "eval_episodes": 20000,
+  "cold_episodes": 500,
+  "out": "repro/experiments/2026-12-05_A19_e7_ppo_convergence/convergence_pre/200k_seed0"
+ },
+ "rates_source": "repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_lcb_pre.json fold 0 (training folds' fit)",
+ "rates": {
+  "fold": 0,
+  "n_eval_problems": 33,
+  "initial_correct": 0.6195372750642674,
+  "false_pass": 0.1087962962962963,
+  "repair_success": 0.09358752166377816,
+  "repair_by_round": [
+   0.16666666666666666,
+   0.0718232044198895,
+   0.024096385542168676
+  ],
+  "resample_success": 0.15289256198347106
+ },
+ "priors": {
+  "initial_correct": 0.6195372750642674,
+  "repair_success": 0.09358752166377816,
+  "preserve_correct": 0.95,
+  "false_pass": 0.1087962962962963,
+  "true_pass": 1.0,
+  "helpful_repair": 0.65,
+  "misleading_repair": 0.2,
+  "human_reliability": 0.75,
+  "test_cost": 1.0,
+  "debug_cost": 10.0,
+  "rollback_cost": 0.0,
+  "human_cost": 1.3,
+  "allow_human": false,
+  "max_repairs": 3,
+  "reward": 100.0,
+  "verify_cost": 5.0,
+  "allow_give_up": true,
+  "give_up_value": 0.0
+ },
+ "repair_rates": [
+  0.16666666666666666,
+  0.0718232044198895,
+  0.024096385542168676
+ ],
+ "resample_success": 0.15289256198347106,
+ "training_seconds": 39.96080870786682,
+ "in_model_comparison": {
+  "ppo": {
+   "episodes": 20000,
+   "return": 56.91,
+   "return_ci": [
+    56.236964736603426,
+    57.58303526339657
+   ],
+   "correct": 0.6191,
+   "gave_up": 0.0,
+   "model_calls": 0.0,
+   "tests": 0.0,
+   "seconds_per_decision": 0.00011172189200296998,
+   "minus_pomdp": {
+    "est": -3.8162,
+    "lo": -4.243470411048007,
+    "hi": -3.388929588951993
+   }
+  },
+  "pomdp": {
+   "episodes": 20000,
+   "return": 60.7262,
+   "return_ci": [
+    60.004406820966096,
+    61.4479931790339
+   ],
+   "correct": 0.74615,
+   "gave_up": 0.1422,
+   "model_calls": 0.7818,
+   "tests": 1.7818,
+   "seconds_per_decision": 8.273796942672528e-06
+  },
+  "one_step_voi": {
+   "episodes": 20000,
+   "return": 60.7262,
+   "return_ci": [
+    60.004406820966096,
+    61.4479931790339
+   ],
+   "correct": 0.74615,
+   "gave_up": 0.1422,
+   "model_calls": 0.7818,
+   "tests": 1.7818,
+   "seconds_per_decision": 9.539158164567135e-06,
+   "minus_pomdp": {
+    "est": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  "fixed_retry": {
+   "episodes": 20000,
+   "return": 56.03475,
+   "return_ci": [
+    55.26186852357026,
+    56.80763147642975
+   ],
+   "correct": 0.6993,
+   "gave_up": 0.18205,
+   "model_calls": 0.8005,
+   "tests": 1.8005,
+   "seconds_per_decision": 1.5767200538819778e-06,
+   "minus_pomdp": {
+    "est": -4.69145,
+    "lo": -4.98492495893457,
+    "hi": -4.397975041065429
+   }
+  },
+  "submit_untested": {
+   "episodes": 20000,
+   "return": 56.91,
+   "return_ci": [
+    56.236964736603426,
+    57.58303526339657
+   ],
+   "correct": 0.6191,
+   "gave_up": 0.0,
+   "model_calls": 0.0,
+   "tests": 0.0,
+   "seconds_per_decision": 6.820296403020621e-08,
+   "minus_pomdp": {
+    "est": -3.8162,
+    "lo": -4.243470411048007,
+    "hi": -3.388929588951993
+   }
+  },
+  "test_only": {
+   "episodes": 20000,
+   "return": 57.60925,
+   "return_ci": [
+    56.96610305952955,
+    58.252396940470454
+   ],
+   "correct": 0.6191,
+   "gave_up": 0.33985,
+   "model_calls": 0.0,
+   "tests": 1.0,
+   "seconds_per_decision": 6.028431002050639e-07,
+   "minus_pomdp": {
+    "est": -3.11695,
+    "lo": -3.538293175593621,
+    "hi": -2.6956068244063793
+   }
+  }
+ },
+ "cold_planning": {
+  "pomdp": {
+   "episodes": 500,
+   "seconds_per_episode": 0.0013990090740844607,
+   "seconds_per_decision": 0.00038689410234636634
+  },
+  "one_step_voi": {
+   "episodes": 500,
+   "seconds_per_episode": 0.00014421525690704585,
+   "seconds_per_decision": 3.988253786146179e-05
+  }
+ }
+}

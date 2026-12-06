@@ -1,0 +1,75 @@
+{
+ "id": "A19",
+ "title": "E7 PPO convergence check and training vs planning time",
+ "date": "2026-12-05",
+ "owner": "iris",
+ "component": "analysis",
+ "status": "pilot",
+ "question": "Is 200k steps enough for PPO in one fitted model (3 seeds vs 1M steps), and how long do PPO training and cold-cache POMDP planning take?",
+ "checks": "3 seeds at 200k vs 1M on lcb_post and lcb_pre fold 0; pass if 200k within the 1M run's interval with the same action profile: fails",
+ "git": {
+  "commit": "0193e24",
+  "branch": "main",
+  "dirty": true,
+  "diff_file": "code.diff"
+ },
+ "command": [],
+ "model": {
+  "name": "",
+  "snapshot": "",
+  "serving": ""
+ },
+ "hyperparameters": {
+  "algorithm": "MaskablePPO defaults",
+  "n_envs": 8,
+  "timesteps": [
+   200000,
+   1000000
+  ],
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "eval_episodes": 20000,
+  "cold_episodes": 500,
+  "costs": "fast",
+  "observation": "belief",
+  "repair_rates": "by_round",
+  "resample": "on",
+  "fold": 0
+ },
+ "data": {
+  "dataset": "",
+  "selection": "",
+  "n_problems": null,
+  "split": "",
+  "split_manifest_sha256": ""
+ },
+ "outputs": {
+  "lcb_post": "convergence/",
+  "lcb_pre": "convergence_pre/",
+  "logs": "logs/"
+ },
+ "compute": {
+  "where": "local CPU",
+  "hardware": "Apple M5 Pro, 18 cores",
+  "host": "MacBook-Pro-5.local"
+ },
+ "environment": {
+  "python": "3.11.16",
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "openai": "3.51.0",
+  "datasets": "5.2.0",
+  "matplotlib": "3.11.2",
+  "torch": "2.15.0",
+  "wandb": "0.31.3"
+ },
+ "log_entry": "thread 6, 2026-12-05 23:17",
+ "supersedes": null,
+ "superseded_by": null,
+ "inputs": [
+  "A7"
+ ]
+}

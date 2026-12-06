@@ -109,6 +109,16 @@ def test_planner_runs_in_the_environment_and_beats_submitting_blind():
     assert pomdp["return"] > blind["return"]
 
 
+def test_cold_planning_uses_a_new_controller_per_episode(monkeypatch):
+    from repro.rl import train_ppo
+    s = spec("fast", initial_correct=0.3, false_pass=0.1, repair_success=0.3)
+    used = []
+    monkeypatch.setattr(train_ppo, "controller_chooser", lambda c: used.append(c) or controller_chooser(c))
+    out = train_ppo.cold_planning(s, "belief", episodes=5, seed=0, policies=("pomdp",))
+    assert len(used) == 5 and len({id(c) for c in used}) == 5
+    assert out["pomdp"]["episodes"] == 5 and out["pomdp"]["seconds_per_decision"] > 0
+
+
 def test_resample_limit_masks_resample():
     s = spec("fast", resample=True)
     c = PPOController(Recorder(("resample", "submit")), s, "history", resample_limit=1)
