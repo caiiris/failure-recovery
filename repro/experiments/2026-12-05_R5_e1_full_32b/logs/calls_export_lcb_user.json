@@ -1,0 +1,18 @@
+{
+ "app": "fr-e1",
+ "stage": "export",
+ "out": "/results/e1_full_lcb_user",
+ "calls": {
+  "all": {
+   "call_id": "fc-01M94TFFFMF1EYKXAC4XA42ZZW",
+   "argv": [
+    "--give-up",
+    "0",
+    "25",
+    "50",
+    "--human-costs",
+    "1.3"
+   ]
+  }
+ }
+}

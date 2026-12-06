@@ -1,0 +1,11 @@
+{
+ "app": "fr-e1",
+ "stage": "fit",
+ "out": "/results/e1_full_hec",
+ "calls": {
+  "all": {
+   "call_id": "fc-01M94K5ANH7BWQZN6ZVZ1BWRVH",
+   "argv": []
+  }
+ }
+}

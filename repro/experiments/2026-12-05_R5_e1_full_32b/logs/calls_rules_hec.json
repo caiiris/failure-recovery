@@ -1,0 +1,62 @@
+{
+ "app": "fr-e1",
+ "stage": "rules",
+ "out": "/results/e1_full_hec",
+ "calls": {
+  "0": {
+   "call_id": "fc-01M94GR9PW6TQMSKKGN3QEDYAZ",
+   "argv": [
+    "--repeats",
+    "3",
+    "--workers",
+    "32",
+    "--folds",
+    "0"
+   ]
+  },
+  "1": {
+   "call_id": "fc-01M94GRCY511Q71RETDA4SWN5Z",
+   "argv": [
+    "--repeats",
+    "3",
+    "--workers",
+    "32",
+    "--folds",
+    "1"
+   ]
+  },
+  "2": {
+   "call_id": "fc-01M94GRGC00ZZS3R0V2DSM8KNT",
+   "argv": [
+    "--repeats",
+    "3",
+    "--workers",
+    "32",
+    "--folds",
+    "2"
+   ]
+  },
+  "3": {
+   "call_id": "fc-01M94GRJH63BMMSMPZ4CMJ4WB2",
+   "argv": [
+    "--repeats",
+    "3",
+    "--workers",
+    "32",
+    "--folds",
+    "3"
+   ]
+  },
+  "4": {
+   "call_id": "fc-01M94GRMBKR62AFT2ATJK1GF44",
+   "argv": [
+    "--repeats",
+    "3",
+    "--workers",
+    "32",
+    "--folds",
+    "4"
+   ]
+  }
+ }
+}

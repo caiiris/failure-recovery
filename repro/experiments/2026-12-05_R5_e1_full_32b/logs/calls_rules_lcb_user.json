@@ -1,0 +1,36 @@
+{
+ "app": "fr-e1",
+ "stage": "rules",
+ "out": "/results/e1_full_lcb_user",
+ "calls": {
+  "0-1-2": {
+   "call_id": "fc-01M94NQC0QG7KGBP8PJKRHTK0Y",
+   "argv": [
+    "--repeats",
+    "3",
+    "--workers",
+    "32",
+    "--workers",
+    "8",
+    "--folds",
+    "0",
+    "1",
+    "2"
+   ]
+  },
+  "3-4": {
+   "call_id": "fc-01M94NQCNSSE75C24BVAS7VT22",
+   "argv": [
+    "--repeats",
+    "3",
+    "--workers",
+    "32",
+    "--workers",
+    "8",
+    "--folds",
+    "3",
+    "4"
+   ]
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "app": "fr-e1",
+ "stage": "export",
+ "out": "/results/e1_full_hec",
+ "calls": {
+  "all": {
+   "call_id": "fc-01M94PR9D8RH42FE7SFDBDAGQ8",
+   "argv": [
+    "--give-up",
+    "0",
+    "25",
+    "50",
+    "--human-costs",
+    "1.3"
+   ]
+  }
+ }
+}

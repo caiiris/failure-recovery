@@ -1,0 +1,278 @@
+{
+ "hec": {
+  "all": {
+   "n": 2697,
+   "problems": 157,
+   "wrong": 1047,
+   "wrong_pass": 314,
+   "rate": 0.3,
+   "ci": [
+    0.231,
+    0.37
+   ],
+   "share_all": 0.116,
+   "ci_all": [
+    0.086,
+    0.152
+   ],
+   "correct_but_fails_visible": 0
+  },
+  "1a": {
+   "n": 471,
+   "problems": 157,
+   "wrong": 218,
+   "wrong_pass": 71,
+   "rate": 0.326,
+   "ci": [
+    0.225,
+    0.43
+   ],
+   "share_all": 0.151,
+   "ci_all": [
+    0.102,
+    0.21
+   ],
+   "correct_but_fails_visible": 0
+  },
+  "1c": {
+   "n": 471,
+   "problems": 157,
+   "wrong": 77,
+   "wrong_pass": 30,
+   "rate": 0.39,
+   "ci": [
+    0.221,
+    0.574
+   ],
+   "share_all": 0.064,
+   "ci_all": [
+    0.032,
+    0.102
+   ],
+   "correct_but_fails_visible": 0
+  },
+  "1p": {
+   "n": 471,
+   "problems": 157,
+   "wrong": 232,
+   "wrong_pass": 66,
+   "rate": 0.284,
+   "ci": [
+    0.192,
+    0.379
+   ],
+   "share_all": 0.14,
+   "ci_all": [
+    0.091,
+    0.193
+   ],
+   "correct_but_fails_visible": 0
+  },
+  "2ac": {
+   "n": 465,
+   "problems": 155,
+   "wrong": 263,
+   "wrong_pass": 60,
+   "rate": 0.228,
+   "ci": [
+    0.148,
+    0.313
+   ],
+   "share_all": 0.129,
+   "ci_all": [
+    0.08,
+    0.183
+   ],
+   "correct_but_fails_visible": 0
+  },
+  "2ap": {
+   "n": 207,
+   "problems": 69,
+   "wrong": 110,
+   "wrong_pass": 40,
+   "rate": 0.364,
+   "ci": [
+    0.223,
+    0.512
+   ],
+   "share_all": 0.193,
+   "ci_all": [
+    0.111,
+    0.28
+   ],
+   "correct_but_fails_visible": 0
+  },
+  "2cp": {
+   "n": 102,
+   "problems": 34,
+   "wrong": 65,
+   "wrong_pass": 12,
+   "rate": 0.185,
+   "ci": [
+    0.048,
+    0.349
+   ],
+   "share_all": 0.118,
+   "ci_all": [
+    0.029,
+    0.225
+   ],
+   "correct_but_fails_visible": 0
+  },
+  "3acp": {
+   "n": 39,
+   "problems": 13,
+   "wrong": 21,
+   "wrong_pass": 4,
+   "rate": 0.19,
+   "ci": [
+    0.0,
+    0.412
+   ],
+   "share_all": 0.103,
+   "ci_all": [
+    0.0,
+    0.231
+   ],
+   "correct_but_fails_visible": 0
+  },
+  "original": {
+   "n": 471,
+   "problems": 157,
+   "wrong": 61,
+   "wrong_pass": 31,
+   "rate": 0.508,
+   "ci": [
+    0.302,
+    0.73
+   ],
+   "share_all": 0.066,
+   "ci_all": [
+    0.034,
+    0.106
+   ],
+   "correct_but_fails_visible": 0
+  }
+ },
+ "lcb_user": {
+  "all": {
+   "n": 795,
+   "problems": 265,
+   "wrong": 503,
+   "wrong_pass": 109,
+   "rate": 0.217,
+   "ci": [
+    0.165,
+    0.267
+   ],
+   "share_all": 0.137,
+   "ci_all": [
+    0.102,
+    0.171
+   ],
+   "correct_but_fails_visible": 0
+  },
+  "post_easy": {
+   "n": 84,
+   "problems": 28,
+   "wrong": 25,
+   "wrong_pass": 4,
+   "rate": 0.16,
+   "ci": [
+    0.0,
+    0.429
+   ],
+   "share_all": 0.048,
+   "ci_all": [
+    0.0,
+    0.131
+   ],
+   "correct_but_fails_visible": 0
+  },
+  "post_hard": {
+   "n": 90,
+   "problems": 30,
+   "wrong": 87,
+   "wrong_pass": 14,
+   "rate": 0.161,
+   "ci": [
+    0.056,
+    0.287
+   ],
+   "share_all": 0.156,
+   "ci_all": [
+    0.056,
+    0.278
+   ],
+   "correct_but_fails_visible": 0
+  },
+  "post_medium": {
+   "n": 135,
+   "problems": 45,
+   "wrong": 119,
+   "wrong_pass": 17,
+   "rate": 0.143,
+   "ci": [
+    0.067,
+    0.233
+   ],
+   "share_all": 0.126,
+   "ci_all": [
+    0.059,
+    0.207
+   ],
+   "correct_but_fails_visible": 0
+  },
+  "pre_easy": {
+   "n": 138,
+   "problems": 46,
+   "wrong": 24,
+   "wrong_pass": 2,
+   "rate": 0.083,
+   "ci": [
+    0.0,
+    0.217
+   ],
+   "share_all": 0.014,
+   "ci_all": [
+    0.0,
+    0.036
+   ],
+   "correct_but_fails_visible": 0
+  },
+  "pre_hard": {
+   "n": 126,
+   "problems": 42,
+   "wrong": 115,
+   "wrong_pass": 42,
+   "rate": 0.365,
+   "ci": [
+    0.239,
+    0.491
+   ],
+   "share_all": 0.333,
+   "ci_all": [
+    0.214,
+    0.46
+   ],
+   "correct_but_fails_visible": 0
+  },
+  "pre_medium": {
+   "n": 222,
+   "problems": 74,
+   "wrong": 133,
+   "wrong_pass": 30,
+   "rate": 0.226,
+   "ci": [
+    0.132,
+    0.336
+   ],
+   "share_all": 0.135,
+   "ci_all": [
+    0.077,
+    0.203
+   ],
+   "correct_but_fails_visible": 0
+  }
+ }
+}

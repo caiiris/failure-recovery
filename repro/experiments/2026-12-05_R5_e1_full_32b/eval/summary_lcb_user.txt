@@ -1,0 +1,125 @@
+E1 summary: lcb_user, 265 problems. Means over problems, 95% bootstrap over problems (B = 10000). Utility in paper units.
+
+== give-up price G = 0, human cost 1.3
+
+policy              episodes  utility               correct and submitted   submitted  tests repairs  fresh rollb.  asks
+submit_untested          795  -13.3 [-18.7, -7.7]   0.367 [0.313, 0.423]    1.000      0.00    0.00   0.00   0.00  0.00
+test_only                795  9.5 [5.8, 13.3]       0.367 [0.313, 0.423]    0.504      1.00    0.00   0.00   0.00  0.00
+fixed_retry              795  0.8 [-3.6, 5.3]       0.410 [0.356, 0.467]    0.605      1.95    1.35   0.00   0.00  0.00
+fixed_escalation         795  -14.2 [-20.2, -8.3]   0.411 [0.356, 0.467]    0.819      1.79    1.33   0.00   0.00  0.44
+always_ask               795  -13.7 [-19.3, -7.6]   0.419 [0.365, 0.474]    0.818      1.75    1.28   0.00   0.00  0.50
+fixed_resample           795  1.0 [-3.7, 5.5]       0.420 [0.366, 0.477]    0.610      2.22    0.00   1.36   0.00  0.00
+one_step_voi             795  9.5 [5.9, 13.2]       0.367 [0.312, 0.423]    0.504      1.00    0.00   0.00   0.00  0.00
+pomdp                    795  9.5 [5.8, 13.2]       0.367 [0.312, 0.421]    0.504      1.00    0.00   0.00   0.00  0.00
+pomdp_no_ask             795  9.5 [5.8, 13.2]       0.367 [0.313, 0.423]    0.504      1.00    0.00   0.00   0.00  0.00
+pomdp_no_resample        795  9.5 [5.8, 13.3]       0.367 [0.313, 0.421]    0.504      1.00    0.00   0.00   0.00  0.00
+pomdp_no_rollback        795  9.5 [5.8, 13.1]       0.367 [0.313, 0.423]    0.504      1.00    0.00   0.00   0.00  0.00
+pomdp_constant           795  8.5 [4.9, 12.3]       0.352 [0.298, 0.406]    0.482      1.06    0.11   0.00   0.00  0.00
+
+best rule by fold (chosen on the other folds): {'0': 'test_only', '1': 'test_only', '2': 'test_only', '3': 'test_only', '4': 'test_only'}
+
+difference                        utility                 correct and submitted       pairs problems
+pomdp - best_rule_crossfit        0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265  PRIMARY
+pomdp - submit_untested           22.8 [20.0, 25.5]       0.000 [0.000, 0.000]          795      265
+pomdp - test_only                 0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265
+pomdp - fixed_retry               8.7 [7.0, 10.4]         -0.043 [-0.062, -0.026]       795      265
+pomdp - fixed_escalation          23.8 [20.2, 27.4]       -0.044 [-0.062, -0.029]       795      265
+pomdp - always_ask                23.2 [19.8, 26.7]       -0.052 [-0.070, -0.035]       795      265
+pomdp - fixed_resample            8.6 [6.9, 10.2]         -0.053 [-0.073, -0.035]       795      265
+pomdp - one_step_voi              0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265
+pomdp - pomdp_no_ask              0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265
+pomdp - pomdp_no_resample         0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265
+pomdp - pomdp_no_rollback         0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265
+pomdp - pomdp_constant            1.0 [0.1, 1.9]          0.015 [0.004, 0.029]          795      265
+
+by difficulty: pomdp and its difference from the best rule (utility)
+  easy            35.6 [30.2, 40.6]       0.0 [0.0, 0.0]             74 problems
+  hard            -11.7 [-17.0, -6.2]     0.0 [0.0, 0.0]             72 problems
+  medium          6.1 [1.1, 11.0]         0.0 [0.0, 0.0]            119 problems
+
+by release: pomdp and its difference from the best rule (utility)
+  post            5.0 [-0.2, 10.3]        0.0 [0.0, 0.0]            103 problems
+  pre             12.4 [7.5, 17.3]        0.0 [0.0, 0.0]            162 problems
+
+== give-up price G = 25, human cost 1.3
+
+policy              episodes  utility               correct and submitted   submitted  tests repairs  fresh rollb.  asks
+submit_untested          795  -13.3 [-18.8, -7.7]   0.367 [0.312, 0.423]    1.000      0.00    0.00   0.00   0.00  0.00
+test_only                795  -2.9 [-7.3, 1.6]      0.367 [0.312, 0.421]    0.504      1.00    0.00   0.00   0.00  0.00
+fixed_retry              795  -9.1 [-14.4, -3.7]    0.410 [0.356, 0.467]    0.605      1.95    1.35   0.00   0.00  0.00
+fixed_escalation         795  -18.8 [-25.1, -12.5]  0.411 [0.357, 0.468]    0.819      1.79    1.33   0.00   0.00  0.44
+always_ask               795  -18.2 [-24.4, -12.1]  0.419 [0.365, 0.474]    0.818      1.75    1.28   0.00   0.00  0.50
+fixed_resample           795  -8.8 [-14.3, -3.4]    0.420 [0.363, 0.477]    0.610      2.22    0.00   1.36   0.00  0.00
+one_step_voi             795  -2.9 [-7.3, 1.6]      0.367 [0.313, 0.423]    0.504      1.00    0.00   0.00   0.00  0.00
+pomdp                    795  -2.9 [-7.3, 1.6]      0.367 [0.313, 0.423]    0.504      1.00    0.00   0.00   0.00  0.00
+pomdp_no_ask             795  -2.9 [-7.4, 1.7]      0.367 [0.313, 0.424]    0.504      1.00    0.00   0.00   0.00  0.00
+pomdp_no_resample        795  -2.9 [-7.3, 1.6]      0.367 [0.314, 0.424]    0.504      1.00    0.00   0.00   0.00  0.00
+pomdp_no_rollback        795  -2.9 [-7.3, 1.6]      0.367 [0.312, 0.424]    0.504      1.00    0.00   0.00   0.00  0.00
+pomdp_constant           795  -2.9 [-7.3, 1.6]      0.367 [0.313, 0.423]    0.504      1.00    0.00   0.00   0.00  0.00
+
+best rule by fold (chosen on the other folds): {'0': 'test_only', '1': 'test_only', '2': 'test_only', '3': 'test_only', '4': 'test_only'}
+
+difference                        utility                 correct and submitted       pairs problems
+pomdp - best_rule_crossfit        0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265  PRIMARY
+pomdp - submit_untested           10.4 [9.1, 11.8]        0.000 [0.000, 0.000]          795      265
+pomdp - test_only                 0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265
+pomdp - fixed_retry               6.2 [4.5, 7.9]          -0.043 [-0.060, -0.026]       795      265
+pomdp - fixed_escalation          15.9 [13.1, 18.6]       -0.044 [-0.062, -0.028]       795      265
+pomdp - always_ask                15.4 [12.8, 17.9]       -0.052 [-0.070, -0.035]       795      265
+pomdp - fixed_resample            5.9 [4.0, 7.7]          -0.053 [-0.072, -0.035]       795      265
+pomdp - one_step_voi              0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265
+pomdp - pomdp_no_ask              0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265
+pomdp - pomdp_no_resample         0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265
+pomdp - pomdp_no_rollback         0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265
+pomdp - pomdp_constant            0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265
+
+by difficulty: pomdp and its difference from the best rule (utility)
+  easy            30.8 [23.7, 37.3]       0.0 [0.0, 0.0]             74 problems
+  hard            -28.6 [-33.1, -23.5]    0.0 [0.0, 0.0]             72 problems
+  medium          -8.2 [-14.3, -2.3]      0.0 [0.0, 0.0]            119 problems
+
+by release: pomdp and its difference from the best rule (utility)
+  post            -10.9 [-17.2, -4.4]     0.0 [0.0, 0.0]            103 problems
+  pre             2.2 [-3.8, 8.3]         0.0 [0.0, 0.0]            162 problems
+
+== give-up price G = 50, human cost 1.3
+
+policy              episodes  utility               correct and submitted   submitted  tests repairs  fresh rollb.  asks
+submit_untested          795  -13.3 [-18.8, -7.6]   0.367 [0.313, 0.423]    1.000      0.00    0.00   0.00   0.00  0.00
+test_only                795  -15.3 [-20.8, -9.7]   0.367 [0.313, 0.421]    0.504      1.00    0.00   0.00   0.00  0.00
+fixed_retry              795  -19.0 [-25.0, -12.7]  0.410 [0.355, 0.465]    0.605      1.95    1.35   0.00   0.00  0.00
+fixed_escalation         795  -23.3 [-30.0, -16.4]  0.411 [0.356, 0.465]    0.819      1.79    1.33   0.00   0.00  0.44
+always_ask               795  -22.8 [-29.4, -16.4]  0.419 [0.365, 0.474]    0.818      1.75    1.28   0.00   0.00  0.50
+fixed_resample           795  -18.5 [-25.0, -12.0]  0.420 [0.363, 0.477]    0.610      2.22    0.00   1.36   0.00  0.00
+one_step_voi             795  -13.3 [-18.8, -7.7]   0.367 [0.312, 0.423]    1.000      0.00    0.00   0.00   0.00  0.00
+pomdp                    795  -13.3 [-18.7, -7.6]   0.367 [0.313, 0.423]    1.000      0.00    0.00   0.00   0.00  0.00
+pomdp_no_ask             795  -13.3 [-18.7, -7.7]   0.367 [0.313, 0.423]    1.000      0.00    0.00   0.00   0.00  0.00
+pomdp_no_resample        795  -13.3 [-18.9, -7.9]   0.367 [0.312, 0.423]    1.000      0.00    0.00   0.00   0.00  0.00
+pomdp_no_rollback        795  -13.3 [-18.7, -7.6]   0.367 [0.313, 0.423]    1.000      0.00    0.00   0.00   0.00  0.00
+pomdp_constant           795  -13.3 [-18.6, -7.6]   0.367 [0.313, 0.423]    1.000      0.00    0.00   0.00   0.00  0.00
+
+best rule by fold (chosen on the other folds): {'0': 'submit_untested', '1': 'submit_untested', '2': 'submit_untested', '3': 'submit_untested', '4': 'submit_untested'}
+
+difference                        utility                 correct and submitted       pairs problems
+pomdp - best_rule_crossfit        0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265  PRIMARY
+pomdp - submit_untested           0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265
+pomdp - test_only                 2.0 [2.0, 2.0]          0.000 [0.000, 0.000]          795      265
+pomdp - fixed_retry               5.7 [3.7, 7.6]          -0.043 [-0.060, -0.026]       795      265
+pomdp - fixed_escalation          10.0 [7.7, 12.2]        -0.044 [-0.062, -0.028]       795      265
+pomdp - always_ask                9.5 [7.4, 11.6]         -0.052 [-0.070, -0.035]       795      265
+pomdp - fixed_resample            5.3 [3.1, 7.4]          -0.053 [-0.073, -0.035]       795      265
+pomdp - one_step_voi              0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265
+pomdp - pomdp_no_ask              0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265
+pomdp - pomdp_no_resample         0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265
+pomdp - pomdp_no_rollback         0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265
+pomdp - pomdp_constant            0.0 [0.0, 0.0]          0.000 [0.000, 0.000]          795      265
+
+by difficulty: pomdp and its difference from the best rule (utility)
+  easy            27.9 [18.9, 36.5]       0.0 [0.0, 0.0]             74 problems
+  hard            -43.5 [-48.1, -38.0]    0.0 [0.0, 0.0]             72 problems
+  medium          -20.6 [-27.9, -12.7]    0.0 [0.0, 0.0]            119 problems
+
+by release: pomdp and its difference from the best rule (utility)
+  post            -24.8 [-32.5, -16.3]    0.0 [0.0, 0.0]            103 problems
+  pre             -6.0 [-13.0, 1.2]       0.0 [0.0, 0.0]            162 problems
+

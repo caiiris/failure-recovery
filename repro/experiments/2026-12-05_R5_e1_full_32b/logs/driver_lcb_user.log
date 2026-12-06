@@ -1,0 +1,23 @@
+2026-12-05 17:50:52 rules: spawn
+2026-12-05 18:10:01 rules: waiting for the calls already spawned
+2026-12-05 18:58:08 rules 3-4: finished with 1 (fc-01M94GR1JAK18T8PQZYNDK9C94)
+2026-12-05 19:07:49 rules 0-1-2: finished with 1 (fc-01M94GR158TKWJN3K27SS7NDVD)
+2026-12-05 19:07:49 rules: FAILED {'3-4': 1, '0-1-2': 1}; stopping. Resume with --from rules
+2026-12-05 19:08:18 rules: spawn
+2026-12-05 19:11:51 rules 0-1-2: finished with 1 (fc-01M94N5SNDXJM71C3BHCTXSX64)
+2026-12-05 19:11:51 rules 3-4: finished with 1 (fc-01M94N5T0A3X5WKVBB537647SA)
+2026-12-05 19:11:51 rules: FAILED {'0-1-2': 1, '3-4': 1}; stopping. Resume with --from rules
+2026-12-05 19:17:54 rules: spawn
+2026-12-05 19:47:19 rules 3-4: finished with 0 (fc-01M94NQCNSSE75C24BVAS7VT22)
+2026-12-05 20:15:29 rules 0-1-2: finished with 0 (fc-01M94NQC0QG7KGBP8PJKRHTK0Y)
+2026-12-05 20:15:29 fit: spawn
+2026-12-05 20:30:43 fit all: finished with 0 (fc-01M94S0TJYR8XA5T6NRYDPS7WT)
+2026-12-05 20:30:43 plan: spawn
+2026-12-05 20:36:37 plan 0-1-2: finished with 0 (fc-01M94SWQ8ZTRMDMZG1QSK475G2)
+2026-12-05 20:40:58 plan 3-4: finished with 0 (fc-01M94SWQJP34SJ92C3YJGRZM0M)
+2026-12-05 20:40:58 export: spawn
+2026-12-05 20:48:35 export all: finished with 0 (fc-01M94TFFFMF1EYKXAC4XA42ZZW)
+2026-12-05 20:48:37 download e1_full_lcb_user/e1/episodes.jsonl.gz: exit 0
+2026-12-05 20:48:39 download e1_full_lcb_user/e1/fit: exit 0
+2026-12-05 20:48:41 download e1_full_lcb_user/e1/manifests: exit 0
+2026-12-05 20:48:41 DONE

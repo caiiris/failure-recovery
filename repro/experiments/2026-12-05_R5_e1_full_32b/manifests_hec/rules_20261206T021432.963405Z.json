@@ -1,0 +1,87 @@
+{
+ "kind": "e1_stage_v1",
+ "stage": "rules",
+ "created": "20261206T021432.963405Z",
+ "settings": {
+  "cmd": "rules",
+  "tasks_dir": "/results/e1_full_hec/tasks",
+  "out": "/results/e1_full_hec/e1",
+  "folds": [
+   1
+  ],
+  "limit": 0,
+  "backend": "harness",
+  "harness": "lcb_prelude",
+  "image": "cs238-python-sandbox:1",
+  "workers": 32,
+  "base_url": "http://127.0.0.1:8000/v1",
+  "model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+  "temperature": null,
+  "max_tokens": null,
+  "timeout": 300,
+  "repeats": 3,
+  "max_actions": 7,
+  "max_repairs": 3,
+  "no_grade": false,
+  "probe_repeats": 1
+ },
+ "tasks_public_sha256": "677e6be32bef9be7306a54a5fdd7db8960dbf3f56dcd621de40dc95388c75e5a",
+ "hidden_sha256": "cbc5b83b7b52b97f2c6d00de221c1b7020e2e4202b2c12cbade6819710ec598f",
+ "folds_sha256": "4e0af3119ab9caad25461b15f70763889738bf0d41f111212e2a42121a8536d2",
+ "benchmark": "humanevalcomm_on_humanevalplus",
+ "sandbox": {
+  "backend": "assert_subprocess",
+  "runner_protocol": 2,
+  "timeout_s": 10,
+  "python": "3.12.16"
+ },
+ "python_version": "3.12.16",
+ "source_sha256": {
+  "src/collect_training.py": "682ea105dbf96523c20c425f5aa82d5ad8f41b4ff22edcf7e79d3af169c0f895",
+  "src/run_real.py": "26e3714c54c2984f642d57d4c81566abcd344e7545220742462c0d03d0a53114",
+  "src/real_policies.py": "d18ccfb6e541da0ecdb6fd2eceebac0feef39206a1e99f26baa958f1017747c8",
+  "src/benchmark.py": "a7288b67c2505eaa6cfdd5d4bbf5f7e9ec93b97ed5d1992a57e073d815b9e827",
+  "src/qwen_agent.py": "bdbdf0ef71c7fb8e65e1c4c67eec3a0a2dace1106d2d8672e19ffe366f4b2de7",
+  "src/fit_real_model.py": "00118e88c6e3433e3ebdede00cf8dc350a933da77329bd40e3099eaa40e73d74",
+  "repro/adapters/__init__.py": "8f8ff1c9a4e6bd0b64a0b8678162da408c05e80e26c88df1a6eb5319ab7552b9",
+  "repro/adapters/agent.py": "d6f74d6dbfd826b1415d41f5f271abbe3745a360f31a1878c86fe77273a9d5f9",
+  "repro/adapters/all_actions.py": "c6eb3484a4ed76f56236c2590b54b7567dbbbf73094fc4b148c279a7802b972d",
+  "repro/adapters/ask_policies.py": "e8dc8846563a1b164dd5e3c686fc0d38c1e4083810cfc2a8be30c093fd7401bc",
+  "repro/adapters/ask_rates.py": "c5639c978664195a4938c381bc1ccfd44fa52f9a6f9ffec4ca8cfff2912df65a",
+  "repro/adapters/attempt_rates.py": "8c82448c77bf87fcfeaa9f45b5dd637ed9c37bf6e1385d16c181fb495290f8a6",
+  "repro/adapters/costs.py": "357b4bdc613bda56e182c3a57970bcd149cbf71294a770a40e5d48839e36bda1",
+  "repro/adapters/e1.py": "3ffce9afa5c4a0b0b9b761fba03f97736e8fd173e29ed86487f58d54990ce94b",
+  "repro/adapters/evalplus_tasks.py": "be6ac508b0cb1aa1a7d4dc087e7507ab818ba232bb63230b1d5d50b0b5be1c11",
+  "repro/adapters/humanevalcomm_tasks.py": "d11973520d8e9678ae752c70c9aaa52164ac47db239b7d44d97a797448f87964",
+  "repro/adapters/latent_type.py": "6290e3fa3f5898d4e3b20653b00d3a1d6d22ccf39f94aee6f6b2303f3da43f2b",
+  "repro/adapters/lcb_tasks.py": "d0ab389f33f4761c430a2ad5f3631320b9635894154f71eb406f833d825b6876",
+  "repro/adapters/realistic_user.py": "f10ab3ad217283307c60a1acb067eb7a002e3a206944ec218b1cd97fffbd1cc9",
+  "repro/adapters/resample.py": "0066792f23ac2ea749cbd39776b743ac750e40712555a07b1ed4b2e606b90fe6",
+  "repro/adapters/run.py": "36fdd7b988ae3ac53d9449bf6fa100a7f8c648739da5e005b4bcd002529cf787",
+  "repro/adapters/sandboxes.py": "bb5470b388f29b9731b9e10c9f41053ad472061604558033bdf666841ffeea64",
+  "repro/adapters/tape.py": "5667e43a4b1715a7754ae7131ece173941c51bee32daedadd33040fa589119e0"
+ },
+ "n_tasks": 178,
+ "label_protocol": "visible_and_withheld_v1",
+ "tape": {
+  "calls_made": 1759,
+  "calls_reused": 2985
+ },
+ "task_errors": {},
+ "grade_errors": {},
+ "policies": [
+  "submit_untested",
+  "test_only",
+  "fixed_retry",
+  "fixed_escalation",
+  "always_ask",
+  "fixed_resample",
+  "probe_repair_pass"
+ ],
+ "requested_model": "Qwen/Qwen2.5-Coder-32B-Instruct",
+ "decoding": {
+  "temperature": 0.7,
+  "max_tokens": 4000
+ },
+ "user": "realistic (Q9 ask_q protocol); knows the original description"
+}

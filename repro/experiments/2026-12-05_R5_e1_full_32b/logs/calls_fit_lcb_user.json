@@ -1,0 +1,11 @@
+{
+ "app": "fr-e1",
+ "stage": "fit",
+ "out": "/results/e1_full_lcb_user",
+ "calls": {
+  "all": {
+   "call_id": "fc-01M94S0TJYR8XA5T6NRYDPS7WT",
+   "argv": []
+  }
+ }
+}
