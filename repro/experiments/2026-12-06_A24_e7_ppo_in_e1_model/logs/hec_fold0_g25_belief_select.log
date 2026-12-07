@@ -1,0 +1,12 @@
+selected: ent 0.05, 1000000 steps, mean PPO utility 18.49 (seeds [18.43825, 17.8681, 19.154225])
+  ppo_seed0        utility   18.44  correct 71.1%  gave up 15.2%  calls 0.26  asks 0.26  minus POMDP -0.84 [-1.14, -0.53]
+  ppo_seed1        utility   17.76  correct 66.6%  gave up 19.4%  calls 0.26  asks 0.00  minus POMDP -1.51 [-1.74, -1.28]
+  ppo_seed2        utility   19.27  correct 73.5%  gave up 11.5%  calls 0.45  asks 0.19  minus POMDP +0.00 [+0.00, +0.00]
+  submit_untested  utility   12.08  correct 62.1%  gave up  0.0%  calls 0.00  asks 0.00  minus POMDP -7.19 [-7.56, -6.82]
+  test_only        utility   16.48  correct 62.1%  gave up 25.6%  calls 0.00  asks 0.00  minus POMDP -2.79 [-3.10, -2.49]
+  fixed_retry      utility   16.27  correct 68.6%  gave up 14.8%  calls 0.62  asks 0.00  minus POMDP -3.00 [-3.25, -2.75]
+  fixed_escalation utility   16.53  correct 74.1%  gave up  0.0%  calls 0.57  asks 0.19  minus POMDP -2.75 [-2.90, -2.60]
+  always_ask       utility   14.71  correct 72.8%  gave up  0.0%  calls 0.54  asks 0.26  minus POMDP -4.56 [-4.95, -4.18]
+  fixed_resample   utility   10.47  correct 64.2%  gave up  6.8%  calls 0.52  asks 0.00  minus POMDP -8.81 [-9.18, -8.44]
+  one_step_voi     utility   16.48  correct 62.1%  gave up 25.6%  calls 0.00  asks 0.00  minus POMDP -2.79 [-3.10, -2.49]
+  pomdp            utility   19.27  correct 73.5%  gave up 11.5%  calls 0.45  asks 0.19

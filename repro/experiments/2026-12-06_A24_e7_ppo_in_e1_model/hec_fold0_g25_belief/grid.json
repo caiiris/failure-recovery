@@ -1,0 +1,400 @@
+{
+ "settings": {
+  "fit": "repro/experiments/2026-12-05_R5_e1_full_32b/fit_hec/fold_0.json",
+  "give_up": 25.0,
+  "observation": "belief",
+  "user_share": 1.0,
+  "ent_coefs": [
+   0.0,
+   0.01,
+   0.05
+  ],
+  "steps": [
+   200000,
+   1000000
+  ],
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "n_envs": 8,
+  "eval_episodes": 20000,
+  "train_only": false,
+  "rows_from": [
+   "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.01_seed0/grid.json",
+   "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.01_seed1/grid.json",
+   "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.01_seed2/grid.json",
+   "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.05_seed0/grid.json",
+   "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.05_seed1/grid.json",
+   "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.05_seed2/grid.json",
+   "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.0_seed0/grid.json",
+   "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.0_seed1/grid.json",
+   "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.0_seed2/grid.json"
+  ],
+  "torch_threads": 2,
+  "out": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief"
+ },
+ "rows": [
+  {
+   "ent_coef": 0.01,
+   "seed": 0,
+   "steps": 200000,
+   "training_seconds": 65.3544936249964,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.01_seed0/ent0.01_seed0_200000.zip",
+   "utility": 16.4175,
+   "ci95": 0.5684958497931727,
+   "correct_submitted": 0.6204,
+   "gave_up": 0.2551,
+   "model_calls": 0.0,
+   "asks": 0.0,
+   "tests": 1.0
+  },
+  {
+   "ent_coef": 0.01,
+   "seed": 0,
+   "steps": 1000000,
+   "training_seconds": 335.92398849967867,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.01_seed0/ent0.01_seed0_1000000.zip",
+   "utility": 17.8681,
+   "ci95": 0.5878818231898083,
+   "correct_submitted": 0.66735,
+   "gave_up": 0.19165,
+   "model_calls": 0.2551,
+   "asks": 0.0,
+   "tests": 1.2551
+  },
+  {
+   "ent_coef": 0.01,
+   "seed": 1,
+   "steps": 200000,
+   "training_seconds": 65.57333162473515,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.01_seed1/ent0.01_seed1_200000.zip",
+   "utility": 16.4175,
+   "ci95": 0.5684958497931727,
+   "correct_submitted": 0.6204,
+   "gave_up": 0.2551,
+   "model_calls": 0.0,
+   "asks": 0.0,
+   "tests": 1.0
+  },
+  {
+   "ent_coef": 0.01,
+   "seed": 1,
+   "steps": 1000000,
+   "training_seconds": 336.83691429067403,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.01_seed1/ent0.01_seed1_1000000.zip",
+   "utility": 17.8681,
+   "ci95": 0.5878818231898083,
+   "correct_submitted": 0.66735,
+   "gave_up": 0.19165,
+   "model_calls": 0.2551,
+   "asks": 0.0,
+   "tests": 1.2551
+  },
+  {
+   "ent_coef": 0.01,
+   "seed": 2,
+   "steps": 200000,
+   "training_seconds": 65.6159343328327,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.01_seed2/ent0.01_seed2_200000.zip",
+   "utility": 16.4175,
+   "ci95": 0.5684958497931727,
+   "correct_submitted": 0.6204,
+   "gave_up": 0.2551,
+   "model_calls": 0.0,
+   "asks": 0.0,
+   "tests": 1.0
+  },
+  {
+   "ent_coef": 0.01,
+   "seed": 2,
+   "steps": 1000000,
+   "training_seconds": 336.23517991695553,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.01_seed2/ent0.01_seed2_1000000.zip",
+   "utility": 17.8681,
+   "ci95": 0.5878818231898083,
+   "correct_submitted": 0.66735,
+   "gave_up": 0.19165,
+   "model_calls": 0.2551,
+   "asks": 0.0,
+   "tests": 1.2551
+  },
+  {
+   "ent_coef": 0.05,
+   "seed": 0,
+   "steps": 200000,
+   "training_seconds": 65.17398466728628,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.05_seed0/ent0.05_seed0_200000.zip",
+   "utility": 16.4175,
+   "ci95": 0.5684958497931727,
+   "correct_submitted": 0.6204,
+   "gave_up": 0.2551,
+   "model_calls": 0.0,
+   "asks": 0.0,
+   "tests": 1.0
+  },
+  {
+   "ent_coef": 0.05,
+   "seed": 0,
+   "steps": 1000000,
+   "training_seconds": 334.7774985418655,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.05_seed0/ent0.05_seed0_1000000.zip",
+   "utility": 18.43825,
+   "ci95": 0.5999322761893676,
+   "correct_submitted": 0.7113,
+   "gave_up": 0.1509,
+   "model_calls": 0.2551,
+   "asks": 0.2551,
+   "tests": 1.2551
+  },
+  {
+   "ent_coef": 0.05,
+   "seed": 1,
+   "steps": 200000,
+   "training_seconds": 65.57018329203129,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.05_seed1/ent0.05_seed1_200000.zip",
+   "utility": 16.4175,
+   "ci95": 0.5684958497931727,
+   "correct_submitted": 0.6204,
+   "gave_up": 0.2551,
+   "model_calls": 0.0,
+   "asks": 0.0,
+   "tests": 1.0
+  },
+  {
+   "ent_coef": 0.05,
+   "seed": 1,
+   "steps": 1000000,
+   "training_seconds": 336.21499970788136,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.05_seed1/ent0.05_seed1_1000000.zip",
+   "utility": 17.8681,
+   "ci95": 0.5878818231898083,
+   "correct_submitted": 0.66735,
+   "gave_up": 0.19165,
+   "model_calls": 0.2551,
+   "asks": 0.0,
+   "tests": 1.2551
+  },
+  {
+   "ent_coef": 0.05,
+   "seed": 2,
+   "steps": 200000,
+   "training_seconds": 65.51467345794663,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.05_seed2/ent0.05_seed2_200000.zip",
+   "utility": 16.4175,
+   "ci95": 0.5684958497931727,
+   "correct_submitted": 0.6204,
+   "gave_up": 0.2551,
+   "model_calls": 0.0,
+   "asks": 0.0,
+   "tests": 1.0
+  },
+  {
+   "ent_coef": 0.05,
+   "seed": 2,
+   "steps": 1000000,
+   "training_seconds": 335.80246974993497,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.05_seed2/ent0.05_seed2_1000000.zip",
+   "utility": 19.154225,
+   "ci95": 0.6098546364837558,
+   "correct_submitted": 0.73275,
+   "gave_up": 0.11565,
+   "model_calls": 0.44675,
+   "asks": 0.19165,
+   "tests": 1.44675
+  },
+  {
+   "ent_coef": 0.0,
+   "seed": 0,
+   "steps": 200000,
+   "training_seconds": 65.28504520887509,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.0_seed0/ent0.0_seed0_200000.zip",
+   "utility": 16.4175,
+   "ci95": 0.5684958497931727,
+   "correct_submitted": 0.6204,
+   "gave_up": 0.2551,
+   "model_calls": 0.0,
+   "asks": 0.0,
+   "tests": 1.0
+  },
+  {
+   "ent_coef": 0.0,
+   "seed": 0,
+   "steps": 1000000,
+   "training_seconds": 335.75556020857766,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.0_seed0/ent0.0_seed0_1000000.zip",
+   "utility": 17.8681,
+   "ci95": 0.5878818231898083,
+   "correct_submitted": 0.66735,
+   "gave_up": 0.19165,
+   "model_calls": 0.2551,
+   "asks": 0.0,
+   "tests": 1.2551
+  },
+  {
+   "ent_coef": 0.0,
+   "seed": 1,
+   "steps": 200000,
+   "training_seconds": 65.41292004100978,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.0_seed1/ent0.0_seed1_200000.zip",
+   "utility": 16.4175,
+   "ci95": 0.5684958497931727,
+   "correct_submitted": 0.6204,
+   "gave_up": 0.2551,
+   "model_calls": 0.0,
+   "asks": 0.0,
+   "tests": 1.0
+  },
+  {
+   "ent_coef": 0.0,
+   "seed": 1,
+   "steps": 1000000,
+   "training_seconds": 335.6965134157799,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.0_seed1/ent0.0_seed1_1000000.zip",
+   "utility": 17.8681,
+   "ci95": 0.5878818231898083,
+   "correct_submitted": 0.66735,
+   "gave_up": 0.19165,
+   "model_calls": 0.2551,
+   "asks": 0.0,
+   "tests": 1.2551
+  },
+  {
+   "ent_coef": 0.0,
+   "seed": 2,
+   "steps": 200000,
+   "training_seconds": 65.74112837482244,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.0_seed2/ent0.0_seed2_200000.zip",
+   "utility": 16.4175,
+   "ci95": 0.5684958497931727,
+   "correct_submitted": 0.6204,
+   "gave_up": 0.2551,
+   "model_calls": 0.0,
+   "asks": 0.0,
+   "tests": 1.0
+  },
+  {
+   "ent_coef": 0.0,
+   "seed": 2,
+   "steps": 1000000,
+   "training_seconds": 337.06018208386377,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.0_seed2/ent0.0_seed2_1000000.zip",
+   "utility": 18.43825,
+   "ci95": 0.5999322761893676,
+   "correct_submitted": 0.7113,
+   "gave_up": 0.1509,
+   "model_calls": 0.2551,
+   "asks": 0.2551,
+   "tests": 1.2551
+  }
+ ],
+ "table": [
+  {
+   "ent_coef": 0.0,
+   "steps": 200000,
+   "mean_utility": 16.4175,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "utilities": [
+    16.4175,
+    16.4175,
+    16.4175
+   ]
+  },
+  {
+   "ent_coef": 0.0,
+   "steps": 1000000,
+   "mean_utility": 18.058149999999998,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "utilities": [
+    17.8681,
+    17.8681,
+    18.43825
+   ]
+  },
+  {
+   "ent_coef": 0.01,
+   "steps": 200000,
+   "mean_utility": 16.4175,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "utilities": [
+    16.4175,
+    16.4175,
+    16.4175
+   ]
+  },
+  {
+   "ent_coef": 0.01,
+   "steps": 1000000,
+   "mean_utility": 17.8681,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "utilities": [
+    17.8681,
+    17.8681,
+    17.8681
+   ]
+  },
+  {
+   "ent_coef": 0.05,
+   "steps": 200000,
+   "mean_utility": 16.4175,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "utilities": [
+    16.4175,
+    16.4175,
+    16.4175
+   ]
+  },
+  {
+   "ent_coef": 0.05,
+   "steps": 1000000,
+   "mean_utility": 18.48685833333333,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "utilities": [
+    18.43825,
+    17.8681,
+    19.154225
+   ]
+  }
+ ],
+ "selected": {
+  "ent_coef": 0.05,
+  "steps": 1000000,
+  "mean_utility": 18.48685833333333,
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "utilities": [
+   18.43825,
+   17.8681,
+   19.154225
+  ]
+ },
+ "total_training_seconds": 3024.3033064152114
+}

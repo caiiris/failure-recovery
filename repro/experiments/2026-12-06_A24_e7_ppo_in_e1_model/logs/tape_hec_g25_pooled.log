@@ -1,0 +1,7 @@
+pooled HEC G=25, 2697 (task,repeat), 5 held-out folds; intervals clustered by problem
+POMDP 17.98   rule chosen on training folds 16.22
+PPO seed 0: 17.25  minus POMDP -0.73 [-1.63, +0.16]  minus rule +1.03 [-0.17, +2.23]  same utility as POMDP on 87% of episodes
+PPO seed 1: 17.32  minus POMDP -0.66 [-1.38, +0.06]  minus rule +1.10 [+0.09, +2.11]  same utility as POMDP on 94% of episodes
+PPO seed 2: 17.05  minus POMDP -0.93 [-1.72, -0.14]  minus rule +0.83 [-0.22, +1.89]  same utility as POMDP on 93% of episodes
+PPO mean of seeds: 17.21  minus POMDP -0.78 [-1.55, -0.00]  minus rule +0.99 [-0.08, +2.06]
+POMDP minus rule +1.77 [+0.90, +2.63]

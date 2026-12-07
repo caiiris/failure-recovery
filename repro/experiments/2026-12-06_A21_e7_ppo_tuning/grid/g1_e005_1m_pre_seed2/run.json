@@ -1,0 +1,184 @@
+{
+ "settings": {
+  "rates": null,
+  "replay_json": "repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_lcb_pre.json",
+  "fold": 0,
+  "costs": "fast",
+  "observation": "belief",
+  "repair_rates": "by_round",
+  "resample": "on",
+  "timesteps": 1000000,
+  "n_envs": 8,
+  "seed": 2,
+  "eval_episodes": 20000,
+  "cold_episodes": 50,
+  "gamma": 1.0,
+  "ent_coef": 0.05,
+  "n_steps": null,
+  "batch_size": null,
+  "learning_rate": null,
+  "out": "repro/experiments/2026-12-06_A21_e7_ppo_tuning/grid/g1_e005_1m_pre_seed2"
+ },
+ "rates_source": "repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_lcb_pre.json fold 0 (training folds' fit)",
+ "rates": {
+  "fold": 0,
+  "n_eval_problems": 33,
+  "initial_correct": 0.6195372750642674,
+  "false_pass": 0.1087962962962963,
+  "repair_success": 0.09358752166377816,
+  "repair_by_round": [
+   0.16666666666666666,
+   0.0718232044198895,
+   0.024096385542168676
+  ],
+  "resample_success": 0.15289256198347106
+ },
+ "priors": {
+  "initial_correct": 0.6195372750642674,
+  "repair_success": 0.09358752166377816,
+  "preserve_correct": 0.95,
+  "false_pass": 0.1087962962962963,
+  "true_pass": 1.0,
+  "helpful_repair": 0.65,
+  "misleading_repair": 0.2,
+  "human_reliability": 0.75,
+  "test_cost": 1.0,
+  "debug_cost": 10.0,
+  "rollback_cost": 0.0,
+  "human_cost": 1.3,
+  "allow_human": false,
+  "max_repairs": 3,
+  "reward": 100.0,
+  "verify_cost": 5.0,
+  "allow_give_up": true,
+  "give_up_value": 0.0
+ },
+ "repair_rates": [
+  0.16666666666666666,
+  0.0718232044198895,
+  0.024096385542168676
+ ],
+ "resample_success": 0.15289256198347106,
+ "ppo_kwargs": {
+  "gamma": 1.0,
+  "ent_coef": 0.05
+ },
+ "training_seconds": 360.0103716668673,
+ "in_model_comparison": {
+  "ppo": {
+   "episodes": 20000,
+   "return": 60.71565,
+   "return_ci": [
+    59.99380175293204,
+    61.43749824706795
+   ],
+   "correct": 0.74605,
+   "gave_up": 0.1422,
+   "model_calls": 0.78185,
+   "tests": 1.78185,
+   "seconds_per_decision": 0.00011114486497273235,
+   "minus_pomdp": {
+    "est": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  "pomdp": {
+   "episodes": 20000,
+   "return": 60.71565,
+   "return_ci": [
+    59.99380175293204,
+    61.43749824706795
+   ],
+   "correct": 0.74605,
+   "gave_up": 0.1422,
+   "model_calls": 0.78185,
+   "tests": 1.78185,
+   "seconds_per_decision": 8.124699209547238e-06
+  },
+  "one_step_voi": {
+   "episodes": 20000,
+   "return": 60.71565,
+   "return_ci": [
+    59.99380175293204,
+    61.43749824706795
+   ],
+   "correct": 0.74605,
+   "gave_up": 0.1422,
+   "model_calls": 0.78185,
+   "tests": 1.78185,
+   "seconds_per_decision": 9.256137667630084e-06,
+   "minus_pomdp": {
+    "est": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  "fixed_retry": {
+   "episodes": 20000,
+   "return": 56.0242,
+   "return_ci": [
+    55.25127939590713,
+    56.79712060409287
+   ],
+   "correct": 0.6992,
+   "gave_up": 0.18205,
+   "model_calls": 0.80055,
+   "tests": 1.80055,
+   "seconds_per_decision": 1.5839383601236124e-06,
+   "minus_pomdp": {
+    "est": -4.69145,
+    "lo": -4.98492495893457,
+    "hi": -4.397975041065429
+   }
+  },
+  "submit_untested": {
+   "episodes": 20000,
+   "return": 56.9,
+   "return_ci": [
+    56.22693075964644,
+    57.573069240353554
+   ],
+   "correct": 0.619,
+   "gave_up": 0.0,
+   "model_calls": 0.0,
+   "tests": 0.0,
+   "seconds_per_decision": 6.790785118937492e-08,
+   "minus_pomdp": {
+    "est": -3.81565,
+    "lo": -4.242922961813969,
+    "hi": -3.388377038186032
+   }
+  },
+  "test_only": {
+   "episodes": 20000,
+   "return": 57.5995,
+   "return_ci": [
+    56.956316990694596,
+    58.2426830093054
+   ],
+   "correct": 0.619,
+   "gave_up": 0.3399,
+   "model_calls": 0.0,
+   "tests": 1.0,
+   "seconds_per_decision": 6.06854830402881e-07,
+   "minus_pomdp": {
+    "est": -3.11615,
+    "lo": -3.5374972299864154,
+    "hi": -2.694802770013585
+   }
+  }
+ },
+ "cold_planning": {
+  "pomdp": {
+   "episodes": 50,
+   "seconds_per_episode": 0.0012471548561006785,
+   "seconds_per_decision": 0.00034262496046721935
+  },
+  "one_step_voi": {
+   "episodes": 50,
+   "seconds_per_episode": 0.00014152837917208672,
+   "seconds_per_decision": 3.888142284947437e-05
+  }
+ }
+}

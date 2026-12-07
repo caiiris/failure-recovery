@@ -1,0 +1,54 @@
+{
+ "settings": {
+  "fit": "repro/experiments/2026-12-05_R5_e1_full_32b/fit_hec/fold_0.json",
+  "give_up": 25.0,
+  "observation": "belief",
+  "user_share": 1.0,
+  "ent_coefs": [
+   0.0
+  ],
+  "steps": [
+   200000,
+   1000000
+  ],
+  "seeds": [
+   1
+  ],
+  "n_envs": 8,
+  "eval_episodes": 20000,
+  "train_only": true,
+  "rows_from": null,
+  "torch_threads": 2,
+  "out": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.0_seed1"
+ },
+ "rows": [
+  {
+   "ent_coef": 0.0,
+   "seed": 1,
+   "steps": 200000,
+   "training_seconds": 65.41292004100978,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.0_seed1/ent0.0_seed1_200000.zip",
+   "utility": 16.4175,
+   "ci95": 0.5684958497931727,
+   "correct_submitted": 0.6204,
+   "gave_up": 0.2551,
+   "model_calls": 0.0,
+   "asks": 0.0,
+   "tests": 1.0
+  },
+  {
+   "ent_coef": 0.0,
+   "seed": 1,
+   "steps": 1000000,
+   "training_seconds": 335.6965134157799,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/hec_fold0_g25_belief/parts/ent0.0_seed1/ent0.0_seed1_1000000.zip",
+   "utility": 17.8681,
+   "ci95": 0.5878818231898083,
+   "correct_submitted": 0.66735,
+   "gave_up": 0.19165,
+   "model_calls": 0.2551,
+   "asks": 0.0,
+   "tests": 1.2551
+  }
+ ]
+}

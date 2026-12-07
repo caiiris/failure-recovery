@@ -1,0 +1,377 @@
+{
+ "settings": {
+  "dataset": "hec",
+  "fold": 3,
+  "give_up": 25.0,
+  "ent_coefs": [
+   0.0,
+   0.01,
+   0.05
+  ],
+  "steps": [
+   200000,
+   1000000
+  ],
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "n_envs": 8,
+  "torch_threads": 2,
+  "train_only": false,
+  "rows_from": [
+   "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.01_seed0/grid.json",
+   "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.01_seed1/grid.json",
+   "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.01_seed2/grid.json",
+   "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.05_seed0/grid.json",
+   "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.05_seed1/grid.json",
+   "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.05_seed2/grid.json",
+   "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.0_seed0/grid.json",
+   "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.0_seed1/grid.json",
+   "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.0_seed2/grid.json"
+  ],
+  "out": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3"
+ },
+ "rows": [
+  {
+   "ent_coef": 0.01,
+   "seed": 0,
+   "steps": 200000,
+   "training_seconds": 106.18171470798552,
+   "train_utility": 18.05802126675913,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.01_seed0/ent0.01_seed0_200000.zip"
+  },
+  {
+   "ent_coef": 0.01,
+   "seed": 0,
+   "steps": 1000000,
+   "training_seconds": 471.06247320817783,
+   "train_utility": 18.528432732316226,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.01_seed0/ent0.01_seed0_1000000.zip"
+  },
+  {
+   "ent_coef": 0.01,
+   "seed": 1,
+   "steps": 200000,
+   "training_seconds": 108.6352432500571,
+   "train_utility": 17.65071659731854,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.01_seed1/ent0.01_seed1_200000.zip"
+  },
+  {
+   "ent_coef": 0.01,
+   "seed": 1,
+   "steps": 1000000,
+   "training_seconds": 474.521107125096,
+   "train_utility": 18.528432732316226,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.01_seed1/ent0.01_seed1_1000000.zip"
+  },
+  {
+   "ent_coef": 0.01,
+   "seed": 2,
+   "steps": 200000,
+   "training_seconds": 105.9541292078793,
+   "train_utility": 18.05802126675913,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.01_seed2/ent0.01_seed2_200000.zip"
+  },
+  {
+   "ent_coef": 0.01,
+   "seed": 2,
+   "steps": 1000000,
+   "training_seconds": 469.18378941714764,
+   "train_utility": 18.528432732316226,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.01_seed2/ent0.01_seed2_1000000.zip"
+  },
+  {
+   "ent_coef": 0.05,
+   "seed": 0,
+   "steps": 200000,
+   "training_seconds": 108.786980249919,
+   "train_utility": 18.05802126675913,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.05_seed0/ent0.05_seed0_200000.zip"
+  },
+  {
+   "ent_coef": 0.05,
+   "seed": 0,
+   "steps": 1000000,
+   "training_seconds": 473.6348475832492,
+   "train_utility": 18.528432732316226,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.05_seed0/ent0.05_seed0_1000000.zip"
+  },
+  {
+   "ent_coef": 0.05,
+   "seed": 1,
+   "steps": 200000,
+   "training_seconds": 107.09412933280692,
+   "train_utility": 17.65071659731854,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.05_seed1/ent0.05_seed1_200000.zip"
+  },
+  {
+   "ent_coef": 0.05,
+   "seed": 1,
+   "steps": 1000000,
+   "training_seconds": 471.70960895810276,
+   "train_utility": 18.528432732316226,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.05_seed1/ent0.05_seed1_1000000.zip"
+  },
+  {
+   "ent_coef": 0.05,
+   "seed": 2,
+   "steps": 200000,
+   "training_seconds": 106.78084154194221,
+   "train_utility": 17.65071659731854,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.05_seed2/ent0.05_seed2_200000.zip"
+  },
+  {
+   "ent_coef": 0.05,
+   "seed": 2,
+   "steps": 1000000,
+   "training_seconds": 470.0290313339792,
+   "train_utility": 18.528432732316226,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.05_seed2/ent0.05_seed2_1000000.zip"
+  },
+  {
+   "ent_coef": 0.0,
+   "seed": 0,
+   "steps": 200000,
+   "training_seconds": 106.04232179187238,
+   "train_utility": 17.65071659731854,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.0_seed0/ent0.0_seed0_200000.zip"
+  },
+  {
+   "ent_coef": 0.0,
+   "seed": 0,
+   "steps": 1000000,
+   "training_seconds": 469.25385758280754,
+   "train_utility": 18.05802126675913,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.0_seed0/ent0.0_seed0_1000000.zip"
+  },
+  {
+   "ent_coef": 0.0,
+   "seed": 1,
+   "steps": 200000,
+   "training_seconds": 106.97175137512386,
+   "train_utility": 17.65071659731854,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.0_seed1/ent0.0_seed1_200000.zip"
+  },
+  {
+   "ent_coef": 0.0,
+   "seed": 1,
+   "steps": 1000000,
+   "training_seconds": 473.8227220000699,
+   "train_utility": 18.528432732316226,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.0_seed1/ent0.0_seed1_1000000.zip"
+  },
+  {
+   "ent_coef": 0.0,
+   "seed": 2,
+   "steps": 200000,
+   "training_seconds": 106.80446824990213,
+   "train_utility": 17.65071659731854,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.0_seed2/ent0.0_seed2_200000.zip"
+  },
+  {
+   "ent_coef": 0.0,
+   "seed": 2,
+   "steps": 1000000,
+   "training_seconds": 473.06251708371565,
+   "train_utility": 18.05802126675913,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g25_fold3/parts/ent0.0_seed2/ent0.0_seed2_1000000.zip"
+  }
+ ],
+ "table": [
+  {
+   "ent_coef": 0.0,
+   "steps": 200000,
+   "mean_train_utility": 17.65071659731854,
+   "train_utilities": [
+    17.65071659731854,
+    17.65071659731854,
+    17.65071659731854
+   ]
+  },
+  {
+   "ent_coef": 0.0,
+   "steps": 1000000,
+   "mean_train_utility": 18.214825088611494,
+   "train_utilities": [
+    18.05802126675913,
+    18.528432732316226,
+    18.05802126675913
+   ]
+  },
+  {
+   "ent_coef": 0.01,
+   "steps": 200000,
+   "mean_train_utility": 17.92225304361227,
+   "train_utilities": [
+    18.05802126675913,
+    17.65071659731854,
+    18.05802126675913
+   ]
+  },
+  {
+   "ent_coef": 0.01,
+   "steps": 1000000,
+   "mean_train_utility": 18.528432732316226,
+   "train_utilities": [
+    18.528432732316226,
+    18.528432732316226,
+    18.528432732316226
+   ]
+  },
+  {
+   "ent_coef": 0.05,
+   "steps": 200000,
+   "mean_train_utility": 17.786484820465404,
+   "train_utilities": [
+    18.05802126675913,
+    17.65071659731854,
+    17.65071659731854
+   ]
+  },
+  {
+   "ent_coef": 0.05,
+   "steps": 1000000,
+   "mean_train_utility": 18.528432732316226,
+   "train_utilities": [
+    18.528432732316226,
+    18.528432732316226,
+    18.528432732316226
+   ]
+  }
+ ],
+ "selected": {
+  "ent_coef": 0.01,
+  "steps": 1000000,
+  "mean_train_utility": 18.528432732316226,
+  "train_utilities": [
+   18.528432732316226,
+   18.528432732316226,
+   18.528432732316226
+  ]
+ },
+ "rule_from_training": "always_ask",
+ "n_train_trees": 2163,
+ "n_test_trees": 534,
+ "comparison": {
+  "ppo_seed0": {
+   "utility": 15.767790262172285,
+   "minus_pomdp": {
+    "est": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "problems": 31
+   },
+   "minus_rule": {
+    "est": 2.310861423220974,
+    "lo": 0.14840698731374724,
+    "hi": 4.473315859128201,
+    "problems": 31
+   },
+   "off_tape_share": 1.0,
+   "same_as_pomdp_path": null
+  },
+  "ppo_seed1": {
+   "utility": 15.767790262172285,
+   "minus_pomdp": {
+    "est": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "problems": 31
+   },
+   "minus_rule": {
+    "est": 2.310861423220974,
+    "lo": 0.14840698731374724,
+    "hi": 4.473315859128201,
+    "problems": 31
+   },
+   "off_tape_share": 1.0,
+   "same_as_pomdp_path": null
+  },
+  "ppo_seed2": {
+   "utility": 15.767790262172285,
+   "minus_pomdp": {
+    "est": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "problems": 31
+   },
+   "minus_rule": {
+    "est": 2.310861423220974,
+    "lo": 0.14840698731374724,
+    "hi": 4.473315859128201,
+    "problems": 31
+   },
+   "off_tape_share": 1.0,
+   "same_as_pomdp_path": null
+  },
+  "submit_untested": {
+   "utility": 9.363295880149813,
+   "minus_pomdp": {
+    "est": -6.404494382022472,
+    "lo": -10.130852351165373,
+    "hi": -2.6781364128795713,
+    "problems": 31
+   }
+  },
+  "test_only": {
+   "utility": 15.181647940074907,
+   "minus_pomdp": {
+    "est": -0.5861423220973783,
+    "lo": -4.501666891866906,
+    "hi": 3.329382247672149,
+    "problems": 31
+   }
+  },
+  "fixed_retry": {
+   "utility": 15.176966292134832,
+   "minus_pomdp": {
+    "est": -0.5908239700374532,
+    "lo": -2.3527208559890225,
+    "hi": 1.1710729159141158,
+    "problems": 31
+   }
+  },
+  "fixed_escalation": {
+   "utility": 14.25936329588015,
+   "minus_pomdp": {
+    "est": -1.5084269662921348,
+    "lo": -2.4904368415493248,
+    "hi": -0.5264170910349449,
+    "problems": 31
+   }
+  },
+  "always_ask": {
+   "utility": 13.456928838951312,
+   "minus_pomdp": {
+    "est": -2.310861423220974,
+    "lo": -4.473315859128201,
+    "hi": -0.14840698731374724,
+    "problems": 31
+   }
+  },
+  "fixed_resample": {
+   "utility": 13.209737827715356,
+   "minus_pomdp": {
+    "est": -2.5580524344569286,
+    "lo": -5.277260650226619,
+    "hi": 0.16115578131276198,
+    "problems": 31
+   }
+  },
+  "one_step_voi": {
+   "utility": 15.181647940074907,
+   "minus_pomdp": {
+    "est": -0.5861423220973783,
+    "lo": -4.501666891866906,
+    "hi": 3.329382247672149,
+    "problems": 31
+   }
+  },
+  "pomdp": {
+   "utility": 15.767790262172285
+  }
+ },
+ "total_training_seconds": 4246.279954292346
+}

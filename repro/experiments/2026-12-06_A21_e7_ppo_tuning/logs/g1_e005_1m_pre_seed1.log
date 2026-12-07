@@ -1,0 +1,9 @@
+trained 1000000 steps in 217 s
+  pomdp            cold cache: 2.62 ms/episode, 0.697 ms/decision (50 episodes)
+  one_step_voi     cold cache: 0.24 ms/episode, 0.064 ms/decision (50 episodes)
+  ppo              return   60.356  correct  74.3%  gave up  14.5%  calls 0.79  0.177 ms/decision  minus POMDP -0.364 [-0.512, -0.217]
+  pomdp            return   60.721  correct  74.6%  gave up  14.2%  calls 0.78  0.011 ms/decision
+  one_step_voi     return   60.721  correct  74.6%  gave up  14.2%  calls 0.78  0.011 ms/decision  minus POMDP +0.000 [+0.000, +0.000]
+  fixed_retry      return   56.029  correct  69.9%  gave up  18.2%  calls 0.80  0.002 ms/decision  minus POMDP -4.691 [-4.985, -4.398]
+  submit_untested  return   56.905  correct  61.9%  gave up   0.0%  calls 0.00  0.000 ms/decision  minus POMDP -3.816 [-4.243, -3.388]
+  test_only        return   57.605  correct  61.9%  gave up  34.0%  calls 0.00  0.001 ms/decision  minus POMDP -3.116 [-3.537, -2.695]

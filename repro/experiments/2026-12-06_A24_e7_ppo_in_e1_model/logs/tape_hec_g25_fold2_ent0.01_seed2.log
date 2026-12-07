@@ -1,0 +1,2 @@
+  ent 0.01  seed 2   200000 steps     108 s  training-fold utility   17.34
+  ent 0.01  seed 2  1000000 steps     473 s  training-fold utility   17.34

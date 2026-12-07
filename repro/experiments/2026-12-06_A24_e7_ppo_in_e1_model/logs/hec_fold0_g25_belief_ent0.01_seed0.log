@@ -1,0 +1,2 @@
+  ent 0.01  seed 0   200000 steps      65 s  utility   16.42  correct 62.0%  gave up 25.5%  calls 0.00  asks 0.00
+  ent 0.01  seed 0  1000000 steps     336 s  utility   17.87  correct 66.7%  gave up 19.2%  calls 0.26  asks 0.00
