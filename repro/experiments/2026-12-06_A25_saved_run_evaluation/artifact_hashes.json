@@ -1,11 +1,16 @@
 {
-  "checks.json": "88628f6586936976ef63d44567caf15cab1362ff224e3ad1906d986abcedf0c1",
-  "config.json": "7f0aad73253987a52506bc22def5a732fcc78b19b902f828af8c87597b234441",
+  "checks.json": "c776027b97c2a94dbe2952f01cb109ab0a15456fd3b5e1677b1fac1629ec2ae6",
+  "config.json": "0bbc3ea9efbd4ed9350c56302122be92cb4988d9601e89aae93fbe1ad3a27698",
   "eval/cost_sweep/measured_costs_humanevalcomm.csv": "2b6eb04a93d8f4b58a1cd810c929973f9d0abfd1c1e9c4a6ba6ab447baba9490",
   "eval/cost_sweep/measured_costs_humanevalcomm.json": "53d61ec69a7657951657e8e2442912cdf9bd41b5e7520ee9ad0c1ee919a565b7",
   "eval/cost_sweep/measured_costs_lcb_user.csv": "60bbd383eb7b43ff6d39edc4cb1776955159b210714b683e1e9997ec1b0035f0",
   "eval/cost_sweep/measured_costs_lcb_user.json": "6c2d881ab6db8c8cb311a7d480c075d3dffda0e044a2a3ef0db2f419e595afe6",
   "eval/evaluation.json": "a146a4672ad979f964bce5ae5e628492572e93222c1d99e111645a28813790ac",
+  "eval/latest_tables/e2.json": "38378cdc87eb2e1f08cae642bfe6d8b2bbf645585e1322a77ff3ec98083b5af7",
+  "eval/latest_tables/e2.txt": "25b4ed4849147e8f252bcd9f23898a99531288881707692efb0c022562ff5a43",
+  "eval/latest_tables/e5.json": "96f43bbebe4bdf246f58d181e1d3694316c60f2de47a2b71ad54e5ec043e4877",
+  "eval/latest_tables/e5.txt": "8b7f262cf18886e5b31cb887b033531eb5564daec623613b7f7fb7082b7cef35",
+  "eval/latest_tables/e5_regime_map.png": "a34d616fd3a6df27a5901568a90c3471ef125be3e45120bd38d1da156b88516d",
   "eval/paired_comparisons.csv": "224d5838909c6fde622f5d3c9acc997a54bf58746b4b1d65bc250a56f33bbe12",
   "eval/policy_metrics.csv": "9f9cc5411e23109f4e6c3b50e8a1bc6bc1e50006f7713eb29edc90fa36c34192",
   "eval/r5_integrity.json": "27d21798da3fc9d18e6446c25dfadb4d05c98ead17f27eedd43e289fa3a0936f",
@@ -25,6 +30,7 @@
   "logs/environment.txt": "d7ba7ddb854658c1eb5a92847514dad22b2ddc59b480ab553c60edec56ac729c",
   "logs/original_tests.txt": "88d7f8e31b6b9d5f5e16b3fec0d54db88f6e43c2c6c4d2931ef857f010b52934",
   "logs/reproduction_tests.txt": "165228d0354278e7bb2a9002d1c637857aed46d47fc5cd32a42d6b7241fa783c",
+  "logs/upstream_compatibility_tests.txt": "343c64c262b7db12306216a3637bc69b083e0c7dae0485b1d4e523631689607d",
   "plots/cost_correctness_g25.pdf": "d3ca513c104a5b02f233b7a344322393362acddcacc3e4f2b17c2a7f60dd0004",
   "plots/cost_correctness_g25.png": "aa92ee0d384e547d7808efd9779108b38fbaf4b8fa7860f4de86c088845dba4d",
   "plots/figure_captions.md": "5dc12fd581973a1ba62ffc4efb3a6354e886ea57178fb5a9d51051df43cd5fff",
@@ -35,5 +41,5 @@
   "plots/planner_advantage.png": "3d24868762600989ea389af9456dd023cab6376c448ff596da34ea330bb79d91",
   "plots/recovery_actions.pdf": "8c1c1dc2c16c37b89acf2197f03a7d28cf7618bfa461a97833dfd8c05bf73a88",
   "plots/recovery_actions.png": "70e0eaeaf2d488d1195b07426bb4545caa02729eed870e1274fc8df013bc126f",
-  "results.md": "4ff0d58501239a06e9f879d44be98b315ebd1e320632e36bcfc29fa86a8008c2"
+  "results.md": "5e3c52bc8adcd9e5d14c82b4e155b313b13798fb990992a3aaeb2784f9cea063"
 }

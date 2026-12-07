@@ -14,16 +14,32 @@
     "passed": 126,
     "skipped": 10
   },
-  "run_folder_check": "42 folders passed",
+  "run_folder_check": "45 folders passed",
   "input_hashes_verified": 20,
   "source_runs_unchanged": true,
   "model_inference_calls": 0,
   "generated_candidate_executions": 0,
   "unavailable": [
     "raw-code regrading",
-    "raw-call cost and prompt verification",
-    "new policy paths",
-    "reoptimized POMDP cost grid",
-    "main E1-based PPO comparison"
-  ]
+    "raw-call usage and prompt verification",
+    "17 bounded E5 cells",
+    "new unrecorded paths",
+    "main held-out E1-based PPO comparison",
+    "newer log-only A21/A24 PPO artifacts"
+  ],
+  "run_id": "A25",
+  "latest_summary_checks": {
+    "e2": "exact JSON reproduction",
+    "e5": "exact JSON reproduction"
+  },
+  "planner_grid": {
+    "scored": 151,
+    "bounded": 17,
+    "total": 168
+  },
+  "upstream_compatibility": {
+    "passed": 15,
+    "skipped": 2,
+    "note": "Includes rechecks; not additional unique test count."
+  }
 }

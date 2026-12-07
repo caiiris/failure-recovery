@@ -6,7 +6,7 @@
 | Owner | Tara |
 | Component | analysis |
 | Status | pilot: offline calculations completed; full code-level audit unavailable |
-| Sources | R5 primary; Q13 and A19 supplemental |
+| Sources | R5 primary; Q13/A19 supplemental; latest A22/A23 aggregate rechecks |
 | Log entry | `repro/EXPERIMENT_LOG.md`, thread 6, A25 |
 | Code | Analysis revision and source hashes are recorded in `config.json` |
 
@@ -91,6 +91,37 @@ over always-ask across the saved prices. A19 contains eight actual CPU PPO
 runs in an older fitted simulator; its convergence check failed. Those returns
 are not an E1-based or live-Qwen PPO comparison. Source: `eval/supplemental_pilots.*`.
 
+### Newer E2 and E5 results
+
+During review, main advanced to `7ea3f53`, adding A22's joint comparison and
+A23's measured planner cost map. Their aggregate summaries were rerun locally
+under `eval/latest_tables/`. The run ID was changed to A25 before publication
+to avoid IDs already used in those concurrent commits. Original source runs
+were not moved or changed.
+
+A22 now supplies E2 under common strict labels and three cost columns. There
+are no missing planner outcomes at its selected prices. Beyond the native R5
+result, HumanEvalComm's POMDP-minus-selected-rule utility is +2.39 [1.26, 3.61]
+at paper-fast costs with G = 0, and +2.92 [1.10, 4.75] at G = 25. These added
+comparisons are exploratory marginal intervals, without a family adjustment.
+The paper's methods have different actions and rotate other repeats' first
+attempts as a three-candidate pool. Differences from them do not isolate
+planning quality, rollback, or the paper's original hidden-only protocol.
+
+A23 covers 168 dataset/cost cells. POMDP is fully scored in 151 and bounded in
+17 where a required cached call is missing. Among scored cells, positive
+marginal intervals occur in 5, 9 and 10 HumanEvalComm cells at G = 0, 25 and 50,
+and none on LiveCodeBench. These are exploratory, unadjusted comparisons.
+Some point estimates are negative. The appropriate claim is no resolved
+negative difference among scored cells, not "never worse across all 168".
+Point-winner labels are best among scored methods; an unscored competitor
+might be better. The bounded cells cannot establish a global ranking.
+
+The latest log also describes newer A21/A24 PPO pilots, but their code and
+run outputs are absent from `7ea3f53`. They are log-reported progress, not
+independently checked numerical evidence here. A19 remains the newest saved
+PPO artifact set that this evaluation can verify.
+
 ## Checks
 
 - The export audit covers 130,794 rows, including 5,082 calibration-probe rows.
@@ -119,11 +150,10 @@ are not an E1-based or live-Qwen PPO comparison. Source: `eval/supplemental_pilo
   of pretraining exposure.
 - Fitted binary dynamics and restored beliefs for repeated code remain
   approximations. Accounting checks do not validate all modelling assumptions.
-- The common-protocol table of twelve recorded policies is complete. Adding
-  the paper's Bayesian controllers needs missing hidden-only components and
-  supported call paths; this part of E2 remains unavailable.
-- The fixed-rule cost sweep is complete. A reoptimized POMDP map and fair
-  E1-based PPO comparison need unrecorded outcomes. None have been invented.
+- The twelve-policy native table and fixed-rule sweep are complete. A22/A23
+  add cached E2/E5 results under strict labels. Their saved aggregates permit
+  independent summary checks, but recreating planner paths requires raw tapes.
+  The 17 bounded E5 cells and main E1-based PPO evaluation remain unresolved.
 - A19's cold/warm timing measurements use different scopes. They do not support
   an equal-work inference-speed claim. Its configuration and report also name
   different source commits; both are preserved rather than silently resolved.
@@ -143,6 +173,7 @@ are not an E1-based or live-Qwen PPO comparison. Source: `eval/supplemental_pilo
 | `eval/cost_sweep/` | recorded fixed-rule cost grid and anchor intervals |
 | `eval/recovery/` | repair-by-round and matched-problem analyses |
 | `eval/supplemental_pilots.*` | partial Q13 and fitted-model A19 results |
+| `eval/latest_tables/` | rerun A22 joint table and A23 bounded cost map |
 | `plots/` | PNG/PDF figures, plotting data and captions |
 | `logs/` | test logs and environment snapshot |
 

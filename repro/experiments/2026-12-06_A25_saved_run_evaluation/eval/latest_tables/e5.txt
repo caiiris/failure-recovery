@@ -1,0 +1,61 @@
+== HumanEvalComm, G = 0: winner (point estimate) and pomdp - best fixed rule
+  C_ver \ C_gen                                        1                                     4.5                                      10                                      20
+             5       always_ask      0.4 [-0.4, 1.1] =      one_step_voi      0.7 [-0.1, 1.6] =             pomdp       2.0 [0.5, 3.5] +   submit_untested       0.0 [0.0, 0.0] =
+            10       always_ask      0.5 [-0.3, 1.3] =      one_step_voi       1.0 [0.1, 1.8] +             pomdp      1.1 [-0.5, 2.6] =         test_only       0.0 [0.0, 0.0] =
+            20            pomdp       0.9 [0.2, 1.7] +             pomdp       1.4 [0.6, 2.2] +         test_only     -0.7 [-2.0, 0.7] =         test_only       0.0 [0.0, 0.0] =
+            35            pomdp       1.6 [0.8, 2.4] +             pomdp      0.8 [-0.7, 2.2] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =
+            50      fixed_retry [-0.4 to 1.5] (bounds)           test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =
+            70        test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =
+            90      give_up_now       0.0 [0.0, 0.0] =       give_up_now       0.0 [0.0, 0.0] =       give_up_now       0.0 [0.0, 0.0] =       give_up_now       0.0 [0.0, 0.0] =
+
+== HumanEvalComm, G = 25: winner (point estimate) and pomdp - best fixed rule
+  C_ver \ C_gen                                        1                                     4.5                                      10                                      20
+             5            pomdp       2.2 [1.4, 3.1] +      one_step_voi       2.5 [1.5, 3.5] +             pomdp      0.3 [-1.8, 2.4] =   submit_untested       0.0 [0.0, 0.0] =
+            10            pomdp       1.8 [1.0, 2.6] +      one_step_voi       2.1 [1.1, 3.0] +             pomdp      0.3 [-1.8, 2.4] =   submit_untested       0.0 [0.0, 0.0] =
+            20            pomdp       0.9 [0.2, 1.7] +      one_step_voi       1.2 [0.3, 2.1] +             pomdp      0.3 [-1.8, 2.4] =   submit_untested       0.0 [0.0, 0.0] =
+            35       always_ask      0.5 [-0.3, 1.3] =      one_step_voi       1.0 [0.1, 1.8] +             pomdp      1.1 [-0.5, 2.6] =         test_only       0.0 [0.0, 0.0] =
+            50            pomdp       1.2 [0.4, 1.9] +             pomdp       1.7 [0.8, 2.5] +         test_only     -0.3 [-0.9, 0.3] =         test_only       0.0 [0.0, 0.0] =
+            70      fixed_retry [0.4 to 2.3] (bounds)           test_only     -0.6 [-1.4, 0.2] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =
+            90        test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =
+
+== HumanEvalComm, G = 50: winner (point estimate) and pomdp - best fixed rule
+  C_ver \ C_gen                                        1                                     4.5                                      10                                      20
+             5            pomdp       4.4 [3.2, 5.6] +      one_step_voi       5.6 [3.8, 7.4] +             pomdp      0.3 [-1.8, 2.4] =   submit_untested       0.0 [0.0, 0.0] =
+            10            pomdp       4.0 [2.9, 5.1] +      one_step_voi       5.2 [3.7, 6.7] +             pomdp      0.3 [-1.8, 2.4] =   submit_untested       0.0 [0.0, 0.0] =
+            20            pomdp       3.1 [2.2, 4.1] +      one_step_voi       3.4 [2.3, 4.5] +             pomdp      0.3 [-1.8, 2.4] =   submit_untested       0.0 [0.0, 0.0] =
+            35            pomdp       1.8 [1.0, 2.6] +      one_step_voi       2.1 [1.1, 3.0] +             pomdp      0.3 [-1.8, 2.4] =   submit_untested       0.0 [0.0, 0.0] =
+            50       always_ask      0.5 [-0.3, 1.3] =      one_step_voi      0.8 [-0.1, 1.6] =             pomdp      1.3 [-0.4, 3.1] =   submit_untested       0.0 [0.0, 0.0] =
+            70            pomdp       0.9 [0.2, 1.7] +             pomdp       1.4 [0.6, 2.2] +         test_only     -0.7 [-2.0, 0.7] =         test_only       0.0 [0.0, 0.0] =
+            90       always_ask [0.7 to 2.6] (bounds)           test_only     -0.4 [-1.7, 0.9] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =
+
+== LiveCodeBench (user set), G = 0: winner (point estimate) and pomdp - best fixed rule
+  C_ver \ C_gen                                        1                                     4.5                                      10                                      20
+             5   fixed_resample [-4.7 to 32.2] (bounds)           test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =
+            10   fixed_resample [-7.6 to 29.8] (bounds)           test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =
+            20        test_only      0.2 [-0.5, 0.9] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =
+            35        test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =
+            50        test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =
+            70      give_up_now [-2.2 to 1.8] (bounds)         give_up_now       0.0 [0.0, 0.0] =       give_up_now       0.0 [0.0, 0.0] =       give_up_now       0.0 [0.0, 0.0] =
+            90      give_up_now       0.0 [0.0, 0.0] =       give_up_now       0.0 [0.0, 0.0] =       give_up_now       0.0 [0.0, 0.0] =       give_up_now       0.0 [0.0, 0.0] =
+
+== LiveCodeBench (user set), G = 25: winner (point estimate) and pomdp - best fixed rule
+  C_ver \ C_gen                                        1                                     4.5                                      10                                      20
+             5  submit_untested [-12.1 to 31.6] (bounds)     submit_untested       0.0 [0.0, 0.0] =   submit_untested       0.0 [0.0, 0.0] =   submit_untested       0.0 [0.0, 0.0] =
+            10  submit_untested [-10.4 to 31.6] (bounds)     submit_untested       0.0 [0.0, 0.0] =   submit_untested       0.0 [0.0, 0.0] =   submit_untested       0.0 [0.0, 0.0] =
+            20  submit_untested [-7.0 to 31.6] (bounds)     submit_untested       0.0 [0.0, 0.0] =   submit_untested       0.0 [0.0, 0.0] =   submit_untested       0.0 [0.0, 0.0] =
+            35   fixed_resample [-7.6 to 29.8] (bounds)           test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =
+            50        test_only [-1.3 to 0.4] (bounds)           test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =
+            70        test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =
+            90        test_only [-4.5 to 2.1] (bounds)           test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =
+
+== LiveCodeBench (user set), G = 50: winner (point estimate) and pomdp - best fixed rule
+  C_ver \ C_gen                                        1                                     4.5                                      10                                      20
+             5  submit_untested [-20.5 to 31.6] (bounds)     submit_untested       0.0 [0.0, 0.0] =   submit_untested       0.0 [0.0, 0.0] =   submit_untested       0.0 [0.0, 0.0] =
+            10  submit_untested [-18.8 to 31.6] (bounds)     submit_untested       0.0 [0.0, 0.0] =   submit_untested       0.0 [0.0, 0.0] =   submit_untested       0.0 [0.0, 0.0] =
+            20  submit_untested [-15.5 to 31.6] (bounds)     submit_untested       0.0 [0.0, 0.0] =   submit_untested       0.0 [0.0, 0.0] =   submit_untested       0.0 [0.0, 0.0] =
+            35  submit_untested [-10.4 to 31.6] (bounds)     submit_untested       0.0 [0.0, 0.0] =   submit_untested       0.0 [0.0, 0.0] =   submit_untested       0.0 [0.0, 0.0] =
+            50  submit_untested [-4.5 to 32.4] (bounds)     submit_untested       0.0 [0.0, 0.0] =   submit_untested       0.0 [0.0, 0.0] =   submit_untested       0.0 [0.0, 0.0] =
+            70        test_only      0.2 [-0.5, 0.9] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =
+            90        test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =         test_only       0.0 [0.0, 0.0] =
+
++ / - : pomdp above / below the best fixed rule with a 95% interval excluding 0; = : not resolved

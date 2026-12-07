@@ -24,7 +24,10 @@
     ".venv/bin/python -m repro.analysis.e3b_repair_rounds --run repro/experiments/2026-12-05_R5_e1_full_32b --out repro/experiments/2026-12-06_A25_saved_run_evaluation/eval/recovery",
     "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 HF_HUB_OFFLINE=1 WANDB_MODE=disabled OPENBLAS_NUM_THREADS=1 MPLCONFIGDIR=/private/tmp/cs238_eval_matplotlib .venv/bin/python -m pytest repro/tests -q --tb=short",
     "PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m unittest discover -s tests -v",
-    ".venv/bin/python -m repro.new_experiment --check"
+    ".venv/bin/python -m repro.new_experiment --check",
+    "OPENBLAS_NUM_THREADS=1 .venv/bin/python -m repro.analysis.cost_tables e2 --replay repro/experiments/2026-12-06_A22_e2_joint_table/eval/replay_hec_e2.json.gz repro/experiments/2026-12-06_A22_e2_joint_table/eval/replay_lcb_user_e2.json.gz --out repro/experiments/2026-12-06_A25_saved_run_evaluation/eval/latest_tables",
+    "OPENBLAS_NUM_THREADS=1 .venv/bin/python -m repro.analysis.cost_tables e5 --replay repro/experiments/2026-12-06_A23_e5_regime_map/eval/replay_hec_e5.json.gz repro/experiments/2026-12-06_A23_e5_regime_map/eval/replay_lcb_user_e5.json.gz --out repro/experiments/2026-12-06_A25_saved_run_evaluation/eval/latest_tables",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 HF_HUB_OFFLINE=1 OPENBLAS_NUM_THREADS=1 .venv/bin/python -m pytest repro/tests/test_best_of_two.py repro/tests/test_cost_replay.py repro/tests/test_bayes_controllers.py repro/tests/test_experiments.py -q --tb=short"
   ],
   "model": {
     "name": "Qwen/Qwen2.5-Coder-32B-Instruct",
@@ -88,7 +91,8 @@
     "recovery": "eval/recovery/",
     "supplemental": "eval/supplemental_pilots.json",
     "plots": "plots/",
-    "tests": "logs/"
+    "tests": "logs/",
+    "latest_joint_table_and_regime_map": "eval/latest_tables/"
   },
   "compute": {
     "where": "local CPU",
@@ -110,7 +114,9 @@
   "source_runs": [
     "R5",
     "Q13",
-    "A19"
+    "A19",
+    "A22",
+    "A23"
   ],
   "source_code_sha256": {
     "repro/analysis/final_audit.py": "f49809ed8ae1313296b89b861e316aea2788efe06c4bf71f6e03ea11c0ed94ae",
@@ -121,7 +127,7 @@
     "repro/analysis/measured_cost_figures.py": "9a79b5b9ad8dd3fbd1179bb02eb004f6206100387fec5da96bae7a883a26cec0",
     "repro/analysis/e3b_repair_rounds.py": "cedb1cc45532b79989baf84b3fa58104446b400676f3fb82569fdc61b5c1b5b4"
   },
-  "completion": "Completed offline export evaluation. Raw-code provenance, new-policy paths and main E7 unavailable from GitHub.",
+  "completion": "Completed offline evaluation, with independent R5 checks and exact reproduction of A22/A23 aggregate summaries. Raw-code provenance, 17 off-tape grid cells and full E7 remain unavailable.",
   "tests": {
     "reproduction": {
       "passed": 348,
@@ -131,12 +137,35 @@
       "passed": 126,
       "skipped": 10,
       "discovered": 136
+    },
+    "upstream_compatibility": {
+      "passed": 15,
+      "skipped": 2,
+      "note": "Includes rechecks of previously tested modules; do not add to total as unique tests."
     }
   },
   "limitations": [
-    "No raw model-call tapes or grade caches; no independent candidate regrading.",
-    "Cost sweeps reprice recorded fixed actions; no reoptimized POMDP at unrun costs.",
-    "PPO supplemental data are from an older fitted simulator, not main E7.",
-    "Pilot status awaits team review and the unavailable full provenance audit."
-  ]
+    "Raw code and grade caches remain absent; code-level regrading is unavailable.",
+    "E5 has 151 scored POMDP cells and 17 bounded cells; point winners exclude unscored competitors.",
+    "Expanded E2/E5 intervals are exploratory and unadjusted for their many comparisons.",
+    "The newer A21/A24 PPO work is log-reported without committed code/run outputs in the reviewed main snapshot.",
+    "Original A19 is an older fitted-model convergence pilot, not main E7."
+  ],
+  "reviewed_main_commit": "7ea3f531b3f28dae2c781eb597f1a408c88b79cd",
+  "additional_analysis_source": {
+    "commit": "7ea3f531b3f28dae2c781eb597f1a408c88b79cd",
+    "source_code_sha256": {
+      "repro/analysis/cost_tables.py": "bca38cad58bc9096c47ffdd7eeef7becb2e1ee435fe0eae6c91e2d468bf6667a",
+      "repro/analysis/cost_replay.py": "e2e8d78cda2d4f8422a7647d30efcc7826686e47b2ff28e94529ebcdcabff058",
+      "repro/analysis/bayes_controllers.py": "dd5967d206a6726a708c4e101f5fce8e31844e85cfbf689e3535742ed48a632a"
+    }
+  },
+  "additional_input_sha256": {
+    "repro/experiments/2026-12-06_A22_e2_joint_table/eval/replay_hec_e2.json.gz": "80f0d94f9d529a430119c77f76ed93217b17079704e32a142d9b3cca0da6a4b7",
+    "repro/experiments/2026-12-06_A22_e2_joint_table/eval/replay_lcb_user_e2.json.gz": "99d3cfcdf02daf27ded859a6f06075435e4f854ef805509ce02b94b35c088f1e",
+    "repro/experiments/2026-12-06_A23_e5_regime_map/eval/replay_hec_e5.json.gz": "08f37927625939dd76436d67d4f6500011836828ad7f5f72a049807393ba5122",
+    "repro/experiments/2026-12-06_A23_e5_regime_map/eval/replay_lcb_user_e5.json.gz": "bd6408311551e41b0b81f2cf3a90c438165c48aacdbf8392d769e6b91e885a21"
+  },
+  "relocation_note": "Generated in a private working folder, renamed A25 before publication to avoid concurrent A20/A24 run IDs; computational inputs and source-run files are unchanged.",
+  "text_formatting": "Trailing whitespace trimmed from generated text tables; numerical JSON unchanged."
 }
