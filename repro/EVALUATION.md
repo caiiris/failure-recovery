@@ -1,7 +1,7 @@
 # Evaluation from saved runs
 
 The completed analysis is in
-[`experiments/2026-12-06_A20_final_saved_run_evaluation/results.md`](experiments/2026-12-06_A20_final_saved_run_evaluation/results.md).
+[`experiments/2026-12-06_A24_saved_run_evaluation/results.md`](experiments/2026-12-06_A24_saved_run_evaluation/results.md).
 Its `eval/` folder contains CSV tables, JSON results and the integrity audit;
 `plots/` contains PNG and PDF figures. The original runs are unchanged.
 

@@ -1,5 +1,5 @@
 {
-  "id": "A20",
+  "id": "A24",
   "title": "Evaluation of saved Qwen experiments",
   "date": "2026-12-06",
   "owner": "tara",
@@ -14,14 +14,14 @@
     "diff_file": null
   },
   "command": [
-    ".venv/bin/python -m repro.analysis.final_audit --run-dir repro/experiments/2026-12-05_R5_e1_full_32b --out repro/experiments/2026-12-06_A20_final_saved_run_evaluation/eval/r5_integrity.json",
-    ".venv/bin/python -m repro.analysis.final_evaluation --run-dir repro/experiments/2026-12-05_R5_e1_full_32b --out repro/experiments/2026-12-06_A20_final_saved_run_evaluation/eval --bootstrap 10000 --seed 238",
-    ".venv/bin/python -m repro.analysis.final_figures --summary repro/experiments/2026-12-06_A20_final_saved_run_evaluation/eval/evaluation.json --outdir repro/experiments/2026-12-06_A20_final_saved_run_evaluation/plots",
-    ".venv/bin/python -m repro.analysis.measured_costs --episodes repro/experiments/2026-12-05_R5_e1_full_32b/eval/episodes_hec.jsonl.gz --dataset humanevalcomm --out repro/experiments/2026-12-06_A20_final_saved_run_evaluation/eval/cost_sweep --give-up-penalties 0 25 50 --bootstrap 10000 --seed 238",
-    ".venv/bin/python -m repro.analysis.measured_costs --episodes repro/experiments/2026-12-05_R5_e1_full_32b/eval/episodes_lcb_user.jsonl.gz --dataset lcb_user --out repro/experiments/2026-12-06_A20_final_saved_run_evaluation/eval/cost_sweep --give-up-penalties 0 25 50 --bootstrap 10000 --seed 238",
-    ".venv/bin/python -m repro.analysis.measured_cost_figures --cost-dir repro/experiments/2026-12-06_A20_final_saved_run_evaluation/eval/cost_sweep --out repro/experiments/2026-12-06_A20_final_saved_run_evaluation/plots/fixed_rule_cost_sweep",
-    ".venv/bin/python -m repro.analysis.final_pilots --outdir repro/experiments/2026-12-06_A20_final_saved_run_evaluation/eval",
-    ".venv/bin/python -m repro.analysis.e3b_repair_rounds --run repro/experiments/2026-12-05_R5_e1_full_32b --out repro/experiments/2026-12-06_A20_final_saved_run_evaluation/eval/recovery",
+    ".venv/bin/python -m repro.analysis.final_audit --run-dir repro/experiments/2026-12-05_R5_e1_full_32b --out repro/experiments/2026-12-06_A24_saved_run_evaluation/eval/r5_integrity.json",
+    ".venv/bin/python -m repro.analysis.final_evaluation --run-dir repro/experiments/2026-12-05_R5_e1_full_32b --out repro/experiments/2026-12-06_A24_saved_run_evaluation/eval --bootstrap 10000 --seed 238",
+    ".venv/bin/python -m repro.analysis.final_figures --summary repro/experiments/2026-12-06_A24_saved_run_evaluation/eval/evaluation.json --outdir repro/experiments/2026-12-06_A24_saved_run_evaluation/plots",
+    ".venv/bin/python -m repro.analysis.measured_costs --episodes repro/experiments/2026-12-05_R5_e1_full_32b/eval/episodes_hec.jsonl.gz --dataset humanevalcomm --out repro/experiments/2026-12-06_A24_saved_run_evaluation/eval/cost_sweep --give-up-penalties 0 25 50 --bootstrap 10000 --seed 238",
+    ".venv/bin/python -m repro.analysis.measured_costs --episodes repro/experiments/2026-12-05_R5_e1_full_32b/eval/episodes_lcb_user.jsonl.gz --dataset lcb_user --out repro/experiments/2026-12-06_A24_saved_run_evaluation/eval/cost_sweep --give-up-penalties 0 25 50 --bootstrap 10000 --seed 238",
+    ".venv/bin/python -m repro.analysis.measured_cost_figures --cost-dir repro/experiments/2026-12-06_A24_saved_run_evaluation/eval/cost_sweep --out repro/experiments/2026-12-06_A24_saved_run_evaluation/plots/fixed_rule_cost_sweep",
+    ".venv/bin/python -m repro.analysis.final_pilots --outdir repro/experiments/2026-12-06_A24_saved_run_evaluation/eval",
+    ".venv/bin/python -m repro.analysis.e3b_repair_rounds --run repro/experiments/2026-12-05_R5_e1_full_32b --out repro/experiments/2026-12-06_A24_saved_run_evaluation/eval/recovery",
     "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 HF_HUB_OFFLINE=1 WANDB_MODE=disabled OPENBLAS_NUM_THREADS=1 MPLCONFIGDIR=/private/tmp/cs238_eval_matplotlib .venv/bin/python -m pytest repro/tests -q --tb=short",
     "PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m unittest discover -s tests -v",
     ".venv/bin/python -m repro.new_experiment --check"
@@ -104,7 +104,7 @@
     "pytest": "9.2.0",
     "requests": "2.34.2"
   },
-  "log_entry": "thread 6, 2026-12-06 A20",
+  "log_entry": "thread 6, 2026-12-06 A24",
   "supersedes": null,
   "superseded_by": null,
   "source_runs": [
