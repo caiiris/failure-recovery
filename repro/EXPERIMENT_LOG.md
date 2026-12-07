@@ -869,6 +869,12 @@ held-out problems). Run IDs `A<n>`; each `config.json` lists its input run IDs.
 - **Timing (Apple M5 Pro, sequential):** PPO trains at about 5,100 steps/s (200k in 39–40 s, 1M in 185–188 s); a PPO decision takes 0.11 ms. Her POMDP with an empty search cache (new controller per episode, new `cold_planning` in `repro/rl/train_ppo.py`, its cache is per instance) takes 1.2–1.4 ms per episode (0.4–0.6 ms per decision); warm cache 0.008 ms. 40 s of PPO training is the planning time of about 30,000 cold POMDP episodes.
 - Reading for E7: on these models the POMDP is optimal in its own model with no training and about 1 ms per episode, and default PPO does not find the multi-step policy at all. Before E7 is redefined on E1's model (21:50 entry), PPO needs tuning that passes this check; otherwise E7 reports "default PPO fails where planning succeeds", which is a weaker comparison. In-model only; one fold, one column.
 
+**2026-12-06 11:30: A20, best of 2 repairs against 2 fresh tries (no new model calls)**
+- Why: one more way to raise the repair rate before justifying it in the report. Same 104 failed post-release tries as A2 (39 problems). Repair is Q2 `none` with its 2 samples per try, fresh is the problem's 2 other first tries from F1, strict label. Run folder `experiments/2026-12-06_A20_best_of_two_repair/`.
+- Results: one sample repair 4.8% against fresh 2.9%, +1.9 [-2.1, +6.2]. Best of 2 repair 7.7% against fresh 3.8%, +3.8 [-3.0, +10.7]. Neither is resolved. Choosing the better sample needs the answer key, so this is an upper bound for an agent.
+- Checks: one-sample rates match A2 and Q2. 3 hand-computed tests pass. The first inline version gave the same rates; its one-sample interval was [-2.4, +6.2] because both comparisons shared one random stream.
+- Status `pilot`, no audit.
+
 ---
 
 ## Thread 7: ASK (human help, E6)

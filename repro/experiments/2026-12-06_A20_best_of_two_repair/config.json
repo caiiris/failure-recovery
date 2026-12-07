@@ -1,0 +1,61 @@
+{
+  "id": "A20",
+  "title": "Best of 2 repairs against 2 fresh tries",
+  "date": "2026-12-06",
+  "owner": "megha",
+  "component": "analysis",
+  "status": "pilot",
+  "question": "At the same number of model calls, does the better of 2 repairs beat the better of 2 fresh tries on the 104 failed post-release tries?",
+  "checks": "One-sample rates match A2 and Q2 (4.8%, 2.9%). Pool asserted at 39 problems and 104 tries, 2 repair samples each. Hand-computed tests in repro/tests/test_best_of_two.py.",
+  "git": {
+    "commit": "907b58b",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    "python3 -m repro.analysis.best_of_two repro/experiments/2026-12-02_Q2_hint_pilot_32b repro/experiments/2026-12-02_F1_lcb_medium_32b_modal/qwen25_32b --out repro/experiments/2026-12-06_A20_best_of_two_repair/eval/best_of_two.json",
+    "python3 -m pytest repro/tests/test_best_of_two.py -q"
+  ],
+  "model": {
+    "name": "none (Q2 saved repairs and F1 saved first tries, Qwen2.5-Coder-32B)",
+    "snapshot": "see Q2 and F1 config.json",
+    "serving": "none, no model calls"
+  },
+  "hyperparameters": {
+    "bootstrap": "1000 resamples over problems, seed 42, mean over failed tries",
+    "label": "strict (public AND hidden) for fresh tries; Q2 success for repairs (hint test excluded)",
+    "best_of": 2
+  },
+  "data": {
+    "dataset": "Q2's 104 failed first tries on 39 post-release problems (same pool as A2)",
+    "selection": "as Q2",
+    "n_problems": 39,
+    "split": "none (no fitting)",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {
+    "eval/best_of_two.json": "rates and differences with CIs"
+  },
+  "compute": {
+    "where": "laptop",
+    "hardware": "none needed",
+    "host": "Meghas-MacBook-Pro-2.local"
+  },
+  "environment": {
+    "python": "3.12.2",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "openai": "2.21.0",
+    "datasets": "4.5.0",
+    "matplotlib": "3.10.8",
+    "torch": "2.5.1"
+  },
+  "log_entry": "thread 6, 2026-12-06 11:30: A20",
+  "supersedes": null,
+  "superseded_by": null,
+  "comparable_with": [
+    "A2",
+    "Q2"
+  ]
+}
