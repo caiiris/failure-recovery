@@ -1,4 +1,4 @@
-# A24: Evaluation of the saved Qwen experiments
+# A25: Evaluation of the saved Qwen experiments
 
 | | |
 |---|---|
@@ -7,7 +7,7 @@
 | Component | analysis |
 | Status | pilot: offline calculations completed; full code-level audit unavailable |
 | Sources | R5 primary; Q13 and A19 supplemental |
-| Log entry | `repro/EXPERIMENT_LOG.md`, thread 6, A24 |
+| Log entry | `repro/EXPERIMENT_LOG.md`, thread 6, A25 |
 | Code | Analysis revision and source hashes are recorded in `config.json` |
 
 ## What and why
