@@ -1,0 +1,142 @@
+{
+  "id": "A20",
+  "title": "Evaluation of saved Qwen experiments",
+  "date": "2026-12-06",
+  "owner": "tara",
+  "component": "analysis",
+  "status": "pilot",
+  "question": "What do the completed Qwen runs support after independent score checks, problem-level uncertainty estimates, and measured fixed-rule cost sweeps?",
+  "checks": "",
+  "git": {
+    "commit": "7e9cd7070832ff74392de081fcec7308c41d40b9",
+    "branch": "evaluation/2026-12-06",
+    "dirty": false,
+    "diff_file": null
+  },
+  "command": [
+    ".venv/bin/python -m repro.analysis.final_audit --run-dir repro/experiments/2026-12-05_R5_e1_full_32b --out repro/experiments/2026-12-06_A20_final_saved_run_evaluation/eval/r5_integrity.json",
+    ".venv/bin/python -m repro.analysis.final_evaluation --run-dir repro/experiments/2026-12-05_R5_e1_full_32b --out repro/experiments/2026-12-06_A20_final_saved_run_evaluation/eval --bootstrap 10000 --seed 238",
+    ".venv/bin/python -m repro.analysis.final_figures --summary repro/experiments/2026-12-06_A20_final_saved_run_evaluation/eval/evaluation.json --outdir repro/experiments/2026-12-06_A20_final_saved_run_evaluation/plots",
+    ".venv/bin/python -m repro.analysis.measured_costs --episodes repro/experiments/2026-12-05_R5_e1_full_32b/eval/episodes_hec.jsonl.gz --dataset humanevalcomm --out repro/experiments/2026-12-06_A20_final_saved_run_evaluation/eval/cost_sweep --give-up-penalties 0 25 50 --bootstrap 10000 --seed 238",
+    ".venv/bin/python -m repro.analysis.measured_costs --episodes repro/experiments/2026-12-05_R5_e1_full_32b/eval/episodes_lcb_user.jsonl.gz --dataset lcb_user --out repro/experiments/2026-12-06_A20_final_saved_run_evaluation/eval/cost_sweep --give-up-penalties 0 25 50 --bootstrap 10000 --seed 238",
+    ".venv/bin/python -m repro.analysis.measured_cost_figures --cost-dir repro/experiments/2026-12-06_A20_final_saved_run_evaluation/eval/cost_sweep --out repro/experiments/2026-12-06_A20_final_saved_run_evaluation/plots/fixed_rule_cost_sweep",
+    ".venv/bin/python -m repro.analysis.final_pilots --outdir repro/experiments/2026-12-06_A20_final_saved_run_evaluation/eval",
+    ".venv/bin/python -m repro.analysis.e3b_repair_rounds --run repro/experiments/2026-12-05_R5_e1_full_32b --out repro/experiments/2026-12-06_A20_final_saved_run_evaluation/eval/recovery",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 HF_HUB_OFFLINE=1 WANDB_MODE=disabled OPENBLAS_NUM_THREADS=1 MPLCONFIGDIR=/private/tmp/cs238_eval_matplotlib .venv/bin/python -m pytest repro/tests -q --tb=short",
+    "PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m unittest discover -s tests -v",
+    ".venv/bin/python -m repro.new_experiment --check"
+  ],
+  "model": {
+    "name": "Qwen/Qwen2.5-Coder-32B-Instruct",
+    "snapshot": "381fc969 (fr-hf-cache volume, workspace iriscai)",
+    "serving": "vLLM 0.34.0, bfloat16, max-model-len 16384"
+  },
+  "hyperparameters": {
+    "bootstrap_draws": 10000,
+    "bootstrap_seed": 238,
+    "bootstrap_unit": "problem",
+    "primary_utility_comparisons": 6,
+    "adjusted_interval": "Bonferroni percentile bootstrap",
+    "secondary_intervals": "marginal descriptive, uncorrected",
+    "refit_models_within_bootstrap": false,
+    "reselect_rules_within_bootstrap": false,
+    "verify_cost_grid": [
+      5,
+      25,
+      50,
+      75,
+      90
+    ],
+    "model_call_cost_grid": [
+      1,
+      4.5,
+      10,
+      20
+    ],
+    "give_up_penalties": [
+      0,
+      25,
+      50
+    ],
+    "fixed_costs": {
+      "reward": 100,
+      "test": 2,
+      "human": 6.5,
+      "rollback": 2.75
+    },
+    "source_temperature": 0.7,
+    "source_max_tokens": 4000,
+    "source_repeats": 3
+  },
+  "data": {
+    "dataset": "R5 HumanEvalComm and LiveCodeBench user subset; Q13 and A19 supplemental",
+    "selection": "All recorded R5 policies and episodes; calibration probes excluded from policy comparisons",
+    "n_problems": 422,
+    "split": "Original R5 five problem-level folds, unchanged",
+    "split_manifest_sha256": {
+      "hec": "4064adf68921eb92b4dae747f01816a3b2a155287b41e0ad211bc2fdd4a1ef77",
+      "lcb_user": "475c8ff6f3d408e21a2b0b8901edfdfae7ab35dc6dab288b3f8e956a029dd3dd"
+    }
+  },
+  "outputs": {
+    "tables": "eval/tables.md",
+    "metrics": "eval/policy_metrics.csv",
+    "paired_intervals": "eval/paired_comparisons.csv",
+    "release_strata": "eval/release_strata.csv",
+    "audit": "eval/r5_integrity.json",
+    "cost_sweep": "eval/cost_sweep/",
+    "recovery": "eval/recovery/",
+    "supplemental": "eval/supplemental_pilots.json",
+    "plots": "plots/",
+    "tests": "logs/"
+  },
+  "compute": {
+    "where": "local CPU",
+    "hardware": "arm64",
+    "model_inference_calls": 0,
+    "generated_candidate_executions": 0
+  },
+  "environment": {
+    "python": "3.15.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "pytest": "9.2.0",
+    "requests": "2.34.2"
+  },
+  "log_entry": "thread 6, 2026-12-06 A20",
+  "supersedes": null,
+  "superseded_by": null,
+  "source_runs": [
+    "R5",
+    "Q13",
+    "A19"
+  ],
+  "source_code_sha256": {
+    "repro/analysis/final_audit.py": "f49809ed8ae1313296b89b861e316aea2788efe06c4bf71f6e03ea11c0ed94ae",
+    "repro/analysis/final_evaluation.py": "b853de4ef3060d890deaed8ee171a9cd01a6754e3625b3a510e3c501a2477511",
+    "repro/analysis/final_figures.py": "5de7fced6b55e4a49730b2436caf7799433830ec87db29a3711b86f483292ed2",
+    "repro/analysis/final_pilots.py": "717cd9544a5259e1652d67b697fb6ddbbcd3c00a1ae2f0885dccf5e5fb53a35a",
+    "repro/analysis/measured_costs.py": "07793401d1177e775b991c94554dd612af206dcf6d070e5ba30a515ec647e266",
+    "repro/analysis/measured_cost_figures.py": "9a79b5b9ad8dd3fbd1179bb02eb004f6206100387fec5da96bae7a883a26cec0",
+    "repro/analysis/e3b_repair_rounds.py": "cedb1cc45532b79989baf84b3fa58104446b400676f3fb82569fdc61b5c1b5b4"
+  },
+  "completion": "Completed offline export evaluation. Raw-code provenance, new-policy paths and main E7 unavailable from GitHub.",
+  "tests": {
+    "reproduction": {
+      "passed": 348,
+      "skipped": 16
+    },
+    "original": {
+      "passed": 126,
+      "skipped": 10,
+      "discovered": 136
+    }
+  },
+  "limitations": [
+    "No raw model-call tapes or grade caches; no independent candidate regrading.",
+    "Cost sweeps reprice recorded fixed actions; no reoptimized POMDP at unrun costs.",
+    "PPO supplemental data are from an older fitted simulator, not main E7.",
+    "Pilot status awaits team review and the unavailable full provenance audit."
+  ]
+}

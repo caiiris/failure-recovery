@@ -1,0 +1,29 @@
+{
+  "status": "offline_export_evaluation_completed",
+  "input_audit": "pass_with_provenance_gaps",
+  "invariant_failures": 0,
+  "policy_table_rows": 72,
+  "release_stratum_rows": 72,
+  "primary_comparisons": 6,
+  "cost_grid_cells": 120,
+  "reproduction_tests": {
+    "passed": 348,
+    "skipped": 16
+  },
+  "original_tests": {
+    "passed": 126,
+    "skipped": 10
+  },
+  "run_folder_check": "42 folders passed",
+  "input_hashes_verified": 20,
+  "source_runs_unchanged": true,
+  "model_inference_calls": 0,
+  "generated_candidate_executions": 0,
+  "unavailable": [
+    "raw-code regrading",
+    "raw-call cost and prompt verification",
+    "new policy paths",
+    "reoptimized POMDP cost grid",
+    "main E1-based PPO comparison"
+  ]
+}

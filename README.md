@@ -5,6 +5,8 @@
 > Rules for adding runs: [`repro/BEST_PRACTICES.md`](repro/BEST_PRACTICES.md). What was
 > chosen when combining the two setups: [`repro/INTEGRATION.md`](repro/INTEGRATION.md).
 
+The latest evaluation of the saved real Qwen runs is in [`repro/EVALUATION.md`](repro/EVALUATION.md), with tables, figures, reproducible commands and remaining data gaps.
+
 This project compares rules for deciding when a coding agent should test, repair,
 roll back, ask for help, or submit. It includes a synthetic POMDP simulator and a
 Qwen debugging pipeline that runs code in Docker.

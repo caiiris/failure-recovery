@@ -1,0 +1,6187 @@
+{
+  "kind": "saved_pilot_supplement_v1",
+  "inputs_sha256": {
+    "repro/experiments/2026-12-05_Q13_e6_hec_eval_rounds_32b/config.json": "bd38c268e65d47811d415f72fe34b8aff624c908850e131ee7561c6c3a73d367",
+    "repro/experiments/2026-12-05_Q13_e6_hec_eval_rounds_32b/eval/e6_live.json": "4b04e107964e6b3a62ab25fe219eb8a28b84958b124eec6ddb78d9830c68b3a1",
+    "repro/experiments/2026-12-05_Q13_e6_hec_eval_rounds_32b/eval/e6_live_all_episodes.json": "ee3a9889473c2f5e5befd9f67ad6b278286ca82d15b8431a56551851e7a0bef9",
+    "repro/experiments/2026-12-05_Q13_e6_hec_eval_rounds_32b/eval/episodes.jsonl.gz": "0ef6c30cd06d2b395851c1b12bfaf8ccad7f89bc67625f76e3cf2a3a2aa2e4e4",
+    "repro/experiments/2026-12-05_Q13_e6_hec_eval_rounds_32b/eval/runs.json": "3a72c616e401664a949025116211025cf03ca2251a0a0ee30f0c9c6f348e7742",
+    "repro/experiments/2026-12-05_A19_e7_ppo_convergence/config.json": "3d8bfdb8cbebc2d5bb5fa406e49f8f7fc44da08933da135218666d5879855251",
+    "repro/experiments/2026-12-05_A19_e7_ppo_convergence/convergence/1m_seed0/run.json": "5b7f34d817706ebf9684cab8849b6dc4a9fe7fc1c8379ccdf1290e4b0f18e1ff",
+    "repro/experiments/2026-12-05_A19_e7_ppo_convergence/convergence/200k_seed0/run.json": "3bdd5391445ade9de960c07fb5d468071df0e33c0fdb5a6a78b98ccf286886dd",
+    "repro/experiments/2026-12-05_A19_e7_ppo_convergence/convergence/200k_seed1/run.json": "bc88d00f657dc1b97923a89aee417153609e8df452298fd0faa4a3d5d87ce37f",
+    "repro/experiments/2026-12-05_A19_e7_ppo_convergence/convergence/200k_seed2/run.json": "814d77ba0d787eefd7eef2a3b667a6a67875e9f10dde9b0bc85c094687dbf563",
+    "repro/experiments/2026-12-05_A19_e7_ppo_convergence/convergence_pre/1m_seed0/run.json": "8eeb0e3de296db05dcb8d5ab4f2ef22e54f879fc142c6dc12e058b189021c8c3",
+    "repro/experiments/2026-12-05_A19_e7_ppo_convergence/convergence_pre/200k_seed0/run.json": "0d94431b313ab5bac8047e9815f46303786bb86949474c6d52a42142375d4abe",
+    "repro/experiments/2026-12-05_A19_e7_ppo_convergence/convergence_pre/200k_seed1/run.json": "41d489f204f38cf2b2b185d12db8776588cabae328dea475bb843ef029c318b8",
+    "repro/experiments/2026-12-05_A19_e7_ppo_convergence/convergence_pre/200k_seed2/run.json": "0eceabb61a0e7fb2a37815cf39ae14180d35d7b37c37e4cdd8d766bd526eff76"
+  },
+  "q13": {
+    "status": "interrupted_exploratory_pilot",
+    "coverage": {
+      "planned_episodes": 18396,
+      "finished_episodes": 17235,
+      "missing_episodes": 1161,
+      "planned_variant_tasks": 219,
+      "observed_variant_tasks": 219,
+      "observed_problems": 39,
+      "balanced_variant_tasks": 175,
+      "balanced_problems": 36,
+      "balanced_episodes": 14700,
+      "by_cost": [
+        {
+          "human_cost": 0.5,
+          "planned": 4599,
+          "finished": 4291,
+          "missing": 308
+        },
+        {
+          "human_cost": 1.3,
+          "planned": 4599,
+          "finished": 4370,
+          "missing": 229
+        },
+        {
+          "human_cost": 3.0,
+          "planned": 4599,
+          "finished": 4096,
+          "missing": 503
+        },
+        {
+          "human_cost": 5.0,
+          "planned": 4599,
+          "finished": 4478,
+          "missing": 121
+        }
+      ],
+      "manifest_statuses": [
+        {
+          "human_cost": 0.5,
+          "status": "running"
+        },
+        {
+          "human_cost": 1.3,
+          "status": "running"
+        },
+        {
+          "human_cost": 3.0,
+          "status": "running"
+        },
+        {
+          "human_cost": 5.0,
+          "status": "running"
+        }
+      ]
+    },
+    "code_provenance": {
+      "commit": "e356695",
+      "branch": "main",
+      "dirty": true,
+      "diff_file": "code.diff"
+    },
+    "uncertainty": "saved 95% percentile bootstrap over base problems, B=1000, seed=42; unadjusted",
+    "policy_rows": [
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "policy": "fixed_retry",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7145061728395061,
+            "lo": 0.594579475308642,
+            "hi": 0.8250192901234568
+          },
+          "utility": {
+            "mean": 17.702083333333334,
+            "lo": 5.399151234567902,
+            "hi": 29.26617862654321
+          },
+          "asks": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "repairs": {
+            "mean": 0.3069444444444444,
+            "lo": 0.13253086419753085,
+            "hi": 0.517986111111111
+          },
+          "tests": {
+            "mean": 1.183641975308642,
+            "lo": 1.0648148148148147,
+            "hi": 1.3376581790123456
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "policy": "fixed_escalation",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7425925925925926,
+            "lo": 0.6240432098765432,
+            "hi": 0.8537037037037037
+          },
+          "utility": {
+            "mean": 20.021141975308645,
+            "lo": 7.483229166666668,
+            "hi": 31.65940586419753
+          },
+          "asks": {
+            "mean": 0.09614197530864198,
+            "lo": 0.038885030864197534,
+            "hi": 0.16652391975308642
+          },
+          "repairs": {
+            "mean": 0.2641975308641975,
+            "lo": 0.10987268518518518,
+            "hi": 0.46838348765432103
+          },
+          "tests": {
+            "mean": 1.1881172839506173,
+            "lo": 1.0820910493827163,
+            "hi": 1.3230208333333335
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "policy": "always_ask",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7387345679012346,
+            "lo": 0.6237422839506173,
+            "hi": 0.8459992283950618
+          },
+          "utility": {
+            "mean": 19.63526234567901,
+            "lo": 7.585887345679013,
+            "hi": 30.7514737654321
+          },
+          "asks": {
+            "mean": 0.11929012345679012,
+            "lo": 0.058333333333333334,
+            "hi": 0.19259645061728395
+          },
+          "repairs": {
+            "mean": 0.2470679012345679,
+            "lo": 0.0973611111111111,
+            "hi": 0.44384645061728384
+          },
+          "tests": {
+            "mean": 1.145679012345679,
+            "lo": 1.0623456790123458,
+            "hi": 1.253618827160494
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "policy": "one_step_voi",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7371913580246914,
+            "lo": 0.6192746913580246,
+            "hi": 0.8441550925925927
+          },
+          "utility": {
+            "mean": 18.98966049382716,
+            "lo": 6.653368055555555,
+            "hi": 30.339178240740747
+          },
+          "asks": {
+            "mean": 0.11929012345679012,
+            "lo": 0.058333333333333334,
+            "hi": 0.19259645061728395
+          },
+          "repairs": {
+            "mean": 0.3475308641975309,
+            "lo": 0.17034722222222223,
+            "hi": 0.5626697530864198
+          },
+          "tests": {
+            "mean": 1.1652777777777779,
+            "lo": 1.078858024691358,
+            "hi": 1.2724807098765432
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "policy": "pomdp",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7353395061728395,
+            "lo": 0.6184837962962961,
+            "hi": 0.8424768518518517
+          },
+          "utility": {
+            "mean": 18.823533950617286,
+            "lo": 6.670302854938273,
+            "hi": 29.997121913580248
+          },
+          "asks": {
+            "mean": 0.11929012345679012,
+            "lo": 0.058333333333333334,
+            "hi": 0.19259645061728395
+          },
+          "repairs": {
+            "mean": 0.3501543209876543,
+            "lo": 0.1717399691358025,
+            "hi": 0.5639313271604938
+          },
+          "tests": {
+            "mean": 1.1498456790123457,
+            "lo": 1.0737615740740742,
+            "hi": 1.2450925925925924
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "policy": "one_step_voi_rounds",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7291666666666666,
+            "lo": 0.6129552469135802,
+            "hi": 0.8388966049382717
+          },
+          "utility": {
+            "mean": 19.473996913580248,
+            "lo": 7.705252700617285,
+            "hi": 30.689673996913577
+          },
+          "asks": {
+            "mean": 0.11929012345679012,
+            "lo": 0.058333333333333334,
+            "hi": 0.19259645061728395
+          },
+          "repairs": {
+            "mean": 0.13503086419753085,
+            "lo": 0.06327160493827161,
+            "hi": 0.2208526234567901
+          },
+          "tests": {
+            "mean": 1.0,
+            "lo": 1.0,
+            "hi": 1.0
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "policy": "pomdp_rounds",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7274691358024692,
+            "lo": 0.6091010802469136,
+            "hi": 0.8387461419753086
+          },
+          "utility": {
+            "mean": 18.836111111111112,
+            "lo": 6.543734567901233,
+            "hi": 30.403746141975308
+          },
+          "asks": {
+            "mean": 0.09459876543209877,
+            "lo": 0.03717206790123457,
+            "hi": 0.16545910493827157
+          },
+          "repairs": {
+            "mean": 0.23796296296296296,
+            "lo": 0.10737654320987655,
+            "hi": 0.39940972222222226
+          },
+          "tests": {
+            "mean": 1.088888888888889,
+            "lo": 1.0376504629629633,
+            "hi": 1.1531018518518519
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "policy": "fixed_retry",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7145061728395061,
+            "lo": 0.5960841049382716,
+            "hi": 0.8250578703703703
+          },
+          "utility": {
+            "mean": 17.70378086419753,
+            "lo": 5.439805169753087,
+            "hi": 29.461521990740735
+          },
+          "asks": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "repairs": {
+            "mean": 0.3066358024691358,
+            "lo": 0.13146604938271605,
+            "hi": 0.5152893518518518
+          },
+          "tests": {
+            "mean": 1.1834876543209876,
+            "lo": 1.064320987654321,
+            "hi": 1.3429591049382719
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "policy": "fixed_escalation",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7407407407407408,
+            "lo": 0.6228202160493828,
+            "hi": 0.850775462962963
+          },
+          "utility": {
+            "mean": 19.372762345679014,
+            "lo": 6.880167824074074,
+            "hi": 31.00326774691358
+          },
+          "asks": {
+            "mean": 0.09768518518518518,
+            "lo": 0.039344135802469135,
+            "hi": 0.16745370370370372
+          },
+          "repairs": {
+            "mean": 0.2794753086419753,
+            "lo": 0.12111496913580246,
+            "hi": 0.4858063271604938
+          },
+          "tests": {
+            "mean": 1.184567901234568,
+            "lo": 1.0840856481481485,
+            "hi": 1.3077469135802466
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "policy": "always_ask",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7439814814814816,
+            "lo": 0.6301736111111113,
+            "hi": 0.8500270061728394
+          },
+          "utility": {
+            "mean": 19.63256172839506,
+            "lo": 7.569180169753085,
+            "hi": 30.80380787037036
+          },
+          "asks": {
+            "mean": 0.12083333333333332,
+            "lo": 0.06002700617283951,
+            "hi": 0.193233024691358
+          },
+          "repairs": {
+            "mean": 0.2518518518518518,
+            "lo": 0.10014274691358024,
+            "hi": 0.44295138888888885
+          },
+          "tests": {
+            "mean": 1.1515432098765432,
+            "lo": 1.0691242283950617,
+            "hi": 1.254645061728395
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "policy": "one_step_voi",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7424382716049382,
+            "lo": 0.6271180555555557,
+            "hi": 0.8482021604938271
+          },
+          "utility": {
+            "mean": 19.02746913580247,
+            "lo": 6.6769637345679005,
+            "hi": 30.254143518518514
+          },
+          "asks": {
+            "mean": 0.12083333333333332,
+            "lo": 0.06002700617283951,
+            "hi": 0.193233024691358
+          },
+          "repairs": {
+            "mean": 0.3552469135802469,
+            "lo": 0.17405864197530863,
+            "hi": 0.574097222222222
+          },
+          "tests": {
+            "mean": 1.1442901234567902,
+            "lo": 1.0711342592592592,
+            "hi": 1.2331983024691358
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "policy": "pomdp",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7351851851851853,
+            "lo": 0.6205054012345679,
+            "hi": 0.845065586419753
+          },
+          "utility": {
+            "mean": 18.287499999999998,
+            "lo": 6.253545524691358,
+            "hi": 29.728618827160492
+          },
+          "asks": {
+            "mean": 0.12083333333333332,
+            "lo": 0.06002700617283951,
+            "hi": 0.193233024691358
+          },
+          "repairs": {
+            "mean": 0.35370370370370374,
+            "lo": 0.17222222222222222,
+            "hi": 0.5728780864197529
+          },
+          "tests": {
+            "mean": 1.1550925925925926,
+            "lo": 1.074996141975309,
+            "hi": 1.2520408950617286
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "policy": "one_step_voi_rounds",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.734104938271605,
+            "lo": 0.6181635802469136,
+            "hi": 0.8432137345679013
+          },
+          "utility": {
+            "mean": 19.515354938271606,
+            "lo": 7.608985339506173,
+            "hi": 30.74183063271605
+          },
+          "asks": {
+            "mean": 0.12083333333333332,
+            "lo": 0.06002700617283951,
+            "hi": 0.193233024691358
+          },
+          "repairs": {
+            "mean": 0.1257716049382716,
+            "lo": 0.06126157407407408,
+            "hi": 0.20341049382716048
+          },
+          "tests": {
+            "mean": 1.0,
+            "lo": 1.0,
+            "hi": 1.0
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "policy": "pomdp_rounds",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7266975308641975,
+            "lo": 0.611712962962963,
+            "hi": 0.8367322530864199
+          },
+          "utility": {
+            "mean": 18.40432098765432,
+            "lo": 6.257781635802469,
+            "hi": 29.92180169753086
+          },
+          "asks": {
+            "mean": 0.09459876543209877,
+            "lo": 0.03717206790123457,
+            "hi": 0.16545910493827157
+          },
+          "repairs": {
+            "mean": 0.23117283950617284,
+            "lo": 0.10246913580246914,
+            "hi": 0.3893325617283949
+          },
+          "tests": {
+            "mean": 1.092283950617284,
+            "lo": 1.0387268518518518,
+            "hi": 1.1582793209876545
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "policy": "fixed_retry",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7095679012345679,
+            "lo": 0.5899382716049384,
+            "hi": 0.8228472222222222
+          },
+          "utility": {
+            "mean": 17.17554012345679,
+            "lo": 4.867974537037037,
+            "hi": 28.914695216049374
+          },
+          "asks": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "repairs": {
+            "mean": 0.31126543209876545,
+            "lo": 0.13548611111111114,
+            "hi": 0.5251658950617284
+          },
+          "tests": {
+            "mean": 1.1902777777777778,
+            "lo": 1.065277777777778,
+            "hi": 1.3549498456790123
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "policy": "fixed_escalation",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7415123456790123,
+            "lo": 0.6280555555555557,
+            "hi": 0.850462962962963
+          },
+          "utility": {
+            "mean": 18.624845679012346,
+            "lo": 6.314556327160495,
+            "hi": 30.28629436728395
+          },
+          "asks": {
+            "mean": 0.09768518518518518,
+            "lo": 0.039344135802469135,
+            "hi": 0.16745370370370372
+          },
+          "repairs": {
+            "mean": 0.278858024691358,
+            "lo": 0.11907407407407407,
+            "hi": 0.4821412037037037
+          },
+          "tests": {
+            "mean": 1.1833333333333333,
+            "lo": 1.0819212962962965,
+            "hi": 1.3117438271604938
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "policy": "always_ask",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7412037037037038,
+            "lo": 0.6290046296296296,
+            "hi": 0.8491010802469136
+          },
+          "utility": {
+            "mean": 18.400617283950616,
+            "lo": 5.8478163580246925,
+            "hi": 29.876527777777774
+          },
+          "asks": {
+            "mean": 0.11898148148148148,
+            "lo": 0.05816743827160494,
+            "hi": 0.19275077160493828
+          },
+          "repairs": {
+            "mean": 0.24552469135802468,
+            "lo": 0.09766203703703703,
+            "hi": 0.43738040123456784
+          },
+          "tests": {
+            "mean": 1.1473765432098766,
+            "lo": 1.0666396604938269,
+            "hi": 1.2522067901234568
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "policy": "one_step_voi",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7118827160493827,
+            "lo": 0.5911998456790124,
+            "hi": 0.8231597222222222
+          },
+          "utility": {
+            "mean": 17.30972222222222,
+            "lo": 4.816720679012348,
+            "hi": 28.680227623456776
+          },
+          "asks": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "repairs": {
+            "mean": 0.3515432098765432,
+            "lo": 0.1700385802469136,
+            "hi": 0.5729320987654319
+          },
+          "tests": {
+            "mean": 1.1483024691358024,
+            "lo": 1.0629436728395059,
+            "hi": 1.2598996913580245
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "policy": "pomdp",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7399691358024691,
+            "lo": 0.6268441358024692,
+            "hi": 0.8497106481481481
+          },
+          "utility": {
+            "mean": 17.78125,
+            "lo": 5.242785493827161,
+            "hi": 29.54216628086419
+          },
+          "asks": {
+            "mean": 0.11898148148148148,
+            "lo": 0.05816743827160494,
+            "hi": 0.19275077160493828
+          },
+          "repairs": {
+            "mean": 0.3453703703703704,
+            "lo": 0.16663580246913579,
+            "hi": 0.5616820987654321
+          },
+          "tests": {
+            "mean": 1.170679012345679,
+            "lo": 1.0820833333333333,
+            "hi": 1.2809336419753086
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "policy": "one_step_voi_rounds",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7243827160493828,
+            "lo": 0.6107870370370369,
+            "hi": 0.8348958333333334
+          },
+          "utility": {
+            "mean": 19.09822530864197,
+            "lo": 7.293414351851851,
+            "hi": 30.312197145061727
+          },
+          "asks": {
+            "mean": 0.03225308641975308,
+            "lo": 0.01080246913580247,
+            "hi": 0.055563271604938264
+          },
+          "repairs": {
+            "mean": 0.1580246913580247,
+            "lo": 0.07975694444444445,
+            "hi": 0.2546296296296296
+          },
+          "tests": {
+            "mean": 1.0,
+            "lo": 1.0,
+            "hi": 1.0
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "policy": "pomdp_rounds",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7328703703703704,
+            "lo": 0.6172762345679013,
+            "hi": 0.8413618827160494
+          },
+          "utility": {
+            "mean": 18.165354938271605,
+            "lo": 5.911994598765431,
+            "hi": 29.864243827160493
+          },
+          "asks": {
+            "mean": 0.09614197530864198,
+            "lo": 0.0388695987654321,
+            "hi": 0.16589891975308643
+          },
+          "repairs": {
+            "mean": 0.23703703703703705,
+            "lo": 0.1041628086419753,
+            "hi": 0.40679012345678994
+          },
+          "tests": {
+            "mean": 1.0901234567901235,
+            "lo": 1.0377970679012347,
+            "hi": 1.1588117283950616
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "policy": "fixed_retry",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7160493827160495,
+            "lo": 0.5976658950617284,
+            "hi": 0.8250578703703703
+          },
+          "utility": {
+            "mean": 17.892515432098765,
+            "lo": 5.654268904320989,
+            "hi": 29.460204475308643
+          },
+          "asks": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "repairs": {
+            "mean": 0.3001543209876543,
+            "lo": 0.12864969135802468,
+            "hi": 0.511423611111111
+          },
+          "tests": {
+            "mean": 1.180864197530864,
+            "lo": 1.0625887345679013,
+            "hi": 1.3402893518518517
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "policy": "fixed_escalation",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7325617283950617,
+            "lo": 0.617554012345679,
+            "hi": 0.8420023148148147
+          },
+          "utility": {
+            "mean": 16.87091049382716,
+            "lo": 3.798121141975309,
+            "hi": 29.059639274691357
+          },
+          "asks": {
+            "mean": 0.09459876543209876,
+            "lo": 0.038719135802469135,
+            "hi": 0.16436728395061728
+          },
+          "repairs": {
+            "mean": 0.2725308641975308,
+            "lo": 0.11601080246913578,
+            "hi": 0.4730594135802469
+          },
+          "tests": {
+            "mean": 1.184104938271605,
+            "lo": 1.0844097222222224,
+            "hi": 1.307110339506173
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "policy": "always_ask",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7405864197530865,
+            "lo": 0.6240702160493826,
+            "hi": 0.8493827160493828
+          },
+          "utility": {
+            "mean": 17.10192901234568,
+            "lo": 4.13525462962963,
+            "hi": 29.017224151234565
+          },
+          "asks": {
+            "mean": 0.11929012345679012,
+            "lo": 0.058333333333333334,
+            "hi": 0.19259645061728395
+          },
+          "repairs": {
+            "mean": 0.24938271604938272,
+            "lo": 0.09997685185185184,
+            "hi": 0.44990354938271593
+          },
+          "tests": {
+            "mean": 1.157716049382716,
+            "lo": 1.0711381172839505,
+            "hi": 1.2707021604938271
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "policy": "one_step_voi",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7114197530864198,
+            "lo": 0.5899421296296297,
+            "hi": 0.8231712962962963
+          },
+          "utility": {
+            "mean": 17.24228395061728,
+            "lo": 4.807175925925927,
+            "hi": 28.730744598765433
+          },
+          "asks": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "repairs": {
+            "mean": 0.35061728395061725,
+            "lo": 0.16973765432098764,
+            "hi": 0.5700694444444444
+          },
+          "tests": {
+            "mean": 1.1609567901234568,
+            "lo": 1.069583333333333,
+            "hi": 1.2801003086419753
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "policy": "pomdp",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7137345679012346,
+            "lo": 0.5911998456790124,
+            "hi": 0.8250077160493826
+          },
+          "utility": {
+            "mean": 17.51111111111111,
+            "lo": 4.96943287037037,
+            "hi": 28.942866512345677
+          },
+          "asks": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "repairs": {
+            "mean": 0.35061728395061725,
+            "lo": 0.16973765432098764,
+            "hi": 0.5688425925925927
+          },
+          "tests": {
+            "mean": 1.1422839506172842,
+            "lo": 1.058024691358025,
+            "hi": 1.2546373456790123
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "policy": "one_step_voi_rounds",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7114197530864197,
+            "lo": 0.5899382716049384,
+            "hi": 0.8246990740740741
+          },
+          "utility": {
+            "mean": 18.48364197530864,
+            "lo": 6.1776986882716045,
+            "hi": 29.985806327160493
+          },
+          "asks": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "repairs": {
+            "mean": 0.14629629629629629,
+            "lo": 0.07498070987654322,
+            "hi": 0.23258873456790122
+          },
+          "tests": {
+            "mean": 1.0,
+            "lo": 1.0,
+            "hi": 1.0
+          }
+        }
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "policy": "pomdp_rounds",
+        "n_problems": 36,
+        "n_episodes": 525,
+        "metrics": {
+          "correct": {
+            "mean": 0.7129629629629629,
+            "lo": 0.5919637345679013,
+            "hi": 0.8246990740740741
+          },
+          "utility": {
+            "mean": 18.629629629629633,
+            "lo": 6.523057484567901,
+            "hi": 29.972442129629627
+          },
+          "asks": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "repairs": {
+            "mean": 0.14814814814814817,
+            "lo": 0.07360725308641976,
+            "hi": 0.2385841049382716
+          },
+          "tests": {
+            "mean": 1.0,
+            "lo": 1.0,
+            "hi": 1.0
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "policy": "fixed_retry",
+        "n_problems": 39,
+        "n_episodes": 614,
+        "metrics": {
+          "correct": {
+            "mean": 0.6774524453257484,
+            "lo": 0.565118146894165,
+            "hi": 0.7804029680726513
+          },
+          "utility": {
+            "mean": 12.79943131277973,
+            "lo": 0.7872683566433564,
+            "hi": 23.96275541410157
+          },
+          "asks": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "repairs": {
+            "mean": 0.5187214997169749,
+            "lo": 0.32102892833662067,
+            "hi": 0.7400860575238403
+          },
+          "tests": {
+            "mean": 1.3057832355343668,
+            "lo": 1.175468282136834,
+            "hi": 1.4557981778570015
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "policy": "fixed_escalation",
+        "n_problems": 39,
+        "n_episodes": 613,
+        "metrics": {
+          "correct": {
+            "mean": 0.7294776490477849,
+            "lo": 0.6187047637924336,
+            "hi": 0.8321568213084051
+          },
+          "utility": {
+            "mean": 17.142043855675077,
+            "lo": 4.906172718840988,
+            "hi": 28.46848990993504
+          },
+          "asks": {
+            "mean": 0.16076617366210127,
+            "lo": 0.09297619047619048,
+            "hi": 0.23701670773503355
+          },
+          "repairs": {
+            "mean": 0.46261134960229977,
+            "lo": 0.27906352383162336,
+            "hi": 0.6735473676650147
+          },
+          "tests": {
+            "mean": 1.299303380129172,
+            "lo": 1.1835282331209935,
+            "hi": 1.430084078503196
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "policy": "always_ask",
+        "n_problems": 39,
+        "n_episodes": 614,
+        "metrics": {
+          "correct": {
+            "mean": 0.728724484833082,
+            "lo": 0.6184824079054848,
+            "hi": 0.8278600714686687
+          },
+          "utility": {
+            "mean": 17.068626023716522,
+            "lo": 4.814618442873534,
+            "hi": 28.150653422118356
+          },
+          "asks": {
+            "mean": 0.20456626497350477,
+            "lo": 0.13468351344482563,
+            "hi": 0.28011488302212284
+          },
+          "repairs": {
+            "mean": 0.41903264324078804,
+            "lo": 0.2461249909383394,
+            "hi": 0.6287132341430982
+          },
+          "tests": {
+            "mean": 1.2431058550968055,
+            "lo": 1.1489015362884143,
+            "hi": 1.3513675075552904
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "policy": "one_step_voi",
+        "n_problems": 39,
+        "n_episodes": 613,
+        "metrics": {
+          "correct": {
+            "mean": 0.7183843013028534,
+            "lo": 0.6070998650042768,
+            "hi": 0.821640373933926
+          },
+          "utility": {
+            "mean": 15.161335155961853,
+            "lo": 2.923370372818902,
+            "hi": 26.740600000698976
+          },
+          "asks": {
+            "mean": 0.205063630855486,
+            "lo": 0.13394027164389152,
+            "hi": 0.2813559115595315
+          },
+          "repairs": {
+            "mean": 0.6018490601069786,
+            "lo": 0.39453860190002726,
+            "hi": 0.8304638457947281
+          },
+          "tests": {
+            "mean": 1.2666643939268374,
+            "lo": 1.1708397512073985,
+            "hi": 1.3752825578560874
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "policy": "pomdp",
+        "n_problems": 39,
+        "n_episodes": 613,
+        "metrics": {
+          "correct": {
+            "mean": 0.7182195339435158,
+            "lo": 0.609949990306325,
+            "hi": 0.8162552981416104
+          },
+          "utility": {
+            "mean": 15.18298632195691,
+            "lo": 3.080062953794571,
+            "hi": 26.25299165771592
+          },
+          "asks": {
+            "mean": 0.20445795196926417,
+            "lo": 0.13423780635319096,
+            "hi": 0.2810269665812652
+          },
+          "repairs": {
+            "mean": 0.6016843346028866,
+            "lo": 0.39055877265436084,
+            "hi": 0.8313808240109146
+          },
+          "tests": {
+            "mean": 1.2500909514484178,
+            "lo": 1.1616294837222443,
+            "hi": 1.3507470876701644
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "policy": "one_step_voi_rounds",
+        "n_problems": 39,
+        "n_episodes": 613,
+        "metrics": {
+          "correct": {
+            "mean": 0.7160624317864137,
+            "lo": 0.6065970805422164,
+            "hi": 0.8161390769026516
+          },
+          "utility": {
+            "mean": 17.089803179056574,
+            "lo": 5.676151112273851,
+            "hi": 27.76754382359303
+          },
+          "asks": {
+            "mean": 0.20485657295612045,
+            "lo": 0.13358984215884664,
+            "hi": 0.28063834857952513
+          },
+          "repairs": {
+            "mean": 0.24054310864265616,
+            "lo": 0.1538245094523375,
+            "hi": 0.3387238268686232
+          },
+          "tests": {
+            "mean": 1.0,
+            "lo": 1.0,
+            "hi": 1.0
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "policy": "pomdp_rounds",
+        "n_problems": 39,
+        "n_episodes": 611,
+        "metrics": {
+          "correct": {
+            "mean": 0.707465594569667,
+            "lo": 0.5953732855882177,
+            "hi": 0.8115779733087425
+          },
+          "utility": {
+            "mean": 15.534712912569248,
+            "lo": 3.4145639830255208,
+            "hi": 26.69783522951721
+          },
+          "asks": {
+            "mean": 0.15711782770606297,
+            "lo": 0.0892280576386911,
+            "hi": 0.23118240775480592
+          },
+          "repairs": {
+            "mean": 0.40154643203285734,
+            "lo": 0.24821340518455903,
+            "hi": 0.5694964305428105
+          },
+          "tests": {
+            "mean": 1.1525314031535754,
+            "lo": 1.0923565099639763,
+            "hi": 1.2192753577284121
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "policy": "fixed_retry",
+        "n_problems": 39,
+        "n_episodes": 629,
+        "metrics": {
+          "correct": {
+            "mean": 0.675786321940168,
+            "lo": 0.5624514837014838,
+            "hi": 0.7824598336136798
+          },
+          "utility": {
+            "mean": 12.467357357741975,
+            "lo": 0.5839297276797273,
+            "hi": 23.774211052480283
+          },
+          "asks": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "repairs": {
+            "mean": 0.5440284786438633,
+            "lo": 0.32891363266363266,
+            "hi": 0.779922901172901
+          },
+          "tests": {
+            "mean": 1.3315733411887258,
+            "lo": 1.1798024500428348,
+            "hi": 1.507563561794331
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "policy": "fixed_escalation",
+        "n_problems": 39,
+        "n_episodes": 624,
+        "metrics": {
+          "correct": {
+            "mean": 0.717061985274655,
+            "lo": 0.6076091722924302,
+            "hi": 0.8202042686658071
+          },
+          "utility": {
+            "mean": 15.091334605983926,
+            "lo": 2.6864137006784072,
+            "hi": 26.692433700924937
+          },
+          "asks": {
+            "mean": 0.16429485547132605,
+            "lo": 0.09387001887001886,
+            "hi": 0.24263470734058967
+          },
+          "repairs": {
+            "mean": 0.48228994484650595,
+            "lo": 0.29729675417175416,
+            "hi": 0.6901630776630776
+          },
+          "tests": {
+            "mean": 1.3186578797438526,
+            "lo": 1.1943279813868048,
+            "hi": 1.4618132973110352
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "policy": "always_ask",
+        "n_problems": 39,
+        "n_episodes": 622,
+        "metrics": {
+          "correct": {
+            "mean": 0.7228447855144687,
+            "lo": 0.6090418064004037,
+            "hi": 0.8270690883190884
+          },
+          "utility": {
+            "mean": 15.532430243629337,
+            "lo": 3.1253631304592835,
+            "hi": 27.148199412243528
+          },
+          "asks": {
+            "mean": 0.20799258559439557,
+            "lo": 0.13622941517172285,
+            "hi": 0.28730365683419984
+          },
+          "repairs": {
+            "mean": 0.4355495518391446,
+            "lo": 0.25520396981935445,
+            "hi": 0.6455220493851715
+          },
+          "tests": {
+            "mean": 1.2520784415015187,
+            "lo": 1.1521700361604206,
+            "hi": 1.3680648402523403
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "policy": "one_step_voi",
+        "n_problems": 39,
+        "n_episodes": 620,
+        "metrics": {
+          "correct": {
+            "mean": 0.7209714912203601,
+            "lo": 0.6117692314807699,
+            "hi": 0.8224340441902659
+          },
+          "utility": {
+            "mean": 14.555907451439126,
+            "lo": 2.258880361876687,
+            "hi": 26.208882255564944
+          },
+          "asks": {
+            "mean": 0.20757106978826434,
+            "lo": 0.1359311699696315,
+            "hi": 0.2867190315550044
+          },
+          "repairs": {
+            "mean": 0.6095991866353857,
+            "lo": 0.3918971306471307,
+            "hi": 0.8479282349333251
+          },
+          "tests": {
+            "mean": 1.2573817815333652,
+            "lo": 1.1649368758022602,
+            "hi": 1.3556235700155381
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "policy": "pomdp",
+        "n_problems": 39,
+        "n_episodes": 623,
+        "metrics": {
+          "correct": {
+            "mean": 0.7199676747753672,
+            "lo": 0.6132706298331297,
+            "hi": 0.8203826977865438
+          },
+          "utility": {
+            "mean": 14.340223380607998,
+            "lo": 2.134661524373063,
+            "hi": 25.821236909458065
+          },
+          "asks": {
+            "mean": 0.2107933377164146,
+            "lo": 0.1373582934159857,
+            "hi": 0.290510746376131
+          },
+          "repairs": {
+            "mean": 0.6185826993519301,
+            "lo": 0.40250767039228585,
+            "hi": 0.8562449907642216
+          },
+          "tests": {
+            "mean": 1.2770976174822328,
+            "lo": 1.1754780885069347,
+            "hi": 1.385520451770452
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "policy": "one_step_voi_rounds",
+        "n_problems": 39,
+        "n_episodes": 626,
+        "metrics": {
+          "correct": {
+            "mean": 0.7059163770702234,
+            "lo": 0.5926119251119251,
+            "hi": 0.8114944350521274
+          },
+          "utility": {
+            "mean": 15.16830523465139,
+            "lo": 2.9755457718919254,
+            "hi": 26.72730618562349
+          },
+          "asks": {
+            "mean": 0.21261544723083178,
+            "lo": 0.1395491296452835,
+            "hi": 0.2927380952380952
+          },
+          "repairs": {
+            "mean": 0.2410139006292852,
+            "lo": 0.15697518471556932,
+            "hi": 0.3388929588929589
+          },
+          "tests": {
+            "mean": 1.0,
+            "lo": 1.0,
+            "hi": 1.0
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "policy": "pomdp_rounds",
+        "n_problems": 39,
+        "n_episodes": 626,
+        "metrics": {
+          "correct": {
+            "mean": 0.7027163363701826,
+            "lo": 0.58994301994302,
+            "hi": 0.8087019132932594
+          },
+          "utility": {
+            "mean": 14.244856923703077,
+            "lo": 1.906340430402929,
+            "hi": 25.905809930809923
+          },
+          "asks": {
+            "mean": 0.16784540246078705,
+            "lo": 0.09534391534391534,
+            "hi": 0.2480235042735042
+          },
+          "repairs": {
+            "mean": 0.409602078832848,
+            "lo": 0.25330654566231486,
+            "hi": 0.5791895604395604
+          },
+          "tests": {
+            "mean": 1.1686339657493505,
+            "lo": 1.1006184742963587,
+            "hi": 1.2423329635108487
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "policy": "fixed_retry",
+        "n_problems": 39,
+        "n_episodes": 586,
+        "metrics": {
+          "correct": {
+            "mean": 0.6733350027467674,
+            "lo": 0.5680761805761806,
+            "hi": 0.7796038346038345
+          },
+          "utility": {
+            "mean": 12.338251648545764,
+            "lo": 0.6735630669454197,
+            "hi": 23.87173358393946
+          },
+          "asks": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "repairs": {
+            "mean": 0.5221662192250428,
+            "lo": 0.2901615885439415,
+            "hi": 0.7771747992336228
+          },
+          "tests": {
+            "mean": 1.3227503198091433,
+            "lo": 1.1645828917152448,
+            "hi": 1.5057464631729336
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "policy": "fixed_escalation",
+        "n_problems": 39,
+        "n_episodes": 583,
+        "metrics": {
+          "correct": {
+            "mean": 0.7201551098609922,
+            "lo": 0.6128614644055821,
+            "hi": 0.8195287340507929
+          },
+          "utility": {
+            "mean": 14.209117375293847,
+            "lo": 2.0238115038115048,
+            "hi": 25.96990946829182
+          },
+          "asks": {
+            "mean": 0.16033692063103827,
+            "lo": 0.0806640832008479,
+            "hi": 0.24601215468862525
+          },
+          "repairs": {
+            "mean": 0.4606759474406534,
+            "lo": 0.24962848878290056,
+            "hi": 0.6933120422458658
+          },
+          "tests": {
+            "mean": 1.3033909475085945,
+            "lo": 1.1652665674724498,
+            "hi": 1.4564847200141318
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "policy": "always_ask",
+        "n_problems": 39,
+        "n_episodes": 583,
+        "metrics": {
+          "correct": {
+            "mean": 0.7215524671407024,
+            "lo": 0.6175599423761189,
+            "hi": 0.8187793833749717
+          },
+          "utility": {
+            "mean": 14.01723460694049,
+            "lo": 1.887171455553809,
+            "hi": 25.683574346405223
+          },
+          "asks": {
+            "mean": 0.19510342598577896,
+            "lo": 0.11414398399692517,
+            "hi": 0.2818271948419007
+          },
+          "repairs": {
+            "mean": 0.4114426158543806,
+            "lo": 0.21532492778816306,
+            "hi": 0.6278499495778908
+          },
+          "tests": {
+            "mean": 1.2410017645311762,
+            "lo": 1.1334068409068412,
+            "hi": 1.3603336157747923
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "policy": "one_step_voi",
+        "n_problems": 39,
+        "n_episodes": 582,
+        "metrics": {
+          "correct": {
+            "mean": 0.6810046515928869,
+            "lo": 0.5778455275514098,
+            "hi": 0.7886872000107295
+          },
+          "utility": {
+            "mean": 12.955793363146304,
+            "lo": 1.661045552442612,
+            "hi": 24.50888733186527
+          },
+          "asks": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "repairs": {
+            "mean": 0.5810659487130075,
+            "lo": 0.3358448420948422,
+            "hi": 0.8380521843021843
+          },
+          "tests": {
+            "mean": 1.2649375134669252,
+            "lo": 1.1511258871185344,
+            "hi": 1.3927098341068929
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "policy": "pomdp",
+        "n_problems": 39,
+        "n_episodes": 586,
+        "metrics": {
+          "correct": {
+            "mean": 0.7240568299391829,
+            "lo": 0.6200339415045297,
+            "hi": 0.8202965150023972
+          },
+          "utility": {
+            "mean": 13.37237678855326,
+            "lo": 1.260048830342948,
+            "hi": 24.843229868523984
+          },
+          "asks": {
+            "mean": 0.19957604663487016,
+            "lo": 0.11761005753652812,
+            "hi": 0.2871855994650112
+          },
+          "repairs": {
+            "mean": 0.5788010699775407,
+            "lo": 0.33940021954727834,
+            "hi": 0.8363903083756026
+          },
+          "tests": {
+            "mean": 1.268484240543064,
+            "lo": 1.157090714664244,
+            "hi": 1.391217462210109
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "policy": "one_step_voi_rounds",
+        "n_problems": 39,
+        "n_episodes": 587,
+        "metrics": {
+          "correct": {
+            "mean": 0.6875151169268817,
+            "lo": 0.5819144144144144,
+            "hi": 0.7949037029919382
+          },
+          "utility": {
+            "mean": 14.807797762209526,
+            "lo": 3.8766066709081413,
+            "hi": 26.029744003457235
+          },
+          "asks": {
+            "mean": 0.04182424182424182,
+            "lo": 0.02024882024882025,
+            "hi": 0.06713196713196713
+          },
+          "repairs": {
+            "mean": 0.25069804775687127,
+            "lo": 0.15639396749690868,
+            "hi": 0.3562816460610578
+          },
+          "tests": {
+            "mean": 1.0,
+            "lo": 1.0,
+            "hi": 1.0
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "policy": "pomdp_rounds",
+        "n_problems": 39,
+        "n_episodes": 589,
+        "metrics": {
+          "correct": {
+            "mean": 0.7114501114501114,
+            "lo": 0.6062532662532661,
+            "hi": 0.8159684684684685
+          },
+          "utility": {
+            "mean": 13.757782982782981,
+            "lo": 1.4631190168690185,
+            "hi": 25.65274886899887
+          },
+          "asks": {
+            "mean": 0.1663191163191163,
+            "lo": 0.08830168330168332,
+            "hi": 0.25169691794691795
+          },
+          "repairs": {
+            "mean": 0.40482790482790476,
+            "lo": 0.22484935484935487,
+            "hi": 0.6087243012243013
+          },
+          "tests": {
+            "mean": 1.1611399111399112,
+            "lo": 1.0859900422400421,
+            "hi": 1.2430871605871605
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "policy": "fixed_retry",
+        "n_problems": 39,
+        "n_episodes": 641,
+        "metrics": {
+          "correct": {
+            "mean": 0.6637106390450873,
+            "lo": 0.5508390963365879,
+            "hi": 0.7697647148002499
+          },
+          "utility": {
+            "mean": 11.030955578283683,
+            "lo": -1.274593851484866,
+            "hi": 22.513688974998637
+          },
+          "asks": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "repairs": {
+            "mean": 0.5785029189047486,
+            "lo": 0.353945896570331,
+            "hi": 0.8220469449857237
+          },
+          "tests": {
+            "mean": 1.3684225955768354,
+            "lo": 1.2095391653216756,
+            "hi": 1.5417397851645591
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "policy": "fixed_escalation",
+        "n_problems": 39,
+        "n_episodes": 639,
+        "metrics": {
+          "correct": {
+            "mean": 0.7060560877868571,
+            "lo": 0.5934982956857958,
+            "hi": 0.8096423483923483
+          },
+          "utility": {
+            "mean": 10.402366863905325,
+            "lo": -3.402897559171598,
+            "hi": 22.977436308349763
+          },
+          "asks": {
+            "mean": 0.1767751479289941,
+            "lo": 0.10189979180363794,
+            "hi": 0.2593891080429543
+          },
+          "repairs": {
+            "mean": 0.5159411101718794,
+            "lo": 0.3181461131461132,
+            "hi": 0.7389027229892614
+          },
+          "tests": {
+            "mean": 1.333320027550797,
+            "lo": 1.2072159606774993,
+            "hi": 1.4722505067937761
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "policy": "always_ask",
+        "n_problems": 39,
+        "n_episodes": 641,
+        "metrics": {
+          "correct": {
+            "mean": 0.719785480438638,
+            "lo": 0.6073537701105083,
+            "hi": 0.821871537083518
+          },
+          "utility": {
+            "mean": 10.431965249868062,
+            "lo": -3.277106633065712,
+            "hi": 22.856666850129123
+          },
+          "asks": {
+            "mean": 0.230332748255235,
+            "lo": 0.15173685862304787,
+            "hi": 0.31351366081692655
+          },
+          "repairs": {
+            "mean": 0.47748972269924467,
+            "lo": 0.2931665040026244,
+            "hi": 0.6902094386621241
+          },
+          "tests": {
+            "mean": 1.3015314841598529,
+            "lo": 1.189880059190014,
+            "hi": 1.418999481620965
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "policy": "one_step_voi",
+        "n_problems": 39,
+        "n_episodes": 639,
+        "metrics": {
+          "correct": {
+            "mean": 0.6597302533339323,
+            "lo": 0.5458508482181141,
+            "hi": 0.7643915820337224
+          },
+          "utility": {
+            "mean": 10.316186749190143,
+            "lo": -1.9337417725143975,
+            "hi": 21.829608976315704
+          },
+          "asks": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "repairs": {
+            "mean": 0.6719476600919645,
+            "lo": 0.4368407042304101,
+            "hi": 0.9168094858609195
+          },
+          "tests": {
+            "mean": 1.316537056894621,
+            "lo": 1.195289249010784,
+            "hi": 1.4507435610381705
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "policy": "pomdp",
+        "n_problems": 39,
+        "n_episodes": 639,
+        "metrics": {
+          "correct": {
+            "mean": 0.655704471423535,
+            "lo": 0.543958490722705,
+            "hi": 0.7594811629594239
+          },
+          "utility": {
+            "mean": 9.925027938740312,
+            "lo": -2.34493147862295,
+            "hi": 21.32149976757418
+          },
+          "asks": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "repairs": {
+            "mean": 0.6740332379128364,
+            "lo": 0.44046185358058265,
+            "hi": 0.9195354172026411
+          },
+          "tests": {
+            "mean": 1.3061348165027096,
+            "lo": 1.1917923059227407,
+            "hi": 1.4401042308985454
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "policy": "one_step_voi_rounds",
+        "n_problems": 39,
+        "n_episodes": 640,
+        "metrics": {
+          "correct": {
+            "mean": 0.6574960296114143,
+            "lo": 0.5449886251568944,
+            "hi": 0.7645377147780994
+          },
+          "utility": {
+            "mean": 12.510931216219678,
+            "lo": 0.9587512669844402,
+            "hi": 23.574397148435608
+          },
+          "asks": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "repairs": {
+            "mean": 0.2752603877603878,
+            "lo": 0.18305984524734523,
+            "hi": 0.3699904378029378
+          },
+          "tests": {
+            "mean": 1.0,
+            "lo": 1.0,
+            "hi": 1.0
+          }
+        }
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "policy": "pomdp_rounds",
+        "n_problems": 39,
+        "n_episodes": 639,
+        "metrics": {
+          "correct": {
+            "mean": 0.6573700423198752,
+            "lo": 0.5441219851002459,
+            "hi": 0.7649269781376804
+          },
+          "utility": {
+            "mean": 12.508371549174225,
+            "lo": 1.0371838243201121,
+            "hi": 23.568677362678198
+          },
+          "asks": {
+            "mean": 0.0,
+            "lo": 0.0,
+            "hi": 0.0
+          },
+          "repairs": {
+            "mean": 0.2730294850696189,
+            "lo": 0.18168029573547972,
+            "hi": 0.366653953008468
+          },
+          "tests": {
+            "mean": 1.0,
+            "lo": 1.0,
+            "hi": 1.0
+          }
+        }
+      }
+    ],
+    "contrasts": [
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "fixed_escalation - fixed_retry",
+        "metric": "utility",
+        "mean": 2.3190586419753085,
+        "lo": 0.5444463734567903,
+        "hi": 4.468626543209877,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "fixed_escalation - fixed_retry",
+        "metric": "correct",
+        "mean": 0.028086419753086418,
+        "lo": 0.0089429012345679,
+        "hi": 0.051550925925925924,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "always_ask - fixed_retry",
+        "metric": "utility",
+        "mean": 1.9331790123456791,
+        "lo": 0.268144290123457,
+        "hi": 3.713973765432098,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "always_ask - fixed_retry",
+        "metric": "correct",
+        "mean": 0.024228395061728396,
+        "lo": 0.007557870370370371,
+        "hi": 0.04305555555555555,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi - fixed_retry",
+        "metric": "utility",
+        "mean": 1.2875771604938273,
+        "lo": -0.4316184413580247,
+        "hi": 3.164523533950617,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi - fixed_retry",
+        "metric": "correct",
+        "mean": 0.022685185185185183,
+        "lo": 0.0055555555555555575,
+        "hi": 0.04167052469135803,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "pomdp - fixed_retry",
+        "metric": "utility",
+        "mean": 1.1214506172839505,
+        "lo": -0.5514795524691358,
+        "hi": 2.810063657407407,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "pomdp - fixed_retry",
+        "metric": "correct",
+        "mean": 0.020833333333333332,
+        "lo": 0.0032368827160493825,
+        "hi": 0.038742283950617275,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi_rounds - fixed_retry",
+        "metric": "utility",
+        "mean": 1.7719135802469135,
+        "lo": 0.07239583333333337,
+        "hi": 3.738101851851851,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi_rounds - fixed_retry",
+        "metric": "correct",
+        "mean": 0.014660493827160495,
+        "lo": -0.002160493827160494,
+        "hi": 0.034722222222222224,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - fixed_retry",
+        "metric": "utility",
+        "mean": 1.1340277777777776,
+        "lo": 0.0406983024691358,
+        "hi": 2.615715663580247,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - fixed_retry",
+        "metric": "correct",
+        "mean": 0.012962962962962963,
+        "lo": 0.0015432098765432098,
+        "hi": 0.02839506172839506,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "pomdp - one_step_voi",
+        "metric": "utility",
+        "mean": -0.16612654320987652,
+        "lo": -0.8605401234567901,
+        "hi": 0.5224903549382715,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "pomdp - one_step_voi",
+        "metric": "correct",
+        "mean": -0.001851851851851852,
+        "lo": -0.008641975308641976,
+        "hi": 0.004629629629629629,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - one_step_voi_rounds",
+        "metric": "utility",
+        "mean": -0.6378858024691358,
+        "lo": -2.9572453703703703,
+        "hi": 1.4567129629629625,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - one_step_voi_rounds",
+        "metric": "correct",
+        "mean": -0.001697530864197531,
+        "lo": -0.025158179012345683,
+        "hi": 0.01775077160493827,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - pomdp",
+        "metric": "utility",
+        "mean": 0.012577160493827103,
+        "lo": -1.894722222222222,
+        "hi": 2.072658179012345,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - pomdp",
+        "metric": "correct",
+        "mean": -0.00787037037037037,
+        "lo": -0.026080246913580248,
+        "hi": 0.012349537037037032,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi_rounds - one_step_voi",
+        "metric": "utility",
+        "mean": 0.4843364197530864,
+        "lo": -0.5588927469135803,
+        "hi": 1.633827160493827,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi_rounds - one_step_voi",
+        "metric": "correct",
+        "mean": -0.00802469135802469,
+        "lo": -0.01759259259259259,
+        "hi": 0.000617283950617284,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi - always_ask",
+        "metric": "utility",
+        "mean": -0.6456018518518518,
+        "lo": -1.5829513888888889,
+        "hi": 0.12941165123456785,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi - always_ask",
+        "metric": "correct",
+        "mean": -0.0015432098765432098,
+        "lo": -0.009876543209876541,
+        "hi": 0.005555555555555555,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi - fixed_escalation",
+        "metric": "utility",
+        "mean": -1.0314814814814817,
+        "lo": -2.75451774691358,
+        "hi": 0.36969328703703636,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.005401234567901234,
+        "lo": -0.021604938271604937,
+        "hi": 0.007874228395061723,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "pomdp - always_ask",
+        "metric": "utility",
+        "mean": -0.8117283950617283,
+        "lo": -1.5894483024691357,
+        "hi": -0.15323881172839512,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "pomdp - always_ask",
+        "metric": "correct",
+        "mean": -0.0033950617283950617,
+        "lo": -0.010185185185185184,
+        "hi": 0.0027777777777777775,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "pomdp - fixed_escalation",
+        "metric": "utility",
+        "mean": -1.197608024691358,
+        "lo": -2.7994212962962965,
+        "hi": 0.05549768518518516,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "pomdp - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.007253086419753085,
+        "lo": -0.02162037037037037,
+        "hi": 0.005092592592592593,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi_rounds - always_ask",
+        "metric": "utility",
+        "mean": -0.16126543209876543,
+        "lo": -1.1907330246913579,
+        "hi": 0.8951157407407406,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi_rounds - always_ask",
+        "metric": "correct",
+        "mean": -0.0095679012345679,
+        "lo": -0.0197608024691358,
+        "hi": 0.0,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi_rounds - fixed_escalation",
+        "metric": "utility",
+        "mean": -0.547145061728395,
+        "lo": -2.5245158179012344,
+        "hi": 1.3340856481481482,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi_rounds - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.013425925925925926,
+        "lo": -0.03334104938271606,
+        "hi": 0.004945987654320982,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - always_ask",
+        "metric": "utility",
+        "mean": -0.7991512345679015,
+        "lo": -2.6624614197530865,
+        "hi": 1.15370949074074,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - always_ask",
+        "metric": "correct",
+        "mean": -0.011265432098765432,
+        "lo": -0.029016203703703707,
+        "hi": 0.00771604938271605,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - fixed_escalation",
+        "metric": "utility",
+        "mean": -1.185030864197531,
+        "lo": -2.633649691358025,
+        "hi": 0.1553973765432098,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.015123456790123455,
+        "lo": -0.029637345679012345,
+        "hi": -0.0015432098765432098,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "fixed_escalation - fixed_retry",
+        "metric": "utility",
+        "mean": 1.6689814814814814,
+        "lo": 0.16845293209876544,
+        "hi": 3.5548109567901234,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "fixed_escalation - fixed_retry",
+        "metric": "correct",
+        "mean": 0.026234567901234566,
+        "lo": 0.00925925925925926,
+        "hi": 0.04691358024691358,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "always_ask - fixed_retry",
+        "metric": "utility",
+        "mean": 1.9287808641975306,
+        "lo": -0.07648919753086413,
+        "hi": 3.970478395061728,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "always_ask - fixed_retry",
+        "metric": "correct",
+        "mean": 0.0294753086419753,
+        "lo": 0.009722222222222222,
+        "hi": 0.051867283950617266,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi - fixed_retry",
+        "metric": "utility",
+        "mean": 1.3236882716049383,
+        "lo": -0.6310667438271605,
+        "hi": 3.3915489969135804,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi - fixed_retry",
+        "metric": "correct",
+        "mean": 0.0279320987654321,
+        "lo": 0.007098765432098765,
+        "hi": 0.050466820987654315,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "pomdp - fixed_retry",
+        "metric": "utility",
+        "mean": 0.5837191358024691,
+        "lo": -1.6358005401234565,
+        "hi": 2.92545524691358,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "pomdp - fixed_retry",
+        "metric": "correct",
+        "mean": 0.02067901234567901,
+        "lo": -0.001851851851851852,
+        "hi": 0.04660493827160493,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi_rounds - fixed_retry",
+        "metric": "utility",
+        "mean": 1.8115740740740742,
+        "lo": -0.14101851851851863,
+        "hi": 4.111153549382714,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi_rounds - fixed_retry",
+        "metric": "correct",
+        "mean": 0.019598765432098764,
+        "lo": -0.0004668209876543214,
+        "hi": 0.04275462962962963,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - fixed_retry",
+        "metric": "utility",
+        "mean": 0.7005401234567902,
+        "lo": -0.06691165123456794,
+        "hi": 1.5889043209876543,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - fixed_retry",
+        "metric": "correct",
+        "mean": 0.012191358024691358,
+        "lo": 0.0033950617283950617,
+        "hi": 0.022071759259259256,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "pomdp - one_step_voi",
+        "metric": "utility",
+        "mean": -0.7399691358024691,
+        "lo": -1.9311805555555555,
+        "hi": 0.33293209876543206,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "pomdp - one_step_voi",
+        "metric": "correct",
+        "mean": -0.007253086419753087,
+        "lo": -0.019143518518518518,
+        "hi": 0.0033950617283950617,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - one_step_voi_rounds",
+        "metric": "utility",
+        "mean": -1.111033950617284,
+        "lo": -3.1710011574074075,
+        "hi": 0.714326774691358,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - one_step_voi_rounds",
+        "metric": "correct",
+        "mean": -0.0074074074074074086,
+        "lo": -0.028109567901234565,
+        "hi": 0.010042438271604925,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - pomdp",
+        "metric": "utility",
+        "mean": 0.11682098765432099,
+        "lo": -2.2164795524691363,
+        "hi": 2.152613811728395,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - pomdp",
+        "metric": "correct",
+        "mean": -0.008487654320987656,
+        "lo": -0.030864197530864192,
+        "hi": 0.011269290123456786,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi_rounds - one_step_voi",
+        "metric": "utility",
+        "mean": 0.4878858024691358,
+        "lo": -0.8387114197530865,
+        "hi": 1.802233796296296,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi_rounds - one_step_voi",
+        "metric": "correct",
+        "mean": -0.008333333333333333,
+        "lo": -0.02253086419753086,
+        "hi": 0.003086419753086419,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi - always_ask",
+        "metric": "utility",
+        "mean": -0.6050925925925926,
+        "lo": -1.54265625,
+        "hi": 0.27944251543209847,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi - always_ask",
+        "metric": "correct",
+        "mean": -0.0015432098765432094,
+        "lo": -0.010493827160493827,
+        "hi": 0.0080324074074074,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi - fixed_escalation",
+        "metric": "utility",
+        "mean": -0.34529320987654305,
+        "lo": -2.2165644290123456,
+        "hi": 1.7519695216049382,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi - fixed_escalation",
+        "metric": "correct",
+        "mean": 0.001697530864197531,
+        "lo": -0.016670524691358022,
+        "hi": 0.023005401234567888,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "pomdp - always_ask",
+        "metric": "utility",
+        "mean": -1.3450617283950617,
+        "lo": -2.7112480709876543,
+        "hi": -0.20221257716049384,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "pomdp - always_ask",
+        "metric": "correct",
+        "mean": -0.008796296296296297,
+        "lo": -0.021604938271604937,
+        "hi": 0.0024691358024691358,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "pomdp - fixed_escalation",
+        "metric": "utility",
+        "mean": -1.0852623456790123,
+        "lo": -3.2152527006172837,
+        "hi": 1.4208564814814804,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "pomdp - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.005555555555555554,
+        "lo": -0.025316358024691357,
+        "hi": 0.020385802469135787,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi_rounds - always_ask",
+        "metric": "utility",
+        "mean": -0.1172067901234569,
+        "lo": -1.438859953703704,
+        "hi": 1.0962229938271604,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi_rounds - always_ask",
+        "metric": "correct",
+        "mean": -0.009876543209876541,
+        "lo": -0.02191358024691358,
+        "hi": 0.000308641975308642,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi_rounds - fixed_escalation",
+        "metric": "utility",
+        "mean": 0.14259259259259277,
+        "lo": -1.9616550925925924,
+        "hi": 2.8668132716049373,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi_rounds - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.006635802469135802,
+        "lo": -0.02824074074074074,
+        "hi": 0.01929398148148148,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - always_ask",
+        "metric": "utility",
+        "mean": -1.2282407407407407,
+        "lo": -2.9962770061728397,
+        "hi": 0.435856481481481,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - always_ask",
+        "metric": "correct",
+        "mean": -0.017283950617283952,
+        "lo": -0.0345679012345679,
+        "hi": -0.0007716049382716053,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - fixed_escalation",
+        "metric": "utility",
+        "mean": -0.9684413580246916,
+        "lo": -2.358923611111111,
+        "hi": 0.15785493827160452,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.014043209876543209,
+        "lo": -0.028553240740740744,
+        "hi": -0.002002314814814818,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "fixed_escalation - fixed_retry",
+        "metric": "utility",
+        "mean": 1.4493055555555554,
+        "lo": -0.3979938271604938,
+        "hi": 3.22366512345679,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "fixed_escalation - fixed_retry",
+        "metric": "correct",
+        "mean": 0.03194444444444444,
+        "lo": 0.01296296296296296,
+        "hi": 0.05293595679012345,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "always_ask - fixed_retry",
+        "metric": "utility",
+        "mean": 1.225077160493827,
+        "lo": -1.099216820987654,
+        "hi": 3.2617418981481467,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "always_ask - fixed_retry",
+        "metric": "correct",
+        "mean": 0.031635802469135804,
+        "lo": 0.010162037037037039,
+        "hi": 0.05463348765432098,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi - fixed_retry",
+        "metric": "utility",
+        "mean": 0.13418209876543213,
+        "lo": -0.43883873456790123,
+        "hi": 0.7206404320987654,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi - fixed_retry",
+        "metric": "correct",
+        "mean": 0.0023148148148148147,
+        "lo": -0.0030864197530864196,
+        "hi": 0.008487654320987656,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "pomdp - fixed_retry",
+        "metric": "utility",
+        "mean": 0.6057098765432101,
+        "lo": -1.4568325617283948,
+        "hi": 2.4959143518518516,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "pomdp - fixed_retry",
+        "metric": "correct",
+        "mean": 0.03040123456790124,
+        "lo": 0.009402006172839508,
+        "hi": 0.05339506172839506,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi_rounds - fixed_retry",
+        "metric": "utility",
+        "mean": 1.9226851851851852,
+        "lo": 0.7641859567901236,
+        "hi": 3.291643518518518,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi_rounds - fixed_retry",
+        "metric": "correct",
+        "mean": 0.014814814814814812,
+        "lo": 0.0036959876543209884,
+        "hi": 0.027785493827160484,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - fixed_retry",
+        "metric": "utility",
+        "mean": 0.9898148148148148,
+        "lo": -0.6530825617283951,
+        "hi": 3.240443672839506,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - fixed_retry",
+        "metric": "correct",
+        "mean": 0.023302469135802466,
+        "lo": 0.005555555555555556,
+        "hi": 0.04755015432098763,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "pomdp - one_step_voi",
+        "metric": "utility",
+        "mean": 0.4715277777777778,
+        "lo": -1.594878472222222,
+        "hi": 2.418128858024691,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "pomdp - one_step_voi",
+        "metric": "correct",
+        "mean": 0.028086419753086418,
+        "lo": 0.006172839506172839,
+        "hi": 0.052314814814814814,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - one_step_voi_rounds",
+        "metric": "utility",
+        "mean": -0.9328703703703702,
+        "lo": -2.7335609567901233,
+        "hi": 0.9058256172839503,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - one_step_voi_rounds",
+        "metric": "correct",
+        "mean": 0.008487654320987656,
+        "lo": -0.006176697530864197,
+        "hi": 0.029324845679012345,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - pomdp",
+        "metric": "utility",
+        "mean": 0.3841049382716048,
+        "lo": -1.4300964506172842,
+        "hi": 2.251180555555555,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - pomdp",
+        "metric": "correct",
+        "mean": -0.007098765432098766,
+        "lo": -0.025625,
+        "hi": 0.010501543209876538,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi_rounds - one_step_voi",
+        "metric": "utility",
+        "mean": 1.7885030864197533,
+        "lo": 0.5822762345679015,
+        "hi": 3.15630787037037,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi_rounds - one_step_voi",
+        "metric": "correct",
+        "mean": 0.0125,
+        "lo": 0.000308641975308642,
+        "hi": 0.026238425925925922,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi - always_ask",
+        "metric": "utility",
+        "mean": -1.0908950617283952,
+        "lo": -2.9973996913580248,
+        "hi": 1.1560879629629608,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi - always_ask",
+        "metric": "correct",
+        "mean": -0.02932098765432099,
+        "lo": -0.05216820987654321,
+        "hi": -0.00771604938271605,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi - fixed_escalation",
+        "metric": "utility",
+        "mean": -1.3151234567901235,
+        "lo": -3.1448668981481482,
+        "hi": 0.6531751543209876,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.029629629629629624,
+        "lo": -0.052469135802469126,
+        "hi": -0.010335648148148153,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "pomdp - always_ask",
+        "metric": "utility",
+        "mean": -0.6193672839506174,
+        "lo": -1.4774459876543211,
+        "hi": 0.2701446759259259,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "pomdp - always_ask",
+        "metric": "correct",
+        "mean": -0.001234567901234568,
+        "lo": -0.00925925925925926,
+        "hi": 0.007569444444444436,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "pomdp - fixed_escalation",
+        "metric": "utility",
+        "mean": -0.8435956790123457,
+        "lo": -1.9183545524691357,
+        "hi": 0.01989583333333323,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "pomdp - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.0015432098765432098,
+        "lo": -0.00988425925925926,
+        "hi": 0.005864197530864198,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi_rounds - always_ask",
+        "metric": "utility",
+        "mean": 0.697608024691358,
+        "lo": -1.206381172839506,
+        "hi": 3.020331790123455,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi_rounds - always_ask",
+        "metric": "correct",
+        "mean": -0.016820987654320985,
+        "lo": -0.03271604938271604,
+        "hi": -0.0016898148148148215,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi_rounds - fixed_escalation",
+        "metric": "utility",
+        "mean": 0.47337962962962954,
+        "lo": -0.875391589506173,
+        "hi": 2.4399016203703705,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi_rounds - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.01712962962962963,
+        "lo": -0.03086805555555556,
+        "hi": -0.0061689814814814845,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - always_ask",
+        "metric": "utility",
+        "mean": -0.23526234567901216,
+        "lo": -2.221475694444444,
+        "hi": 1.7564718364197531,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - always_ask",
+        "metric": "correct",
+        "mean": -0.008333333333333331,
+        "lo": -0.02763503086419753,
+        "hi": 0.010185185185185184,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - fixed_escalation",
+        "metric": "utility",
+        "mean": -0.45949074074074076,
+        "lo": -1.8690682870370368,
+        "hi": 0.9475019290123452,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.008641975308641976,
+        "lo": -0.021921296296296293,
+        "hi": 0.004629629629629629,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "fixed_escalation - fixed_retry",
+        "metric": "utility",
+        "mean": -1.0216049382716053,
+        "lo": -2.9390162037037033,
+        "hi": 0.7236998456790119,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "fixed_escalation - fixed_retry",
+        "metric": "correct",
+        "mean": 0.016512345679012344,
+        "lo": 0.004166666666666667,
+        "hi": 0.033337191358024695,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "always_ask - fixed_retry",
+        "metric": "utility",
+        "mean": -0.7905864197530865,
+        "lo": -3.2934915123456787,
+        "hi": 1.5989641203703704,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "always_ask - fixed_retry",
+        "metric": "correct",
+        "mean": 0.024537037037037038,
+        "lo": 0.005397376543209876,
+        "hi": 0.045370370370370366,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi - fixed_retry",
+        "metric": "utility",
+        "mean": -0.6502314814814815,
+        "lo": -1.4435841049382714,
+        "hi": -0.09809992283950622,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi - fixed_retry",
+        "metric": "correct",
+        "mean": -0.004629629629629629,
+        "lo": -0.012345679012345678,
+        "hi": 0.0,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "pomdp - fixed_retry",
+        "metric": "utility",
+        "mean": -0.3814043209876543,
+        "lo": -1.193618827160494,
+        "hi": 0.40149884259259255,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "pomdp - fixed_retry",
+        "metric": "correct",
+        "mean": -0.0023148148148148147,
+        "lo": -0.00925925925925926,
+        "hi": 0.004629629629629629,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi_rounds - fixed_retry",
+        "metric": "utility",
+        "mean": 0.5911265432098766,
+        "lo": -0.23912229938271604,
+        "hi": 1.5405439814814812,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi_rounds - fixed_retry",
+        "metric": "correct",
+        "mean": -0.004629629629629629,
+        "lo": -0.012345679012345678,
+        "hi": 0.0,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - fixed_retry",
+        "metric": "utility",
+        "mean": 0.7371141975308642,
+        "lo": 0.01935185185185186,
+        "hi": 1.6725192901234562,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - fixed_retry",
+        "metric": "correct",
+        "mean": -0.0030864197530864196,
+        "lo": -0.009259259259259259,
+        "hi": 0.0,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "pomdp - one_step_voi",
+        "metric": "utility",
+        "mean": 0.2688271604938272,
+        "lo": -0.2861574074074074,
+        "hi": 0.9265354938271604,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "pomdp - one_step_voi",
+        "metric": "correct",
+        "mean": 0.0023148148148148147,
+        "lo": -0.0030864197530864196,
+        "hi": 0.009259259259259259,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - one_step_voi_rounds",
+        "metric": "utility",
+        "mean": 0.14598765432098765,
+        "lo": -0.03194444444444445,
+        "hi": 0.4770254629629628,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - one_step_voi_rounds",
+        "metric": "correct",
+        "mean": 0.0015432098765432098,
+        "lo": 0.0,
+        "hi": 0.004629629629629629,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - pomdp",
+        "metric": "utility",
+        "mean": 1.1185185185185185,
+        "lo": 0.15224537037037045,
+        "hi": 2.181282793209877,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - pomdp",
+        "metric": "correct",
+        "mean": -0.0007716049382716049,
+        "lo": -0.00771604938271605,
+        "hi": 0.006172839506172839,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi_rounds - one_step_voi",
+        "metric": "utility",
+        "mean": 1.241358024691358,
+        "lo": 0.48291087962962964,
+        "hi": 2.1157291666666667,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi_rounds - one_step_voi",
+        "metric": "correct",
+        "mean": 0.0,
+        "lo": -0.004629629629629629,
+        "hi": 0.004629629629629629,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi - always_ask",
+        "metric": "utility",
+        "mean": 0.14035493827160497,
+        "lo": -2.0284027777777776,
+        "hi": 2.6081616512345676,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi - always_ask",
+        "metric": "correct",
+        "mean": -0.02916666666666666,
+        "lo": -0.05000385802469136,
+        "hi": -0.009718364197530869,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi - fixed_escalation",
+        "metric": "utility",
+        "mean": 0.37137345679012335,
+        "lo": -1.3613020833333331,
+        "hi": 2.43626736111111,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.021141975308641973,
+        "lo": -0.03780864197530864,
+        "hi": -0.007866512345679016,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "pomdp - always_ask",
+        "metric": "utility",
+        "mean": 0.409182098765432,
+        "lo": -1.7926311728395063,
+        "hi": 2.8599594907407395,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "pomdp - always_ask",
+        "metric": "correct",
+        "mean": -0.02685185185185185,
+        "lo": -0.04845679012345679,
+        "hi": -0.006790123456790123,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "pomdp - fixed_escalation",
+        "metric": "utility",
+        "mean": 0.6402006172839507,
+        "lo": -1.2366685956790124,
+        "hi": 2.6768749999999994,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "pomdp - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.018827160493827162,
+        "lo": -0.036585648148148145,
+        "hi": -0.004317129629629633,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi_rounds - always_ask",
+        "metric": "utility",
+        "mean": 1.3817129629629628,
+        "lo": -1.2242920524691359,
+        "hi": 4.307455632716049,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi_rounds - always_ask",
+        "metric": "correct",
+        "mean": -0.02916666666666666,
+        "lo": -0.05062114197530864,
+        "hi": -0.00925154320987655,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi_rounds - fixed_escalation",
+        "metric": "utility",
+        "mean": 1.6127314814814815,
+        "lo": -0.5644328703703704,
+        "hi": 4.2200848765432095,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi_rounds - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.021141975308641973,
+        "lo": -0.038734567901234564,
+        "hi": -0.007557870370370373,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - always_ask",
+        "metric": "utility",
+        "mean": 1.5277006172839505,
+        "lo": -1.117114197530864,
+        "hi": 4.520819830246913,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - always_ask",
+        "metric": "correct",
+        "mean": -0.027623456790123454,
+        "lo": -0.04907793209876543,
+        "hi": -0.00832947530864198,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - fixed_escalation",
+        "metric": "utility",
+        "mean": 1.7587191358024692,
+        "lo": -0.3926427469135803,
+        "hi": 4.392486496913579,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "balanced_complete_variants",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.019598765432098764,
+        "lo": -0.037195216049382716,
+        "hi": -0.00648148148148148,
+        "n_problems": 36,
+        "n_pairs": 525
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "fixed_escalation - fixed_retry",
+        "metric": "utility",
+        "mean": 4.2337578292329425,
+        "lo": 1.8869011028145646,
+        "hi": 6.982687219036199,
+        "n_problems": 39,
+        "n_pairs": 611
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "fixed_escalation - fixed_retry",
+        "metric": "correct",
+        "mean": 0.050751477448310024,
+        "lo": 0.026573148654596614,
+        "hi": 0.07914885349274489,
+        "n_problems": 39,
+        "n_pairs": 611
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "always_ask - fixed_retry",
+        "metric": "utility",
+        "mean": 3.7715641614962885,
+        "lo": 0.9652983039040733,
+        "hi": 6.855546166691527,
+        "n_problems": 39,
+        "n_pairs": 608
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "always_ask - fixed_retry",
+        "metric": "correct",
+        "mean": 0.046462319312998046,
+        "lo": 0.019470899470899472,
+        "hi": 0.07806261820967701,
+        "n_problems": 39,
+        "n_pairs": 608
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi - fixed_retry",
+        "metric": "utility",
+        "mean": 2.098910545630003,
+        "lo": -0.0723624370852878,
+        "hi": 4.380472984259748,
+        "n_problems": 39,
+        "n_pairs": 606
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi - fixed_retry",
+        "metric": "correct",
+        "mean": 0.038000954969280756,
+        "lo": 0.017092497957882574,
+        "hi": 0.06169226366058944,
+        "n_problems": 39,
+        "n_pairs": 606
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "pomdp - fixed_retry",
+        "metric": "utility",
+        "mean": 1.9203124824731157,
+        "lo": -0.19055444921677933,
+        "hi": 4.144628489492741,
+        "n_problems": 39,
+        "n_pairs": 606
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "pomdp - fixed_retry",
+        "metric": "correct",
+        "mean": 0.035892333743012476,
+        "lo": 0.014373339393135775,
+        "hi": 0.059192479947570445,
+        "n_problems": 39,
+        "n_pairs": 606
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi_rounds - fixed_retry",
+        "metric": "utility",
+        "mean": 3.4425413282879345,
+        "lo": 1.3603205180524185,
+        "hi": 5.917659187008733,
+        "n_problems": 39,
+        "n_pairs": 607
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi_rounds - fixed_retry",
+        "metric": "correct",
+        "mean": 0.030031527882206612,
+        "lo": 0.00963273989292089,
+        "hi": 0.05344598484304366,
+        "n_problems": 39,
+        "n_pairs": 607
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - fixed_retry",
+        "metric": "utility",
+        "mean": 2.617952988230138,
+        "lo": 0.7643625603594495,
+        "hi": 4.735371333197973,
+        "n_problems": 39,
+        "n_pairs": 609
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - fixed_retry",
+        "metric": "correct",
+        "mean": 0.029222913838298458,
+        "lo": 0.01116938616938617,
+        "hi": 0.04984164695703157,
+        "n_problems": 39,
+        "n_pairs": 609
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "pomdp - one_step_voi",
+        "metric": "utility",
+        "mean": -0.1732251743563961,
+        "lo": -1.0650263951734542,
+        "hi": 0.796281632311044,
+        "n_problems": 39,
+        "n_pairs": 610
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "pomdp - one_step_voi",
+        "metric": "correct",
+        "mean": -0.002057746175393234,
+        "lo": -0.011076665709018649,
+        "hi": 0.007295482295482286,
+        "n_problems": 39,
+        "n_pairs": 610
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - one_step_voi_rounds",
+        "metric": "utility",
+        "mean": -1.313329299952603,
+        "lo": -3.6728808890905893,
+        "hi": 0.684332632001608,
+        "n_problems": 39,
+        "n_pairs": 608
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - one_step_voi_rounds",
+        "metric": "correct",
+        "mean": -0.005673834293743796,
+        "lo": -0.0275675291484115,
+        "hi": 0.012609213310570777,
+        "n_problems": 39,
+        "n_pairs": 608
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - pomdp",
+        "metric": "utility",
+        "mean": 0.637826317096679,
+        "lo": -1.4410061809786074,
+        "hi": 2.6790935143445047,
+        "n_problems": 39,
+        "n_pairs": 607
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - pomdp",
+        "metric": "correct",
+        "mean": -0.007403586023495528,
+        "lo": -0.027959006909798762,
+        "hi": 0.010605927611018097,
+        "n_problems": 39,
+        "n_pairs": 607
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi_rounds - one_step_voi",
+        "metric": "utility",
+        "mean": 1.4702467216041875,
+        "lo": 0.1828171658658084,
+        "hi": 2.7594284500902146,
+        "n_problems": 39,
+        "n_pairs": 608
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi_rounds - one_step_voi",
+        "metric": "correct",
+        "mean": -0.006188800306447364,
+        "lo": -0.017262204026909905,
+        "hi": 0.004558404558404558,
+        "n_problems": 39,
+        "n_pairs": 608
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi - always_ask",
+        "metric": "utility",
+        "mean": -1.5370308926870013,
+        "lo": -2.757499616605951,
+        "hi": -0.43303215303215303,
+        "n_problems": 39,
+        "n_pairs": 610
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi - always_ask",
+        "metric": "correct",
+        "mean": -0.007070162952515895,
+        "lo": -0.01774739693857341,
+        "hi": 0.00196797755621285,
+        "n_problems": 39,
+        "n_pairs": 610
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi - fixed_escalation",
+        "metric": "utility",
+        "mean": -1.8976971118373835,
+        "lo": -3.775745475510747,
+        "hi": -0.290651102291374,
+        "n_problems": 39,
+        "n_pairs": 608
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.010041265923618866,
+        "lo": -0.027875536772595595,
+        "hi": 0.005242595095536268,
+        "n_problems": 39,
+        "n_pairs": 608
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "pomdp - always_ask",
+        "metric": "utility",
+        "mean": -1.6988397056270357,
+        "lo": -2.9117444820555685,
+        "hi": -0.6247651621463839,
+        "n_problems": 39,
+        "n_pairs": 608
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "pomdp - always_ask",
+        "metric": "correct",
+        "mean": -0.009127909127909128,
+        "lo": -0.01945101195101195,
+        "hi": 0.0,
+        "n_problems": 39,
+        "n_pairs": 608
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "pomdp - fixed_escalation",
+        "metric": "utility",
+        "mean": -2.015626676825772,
+        "lo": -4.068824668920822,
+        "hi": -0.05047944932560335,
+        "n_problems": 39,
+        "n_pairs": 606
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "pomdp - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.011692011692011691,
+        "lo": -0.030405520405520404,
+        "hi": 0.007011044511044499,
+        "n_problems": 39,
+        "n_pairs": 606
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi_rounds - always_ask",
+        "metric": "utility",
+        "mean": -0.3450299993286418,
+        "lo": -1.6581629217941434,
+        "hi": 0.9746126129610291,
+        "n_problems": 39,
+        "n_pairs": 608
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi_rounds - always_ask",
+        "metric": "correct",
+        "mean": -0.015863765863765866,
+        "lo": -0.029604377104377105,
+        "hi": -0.003843887593887595,
+        "n_problems": 39,
+        "n_pairs": 608
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi_rounds - fixed_escalation",
+        "metric": "utility",
+        "mean": -0.40351218247145865,
+        "lo": -2.532850874824857,
+        "hi": 1.7127773139170195,
+        "n_problems": 39,
+        "n_pairs": 607
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "one_step_voi_rounds - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.01620971620971621,
+        "lo": -0.03752627002627003,
+        "hi": 0.0033811558811558786,
+        "n_problems": 39,
+        "n_pairs": 607
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - always_ask",
+        "metric": "utility",
+        "mean": -1.3009726792815026,
+        "lo": -3.7354130649443142,
+        "hi": 1.0528366137225016,
+        "n_problems": 39,
+        "n_pairs": 607
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - always_ask",
+        "metric": "correct",
+        "mean": -0.018780172400081903,
+        "lo": -0.04157979756961658,
+        "hi": 0.003164808000780849,
+        "n_problems": 39,
+        "n_pairs": 607
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - fixed_escalation",
+        "metric": "utility",
+        "mean": -1.7615884377479398,
+        "lo": -3.4245898943523376,
+        "hi": -0.3759007267661119,
+        "n_problems": 39,
+        "n_pairs": 608
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 0.5,
+        "comparison": "pomdp_rounds - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.022889311124605242,
+        "lo": -0.03931463960875725,
+        "hi": -0.0085914085914086,
+        "n_problems": 39,
+        "n_pairs": 608
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "fixed_escalation - fixed_retry",
+        "metric": "utility",
+        "mean": 2.046013572484161,
+        "lo": 0.01754204129204138,
+        "hi": 4.07793754176107,
+        "n_problems": 39,
+        "n_pairs": 622
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "fixed_escalation - fixed_retry",
+        "metric": "correct",
+        "mean": 0.036046524281818405,
+        "lo": 0.01412111853288324,
+        "hi": 0.05992930272342035,
+        "n_problems": 39,
+        "n_pairs": 622
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "always_ask - fixed_retry",
+        "metric": "utility",
+        "mean": 2.2123347324704796,
+        "lo": -0.02206178855500114,
+        "hi": 4.775108360300668,
+        "n_problems": 39,
+        "n_pairs": 618
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "always_ask - fixed_retry",
+        "metric": "correct",
+        "mean": 0.03951048951048951,
+        "lo": 0.017846089096089097,
+        "hi": 0.0655067155067155,
+        "n_problems": 39,
+        "n_pairs": 618
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi - fixed_retry",
+        "metric": "utility",
+        "mean": 1.4517275417727906,
+        "lo": -0.5679416955802701,
+        "hi": 3.618850442543881,
+        "n_problems": 39,
+        "n_pairs": 617
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi - fixed_retry",
+        "metric": "correct",
+        "mean": 0.039664583782230846,
+        "lo": 0.017523492302904065,
+        "hi": 0.06471578802461156,
+        "n_problems": 39,
+        "n_pairs": 617
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "pomdp - fixed_retry",
+        "metric": "utility",
+        "mean": 1.2881467891083274,
+        "lo": -1.3417457079957078,
+        "hi": 3.998290887353387,
+        "n_problems": 39,
+        "n_pairs": 620
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "pomdp - fixed_retry",
+        "metric": "correct",
+        "mean": 0.03890600140600141,
+        "lo": 0.013540996040996043,
+        "hi": 0.0683232508232508,
+        "n_problems": 39,
+        "n_pairs": 620
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi_rounds - fixed_retry",
+        "metric": "utility",
+        "mean": 2.0535223679454444,
+        "lo": -0.22330051981494295,
+        "hi": 4.517815435099089,
+        "n_problems": 39,
+        "n_pairs": 622
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi_rounds - fixed_retry",
+        "metric": "correct",
+        "mean": 0.024303403149556996,
+        "lo": 0.002370522995522996,
+        "hi": 0.04892896277511662,
+        "n_problems": 39,
+        "n_pairs": 622
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - fixed_retry",
+        "metric": "utility",
+        "mean": 1.4627523473677322,
+        "lo": 0.25351294538794544,
+        "hi": 2.7557329298194677,
+        "n_problems": 39,
+        "n_pairs": 624
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - fixed_retry",
+        "metric": "correct",
+        "mean": 0.024221611721611722,
+        "lo": 0.011680911680911682,
+        "hi": 0.03791119759869759,
+        "n_problems": 39,
+        "n_pairs": 624
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "pomdp - one_step_voi",
+        "metric": "utility",
+        "mean": -0.4076384944032003,
+        "lo": -1.8054795429767148,
+        "hi": 0.8755584122806972,
+        "n_problems": 39,
+        "n_pairs": 619
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "pomdp - one_step_voi",
+        "metric": "correct",
+        "mean": -0.003778547160900102,
+        "lo": -0.017902201284554227,
+        "hi": 0.008948644628791686,
+        "n_problems": 39,
+        "n_pairs": 619
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - one_step_voi_rounds",
+        "metric": "utility",
+        "mean": -0.7961996336996333,
+        "lo": -3.21207125050875,
+        "hi": 1.4319898504273503,
+        "n_problems": 39,
+        "n_pairs": 624
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - one_step_voi_rounds",
+        "metric": "correct",
+        "mean": -0.0022232397232397226,
+        "lo": -0.025045533170533173,
+        "hi": 0.01857549857549858,
+        "n_problems": 39,
+        "n_pairs": 624
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - pomdp",
+        "metric": "utility",
+        "mean": -0.09516569612723487,
+        "lo": -2.4776048026048025,
+        "hi": 2.263002293290755,
+        "n_problems": 39,
+        "n_pairs": 622
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - pomdp",
+        "metric": "correct",
+        "mean": -0.017752261983031214,
+        "lo": -0.04229064916564917,
+        "hi": 0.003927201715663247,
+        "n_problems": 39,
+        "n_pairs": 622
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi_rounds - one_step_voi",
+        "metric": "utility",
+        "mean": 0.6410127307751742,
+        "lo": -1.1100424933286925,
+        "hi": 2.4315202213363967,
+        "n_problems": 39,
+        "n_pairs": 618
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi_rounds - one_step_voi",
+        "metric": "correct",
+        "mean": -0.014953824456086898,
+        "lo": -0.034498834498834494,
+        "hi": 0.0032728633859855573,
+        "n_problems": 39,
+        "n_pairs": 618
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi - always_ask",
+        "metric": "utility",
+        "mean": -0.6362284355497027,
+        "lo": -2.3393686862408587,
+        "hi": 1.080095034218337,
+        "n_problems": 39,
+        "n_pairs": 617
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi - always_ask",
+        "metric": "correct",
+        "mean": 0.0011266260135038414,
+        "lo": -0.015127379742764357,
+        "hi": 0.017968855762973406,
+        "n_problems": 39,
+        "n_pairs": 617
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi - fixed_escalation",
+        "metric": "utility",
+        "mean": -0.8470281603765765,
+        "lo": -2.5095943670038685,
+        "hi": 1.113778987268806,
+        "n_problems": 39,
+        "n_pairs": 618
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi - fixed_escalation",
+        "metric": "correct",
+        "mean": 0.0015050727720410972,
+        "lo": -0.013817963082668966,
+        "hi": 0.02062245049235997,
+        "n_problems": 39,
+        "n_pairs": 618
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "pomdp - always_ask",
+        "metric": "utility",
+        "mean": -1.5366787477647206,
+        "lo": -3.1074558561097025,
+        "hi": -0.16338609145170263,
+        "n_problems": 39,
+        "n_pairs": 618
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "pomdp - always_ask",
+        "metric": "correct",
+        "mean": -0.007297738293213406,
+        "lo": -0.02182938856015779,
+        "hi": 0.006691712845558998,
+        "n_problems": 39,
+        "n_pairs": 618
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "pomdp - fixed_escalation",
+        "metric": "utility",
+        "mean": -1.2083897835029058,
+        "lo": -3.166942270901547,
+        "hi": 1.1294053344845187,
+        "n_problems": 39,
+        "n_pairs": 619
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "pomdp - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.0015450361604207757,
+        "lo": -0.018927553927553926,
+        "hi": 0.02121239159700696,
+        "n_problems": 39,
+        "n_pairs": 619
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi_rounds - always_ask",
+        "metric": "utility",
+        "mean": -0.2984733801475882,
+        "lo": -1.648685809958434,
+        "hi": 0.9797644945552185,
+        "n_problems": 39,
+        "n_pairs": 617
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi_rounds - always_ask",
+        "metric": "correct",
+        "mean": -0.01648195109733571,
+        "lo": -0.02887914435991359,
+        "hi": -0.005530118030118034,
+        "n_problems": 39,
+        "n_pairs": 617
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi_rounds - fixed_escalation",
+        "metric": "utility",
+        "mean": 0.2735129124269396,
+        "lo": -2.0203357033447533,
+        "hi": 3.1277900080897814,
+        "n_problems": 39,
+        "n_pairs": 619
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "one_step_voi_rounds - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.00873679697209109,
+        "lo": -0.03156218509159686,
+        "hi": 0.01974562474562474,
+        "n_problems": 39,
+        "n_pairs": 619
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - always_ask",
+        "metric": "utility",
+        "mean": -0.9002978837820468,
+        "lo": -3.0762077345731194,
+        "hi": 1.1312626013587554,
+        "n_problems": 39,
+        "n_pairs": 618
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - always_ask",
+        "metric": "correct",
+        "mean": -0.017514277242784034,
+        "lo": -0.039239542299497054,
+        "hi": 0.0014174686968804588,
+        "n_problems": 39,
+        "n_pairs": 618
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - fixed_escalation",
+        "metric": "utility",
+        "mean": -0.49558477386531663,
+        "lo": -2.7628462341245146,
+        "hi": 1.7954791408524429,
+        "n_problems": 39,
+        "n_pairs": 621
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 1.3,
+        "comparison": "pomdp_rounds - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.01119205915586006,
+        "lo": -0.03409994019722527,
+        "hi": 0.012355057796234263,
+        "n_problems": 39,
+        "n_pairs": 621
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "fixed_escalation - fixed_retry",
+        "metric": "utility",
+        "mean": 1.3687332429979489,
+        "lo": -0.409406310435722,
+        "hi": 3.1502186124244944,
+        "n_problems": 37,
+        "n_pairs": 580
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "fixed_escalation - fixed_retry",
+        "metric": "correct",
+        "mean": 0.04203821262644792,
+        "lo": 0.021629811629811632,
+        "hi": 0.06554313466078171,
+        "n_problems": 37,
+        "n_pairs": 580
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "always_ask - fixed_retry",
+        "metric": "utility",
+        "mean": 1.4426537029478204,
+        "lo": -1.0868499340925812,
+        "hi": 3.949423013062719,
+        "n_problems": 37,
+        "n_pairs": 577
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "always_ask - fixed_retry",
+        "metric": "correct",
+        "mean": 0.044879621350209585,
+        "lo": 0.018011393746687865,
+        "hi": 0.0733832242655772,
+        "n_problems": 37,
+        "n_pairs": 577
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi - fixed_retry",
+        "metric": "utility",
+        "mean": 0.267056322938676,
+        "lo": -0.7128830406036287,
+        "hi": 1.303675389484213,
+        "n_problems": 37,
+        "n_pairs": 577
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi - fixed_retry",
+        "metric": "correct",
+        "mean": 0.0043875043875043875,
+        "lo": -0.005050505050505051,
+        "hi": 0.014235501735501739,
+        "n_problems": 37,
+        "n_pairs": 577
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "pomdp - fixed_retry",
+        "metric": "utility",
+        "mean": 0.7403315241550538,
+        "lo": -1.2842984993720286,
+        "hi": 2.8476444673503494,
+        "n_problems": 37,
+        "n_pairs": 581
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "pomdp - fixed_retry",
+        "metric": "correct",
+        "mean": 0.04635019635019635,
+        "lo": 0.02161411411411411,
+        "hi": 0.07328828828828828,
+        "n_problems": 37,
+        "n_pairs": 581
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi_rounds - fixed_retry",
+        "metric": "utility",
+        "mean": 2.4964964156140628,
+        "lo": 1.3253216799540328,
+        "hi": 3.8269812807312804,
+        "n_problems": 37,
+        "n_pairs": 581
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi_rounds - fixed_retry",
+        "metric": "correct",
+        "mean": 0.014414414414414411,
+        "lo": 0.003303303303303303,
+        "hi": 0.026126126126126123,
+        "n_problems": 37,
+        "n_pairs": 581
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - fixed_retry",
+        "metric": "utility",
+        "mean": 1.5449765699765698,
+        "lo": -0.47501716001716,
+        "hi": 3.7708703964953956,
+        "n_problems": 37,
+        "n_pairs": 583
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - fixed_retry",
+        "metric": "correct",
+        "mean": 0.037791637791637786,
+        "lo": 0.016516516516516516,
+        "hi": 0.06537306537306536,
+        "n_problems": 37,
+        "n_pairs": 583
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "pomdp - one_step_voi",
+        "metric": "utility",
+        "mean": 0.3729335758747523,
+        "lo": -1.7403342418048298,
+        "hi": 2.512209608974315,
+        "n_problems": 37,
+        "n_pairs": 581
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "pomdp - one_step_voi",
+        "metric": "correct",
+        "mean": 0.041630088688912215,
+        "lo": 0.015847090111795994,
+        "hi": 0.0691692259339318,
+        "n_problems": 37,
+        "n_pairs": 581
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - one_step_voi_rounds",
+        "metric": "utility",
+        "mean": -0.9226134667311138,
+        "lo": -3.120794665059371,
+        "hi": 1.1622406367259306,
+        "n_problems": 37,
+        "n_pairs": 585
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - one_step_voi_rounds",
+        "metric": "correct",
+        "mean": 0.024812724812724816,
+        "lo": 0.0027027027027027033,
+        "hi": 0.052715077715077704,
+        "n_problems": 37,
+        "n_pairs": 585
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - pomdp",
+        "metric": "utility",
+        "mean": 0.63832487950135,
+        "lo": -1.4749321485350895,
+        "hi": 2.7513583226083216,
+        "n_problems": 37,
+        "n_pairs": 583
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - pomdp",
+        "metric": "correct",
+        "mean": -0.010489060489060488,
+        "lo": -0.03091323466323466,
+        "hi": 0.00887387387387386,
+        "n_problems": 37,
+        "n_pairs": 583
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi_rounds - one_step_voi",
+        "metric": "utility",
+        "mean": 2.1865710468651645,
+        "lo": 0.8362465464671348,
+        "hi": 3.662251164530576,
+        "n_problems": 37,
+        "n_pairs": 580
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi_rounds - one_step_voi",
+        "metric": "correct",
+        "mean": 0.010200160200160199,
+        "lo": -0.0040248527748527755,
+        "hi": 0.024974301224301224,
+        "n_problems": 37,
+        "n_pairs": 580
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi - always_ask",
+        "metric": "utility",
+        "mean": -0.9606958026075672,
+        "lo": -3.205128610680081,
+        "hi": 1.3664733071534538,
+        "n_problems": 37,
+        "n_pairs": 579
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi - always_ask",
+        "metric": "correct",
+        "mean": -0.03956811603870427,
+        "lo": -0.06552636552636552,
+        "hi": -0.01580121565415683,
+        "n_problems": 37,
+        "n_pairs": 579
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi - fixed_escalation",
+        "metric": "utility",
+        "mean": -1.1557866616690147,
+        "lo": -3.2485343147843153,
+        "hi": 1.0444894923571388,
+        "n_problems": 37,
+        "n_pairs": 577
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.03730420789244319,
+        "lo": -0.06217270276093805,
+        "hi": -0.015008453831983258,
+        "n_problems": 37,
+        "n_pairs": 577
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "pomdp - always_ask",
+        "metric": "utility",
+        "mean": -0.6011767401473284,
+        "lo": -1.8390732250107251,
+        "hi": 0.5436984052425226,
+        "n_problems": 37,
+        "n_pairs": 579
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "pomdp - always_ask",
+        "metric": "correct",
+        "mean": 0.0015422221304574248,
+        "lo": -0.009351893910717439,
+        "hi": 0.013158985953103596,
+        "n_problems": 37,
+        "n_pairs": 579
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "pomdp - fixed_escalation",
+        "metric": "utility",
+        "mean": -0.6950795980207745,
+        "lo": -2.4955842291871706,
+        "hi": 1.538813624548918,
+        "n_problems": 37,
+        "n_pairs": 578
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "pomdp - fixed_escalation",
+        "metric": "correct",
+        "mean": 0.0038061302767185123,
+        "lo": -0.011401831695949343,
+        "hi": 0.023614523614523614,
+        "n_problems": 37,
+        "n_pairs": 578
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi_rounds - always_ask",
+        "metric": "utility",
+        "mean": 0.9644506328329857,
+        "lo": -1.2810341799496212,
+        "hi": 3.5087633159324323,
+        "n_problems": 37,
+        "n_pairs": 579
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi_rounds - always_ask",
+        "metric": "correct",
+        "mean": -0.031521207991796224,
+        "lo": -0.057487554399319116,
+        "hi": -0.0094772503596033,
+        "n_problems": 37,
+        "n_pairs": 579
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi_rounds - fixed_escalation",
+        "metric": "utility",
+        "mean": 0.937895067306832,
+        "lo": -0.7973127854745501,
+        "hi": 2.9946074182838864,
+        "n_problems": 37,
+        "n_pairs": 578
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "one_step_voi_rounds - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.027623798212033503,
+        "lo": -0.04577251047839283,
+        "hi": -0.012276133599663012,
+        "n_problems": 37,
+        "n_pairs": 578
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - always_ask",
+        "metric": "utility",
+        "mean": 0.007143946849829294,
+        "lo": -2.0826562180973944,
+        "hi": 2.124934798243621,
+        "n_problems": 37,
+        "n_pairs": 578
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - always_ask",
+        "metric": "correct",
+        "mean": -0.009356338768103474,
+        "lo": -0.028687602805249863,
+        "hi": 0.01037419963890552,
+        "n_problems": 37,
+        "n_pairs": 578
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - fixed_escalation",
+        "metric": "utility",
+        "mean": 0.14905932479461892,
+        "lo": -1.4531182502689857,
+        "hi": 1.696145279159985,
+        "n_problems": 37,
+        "n_pairs": 579
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 3.0,
+        "comparison": "pomdp_rounds - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.005161928691340455,
+        "lo": -0.020755809285221048,
+        "hi": 0.008931237901826136,
+        "n_problems": 37,
+        "n_pairs": 579
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "fixed_escalation - fixed_retry",
+        "metric": "utility",
+        "mean": -0.7091051963334573,
+        "lo": -3.379312194196704,
+        "hi": 1.725327325653412,
+        "n_problems": 39,
+        "n_pairs": 637
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "fixed_escalation - fixed_retry",
+        "metric": "correct",
+        "mean": 0.041891180478137,
+        "lo": 0.019938761922457575,
+        "hi": 0.06746074879227053,
+        "n_problems": 39,
+        "n_pairs": 637
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "always_ask - fixed_retry",
+        "metric": "utility",
+        "mean": -0.9448453873510433,
+        "lo": -4.188219117719259,
+        "hi": 1.879587735014064,
+        "n_problems": 39,
+        "n_pairs": 637
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "always_ask - fixed_retry",
+        "metric": "correct",
+        "mean": 0.05220107527799836,
+        "lo": 0.024383903133903134,
+        "hi": 0.0832209457209457,
+        "n_problems": 39,
+        "n_pairs": 637
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi - fixed_retry",
+        "metric": "utility",
+        "mean": -1.0410182996155848,
+        "lo": -2.430940143943537,
+        "hi": 0.12106075569310833,
+        "n_problems": 39,
+        "n_pairs": 636
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi - fixed_retry",
+        "metric": "correct",
+        "mean": -0.006837606837606838,
+        "lo": -0.019373219373219373,
+        "hi": 0.003418803418803419,
+        "n_problems": 39,
+        "n_pairs": 636
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "pomdp - fixed_retry",
+        "metric": "utility",
+        "mean": -1.2218375725163055,
+        "lo": -2.2831493054456855,
+        "hi": -0.20027477361753382,
+        "n_problems": 39,
+        "n_pairs": 634
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "pomdp - fixed_retry",
+        "metric": "correct",
+        "mean": -0.008974358974358974,
+        "lo": -0.01824074074074074,
+        "hi": -0.00027421652421653366,
+        "n_problems": 39,
+        "n_pairs": 634
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi_rounds - fixed_retry",
+        "metric": "utility",
+        "mean": 1.413419076315004,
+        "lo": 0.2123071835571836,
+        "hi": 2.719410134025519,
+        "n_problems": 39,
+        "n_pairs": 636
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi_rounds - fixed_retry",
+        "metric": "correct",
+        "mean": -0.006574621959237343,
+        "lo": -0.016246438746438743,
+        "hi": 0.0019296515450361595,
+        "n_problems": 39,
+        "n_pairs": 636
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - fixed_retry",
+        "metric": "utility",
+        "mean": 1.1829628592711419,
+        "lo": 0.06543975015755948,
+        "hi": 2.491549744880086,
+        "n_problems": 39,
+        "n_pairs": 637
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - fixed_retry",
+        "metric": "correct",
+        "mean": -0.008954008954008953,
+        "lo": -0.018520553520553523,
+        "hi": -0.0017094017094017094,
+        "n_problems": 39,
+        "n_pairs": 637
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "pomdp - one_step_voi",
+        "metric": "utility",
+        "mean": -0.20197349957334212,
+        "lo": -1.1411546704838067,
+        "hi": 0.7045763996934566,
+        "n_problems": 39,
+        "n_pairs": 637
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "pomdp - one_step_voi",
+        "metric": "correct",
+        "mean": -0.00230111768573307,
+        "lo": -0.011680911680911682,
+        "hi": 0.006815691431076045,
+        "n_problems": 39,
+        "n_pairs": 637
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - one_step_voi_rounds",
+        "metric": "utility",
+        "mean": -0.23675526752449827,
+        "lo": -0.7954957578034499,
+        "hi": 0.29772079772079774,
+        "n_problems": 39,
+        "n_pairs": 637
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - one_step_voi_rounds",
+        "metric": "correct",
+        "mean": -0.0023793869947716104,
+        "lo": -0.008281284242822703,
+        "hi": 0.0028490028490028487,
+        "n_problems": 39,
+        "n_pairs": 637
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - pomdp",
+        "metric": "utility",
+        "mean": 2.338252915175992,
+        "lo": 1.10006105006105,
+        "hi": 3.636034147476455,
+        "n_problems": 39,
+        "n_pairs": 634
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - pomdp",
+        "metric": "correct",
+        "mean": -0.0002645502645502647,
+        "lo": -0.00997150997150997,
+        "hi": 0.00926739926739926,
+        "n_problems": 39,
+        "n_pairs": 634
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi_rounds - one_step_voi",
+        "metric": "utility",
+        "mean": 2.3884478099410225,
+        "lo": 0.894246943144002,
+        "hi": 3.9230238322093527,
+        "n_problems": 39,
+        "n_pairs": 635
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi_rounds - one_step_voi",
+        "metric": "correct",
+        "mean": -2.191540653079107e-05,
+        "lo": -0.012543282927898313,
+        "hi": 0.01337497260574183,
+        "n_problems": 39,
+        "n_pairs": 635
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi - always_ask",
+        "metric": "utility",
+        "mean": -0.16179602011172925,
+        "lo": -3.0505596695986226,
+        "hi": 3.1801250413891484,
+        "n_problems": 39,
+        "n_pairs": 639
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi - always_ask",
+        "metric": "correct",
+        "mean": -0.06015363925062923,
+        "lo": -0.08995852237072972,
+        "hi": -0.031716428932147996,
+        "n_problems": 39,
+        "n_pairs": 639
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi - fixed_escalation",
+        "metric": "utility",
+        "mean": -0.43500070782679484,
+        "lo": -3.3422903284316323,
+        "hi": 2.5991076737272385,
+        "n_problems": 39,
+        "n_pairs": 635
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.04926297534993187,
+        "lo": -0.07830639167595688,
+        "hi": -0.025070605722779634,
+        "n_problems": 39,
+        "n_pairs": 635
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "pomdp - always_ask",
+        "metric": "utility",
+        "mean": -0.44859094825650003,
+        "lo": -3.3617688438466033,
+        "hi": 2.8311342788265836,
+        "n_problems": 39,
+        "n_pairs": 637
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "pomdp - always_ask",
+        "metric": "correct",
+        "mean": -0.0627600072416126,
+        "lo": -0.0955597786952302,
+        "hi": -0.033679106722584985,
+        "n_problems": 39,
+        "n_pairs": 637
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "pomdp - fixed_escalation",
+        "metric": "utility",
+        "mean": -0.7478605935127673,
+        "lo": -3.5139993872874307,
+        "hi": 2.275559293765816,
+        "n_problems": 39,
+        "n_pairs": 633
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "pomdp - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.05201022809718463,
+        "lo": -0.08097323972323973,
+        "hi": -0.028183251933251937,
+        "n_problems": 39,
+        "n_pairs": 633
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi_rounds - always_ask",
+        "metric": "utility",
+        "mean": 2.3267376571392413,
+        "lo": -0.8351784843173418,
+        "hi": 6.322875390933223,
+        "n_problems": 39,
+        "n_pairs": 636
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi_rounds - always_ask",
+        "metric": "correct",
+        "mean": -0.05840430936584784,
+        "lo": -0.09010121200025044,
+        "hi": -0.029093811281311284,
+        "n_problems": 39,
+        "n_pairs": 636
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi_rounds - fixed_escalation",
+        "metric": "utility",
+        "mean": 2.100289294039294,
+        "lo": -1.065397998991749,
+        "hi": 5.603594391719391,
+        "n_problems": 39,
+        "n_pairs": 633
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "one_step_voi_rounds - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.04722869722869723,
+        "lo": -0.07498186998186998,
+        "hi": -0.02303677803677804,
+        "n_problems": 39,
+        "n_pairs": 633
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - always_ask",
+        "metric": "utility",
+        "mean": 2.1135966430084077,
+        "lo": -1.1482273717567835,
+        "hi": 6.288616500601795,
+        "n_problems": 39,
+        "n_pairs": 634
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - always_ask",
+        "metric": "correct",
+        "mean": -0.06009688317380625,
+        "lo": -0.09132911248295861,
+        "hi": -0.029963832463832465,
+        "n_problems": 39,
+        "n_pairs": 634
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - fixed_escalation",
+        "metric": "utility",
+        "mean": 1.9632088523392865,
+        "lo": -1.0553511303511305,
+        "hi": 5.56601473204734,
+        "n_problems": 39,
+        "n_pairs": 633
+      },
+      {
+        "cohort": "all_finished_sensitivity",
+        "human_cost": 5.0,
+        "comparison": "pomdp_rounds - fixed_escalation",
+        "metric": "correct",
+        "mean": -0.04837867446563099,
+        "lo": -0.07570560679256333,
+        "hi": -0.0248643747556791,
+        "n_problems": 39,
+        "n_pairs": 633
+      }
+    ],
+    "limitations": [
+      "Balanced complete cases exclude unfinished variants and three base problems; completion may depend on difficulty.",
+      "All-finished sensitivity has uneven policy coverage; it is not a full-split comparison.",
+      "Earlier evaluation diagnoses informed the corrected planners; this is exploratory.",
+      "Simulated users are Qwen, not human participants; cost is an abstract preference.",
+      "Public benchmark splits do not remove pretraining contamination; finite tests do not prove correctness.",
+      "Live code ran in the Modal subprocess harness, not restricted Docker."
+    ]
+  },
+  "a19": {
+    "status": "fitted_model_simulation_pilot",
+    "runs": [
+      {
+        "run": "convergence/1m_seed0",
+        "dataset": "lcb_post",
+        "timesteps": 1000000,
+        "seed": 0,
+        "training_seconds": 188.22949837474152,
+        "rates_source": "repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_lcb_post.json fold 0 (training folds' fit)",
+        "policies": {
+          "ppo": {
+            "episodes": 20000,
+            "return": 8.2715,
+            "return_ci": [
+              7.870717476525515,
+              8.672282523474484
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.8153,
+            "model_calls": 0.0,
+            "tests": 1.0,
+            "seconds_per_decision": 0.00011453225049190224,
+            "minus_pomdp": {
+              "est": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          },
+          "pomdp": {
+            "episodes": 20000,
+            "return": 8.2715,
+            "return_ci": [
+              7.870717476525515,
+              8.672282523474484
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.8153,
+            "model_calls": 0.0,
+            "tests": 1.0,
+            "seconds_per_decision": 7.876887742895634e-06
+          },
+          "one_step_voi": {
+            "episodes": 20000,
+            "return": 8.2715,
+            "return_ci": [
+              7.870717476525515,
+              8.672282523474484
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.8153,
+            "model_calls": 0.0,
+            "tests": 1.0,
+            "seconds_per_decision": 9.339154628105462e-06,
+            "minus_pomdp": {
+              "est": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          },
+          "fixed_retry": {
+            "episodes": 20000,
+            "return": -10.65365,
+            "return_ci": [
+              -11.266815467778445,
+              -10.040484532221557
+            ],
+            "correct": 0.1622,
+            "gave_up": 0.56385,
+            "model_calls": 2.1539,
+            "tests": 3.1539,
+            "seconds_per_decision": 1.6176306283723147e-06,
+            "minus_pomdp": {
+              "est": -18.92515,
+              "lo": -19.309773759145585,
+              "hi": -18.540526240854412
+            }
+          },
+          "submit_untested": {
+            "episodes": 20000,
+            "return": 5.195,
+            "return_ci": [
+              4.775631501356048,
+              5.614368498643953
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.0,
+            "model_calls": 0.0,
+            "tests": 0.0,
+            "seconds_per_decision": 6.818221881985664e-08,
+            "minus_pomdp": {
+              "est": -3.0765,
+              "lo": -3.103391442826759,
+              "hi": -3.0496085571732405
+            }
+          },
+          "test_only": {
+            "episodes": 20000,
+            "return": 8.2715,
+            "return_ci": [
+              7.870717476525515,
+              8.672282523474484
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.8153,
+            "model_calls": 0.0,
+            "tests": 1.0,
+            "seconds_per_decision": 9.476871462538838e-07,
+            "minus_pomdp": {
+              "est": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "cold_planning": {
+          "pomdp": {
+            "episodes": 500,
+            "seconds_per_episode": 0.0012021263195201755,
+            "seconds_per_decision": 0.0006010631597600877
+          },
+          "one_step_voi": {
+            "episodes": 500,
+            "seconds_per_episode": 0.00011552834417670966,
+            "seconds_per_decision": 5.776417208835483e-05
+          }
+        }
+      },
+      {
+        "run": "convergence/200k_seed0",
+        "dataset": "lcb_post",
+        "timesteps": 200000,
+        "seed": 0,
+        "training_seconds": 38.64318941580132,
+        "rates_source": "repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_lcb_post.json fold 0 (training folds' fit)",
+        "policies": {
+          "ppo": {
+            "episodes": 20000,
+            "return": 8.2715,
+            "return_ci": [
+              7.870717476525515,
+              8.672282523474484
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.8153,
+            "model_calls": 0.0,
+            "tests": 1.0,
+            "seconds_per_decision": 0.00011004408391891047,
+            "minus_pomdp": {
+              "est": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          },
+          "pomdp": {
+            "episodes": 20000,
+            "return": 8.2715,
+            "return_ci": [
+              7.870717476525515,
+              8.672282523474484
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.8153,
+            "model_calls": 0.0,
+            "tests": 1.0,
+            "seconds_per_decision": 7.793738634791226e-06
+          },
+          "one_step_voi": {
+            "episodes": 20000,
+            "return": 8.2715,
+            "return_ci": [
+              7.870717476525515,
+              8.672282523474484
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.8153,
+            "model_calls": 0.0,
+            "tests": 1.0,
+            "seconds_per_decision": 9.433662286028266e-06,
+            "minus_pomdp": {
+              "est": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          },
+          "fixed_retry": {
+            "episodes": 20000,
+            "return": -10.65365,
+            "return_ci": [
+              -11.266815467778445,
+              -10.040484532221557
+            ],
+            "correct": 0.1622,
+            "gave_up": 0.56385,
+            "model_calls": 2.1539,
+            "tests": 3.1539,
+            "seconds_per_decision": 1.5868946395268955e-06,
+            "minus_pomdp": {
+              "est": -18.92515,
+              "lo": -19.309773759145585,
+              "hi": -18.540526240854412
+            }
+          },
+          "submit_untested": {
+            "episodes": 20000,
+            "return": 5.195,
+            "return_ci": [
+              4.775631501356048,
+              5.614368498643953
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.0,
+            "model_calls": 0.0,
+            "tests": 0.0,
+            "seconds_per_decision": 6.944865453988313e-08,
+            "minus_pomdp": {
+              "est": -3.0765,
+              "lo": -3.103391442826759,
+              "hi": -3.0496085571732405
+            }
+          },
+          "test_only": {
+            "episodes": 20000,
+            "return": 8.2715,
+            "return_ci": [
+              7.870717476525515,
+              8.672282523474484
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.8153,
+            "model_calls": 0.0,
+            "tests": 1.0,
+            "seconds_per_decision": 9.242622298188508e-07,
+            "minus_pomdp": {
+              "est": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "cold_planning": {
+          "pomdp": {
+            "episodes": 500,
+            "seconds_per_episode": 0.0011688148211687803,
+            "seconds_per_decision": 0.0005844074105843902
+          },
+          "one_step_voi": {
+            "episodes": 500,
+            "seconds_per_episode": 0.00011133796628564596,
+            "seconds_per_decision": 5.566898314282298e-05
+          }
+        }
+      },
+      {
+        "run": "convergence/200k_seed1",
+        "dataset": "lcb_post",
+        "timesteps": 200000,
+        "seed": 1,
+        "training_seconds": 39.71186299994588,
+        "rates_source": "repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_lcb_post.json fold 0 (training folds' fit)",
+        "policies": {
+          "ppo": {
+            "episodes": 20000,
+            "return": 5.195,
+            "return_ci": [
+              4.775631501356048,
+              5.614368498643953
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.0,
+            "model_calls": 0.0,
+            "tests": 0.0,
+            "seconds_per_decision": 0.00011068463060073554,
+            "minus_pomdp": {
+              "est": -3.0765,
+              "lo": -3.103391442826759,
+              "hi": -3.0496085571732405
+            }
+          },
+          "pomdp": {
+            "episodes": 20000,
+            "return": 8.2715,
+            "return_ci": [
+              7.870717476525515,
+              8.672282523474484
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.8153,
+            "model_calls": 0.0,
+            "tests": 1.0,
+            "seconds_per_decision": 7.738886424340308e-06
+          },
+          "one_step_voi": {
+            "episodes": 20000,
+            "return": 8.2715,
+            "return_ci": [
+              7.870717476525515,
+              8.672282523474484
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.8153,
+            "model_calls": 0.0,
+            "tests": 1.0,
+            "seconds_per_decision": 9.221294464077801e-06,
+            "minus_pomdp": {
+              "est": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          },
+          "fixed_retry": {
+            "episodes": 20000,
+            "return": -10.65395,
+            "return_ci": [
+              -11.267117379964121,
+              -10.040782620035879
+            ],
+            "correct": 0.1622,
+            "gave_up": 0.5639,
+            "model_calls": 2.15395,
+            "tests": 3.15395,
+            "seconds_per_decision": 1.5931184966992435e-06,
+            "minus_pomdp": {
+              "est": -18.92545,
+              "lo": -19.31007541842698,
+              "hi": -18.540824581573023
+            }
+          },
+          "submit_untested": {
+            "episodes": 20000,
+            "return": 5.195,
+            "return_ci": [
+              4.775631501356048,
+              5.614368498643953
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.0,
+            "model_calls": 0.0,
+            "tests": 0.0,
+            "seconds_per_decision": 6.901223678141833e-08,
+            "minus_pomdp": {
+              "est": -3.0765,
+              "lo": -3.103391442826759,
+              "hi": -3.0496085571732405
+            }
+          },
+          "test_only": {
+            "episodes": 20000,
+            "return": 8.2715,
+            "return_ci": [
+              7.870717476525515,
+              8.672282523474484
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.8153,
+            "model_calls": 0.0,
+            "tests": 1.0,
+            "seconds_per_decision": 9.293617913499475e-07,
+            "minus_pomdp": {
+              "est": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "cold_planning": {
+          "pomdp": {
+            "episodes": 500,
+            "seconds_per_episode": 0.001158319067209959,
+            "seconds_per_decision": 0.0005791595336049795
+          },
+          "one_step_voi": {
+            "episodes": 500,
+            "seconds_per_episode": 0.00011217908281832934,
+            "seconds_per_decision": 5.608954140916467e-05
+          }
+        }
+      },
+      {
+        "run": "convergence/200k_seed2",
+        "dataset": "lcb_post",
+        "timesteps": 200000,
+        "seed": 2,
+        "training_seconds": 39.40857487497851,
+        "rates_source": "repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_lcb_post.json fold 0 (training folds' fit)",
+        "policies": {
+          "ppo": {
+            "episodes": 20000,
+            "return": 8.27125,
+            "return_ci": [
+              7.870466066063072,
+              8.672033933936929
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.81525,
+            "model_calls": 0.0,
+            "tests": 1.0,
+            "seconds_per_decision": 0.00011517986374674365,
+            "minus_pomdp": {
+              "est": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          },
+          "pomdp": {
+            "episodes": 20000,
+            "return": 8.27125,
+            "return_ci": [
+              7.870466066063072,
+              8.672033933936929
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.81525,
+            "model_calls": 0.0,
+            "tests": 1.0,
+            "seconds_per_decision": 7.871131913270801e-06
+          },
+          "one_step_voi": {
+            "episodes": 20000,
+            "return": 8.27125,
+            "return_ci": [
+              7.870466066063072,
+              8.672033933936929
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.81525,
+            "model_calls": 0.0,
+            "tests": 1.0,
+            "seconds_per_decision": 9.408715879544616e-06,
+            "minus_pomdp": {
+              "est": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          },
+          "fixed_retry": {
+            "episodes": 20000,
+            "return": -10.65255,
+            "return_ci": [
+              -11.265713280614744,
+              -10.039386719385256
+            ],
+            "correct": 0.1622,
+            "gave_up": 0.56385,
+            "model_calls": 2.1538,
+            "tests": 3.1538,
+            "seconds_per_decision": 1.5729762251969674e-06,
+            "minus_pomdp": {
+              "est": -18.9238,
+              "lo": -19.30842741641682,
+              "hi": -18.53917258358318
+            }
+          },
+          "submit_untested": {
+            "episodes": 20000,
+            "return": 5.195,
+            "return_ci": [
+              4.775631501356048,
+              5.614368498643953
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.0,
+            "model_calls": 0.0,
+            "tests": 0.0,
+            "seconds_per_decision": 6.781821139156818e-08,
+            "minus_pomdp": {
+              "est": -3.07625,
+              "lo": -3.103144257750122,
+              "hi": -3.049355742249878
+            }
+          },
+          "test_only": {
+            "episodes": 20000,
+            "return": 8.27125,
+            "return_ci": [
+              7.870466066063072,
+              8.672033933936929
+            ],
+            "correct": 0.10195,
+            "gave_up": 0.81525,
+            "model_calls": 0.0,
+            "tests": 1.0,
+            "seconds_per_decision": 9.195599239319563e-07,
+            "minus_pomdp": {
+              "est": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          }
+        },
+        "cold_planning": {
+          "pomdp": {
+            "episodes": 500,
+            "seconds_per_episode": 0.0011863258946686983,
+            "seconds_per_decision": 0.0005931629473343491
+          },
+          "one_step_voi": {
+            "episodes": 500,
+            "seconds_per_episode": 0.00011460456997156143,
+            "seconds_per_decision": 5.7302284985780716e-05
+          }
+        }
+      },
+      {
+        "run": "convergence_pre/1m_seed0",
+        "dataset": "lcb_pre",
+        "timesteps": 1000000,
+        "seed": 0,
+        "training_seconds": 184.61307320883498,
+        "rates_source": "repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_lcb_pre.json fold 0 (training folds' fit)",
+        "policies": {
+          "ppo": {
+            "episodes": 20000,
+            "return": 56.91,
+            "return_ci": [
+              56.236964736603426,
+              57.58303526339657
+            ],
+            "correct": 0.6191,
+            "gave_up": 0.0,
+            "model_calls": 0.0,
+            "tests": 0.0,
+            "seconds_per_decision": 0.00010827037740964442,
+            "minus_pomdp": {
+              "est": -3.8162,
+              "lo": -4.243470411048007,
+              "hi": -3.388929588951993
+            }
+          },
+          "pomdp": {
+            "episodes": 20000,
+            "return": 60.7262,
+            "return_ci": [
+              60.004406820966096,
+              61.4479931790339
+            ],
+            "correct": 0.74615,
+            "gave_up": 0.1422,
+            "model_calls": 0.7818,
+            "tests": 1.7818,
+            "seconds_per_decision": 8.073867909839836e-06
+          },
+          "one_step_voi": {
+            "episodes": 20000,
+            "return": 60.7262,
+            "return_ci": [
+              60.004406820966096,
+              61.4479931790339
+            ],
+            "correct": 0.74615,
+            "gave_up": 0.1422,
+            "model_calls": 0.7818,
+            "tests": 1.7818,
+            "seconds_per_decision": 9.392945237596996e-06,
+            "minus_pomdp": {
+              "est": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          },
+          "fixed_retry": {
+            "episodes": 20000,
+            "return": 56.03475,
+            "return_ci": [
+              55.26186852357026,
+              56.80763147642975
+            ],
+            "correct": 0.6993,
+            "gave_up": 0.18205,
+            "model_calls": 0.8005,
+            "tests": 1.8005,
+            "seconds_per_decision": 1.5626052473132493e-06,
+            "minus_pomdp": {
+              "est": -4.69145,
+              "lo": -4.98492495893457,
+              "hi": -4.397975041065429
+            }
+          },
+          "submit_untested": {
+            "episodes": 20000,
+            "return": 56.91,
+            "return_ci": [
+              56.236964736603426,
+              57.58303526339657
+            ],
+            "correct": 0.6191,
+            "gave_up": 0.0,
+            "model_calls": 0.0,
+            "tests": 0.0,
+            "seconds_per_decision": 6.818778347223997e-08,
+            "minus_pomdp": {
+              "est": -3.8162,
+              "lo": -4.243470411048007,
+              "hi": -3.388929588951993
+            }
+          },
+          "test_only": {
+            "episodes": 20000,
+            "return": 57.60925,
+            "return_ci": [
+              56.96610305952955,
+              58.252396940470454
+            ],
+            "correct": 0.6191,
+            "gave_up": 0.33985,
+            "model_calls": 0.0,
+            "tests": 1.0,
+            "seconds_per_decision": 6.093991687521338e-07,
+            "minus_pomdp": {
+              "est": -3.11695,
+              "lo": -3.538293175593621,
+              "hi": -2.6956068244063793
+            }
+          }
+        },
+        "cold_planning": {
+          "pomdp": {
+            "episodes": 500,
+            "seconds_per_episode": 0.0013811515923589468,
+            "seconds_per_decision": 0.00038195563947979725
+          },
+          "one_step_voi": {
+            "episodes": 500,
+            "seconds_per_episode": 0.0001408581677824259,
+            "seconds_per_decision": 3.895413932036114e-05
+          }
+        }
+      },
+      {
+        "run": "convergence_pre/200k_seed0",
+        "dataset": "lcb_pre",
+        "timesteps": 200000,
+        "seed": 0,
+        "training_seconds": 39.96080870786682,
+        "rates_source": "repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_lcb_pre.json fold 0 (training folds' fit)",
+        "policies": {
+          "ppo": {
+            "episodes": 20000,
+            "return": 56.91,
+            "return_ci": [
+              56.236964736603426,
+              57.58303526339657
+            ],
+            "correct": 0.6191,
+            "gave_up": 0.0,
+            "model_calls": 0.0,
+            "tests": 0.0,
+            "seconds_per_decision": 0.00011172189200296998,
+            "minus_pomdp": {
+              "est": -3.8162,
+              "lo": -4.243470411048007,
+              "hi": -3.388929588951993
+            }
+          },
+          "pomdp": {
+            "episodes": 20000,
+            "return": 60.7262,
+            "return_ci": [
+              60.004406820966096,
+              61.4479931790339
+            ],
+            "correct": 0.74615,
+            "gave_up": 0.1422,
+            "model_calls": 0.7818,
+            "tests": 1.7818,
+            "seconds_per_decision": 8.273796942672528e-06
+          },
+          "one_step_voi": {
+            "episodes": 20000,
+            "return": 60.7262,
+            "return_ci": [
+              60.004406820966096,
+              61.4479931790339
+            ],
+            "correct": 0.74615,
+            "gave_up": 0.1422,
+            "model_calls": 0.7818,
+            "tests": 1.7818,
+            "seconds_per_decision": 9.539158164567135e-06,
+            "minus_pomdp": {
+              "est": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          },
+          "fixed_retry": {
+            "episodes": 20000,
+            "return": 56.03475,
+            "return_ci": [
+              55.26186852357026,
+              56.80763147642975
+            ],
+            "correct": 0.6993,
+            "gave_up": 0.18205,
+            "model_calls": 0.8005,
+            "tests": 1.8005,
+            "seconds_per_decision": 1.5767200538819778e-06,
+            "minus_pomdp": {
+              "est": -4.69145,
+              "lo": -4.98492495893457,
+              "hi": -4.397975041065429
+            }
+          },
+          "submit_untested": {
+            "episodes": 20000,
+            "return": 56.91,
+            "return_ci": [
+              56.236964736603426,
+              57.58303526339657
+            ],
+            "correct": 0.6191,
+            "gave_up": 0.0,
+            "model_calls": 0.0,
+            "tests": 0.0,
+            "seconds_per_decision": 6.820296403020621e-08,
+            "minus_pomdp": {
+              "est": -3.8162,
+              "lo": -4.243470411048007,
+              "hi": -3.388929588951993
+            }
+          },
+          "test_only": {
+            "episodes": 20000,
+            "return": 57.60925,
+            "return_ci": [
+              56.96610305952955,
+              58.252396940470454
+            ],
+            "correct": 0.6191,
+            "gave_up": 0.33985,
+            "model_calls": 0.0,
+            "tests": 1.0,
+            "seconds_per_decision": 6.028431002050639e-07,
+            "minus_pomdp": {
+              "est": -3.11695,
+              "lo": -3.538293175593621,
+              "hi": -2.6956068244063793
+            }
+          }
+        },
+        "cold_planning": {
+          "pomdp": {
+            "episodes": 500,
+            "seconds_per_episode": 0.0013990090740844607,
+            "seconds_per_decision": 0.00038689410234636634
+          },
+          "one_step_voi": {
+            "episodes": 500,
+            "seconds_per_episode": 0.00014421525690704585,
+            "seconds_per_decision": 3.988253786146179e-05
+          }
+        }
+      },
+      {
+        "run": "convergence_pre/200k_seed1",
+        "dataset": "lcb_pre",
+        "timesteps": 200000,
+        "seed": 1,
+        "training_seconds": 39.40411141701043,
+        "rates_source": "repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_lcb_pre.json fold 0 (training folds' fit)",
+        "policies": {
+          "ppo": {
+            "episodes": 20000,
+            "return": 56.905,
+            "return_ci": [
+              56.231947744343024,
+              57.57805225565698
+            ],
+            "correct": 0.61905,
+            "gave_up": 0.0,
+            "model_calls": 0.0,
+            "tests": 0.0,
+            "seconds_per_decision": 0.0001093702882528305,
+            "minus_pomdp": {
+              "est": -3.81565,
+              "lo": -4.242922961813969,
+              "hi": -3.388377038186032
+            }
+          },
+          "pomdp": {
+            "episodes": 20000,
+            "return": 60.72065,
+            "return_ci": [
+              59.99882399744338,
+              61.44247600255662
+            ],
+            "correct": 0.7461,
+            "gave_up": 0.1422,
+            "model_calls": 0.78185,
+            "tests": 1.78185,
+            "seconds_per_decision": 8.15501531168593e-06
+          },
+          "one_step_voi": {
+            "episodes": 20000,
+            "return": 60.72065,
+            "return_ci": [
+              59.99882399744338,
+              61.44247600255662
+            ],
+            "correct": 0.7461,
+            "gave_up": 0.1422,
+            "model_calls": 0.78185,
+            "tests": 1.78185,
+            "seconds_per_decision": 9.376882808380973e-06,
+            "minus_pomdp": {
+              "est": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          },
+          "fixed_retry": {
+            "episodes": 20000,
+            "return": 56.0292,
+            "return_ci": [
+              55.25629434069169,
+              56.80210565930832
+            ],
+            "correct": 0.69925,
+            "gave_up": 0.18205,
+            "model_calls": 0.80055,
+            "tests": 1.80055,
+            "seconds_per_decision": 1.5947946780565159e-06,
+            "minus_pomdp": {
+              "est": -4.69145,
+              "lo": -4.98492495893457,
+              "hi": -4.397975041065429
+            }
+          },
+          "submit_untested": {
+            "episodes": 20000,
+            "return": 56.905,
+            "return_ci": [
+              56.231947744343024,
+              57.57805225565698
+            ],
+            "correct": 0.61905,
+            "gave_up": 0.0,
+            "model_calls": 0.0,
+            "tests": 0.0,
+            "seconds_per_decision": 6.801048293709755e-08,
+            "minus_pomdp": {
+              "est": -3.81565,
+              "lo": -4.242922961813969,
+              "hi": -3.388377038186032
+            }
+          },
+          "test_only": {
+            "episodes": 20000,
+            "return": 57.6045,
+            "return_ci": [
+              56.96133730251891,
+              58.24766269748109
+            ],
+            "correct": 0.61905,
+            "gave_up": 0.3399,
+            "model_calls": 0.0,
+            "tests": 1.0,
+            "seconds_per_decision": 6.233929423615336e-07,
+            "minus_pomdp": {
+              "est": -3.11615,
+              "lo": -3.5374972299864154,
+              "hi": -2.694802770013585
+            }
+          }
+        },
+        "cold_planning": {
+          "pomdp": {
+            "episodes": 500,
+            "seconds_per_episode": 0.0013559069177135825,
+            "seconds_per_decision": 0.0003749742582172518
+          },
+          "one_step_voi": {
+            "episodes": 500,
+            "seconds_per_episode": 0.00014177172910422085,
+            "seconds_per_decision": 3.920678349121152e-05
+          }
+        }
+      },
+      {
+        "run": "convergence_pre/200k_seed2",
+        "dataset": "lcb_pre",
+        "timesteps": 200000,
+        "seed": 2,
+        "training_seconds": 38.80917158303782,
+        "rates_source": "repro/experiments/2026-12-04_A7_offline_replay_fixed/eval/replay_lcb_pre.json fold 0 (training folds' fit)",
+        "policies": {
+          "ppo": {
+            "episodes": 20000,
+            "return": 56.9,
+            "return_ci": [
+              56.22693075964644,
+              57.573069240353554
+            ],
+            "correct": 0.619,
+            "gave_up": 0.0,
+            "model_calls": 0.0,
+            "tests": 0.0,
+            "seconds_per_decision": 0.00011022339821793139,
+            "minus_pomdp": {
+              "est": -3.81565,
+              "lo": -4.242922961813969,
+              "hi": -3.388377038186032
+            }
+          },
+          "pomdp": {
+            "episodes": 20000,
+            "return": 60.71565,
+            "return_ci": [
+              59.99380175293204,
+              61.43749824706795
+            ],
+            "correct": 0.74605,
+            "gave_up": 0.1422,
+            "model_calls": 0.78185,
+            "tests": 1.78185,
+            "seconds_per_decision": 8.16145977538749e-06
+          },
+          "one_step_voi": {
+            "episodes": 20000,
+            "return": 60.71565,
+            "return_ci": [
+              59.99380175293204,
+              61.43749824706795
+            ],
+            "correct": 0.74605,
+            "gave_up": 0.1422,
+            "model_calls": 0.78185,
+            "tests": 1.78185,
+            "seconds_per_decision": 9.490458467910395e-06,
+            "minus_pomdp": {
+              "est": 0.0,
+              "lo": 0.0,
+              "hi": 0.0
+            }
+          },
+          "fixed_retry": {
+            "episodes": 20000,
+            "return": 56.0242,
+            "return_ci": [
+              55.25127939590713,
+              56.79712060409287
+            ],
+            "correct": 0.6992,
+            "gave_up": 0.18205,
+            "model_calls": 0.80055,
+            "tests": 1.80055,
+            "seconds_per_decision": 1.5736180809059185e-06,
+            "minus_pomdp": {
+              "est": -4.69145,
+              "lo": -4.98492495893457,
+              "hi": -4.397975041065429
+            }
+          },
+          "submit_untested": {
+            "episodes": 20000,
+            "return": 56.9,
+            "return_ci": [
+              56.22693075964644,
+              57.573069240353554
+            ],
+            "correct": 0.619,
+            "gave_up": 0.0,
+            "model_calls": 0.0,
+            "tests": 0.0,
+            "seconds_per_decision": 6.810331251472235e-08,
+            "minus_pomdp": {
+              "est": -3.81565,
+              "lo": -4.242922961813969,
+              "hi": -3.388377038186032
+            }
+          },
+          "test_only": {
+            "episodes": 20000,
+            "return": 57.5995,
+            "return_ci": [
+              56.956316990694596,
+              58.2426830093054
+            ],
+            "correct": 0.619,
+            "gave_up": 0.3399,
+            "model_calls": 0.0,
+            "tests": 1.0,
+            "seconds_per_decision": 6.165670347400009e-07,
+            "minus_pomdp": {
+              "est": -3.11615,
+              "lo": -3.5374972299864154,
+              "hi": -2.694802770013585
+            }
+          }
+        },
+        "cold_planning": {
+          "pomdp": {
+            "episodes": 500,
+            "seconds_per_episode": 0.0013594261528924107,
+            "seconds_per_decision": 0.00037719926550843803
+          },
+          "one_step_voi": {
+            "episodes": 500,
+            "seconds_per_episode": 0.00014120541792362928,
+            "seconds_per_decision": 3.918019365250535e-05
+          }
+        }
+      }
+    ],
+    "code_provenance": {
+      "commit": "0193e24",
+      "branch": "main",
+      "dirty": true,
+      "diff_file": "code.diff"
+    },
+    "uncertainty": "saved return intervals and paired normal-approximation differences over simulated episodes; not problem-bootstrap evidence",
+    "limitations": [
+      "Not live Qwen or recorded-trajectory evaluation: policies are scored inside A7's fitted model.",
+      "One fold, one cost column and observation mode; default PPO settings.",
+      "Three 200k seeds and one 1M seed per recording; the convergence check failed.",
+      "Times are saved wall-clock measurements on one machine; cold and warm caches differ.",
+      "E7 on R5's fitted model cannot be reconstructed from these files; the needed raw tapes are absent."
+    ]
+  }
+}
