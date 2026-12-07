@@ -21,7 +21,7 @@ def test_mutants_are_new_distinct_and_repeatable():
     reprs = [repr(x) for x in a]
     assert len(set(reprs)) == len(reprs)
     assert not set(reprs) & {repr(v) for v in visible}
-    assert all(len(x) in (2,) for x in a)
+    assert all(len(x) == 2 for x in a)
     assert len(a) == 2 * sa.MUTANTS_PER_TEST
 
 
@@ -135,3 +135,47 @@ def test_pick_largest_agreeing_group():
     picks = sa.pick_accuracy(toy_tasks())
     assert picks["p1"] == [(0.5, 0.5, 1.0)]           # two passing attempts disagree: no majority
     assert picks["p2"] == [(1.0, 1.0, 0.0)]
+
+
+def test_identical_code_is_never_flagged_and_structure_can_leave_it_out():
+    # two wrong passing attempts with the same code, one distinct wrong passing sibling that differs
+    t = {"task_id": "t#original", "problem_id": "p", "attempts": [
+        attempt(0, "a", True, False, ["x"], ["h1"]),
+        attempt(1, "a", True, False, ["DIFFERENT"], ["h1"]),      # same sha as attempt 0: not compared
+        attempt(2, "b", True, False, ["y"], ["h1"])]}
+    rows = sa.attempt_rows([t])
+    first = rows[0]
+    assert [s["same_code"] for s in first["sib"]] == [True, False]
+    assert [s["mut"] for s in first["sib"]] == [False, True]
+    assert [s["hid"] for s in first["sib"]] == [False, False]
+    s_all, s_distinct = sa.structure(rows), sa.structure(rows, distinct_code=True)
+    assert s_all["n_pairs"] == 6 and s_distinct["n_pairs"] == 4
+    assert s_all["sibling_also_wrong_pass"] == 1.0 and abs(s_all["sibling_same_code"] - 2 / 6) < 1e-9
+    assert s_distinct["wrong_pass_pair_same_hidden_outputs"] == 1.0
+    assert s_distinct["wrong_pass_pair_same_mutated_outputs"] == 0.0
+    assert sa.by_variant(rows)["original"]["n_wrong"] == 3 and "modified" not in sa.by_variant(rows)
+
+
+def test_pick_follows_a_two_to_one_majority():
+    right = {"task_id": "t1", "problem_id": "p1", "attempts": [
+        attempt(0, "a", True, True, ["x"], ["h"]), attempt(1, "b", True, True, ["x"], ["h"]),
+        attempt(2, "c", True, False, ["y"], ["g"])]}
+    wrong = {"task_id": "t2", "problem_id": "p2", "attempts": [
+        attempt(0, "a", True, False, ["x"], ["h"]), attempt(1, "b", True, False, ["x"], ["h"]),
+        attempt(2, "c", True, True, ["y"], ["g"])]}
+    picks = sa.pick_accuracy([right, wrong])
+    assert picks["p1"] == [(2 / 3, 1.0, 1.0)]         # the majority is correct
+    assert picks["p2"] == [(1 / 3, 0.0, 1.0)]         # the majority shares one error
+
+
+def test_sanity_counts_grade_matches_and_bootstrap_is_repeatable():
+    tasks = toy_tasks()
+    tasks[0]["attempts"][1]["hidden_ok"] = [False]    # runner disagrees with the tape's grade
+    c = sa.sanity(tasks)
+    assert c["attempts"] == 6 and c["compared"] == 6 and c["same_grade"] == 5
+    assert c["correct_pairs"] == 3 and c["correct_pairs_differ_hidden"] == 0
+    stat = lambda ids: sum(len(i) for i in ids) / len(ids)
+    ids = ["a", "bb", "cccc"]
+    assert sa.bootstrap(ids, stat, 200) == sa.bootstrap(ids, stat, 200)
+    lo, hi = sa.bootstrap(ids, stat, 200)
+    assert 1 <= lo <= hi <= 4

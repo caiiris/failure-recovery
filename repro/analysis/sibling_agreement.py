@@ -14,7 +14,9 @@ Two stages, CPU only, no model calls:
   analyze  detector rates and what a detector is worth in paper units.
 
 Input sets:
-  hidden   inputs the agent never sees. Upper bound on what output agreement can show.
+  hidden   the grader's own inputs, which the agent never sees. A reference for what agreement
+           between these attempts shows with good inputs (not a strict bound: other inputs
+           could still separate two attempts that fail the same hidden tests).
   mutated  inputs the agent could build itself from the visible tests (no expected values needed).
 
 Detectors, for a first attempt that passes the visible tests ("flag" = do not trust it):
@@ -444,18 +446,32 @@ def rates(rows: list[dict], sig: str, n: int) -> dict:
                                  if len(wrong) - tp + len(right) - fp else float("nan"))}
 
 
-def structure(rows: list[dict]) -> dict:
-    """How alike are the siblings of a wrong attempt that passes the visible tests?"""
+def structure(rows: list[dict], distinct_code: bool = False) -> dict:
+    """How alike are the siblings of a wrong attempt that passes the visible tests?
+    distinct_code: leave out siblings whose code is identical to the attempt's."""
     wrong = [r for r in rows if r["wrong"]]
-    pairs = [s for r in wrong for s in r["sib"]]
+    pairs = [s for r in wrong for s in r["sib"] if not (distinct_code and s["same_code"])]
     wp = [s for s in pairs if s["wrong_pass"]]
     return {
+        "n_pairs": len(pairs),
         "sibling_also_wrong_pass": len(wp) / len(pairs) if pairs else float("nan"),
         "sibling_same_code": sum(s["same_code"] for s in pairs) / len(pairs) if pairs else float("nan"),
         # of sibling pairs that are both wrong and both pass: same values on every hidden input
         "wrong_pass_pair_same_hidden_outputs": (sum(not s["hid"] for s in wp) / len(wp)) if wp else float("nan"),
         "wrong_pass_pair_same_mutated_outputs": (sum(not s["mut"] for s in wp) / len(wp)) if wp else float("nan"),
     }
+
+
+def by_variant(rows: list[dict]) -> dict:
+    """HumanEvalComm only: the unchanged task ("#original") against the modified descriptions."""
+    out = {}
+    for name in ("original", "modified"):
+        sel = [r for r in rows if "#" in r["task_id"] and (r["task_id"].endswith("#original")) == (name == "original")]
+        if sel:
+            wrong = [r for r in sel if r["wrong"]]
+            out[name] = {"n_passing": len(sel), "n_wrong": len(wrong), "p_wrong": len(wrong) / len(sel),
+                         "structure": structure(sel), "hid_2_tpr": rates(sel, "hid", 2)["tpr"]}
+    return out
 
 
 def value(rows: list[dict], episodes: dict, sig: str, n: int, g: float) -> dict:
@@ -561,7 +577,8 @@ def analyze(args):
     out = {"benchmark": data["benchmark"], "n_problems": len(problems), "n_tasks": len(tasks),
            "n_episodes": len(base), "n_passing_attempts": len(rows),
            "n_wrong_passing": sum(r["wrong"] for r in rows), "sanity": sanity(tasks),
-           "structure": structure(rows), "detectors": {}, "value": {}}
+           "structure": structure(rows), "structure_distinct_code": structure(rows, distinct_code=True),
+           "by_variant": by_variant(rows), "detectors": {}, "value": {}}
     for sig, n in DETECTORS:
         name = f"{sig}_{n}"
         point = rates(rows, sig, n)
@@ -599,6 +616,10 @@ def report(out: dict) -> str:
     lines = [f"{out['benchmark']}: {out['n_problems']} problems, {out['n_tasks']} tasks, {out['n_episodes']} episodes",
              f"first attempts that pass the visible tests: {out['n_passing_attempts']}, wrong: {out['n_wrong_passing']}",
              f"sanity: {out['sanity']}", f"structure: " + ", ".join(f"{k}={v:.3f}" for k, v in out["structure"].items()),
+             f"structure, distinct code only: " + ", ".join(f"{k}={v:.3f}" for k, v in out["structure_distinct_code"].items()),
+             *[f"{name}: passing {v['n_passing']}, wrong {v['n_wrong']} ({v['p_wrong']:.3f}), sibling also wrong and passing "
+               f"{v['structure']['sibling_also_wrong_pass']:.3f}, hid_2 TPR {v['hid_2_tpr']:.3f}"
+               for name, v in out["by_variant"].items()],
              "", "detector   TPR                    FPR                    P(wrong|flag)          P(wrong|clear)"]
     for name, d in out["detectors"].items():
         lines.append(f"{name:<10} " + "  ".join(f"{f(d[k]):<21}" for k in ("tpr", "fpr", "p_wrong_if_flag", "p_wrong_if_clear")))

@@ -14,11 +14,20 @@
   "correct_pairs_differ_hidden": 0
  },
  "structure": {
+  "n_pairs": 218,
   "sibling_also_wrong_pass": 0.6422018348623854,
   "sibling_same_code": 0.09174311926605505,
   "wrong_pass_pair_same_hidden_outputs": 0.6428571428571429,
   "wrong_pass_pair_same_mutated_outputs": 0.7142857142857143
  },
+ "structure_distinct_code": {
+  "n_pairs": 198,
+  "sibling_also_wrong_pass": 0.6060606060606061,
+  "sibling_same_code": 0.0,
+  "wrong_pass_pair_same_hidden_outputs": 0.5833333333333334,
+  "wrong_pass_pair_same_mutated_outputs": 0.6666666666666666
+ },
+ "by_variant": {},
  "detectors": {
   "vis_1": {
    "tpr": {

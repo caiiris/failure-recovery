@@ -1,7 +1,8 @@
 livecodebench_leetcode_all_v1-v6: 265 problems, 265 tasks, 795 episodes
 first attempts that pass the visible tests: 401, wrong: 109
 sanity: {'attempts': 795, 'compared': 764, 'same_grade': 760, 'no_hidden_outputs': 31, 'correct_pairs': 270, 'correct_pairs_differ_hidden': 0}
-structure: sibling_also_wrong_pass=0.642, sibling_same_code=0.092, wrong_pass_pair_same_hidden_outputs=0.643, wrong_pass_pair_same_mutated_outputs=0.714
+structure: n_pairs=218.000, sibling_also_wrong_pass=0.642, sibling_same_code=0.092, wrong_pass_pair_same_hidden_outputs=0.643, wrong_pass_pair_same_mutated_outputs=0.714
+structure, distinct code only: n_pairs=198.000, sibling_also_wrong_pass=0.606, sibling_same_code=0.000, wrong_pass_pair_same_hidden_outputs=0.583, wrong_pass_pair_same_mutated_outputs=0.667
 
 detector   TPR                    FPR                    P(wrong|flag)          P(wrong|clear)
 vis_1      0.298 [0.215, 0.404]   0.080 [0.051, 0.116]   0.580 [0.455, 0.709]   0.222 [0.155, 0.293] 

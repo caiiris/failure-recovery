@@ -1,0 +1,52 @@
+265 problems; means over problems, 95% bootstrap over problems
+
+== G = 0
+utility: submit_untested -13.3, test_only 9.5, fixed_retry 0.8, fixed_escalation -14.2, always_ask -13.7, fixed_resample 1.0, always_ask_gated -4.7, fixed_escalation_gated -3.7, pomdp 9.5
+unverified submits (share of episodes): submit_untested 1.000, test_only 0.000, fixed_retry 0.000, fixed_escalation 0.215, always_ask 0.190, fixed_resample 0.000, pomdp 0.000
+pomdp - crossfit_best_rule: 0.0 [0.0, 0.0]   chosen {'0': 'test_only', '1': 'test_only', '2': 'test_only', '3': 'test_only', '4': 'test_only'}
+pomdp - crossfit_best_rule_with_gated: 0.0 [0.0, 0.0]   chosen {'0': 'test_only', '1': 'test_only', '2': 'test_only', '3': 'test_only', '4': 'test_only'}
+best single rule: as run test_only, with gated test_only
+  pomdp - submit_untested: 22.8 [20.1, 25.4]
+  pomdp - test_only: 0.0 [0.0, 0.0]
+  pomdp - fixed_retry: 8.7 [7.1, 10.4]
+  pomdp - fixed_escalation: 23.8 [20.3, 27.4]
+  pomdp - always_ask: 23.2 [19.9, 26.6]
+  pomdp - fixed_resample: 8.6 [6.9, 10.3]
+  pomdp - always_ask_gated: 14.2 [12.1, 16.3]
+  pomdp - fixed_escalation_gated: 13.2 [11.3, 15.3]
+hindsight - pomdp: 5.3 [4.3, 6.4]
+clairvoyant - pomdp: 8.9 [7.2, 10.6]
+
+== G = 25
+utility: submit_untested -13.3, test_only -2.9, fixed_retry -9.1, fixed_escalation -18.8, always_ask -18.2, fixed_resample -8.8, always_ask_gated -14.0, fixed_escalation_gated -13.6, pomdp -2.9
+unverified submits (share of episodes): submit_untested 1.000, test_only 0.000, fixed_retry 0.000, fixed_escalation 0.215, always_ask 0.190, fixed_resample 0.000, pomdp 0.000
+pomdp - crossfit_best_rule: 0.0 [0.0, 0.0]   chosen {'0': 'test_only', '1': 'test_only', '2': 'test_only', '3': 'test_only', '4': 'test_only'}
+pomdp - crossfit_best_rule_with_gated: 0.0 [0.0, 0.0]   chosen {'0': 'test_only', '1': 'test_only', '2': 'test_only', '3': 'test_only', '4': 'test_only'}
+best single rule: as run test_only, with gated test_only
+  pomdp - submit_untested: 10.4 [9.0, 11.7]
+  pomdp - test_only: 0.0 [0.0, 0.0]
+  pomdp - fixed_retry: 6.2 [4.4, 7.9]
+  pomdp - fixed_escalation: 15.9 [13.1, 18.7]
+  pomdp - always_ask: 15.4 [12.8, 18.0]
+  pomdp - fixed_resample: 5.9 [4.1, 7.7]
+  pomdp - always_ask_gated: 11.1 [9.2, 13.0]
+  pomdp - fixed_escalation_gated: 10.8 [8.6, 12.7]
+hindsight - pomdp: 7.5 [5.9, 9.2]
+clairvoyant - pomdp: 5.4 [4.6, 6.3]
+
+== G = 50
+utility: submit_untested -13.3, test_only -15.3, fixed_retry -19.0, fixed_escalation -23.3, always_ask -22.8, fixed_resample -18.5, always_ask_gated -23.3, fixed_escalation_gated -23.6, pomdp -13.3
+unverified submits (share of episodes): submit_untested 1.000, test_only 0.000, fixed_retry 0.000, fixed_escalation 0.215, always_ask 0.190, fixed_resample 0.000, pomdp 1.000
+pomdp - crossfit_best_rule: 0.0 [0.0, 0.0]   chosen {'0': 'submit_untested', '1': 'submit_untested', '2': 'submit_untested', '3': 'submit_untested', '4': 'submit_untested'}
+pomdp - crossfit_best_rule_with_gated: 0.0 [0.0, 0.0]   chosen {'0': 'submit_untested', '1': 'submit_untested', '2': 'submit_untested', '3': 'submit_untested', '4': 'submit_untested'}
+best single rule: as run submit_untested, with gated submit_untested
+  pomdp - submit_untested: 0.0 [0.0, 0.0]
+  pomdp - test_only: 2.0 [2.0, 2.0]
+  pomdp - fixed_retry: 5.7 [3.7, 7.6]
+  pomdp - fixed_escalation: 10.0 [7.8, 12.2]
+  pomdp - always_ask: 9.5 [7.5, 11.6]
+  pomdp - fixed_resample: 5.3 [3.2, 7.3]
+  pomdp - always_ask_gated: 10.0 [7.9, 12.1]
+  pomdp - fixed_escalation_gated: 10.3 [8.0, 12.5]
+hindsight - pomdp: 8.9 [6.6, 11.2]
+clairvoyant - pomdp: 0.0 [0.0, 0.0]

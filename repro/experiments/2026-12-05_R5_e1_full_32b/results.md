@@ -89,9 +89,12 @@ same under every policy; intervals: bootstrap over problems, B = 2,000)
 | HumanEvalComm | 2,697 | 1,047 | 314 | 0.300 [0.231, 0.370] | 0.116 [0.086, 0.152] |
 | `lcb_user` | 795 | 503 | 109 | 0.217 [0.165, 0.267] | 0.137 [0.102, 0.171] |
 
-No policy ends with correct code in any of these episodes: 0 of 314 and 0 of 109, for every rule and
-every planner at every price. The rules submit as soon as the visible tests pass. The planners may
-repair passing code and never do, because the measured repair of wrong code that passes fixes it
+No rule and no planner except one ablation ends with correct code in any of these episodes: 0 of
+314 and 0 of 109 at every price. (Corrected 12-07 03:19: this said "every planner". `pomdp_constant`
+on `lcb_user` at G = 0 repairs the passing code in 20 of the 109 episodes and fixes 1; every other
+policy submits at once in all of them. No policy asks after a pass, so asking after a pass is
+untested. The probe rule, not a compared policy, fixes 9 of 108 and 4 of 109.) The rules submit as
+soon as the visible tests pass. The other planners may repair passing code and never do, because the measured repair of wrong code that passes fixes it
 rarely (fold 0 training data: 8 of 93 on HumanEvalComm, 4 of 97 on `lcb_user`) and a repair of
 correct code breaks it in 4% and 14% of cases. Of what `test_only` submits, 16% (314 of 1,964) is
 wrong on HumanEvalComm and 27% (109 of 401) on `lcb_user`. By HumanEvalComm category the share of

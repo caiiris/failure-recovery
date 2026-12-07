@@ -14,10 +14,46 @@
   "no_hidden_outputs": 43
  },
  "structure": {
+  "n_pairs": 628,
   "sibling_also_wrong_pass": 0.8598726114649682,
   "sibling_same_code": 0.3821656050955414,
   "wrong_pass_pair_same_hidden_outputs": 0.8407407407407408,
   "wrong_pass_pair_same_mutated_outputs": 0.8888888888888888
+ },
+ "structure_distinct_code": {
+  "n_pairs": 388,
+  "sibling_also_wrong_pass": 0.7731958762886598,
+  "sibling_same_code": 0.0,
+  "wrong_pass_pair_same_hidden_outputs": 0.7133333333333334,
+  "wrong_pass_pair_same_mutated_outputs": 0.8
+ },
+ "by_variant": {
+  "original": {
+   "n_passing": 441,
+   "n_wrong": 31,
+   "p_wrong": 0.07029478458049887,
+   "structure": {
+    "n_pairs": 62,
+    "sibling_also_wrong_pass": 0.7419354838709677,
+    "sibling_same_code": 0.3870967741935484,
+    "wrong_pass_pair_same_hidden_outputs": 0.8260869565217391,
+    "wrong_pass_pair_same_mutated_outputs": 0.8260869565217391
+   },
+   "hid_2_tpr": 0.5161290322580645
+  },
+  "modified": {
+   "n_passing": 1523,
+   "n_wrong": 283,
+   "p_wrong": 0.18581746552856204,
+   "structure": {
+    "n_pairs": 566,
+    "sibling_also_wrong_pass": 0.872791519434629,
+    "sibling_same_code": 0.38162544169611307,
+    "wrong_pass_pair_same_hidden_outputs": 0.8421052631578947,
+    "wrong_pass_pair_same_mutated_outputs": 0.8947368421052632
+   },
+   "hid_2_tpr": 0.3745583038869258
+  }
  },
  "detectors": {
   "vis_1": {

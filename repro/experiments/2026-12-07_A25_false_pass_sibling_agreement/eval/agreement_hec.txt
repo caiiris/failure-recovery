@@ -1,7 +1,10 @@
 humanevalcomm_on_humanevalplus: 157 problems, 899 tasks, 2697 episodes
 first attempts that pass the visible tests: 1964, wrong: 314
 sanity: {'attempts': 2697, 'compared': 2654, 'same_grade': 2648, 'correct_pairs': 1581, 'correct_pairs_differ_hidden': 4, 'no_hidden_outputs': 43}
-structure: sibling_also_wrong_pass=0.860, sibling_same_code=0.382, wrong_pass_pair_same_hidden_outputs=0.841, wrong_pass_pair_same_mutated_outputs=0.889
+structure: n_pairs=628.000, sibling_also_wrong_pass=0.860, sibling_same_code=0.382, wrong_pass_pair_same_hidden_outputs=0.841, wrong_pass_pair_same_mutated_outputs=0.889
+structure, distinct code only: n_pairs=388.000, sibling_also_wrong_pass=0.773, sibling_same_code=0.000, wrong_pass_pair_same_hidden_outputs=0.713, wrong_pass_pair_same_mutated_outputs=0.800
+original: passing 441, wrong 31 (0.070), sibling also wrong and passing 0.742, hid_2 TPR 0.516
+modified: passing 1523, wrong 283 (0.186), sibling also wrong and passing 0.873, hid_2 TPR 0.375
 
 detector   TPR                    FPR                    P(wrong|flag)          P(wrong|clear)
 vis_1      0.061 [0.034, 0.092]   0.028 [0.020, 0.038]   0.288 [0.169, 0.418]   0.155 [0.113, 0.201] 
