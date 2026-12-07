@@ -1,0 +1,96 @@
+{
+  "id": "A27",
+  "title": "Reviewer checks on E1: policy tree, rule family, rate and human-price sensitivity, multiplicity",
+  "date": "2026-12-07",
+  "owner": "iris",
+  "component": "analysis",
+  "status": "pilot",
+  "question": "Does the POMDP's margin over fixed rules survive a cross-validated rule family, wrong or pooled rates, other human prices and a multiplicity correction, and what policy does it play?",
+  "checks": "Family copies of R5's six rules and the own-rates POMDP reproduce R5's episodes: 24,273/24,273 (HumanEvalComm), 7,155/7,155 (lcb_user); rates from counts equal R5's fits; repro/tests/test_review_checks.py",
+  "git": {
+    "commit": "e736d89",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    ".venv/bin/python -m repro.analysis.review_checks policy --out repro/experiments/2026-12-07_A27_review_checks/eval",
+    ".venv/bin/python -m repro.analysis.review_checks replay --dataset <hec|lcb_user> --out repro/experiments/2026-12-07_A27_review_checks/eval",
+    ".venv/bin/python -m repro.analysis.review_checks agreement --dataset <hec|lcb_user> --out repro/experiments/2026-12-07_A27_review_checks/eval",
+    ".venv/bin/python -m repro.analysis.review_checks tables --out repro/experiments/2026-12-07_A27_review_checks/eval",
+    ".venv/bin/python -m repro.analysis.review_checks multiplicity --out repro/experiments/2026-12-07_A27_review_checks/eval"
+  ],
+  "model": {
+    "name": "Qwen/Qwen2.5-Coder-32B-Instruct (R5's calls; no new calls)",
+    "snapshot": "381fc969",
+    "serving": ""
+  },
+  "hyperparameters": {
+    "family": "23 rules: submit untested, test once, n in 1..3 repairs or fresh attempts, ask after j<n failed repairs or never, untested code submitted or given up",
+    "rate_variants": [
+      "own",
+      "pooled",
+      "other_set",
+      "success_x0.5",
+      "success_x1.5",
+      "initial_correct_-0.1",
+      "initial_correct_+0.1",
+      "false_pass_x0.5",
+      "false_pass_x1.5"
+    ],
+    "human_prices": [
+      0,
+      2,
+      6.5,
+      15,
+      30,
+      60
+    ],
+    "give_up": [
+      0,
+      25,
+      50
+    ],
+    "bootstrap": 10000,
+    "seed": 238,
+    "simultaneous": "max-t over a bootstrap over problems",
+    "label": "strict"
+  },
+  "data": {
+    "dataset": "R5: HumanEvalComm (157 problems) and lcb_user (265), 3 repeats; R5's tape in repro/data/e1/r5_tape/",
+    "selection": "every R5 episode",
+    "n_problems": 422,
+    "split": "R5's 5 folds"
+  },
+  "outputs": {
+    "policy": "eval/policy.txt",
+    "agreement": "eval/agreement_<set>.txt",
+    "tables": "eval/tables.txt",
+    "multiplicity": "eval/multiplicity.txt",
+    "replay": "eval/review_<set>.json.gz"
+  },
+  "compute": {
+    "where": "local CPU (18 cores), no model calls",
+    "hardware": "",
+    "host": "MacBook-Pro-5.local"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.15.0",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "thread 6, 2026-12-07 04:27",
+  "supersedes": null,
+  "superseded_by": null,
+  "inputs": [
+    "R5",
+    "A22",
+    "A23",
+    "A26"
+  ]
+}

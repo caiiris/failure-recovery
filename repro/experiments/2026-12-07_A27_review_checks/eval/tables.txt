@@ -1,0 +1,118 @@
+==== HumanEvalComm  (R5 check: {'checked': 24273, 'mismatched': 0, 'examples': []})
+-- POMDP minus the cross-fitted best member of the rule family (and minus R5's six rules + give_up_now)
+  tara       G=0   pomdp-best member 0.2 [-0.0, 0.5]        pomdp-best R5 rule 0.0 [0.0, 0.0]         chosen ['f_repair1_submit', 'f_test_once']; top in sample ['f_test_once', 'f_repair1_submit', 'f_repair1_ask0_submit']
+  tara       G=25  pomdp-best member -0.4 [-1.3, 0.5]       pomdp-best R5 rule 1.7 [0.8, 2.5]         chosen ['f_repair1_ask0_give_up']; top in sample ['f_repair1_ask0_submit', 'f_repair1_ask0_give_up', 'f_repair2_ask0_submit']
+  tara       G=50  pomdp-best member 0.4 [-0.6, 1.4]        pomdp-best R5 rule 0.8 [-0.1, 1.6]        chosen ['f_repair2_ask0_give_up', 'f_repair3_ask1_submit']; top in sample ['f_repair2_ask0_submit', 'f_repair2_ask0_give_up', 'f_repair1_ask0_submit']
+  paper_fast G=0   pomdp-best member 0.0 [-1.2, 1.2]        pomdp-best R5 rule 2.4 [1.2, 3.6]         chosen ['f_repair1_ask0_give_up', 'f_repair1_submit']; top in sample ['f_repair1_ask0_submit', 'f_repair1_ask0_give_up', 'f_repair2_ask0_submit']
+  paper_fast G=25  pomdp-best member 2.6 [0.8, 4.4]         pomdp-best R5 rule 2.9 [1.2, 4.8]         chosen ['f_repair1_ask0_give_up', 'f_submit_untested']; top in sample ['f_submit_untested', 'f_repair1_ask0_submit', 'f_repair1_ask0_give_up']
+  paper_fast G=50  pomdp-best member 1.5 [-0.6, 3.6]        pomdp-best R5 rule 1.5 [-0.5, 3.6]        chosen ['f_submit_untested']; top in sample ['f_submit_untested', 'f_repair3_ask1_submit', 'f_repair3_ask0_submit']
+  paper_slow G=0   pomdp-best member 0.0 [0.0, 0.0]         pomdp-best R5 rule 0.0 [0.0, 0.0]         chosen ['give_up_now']; top in sample ['f_test_once', 'f_fresh1_submit', 'f_fresh1_give_up']
+  paper_slow G=25  pomdp-best member 0.0 [0.0, 0.0]         pomdp-best R5 rule 0.0 [0.0, 0.0]         chosen ['f_test_once']; top in sample ['f_test_once', 'f_repair1_submit', 'f_fresh1_submit']
+  paper_slow G=50  pomdp-best member 0.0 [0.0, 0.0]         pomdp-best R5 rule 0.0 [0.0, 0.0]         chosen ['f_test_once']; top in sample ['f_test_once', 'f_repair1_submit', 'f_fresh1_submit']
+-- POMDP with other rates, at R5's point: minus the POMDP with its own rates; minus the best family member
+  false_pass_x0.5        G=0   minus own -0.2 [-1.0, 0.6]       minus best member 0.0 [-0.8, 0.8]        asks 0.00 repairs 0.27
+  false_pass_x0.5        G=25  minus own 0.0 [0.0, 0.0]         minus best member -0.4 [-1.3, 0.6]       asks 0.20 repairs 0.47
+  false_pass_x0.5        G=50  minus own 0.0 [0.0, 0.0]         minus best member 0.4 [-0.6, 1.4]        asks 0.20 repairs 0.48
+  false_pass_x1.5        G=0   minus own 0.0 [0.0, 0.0]         minus best member 0.2 [-0.0, 0.5]        asks 0.00 repairs 0.00
+  false_pass_x1.5        G=25  minus own 0.0 [0.0, 0.0]         minus best member -0.4 [-1.3, 0.6]       asks 0.20 repairs 0.47
+  false_pass_x1.5        G=50  minus own 0.0 [0.0, 0.0]         minus best member 0.4 [-0.6, 1.4]        asks 0.20 repairs 0.48
+  initial_correct_+0.1   G=0   minus own 0.0 [0.0, 0.0]         minus best member 0.2 [-0.0, 0.5]        asks 0.00 repairs 0.00
+  initial_correct_+0.1   G=25  minus own 0.0 [0.0, 0.0]         minus best member -0.4 [-1.3, 0.6]       asks 0.20 repairs 0.47
+  initial_correct_+0.1   G=50  minus own 0.0 [0.0, 0.0]         minus best member 0.4 [-0.6, 1.4]        asks 0.20 repairs 0.48
+  initial_correct_-0.1   G=0   minus own 0.0 [0.0, 0.0]         minus best member 0.2 [-0.0, 0.5]        asks 0.00 repairs 0.00
+  initial_correct_-0.1   G=25  minus own 0.0 [0.0, 0.0]         minus best member -0.4 [-1.3, 0.6]       asks 0.20 repairs 0.47
+  initial_correct_-0.1   G=50  minus own 0.0 [0.0, 0.0]         minus best member 0.4 [-0.6, 1.4]        asks 0.20 repairs 0.48
+  other_set              G=0   minus own 0.0 [0.0, 0.0]         minus best member 0.2 [-0.0, 0.5]        asks 0.00 repairs 0.00
+  other_set              G=25  minus own -2.2 [-3.8, -0.5]      minus best member -2.5 [-3.9, -1.2]      asks 0.00 repairs 0.00
+  other_set              G=50  minus own -4.0 [-6.1, -2.0]      minus best member -3.6 [-5.4, -1.8]      asks 0.00 repairs 0.00
+  own                    G=0   minus own 0.0 [0.0, 0.0]         minus best member 0.2 [-0.0, 0.5]        asks 0.00 repairs 0.00
+  own                    G=25  minus own 0.0 [0.0, 0.0]         minus best member -0.4 [-1.3, 0.6]       asks 0.20 repairs 0.47
+  own                    G=50  minus own 0.0 [0.0, 0.0]         minus best member 0.4 [-0.6, 1.4]        asks 0.20 repairs 0.48
+  pooled                 G=0   minus own 0.0 [0.0, 0.0]         minus best member 0.2 [-0.0, 0.5]        asks 0.00 repairs 0.00
+  pooled                 G=25  minus own -0.6 [-1.6, 0.5]       minus best member -0.9 [-2.1, 0.3]       asks 0.00 repairs 0.27
+  pooled                 G=50  minus own 0.0 [0.0, 0.1]         minus best member 0.4 [-0.5, 1.4]        asks 0.20 repairs 0.48
+  success_x0.5           G=0   minus own 0.0 [0.0, 0.0]         minus best member 0.2 [-0.0, 0.5]        asks 0.00 repairs 0.00
+  success_x0.5           G=25  minus own -2.2 [-3.8, -0.5]      minus best member -2.5 [-3.9, -1.2]      asks 0.00 repairs 0.00
+  success_x0.5           G=50  minus own -4.0 [-6.1, -2.0]      minus best member -3.6 [-5.4, -1.8]      asks 0.00 repairs 0.00
+  success_x1.5           G=0   minus own -1.4 [-2.8, 0.0]       minus best member -1.2 [-2.5, 0.2]       asks 0.20 repairs 0.47
+  success_x1.5           G=25  minus own 0.0 [0.0, 0.0]         minus best member -0.4 [-1.3, 0.6]       asks 0.20 repairs 0.47
+  success_x1.5           G=50  minus own [-0.3 to 0.4] (bounds) minus best member [0.1 to 0.7] (bounds)  asks 0.20 repairs 0.53
+-- Human price: POMDP minus the best family member, and asks per episode
+  C_human=0     G=0   pomdp-best 0.0 [0.0, 0.0]         asks 0.27  voi-best -1.0 [-2.1, 0.1]       chosen ['f_repair1_ask0_give_up']
+  C_human=0     G=25  pomdp-best -0.8 [-1.7, 0.0]       asks 0.20  voi-best -2.5 [-3.6, -1.6]      chosen ['f_repair1_ask0_give_up']
+  C_human=0     G=50  pomdp-best -0.5 [-1.5, 0.5]       asks 0.20  voi-best 0.3 [-0.2, 0.7]        chosen ['f_repair2_ask0_give_up']
+  C_human=2     G=0   pomdp-best 0.0 [0.0, 0.0]         asks 0.22  voi-best 0.1 [-0.9, 1.1]        chosen ['f_repair1_ask0_give_up', 'f_test_once']
+  C_human=2     G=25  pomdp-best -0.7 [-1.6, 0.2]       asks 0.20  voi-best -3.4 [-4.7, -2.2]      chosen ['f_repair1_ask0_give_up']
+  C_human=2     G=50  pomdp-best -0.4 [-1.4, 0.7]       asks 0.20  voi-best 0.3 [-0.2, 0.7]        chosen ['f_repair2_ask0_give_up']
+  C_human=6.5   G=0   pomdp-best 0.2 [-0.0, 0.5]        asks 0.00  voi-best 0.2 [-0.0, 0.5]        chosen ['f_repair1_submit', 'f_test_once']
+  C_human=6.5   G=25  pomdp-best -0.4 [-1.3, 0.5]       asks 0.20  voi-best -2.5 [-3.9, -1.2]      chosen ['f_repair1_ask0_give_up']
+  C_human=6.5   G=50  pomdp-best 0.4 [-0.6, 1.4]        asks 0.20  voi-best 0.7 [0.0, 1.4]         chosen ['f_repair2_ask0_give_up', 'f_repair3_ask1_submit']
+  C_human=15    G=0   pomdp-best 0.2 [-0.0, 0.5]        asks 0.00  voi-best 0.2 [-0.0, 0.5]        chosen ['f_repair1_submit', 'f_test_once']
+  C_human=15    G=25  pomdp-best -0.7 [-1.3, -0.2]      asks 0.05  voi-best -1.6 [-2.7, -0.6]      chosen ['f_repair1_submit']
+  C_human=15    G=50  pomdp-best -0.4 [-1.2, 0.4]       asks 0.13  voi-best 1.2 [0.1, 2.2]         chosen ['f_repair1_submit', 'f_repair2_ask1_give_up', 'f_repair3_ask1_submit']
+  C_human=30    G=0   pomdp-best 0.2 [-0.0, 0.5]        asks 0.00  voi-best 0.2 [-0.0, 0.5]        chosen ['f_repair1_submit', 'f_test_once']
+  C_human=30    G=25  pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best -1.6 [-2.7, -0.6]      chosen ['f_repair1_submit']
+  C_human=30    G=50  pomdp-best -0.9 [-1.3, -0.4]      asks 0.00  voi-best 0.4 [0.3, 0.6]         chosen ['f_repair1_submit']
+  C_human=60    G=0   pomdp-best 0.2 [-0.0, 0.5]        asks 0.00  voi-best 0.2 [-0.0, 0.5]        chosen ['f_repair1_submit', 'f_test_once']
+  C_human=60    G=25  pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best -1.6 [-2.7, -0.6]      chosen ['f_repair1_submit']
+  C_human=60    G=50  pomdp-best -0.9 [-1.3, -0.4]      asks 0.00  voi-best 0.4 [0.3, 0.6]         chosen ['f_repair1_submit']
+
+==== LiveCodeBench (user set)  (R5 check: {'checked': 7155, 'mismatched': 0, 'examples': []})
+-- POMDP minus the cross-fitted best member of the rule family (and minus R5's six rules + give_up_now)
+  tara       G=0   pomdp-best member 0.0 [0.0, 0.0]         pomdp-best R5 rule 0.0 [0.0, 0.0]         chosen ['f_test_once']; top in sample ['f_test_once', 'f_fresh1_submit', 'f_fresh1_give_up']
+  tara       G=25  pomdp-best member 0.0 [0.0, 0.0]         pomdp-best R5 rule 0.0 [0.0, 0.0]         chosen ['f_test_once']; top in sample ['f_test_once', 'f_repair1_submit', 'f_fresh1_submit']
+  tara       G=50  pomdp-best member 0.0 [0.0, 0.0]         pomdp-best R5 rule 0.0 [0.0, 0.0]         chosen ['f_submit_untested']; top in sample ['f_submit_untested', 'f_test_once', 'f_repair1_submit']
+  paper_fast G=0   pomdp-best member 0.0 [0.0, 0.0]         pomdp-best R5 rule 0.0 [0.0, 0.0]         chosen ['f_test_once']; top in sample ['f_test_once', 'f_submit_untested', 'f_repair1_submit']
+  paper_fast G=25  pomdp-best member 0.0 [0.0, 0.0]         pomdp-best R5 rule 0.0 [0.0, 0.0]         chosen ['f_submit_untested']; top in sample ['f_submit_untested', 'f_test_once', 'f_repair1_submit']
+  paper_fast G=50  pomdp-best member 0.0 [0.0, 0.0]         pomdp-best R5 rule 0.0 [0.0, 0.0]         chosen ['f_submit_untested']; top in sample ['f_submit_untested', 'f_test_once', 'f_repair1_submit']
+  paper_slow G=0   pomdp-best member 0.0 [0.0, 0.0]         pomdp-best R5 rule 0.0 [0.0, 0.0]         chosen ['give_up_now']; top in sample ['f_test_once', 'f_fresh1_submit', 'f_fresh1_give_up']
+  paper_slow G=25  pomdp-best member 0.0 [0.0, 0.0]         pomdp-best R5 rule 0.0 [0.0, 0.0]         chosen ['f_test_once']; top in sample ['f_test_once', 'f_fresh1_submit', 'f_fresh1_give_up']
+  paper_slow G=50  pomdp-best member 0.0 [0.0, 0.0]         pomdp-best R5 rule 0.0 [0.0, 0.0]         chosen ['f_test_once']; top in sample ['f_test_once', 'f_repair1_submit', 'f_fresh1_submit']
+-- POMDP with other rates, at R5's point: minus the POMDP with its own rates; minus the best family member
+  false_pass_x0.5        G=0   minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  false_pass_x0.5        G=25  minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  false_pass_x0.5        G=50  minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  false_pass_x1.5        G=0   minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  false_pass_x1.5        G=25  minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  false_pass_x1.5        G=50  minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  initial_correct_+0.1   G=0   minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  initial_correct_+0.1   G=25  minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  initial_correct_+0.1   G=50  minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  initial_correct_-0.1   G=0   minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  initial_correct_-0.1   G=25  minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  initial_correct_-0.1   G=50  minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  other_set              G=0   minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  other_set              G=25  minus own -8.8 [-10.6, -7.0]     minus best member -8.8 [-10.6, -7.0]     asks 0.44 repairs 0.94
+  other_set              G=50  minus own -7.6 [-9.6, -5.5]      minus best member -7.6 [-9.7, -5.5]      asks 0.44 repairs 0.95
+  own                    G=0   minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  own                    G=25  minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  own                    G=50  minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  pooled                 G=0   minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  pooled                 G=25  minus own -1.8 [-2.8, -0.6]      minus best member -1.8 [-2.8, -0.7]      asks 0.00 repairs 0.50
+  pooled                 G=50  minus own -7.6 [-9.6, -5.5]      minus best member -7.6 [-9.6, -5.5]      asks 0.44 repairs 0.94
+  success_x0.5           G=0   minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  success_x0.5           G=25  minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  success_x0.5           G=50  minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  success_x1.5           G=0   minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  success_x1.5           G=25  minus own 0.0 [0.0, 0.0]         minus best member 0.0 [0.0, 0.0]         asks 0.00 repairs 0.00
+  success_x1.5           G=50  minus own [-7.4 to 19.5] (bounds) minus best member [-7.4 to 19.5] (bounds) asks 0.00 repairs 0.08
+-- Human price: POMDP minus the best family member, and asks per episode
+  C_human=0     G=0   pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best 0.0 [0.0, 0.0]         chosen ['f_test_once']
+  C_human=0     G=25  pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best 0.0 [0.0, 0.0]         chosen ['f_test_once']
+  C_human=0     G=50  pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best 0.0 [0.0, 0.0]         chosen ['f_submit_untested']
+  C_human=2     G=0   pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best 0.0 [0.0, 0.0]         chosen ['f_test_once']
+  C_human=2     G=25  pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best 0.0 [0.0, 0.0]         chosen ['f_test_once']
+  C_human=2     G=50  pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best 0.0 [0.0, 0.0]         chosen ['f_submit_untested']
+  C_human=6.5   G=0   pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best 0.0 [0.0, 0.0]         chosen ['f_test_once']
+  C_human=6.5   G=25  pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best 0.0 [0.0, 0.0]         chosen ['f_test_once']
+  C_human=6.5   G=50  pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best 0.0 [0.0, 0.0]         chosen ['f_submit_untested']
+  C_human=15    G=0   pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best 0.0 [0.0, 0.0]         chosen ['f_test_once']
+  C_human=15    G=25  pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best 0.0 [0.0, 0.0]         chosen ['f_test_once']
+  C_human=15    G=50  pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best 0.0 [0.0, 0.0]         chosen ['f_submit_untested']
+  C_human=30    G=0   pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best 0.0 [0.0, 0.0]         chosen ['f_test_once']
+  C_human=30    G=25  pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best 0.0 [0.0, 0.0]         chosen ['f_test_once']
+  C_human=30    G=50  pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best 0.0 [0.0, 0.0]         chosen ['f_submit_untested']
+  C_human=60    G=0   pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best 0.0 [0.0, 0.0]         chosen ['f_test_once']
+  C_human=60    G=25  pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best 0.0 [0.0, 0.0]         chosen ['f_test_once']
+  C_human=60    G=50  pomdp-best 0.0 [0.0, 0.0]         asks 0.00  voi-best 0.0 [0.0, 0.0]         chosen ['f_submit_untested']
+

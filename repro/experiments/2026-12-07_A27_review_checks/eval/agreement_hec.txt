@@ -1,0 +1,4 @@
+== HumanEvalComm: share of R5's POMDP episodes identical to each family member
+  G=0 (2697 episodes, 733 with a failed first test): f_test_once 100.0% (failed first test: 100.0%); f_fresh1_submit 72.8% (failed first test: 0.0%); f_repair1_submit 72.8% (failed first test: 0.0%)
+  G=25 (2697 episodes, 733 with a failed first test): f_repair2_ask1_submit 100.0% (failed first test: 100.0%); f_repair2_ask1_give_up 100.0% (failed first test: 100.0%); f_repair3_ask1_submit 86.7% (failed first test: 51.0%)
+  G=50 (2697 episodes, 733 with a failed first test): f_repair1_submit 79.8% (failed first test: 25.7%); f_repair2_submit 79.8% (failed first test: 25.7%); f_repair2_ask1_submit 79.8% (failed first test: 25.7%)

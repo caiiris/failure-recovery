@@ -1,0 +1,58 @@
+== HumanEvalComm, G = 0: R5's POMDP (2697 episodes)
+  whole episode identical to: one_step_voi 100%, pomdp_constant 100%, pomdp_no_ask 100%, pomdp_no_resample 100%, pomdp_no_rollback 100%, test_only 100%, always_ask 73%, always_ask_gated 73%, fixed_escalation 73%, fixed_escalation_gated 73%, fixed_resample 73%, fixed_retry 73%, submit_untested 0%
+  decision tree (nodes with >= 1% of episodes; test+ / test- = visible tests passed / failed):
+    start [2697, 100.0%]: test 100%
+      test+ [1964, 72.8%]: submit 100%
+      test- [733, 27.2%]: give_up 100%
+
+== HumanEvalComm, G = 25: R5's POMDP (2697 episodes)
+  whole episode identical to: pomdp_no_resample 100%, pomdp_no_rollback 100%, fixed_escalation 87%, fixed_escalation_gated 87%, fixed_retry 80%, pomdp_no_ask 80%, always_ask 73%, always_ask_gated 73%, fixed_resample 73%, one_step_voi 73%, pomdp_constant 73%, test_only 73%, submit_untested 0%
+  decision tree (nodes with >= 1% of episodes; test+ / test- = visible tests passed / failed):
+    start [2697, 100.0%]: test 100%
+      test+ [1964, 72.8%]: submit 100%
+      test- [733, 27.2%]: debug 100%
+        test- > debug [733, 27.2%]: test 81%, ask 19%
+          test- > debug > test- [403, 14.9%]: ask 100%
+            test- > debug > test- > ask [403, 14.9%]: debug 100%
+              test- > debug > test- > ask > debug [403, 14.9%]: test 87%, give_up 13%
+                test- > debug > test- > ask > debug > test- [218, 8.1%]: give_up 100%
+                test- > debug > test- > ask > debug > test+ [134, 5.0%]: submit 100%
+          test- > debug > test+ [188, 7.0%]: submit 100%
+          test- > debug > ask [142, 5.3%]: debug 100%
+            test- > debug > ask > debug [142, 5.3%]: test 71%, give_up 29%
+              test- > debug > ask > debug > test+ [52, 1.9%]: submit 100%
+              test- > debug > ask > debug > test- [49, 1.8%]: give_up 100%
+
+== HumanEvalComm, G = 50: R5's POMDP (2697 episodes)
+  whole episode identical to: pomdp_no_rollback 100%, pomdp_no_resample 99%, fixed_escalation 80%, fixed_escalation_gated 80%, fixed_retry 80%, pomdp_no_ask 80%, pomdp_constant 73%, always_ask 73%, always_ask_gated 73%, fixed_resample 73%, one_step_voi 73%, test_only 73%, submit_untested 0%
+  decision tree (nodes with >= 1% of episodes; test+ / test- = visible tests passed / failed):
+    start [2697, 100.0%]: test 100%
+      test+ [1964, 72.8%]: submit 100%
+      test- [733, 27.2%]: debug 100%
+        test- > debug [733, 27.2%]: test 81%, ask 19%
+          test- > debug > test- [403, 14.9%]: ask 100%
+            test- > debug > test- > ask [403, 14.9%]: debug 100%
+              test- > debug > test- > ask > debug [403, 14.9%]: submit 92%, debug 4%, resample 3%
+          test- > debug > test+ [188, 7.0%]: submit 100%
+          test- > debug > ask [142, 5.3%]: debug 100%
+            test- > debug > ask > debug [142, 5.3%]: submit 94%, resample 6%
+
+== LiveCodeBench (user set), G = 0: R5's POMDP (795 episodes)
+  whole episode identical to: one_step_voi 100%, pomdp_no_ask 100%, pomdp_no_resample 100%, pomdp_no_rollback 100%, test_only 100%, pomdp_constant 89%, always_ask 50%, always_ask_gated 50%, fixed_escalation 50%, fixed_escalation_gated 50%, fixed_resample 50%, fixed_retry 50%, submit_untested 0%
+  decision tree (nodes with >= 1% of episodes; test+ / test- = visible tests passed / failed):
+    start [795, 100.0%]: test 100%
+      test+ [401, 50.4%]: submit 100%
+      test- [394, 49.6%]: give_up 100%
+
+== LiveCodeBench (user set), G = 25: R5's POMDP (795 episodes)
+  whole episode identical to: one_step_voi 100%, pomdp_constant 100%, pomdp_no_ask 100%, pomdp_no_resample 100%, pomdp_no_rollback 100%, test_only 100%, always_ask 50%, always_ask_gated 50%, fixed_escalation 50%, fixed_escalation_gated 50%, fixed_resample 50%, fixed_retry 50%, submit_untested 0%
+  decision tree (nodes with >= 1% of episodes; test+ / test- = visible tests passed / failed):
+    start [795, 100.0%]: test 100%
+      test+ [401, 50.4%]: submit 100%
+      test- [394, 49.6%]: give_up 100%
+
+== LiveCodeBench (user set), G = 50: R5's POMDP (795 episodes)
+  whole episode identical to: one_step_voi 100%, pomdp_constant 100%, pomdp_no_ask 100%, pomdp_no_resample 100%, pomdp_no_rollback 100%, submit_untested 100%, always_ask 0%, always_ask_gated 0%, fixed_escalation 0%, fixed_escalation_gated 0%, fixed_resample 0%, fixed_retry 0%, test_only 0%
+  decision tree (nodes with >= 1% of episodes; test+ / test- = visible tests passed / failed):
+    start [795, 100.0%]: submit 100%
+

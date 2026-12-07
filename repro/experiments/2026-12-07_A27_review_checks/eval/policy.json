@@ -1,0 +1,254 @@
+{
+ "hec": {
+  "G0": {
+   "agreement_with_pomdp": {
+    "always_ask": 0.7282,
+    "always_ask_gated": 0.7282,
+    "fixed_escalation": 0.7282,
+    "fixed_escalation_gated": 0.7282,
+    "fixed_resample": 0.7282,
+    "fixed_retry": 0.7282,
+    "one_step_voi": 1.0,
+    "pomdp_constant": 1.0,
+    "pomdp_no_ask": 1.0,
+    "pomdp_no_resample": 1.0,
+    "pomdp_no_rollback": 1.0,
+    "submit_untested": 0.0,
+    "test_only": 1.0
+   },
+   "common_paths": [
+    [
+     "test+ > submit",
+     1964
+    ],
+    [
+     "test- > give_up",
+     733
+    ]
+   ],
+   "tree": [
+    "start [2697, 100.0%]: test 100%",
+    "  test+ [1964, 72.8%]: submit 100%",
+    "  test- [733, 27.2%]: give_up 100%"
+   ]
+  },
+  "G25": {
+   "agreement_with_pomdp": {
+    "always_ask": 0.7282,
+    "always_ask_gated": 0.7282,
+    "fixed_escalation": 0.8669,
+    "fixed_escalation_gated": 0.8669,
+    "fixed_resample": 0.7282,
+    "fixed_retry": 0.7979,
+    "one_step_voi": 0.7282,
+    "pomdp_constant": 0.7282,
+    "pomdp_no_ask": 0.7979,
+    "pomdp_no_resample": 1.0,
+    "pomdp_no_rollback": 1.0,
+    "submit_untested": 0.0,
+    "test_only": 0.7282
+   },
+   "common_paths": [
+    [
+     "test+ > submit",
+     1964
+    ],
+    [
+     "test- > debug > test- > ask > debug > test- > give_up",
+     218
+    ],
+    [
+     "test- > debug > test+ > submit",
+     188
+    ],
+    [
+     "test- > debug > test- > ask > debug > test+ > submit",
+     134
+    ],
+    [
+     "test- > debug > ask > debug > test+ > submit",
+     52
+    ],
+    [
+     "test- > debug > test- > ask > debug > give_up",
+     51
+    ],
+    [
+     "test- > debug > ask > debug > test- > give_up",
+     49
+    ],
+    [
+     "test- > debug > ask > debug > give_up",
+     41
+    ]
+   ],
+   "tree": [
+    "start [2697, 100.0%]: test 100%",
+    "  test+ [1964, 72.8%]: submit 100%",
+    "  test- [733, 27.2%]: debug 100%",
+    "    test- > debug [733, 27.2%]: test 81%, ask 19%",
+    "      test- > debug > test- [403, 14.9%]: ask 100%",
+    "        test- > debug > test- > ask [403, 14.9%]: debug 100%",
+    "          test- > debug > test- > ask > debug [403, 14.9%]: test 87%, give_up 13%",
+    "            test- > debug > test- > ask > debug > test- [218, 8.1%]: give_up 100%",
+    "            test- > debug > test- > ask > debug > test+ [134, 5.0%]: submit 100%",
+    "      test- > debug > test+ [188, 7.0%]: submit 100%",
+    "      test- > debug > ask [142, 5.3%]: debug 100%",
+    "        test- > debug > ask > debug [142, 5.3%]: test 71%, give_up 29%",
+    "          test- > debug > ask > debug > test+ [52, 1.9%]: submit 100%",
+    "          test- > debug > ask > debug > test- [49, 1.8%]: give_up 100%"
+   ]
+  },
+  "G50": {
+   "agreement_with_pomdp": {
+    "always_ask": 0.7282,
+    "always_ask_gated": 0.7282,
+    "fixed_escalation": 0.7979,
+    "fixed_escalation_gated": 0.7979,
+    "fixed_resample": 0.7282,
+    "fixed_retry": 0.7979,
+    "one_step_voi": 0.7282,
+    "pomdp_constant": 0.733,
+    "pomdp_no_ask": 0.7979,
+    "pomdp_no_resample": 0.9922,
+    "pomdp_no_rollback": 1.0,
+    "submit_untested": 0.0,
+    "test_only": 0.7282
+   },
+   "common_paths": [
+    [
+     "test+ > submit",
+     1964
+    ],
+    [
+     "test- > debug > test- > ask > debug > submit",
+     372
+    ],
+    [
+     "test- > debug > test+ > submit",
+     188
+    ],
+    [
+     "test- > debug > ask > debug > submit",
+     134
+    ],
+    [
+     "test- > debug > test- > ask > debug > debug > submit",
+     18
+    ],
+    [
+     "test- > debug > test- > ask > debug > resample > submit",
+     13
+    ],
+    [
+     "test- > debug > ask > debug > resample > submit",
+     8
+    ]
+   ],
+   "tree": [
+    "start [2697, 100.0%]: test 100%",
+    "  test+ [1964, 72.8%]: submit 100%",
+    "  test- [733, 27.2%]: debug 100%",
+    "    test- > debug [733, 27.2%]: test 81%, ask 19%",
+    "      test- > debug > test- [403, 14.9%]: ask 100%",
+    "        test- > debug > test- > ask [403, 14.9%]: debug 100%",
+    "          test- > debug > test- > ask > debug [403, 14.9%]: submit 92%, debug 4%, resample 3%",
+    "      test- > debug > test+ [188, 7.0%]: submit 100%",
+    "      test- > debug > ask [142, 5.3%]: debug 100%",
+    "        test- > debug > ask > debug [142, 5.3%]: submit 94%, resample 6%"
+   ]
+  }
+ },
+ "lcb_user": {
+  "G0": {
+   "agreement_with_pomdp": {
+    "always_ask": 0.5044,
+    "always_ask_gated": 0.5044,
+    "fixed_escalation": 0.5044,
+    "fixed_escalation_gated": 0.5044,
+    "fixed_resample": 0.5044,
+    "fixed_retry": 0.5044,
+    "one_step_voi": 1.0,
+    "pomdp_constant": 0.8918,
+    "pomdp_no_ask": 1.0,
+    "pomdp_no_resample": 1.0,
+    "pomdp_no_rollback": 1.0,
+    "submit_untested": 0.0,
+    "test_only": 1.0
+   },
+   "common_paths": [
+    [
+     "test+ > submit",
+     401
+    ],
+    [
+     "test- > give_up",
+     394
+    ]
+   ],
+   "tree": [
+    "start [795, 100.0%]: test 100%",
+    "  test+ [401, 50.4%]: submit 100%",
+    "  test- [394, 49.6%]: give_up 100%"
+   ]
+  },
+  "G25": {
+   "agreement_with_pomdp": {
+    "always_ask": 0.5044,
+    "always_ask_gated": 0.5044,
+    "fixed_escalation": 0.5044,
+    "fixed_escalation_gated": 0.5044,
+    "fixed_resample": 0.5044,
+    "fixed_retry": 0.5044,
+    "one_step_voi": 1.0,
+    "pomdp_constant": 1.0,
+    "pomdp_no_ask": 1.0,
+    "pomdp_no_resample": 1.0,
+    "pomdp_no_rollback": 1.0,
+    "submit_untested": 0.0,
+    "test_only": 1.0
+   },
+   "common_paths": [
+    [
+     "test+ > submit",
+     401
+    ],
+    [
+     "test- > give_up",
+     394
+    ]
+   ],
+   "tree": [
+    "start [795, 100.0%]: test 100%",
+    "  test+ [401, 50.4%]: submit 100%",
+    "  test- [394, 49.6%]: give_up 100%"
+   ]
+  },
+  "G50": {
+   "agreement_with_pomdp": {
+    "always_ask": 0.0,
+    "always_ask_gated": 0.0,
+    "fixed_escalation": 0.0,
+    "fixed_escalation_gated": 0.0,
+    "fixed_resample": 0.0,
+    "fixed_retry": 0.0,
+    "one_step_voi": 1.0,
+    "pomdp_constant": 1.0,
+    "pomdp_no_ask": 1.0,
+    "pomdp_no_resample": 1.0,
+    "pomdp_no_rollback": 1.0,
+    "submit_untested": 1.0,
+    "test_only": 0.0
+   },
+   "common_paths": [
+    [
+     "submit",
+     795
+    ]
+   ],
+   "tree": [
+    "start [795, 100.0%]: submit 100%"
+   ]
+  }
+ }
+}

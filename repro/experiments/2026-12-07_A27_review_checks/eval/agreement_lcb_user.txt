@@ -1,0 +1,4 @@
+== LiveCodeBench (user set): share of R5's POMDP episodes identical to each family member
+  G=0 (795 episodes, 394 with a failed first test): f_test_once 100.0% (failed first test: 100.0%); f_fresh1_submit 50.4% (failed first test: 0.0%); f_repair1_submit 50.4% (failed first test: 0.0%)
+  G=25 (795 episodes, 394 with a failed first test): f_test_once 100.0% (failed first test: 100.0%); f_fresh1_submit 50.4% (failed first test: 0.0%); f_repair1_submit 50.4% (failed first test: 0.0%)
+  G=50 (795 episodes, 0 with a failed first test): f_submit_untested 100.0% (failed first test: 0.0%); f_test_once 0.0% (failed first test: 0.0%); f_fresh1_submit 0.0% (failed first test: 0.0%)

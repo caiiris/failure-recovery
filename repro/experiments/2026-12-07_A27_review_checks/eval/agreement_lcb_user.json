@@ -1,0 +1,311 @@
+{
+ "G0": {
+  "n": 795,
+  "n_first_attempt_failed": 394,
+  "share": {
+   "f_submit_untested": {
+    "all": 0.0,
+    "first_attempt_failed": 0.0
+   },
+   "f_test_once": {
+    "all": 1.0,
+    "first_attempt_failed": 1.0
+   },
+   "f_fresh1_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair1_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair1_ask0_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_fresh1_give_up": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair1_ask0_give_up": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_fresh2_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair2_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair2_ask0_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair2_ask1_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_fresh2_give_up": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair2_ask0_give_up": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair2_ask1_give_up": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_fresh3_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair3_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair3_ask0_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair3_ask1_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair3_ask2_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_fresh3_give_up": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair3_ask0_give_up": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair3_ask1_give_up": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair3_ask2_give_up": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   }
+  },
+  "top": [
+   "f_test_once",
+   "f_fresh1_submit",
+   "f_repair1_submit"
+  ]
+ },
+ "G25": {
+  "n": 795,
+  "n_first_attempt_failed": 394,
+  "share": {
+   "f_submit_untested": {
+    "all": 0.0,
+    "first_attempt_failed": 0.0
+   },
+   "f_test_once": {
+    "all": 1.0,
+    "first_attempt_failed": 1.0
+   },
+   "f_fresh1_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair1_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair1_ask0_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_fresh1_give_up": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair1_ask0_give_up": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_fresh2_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair2_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair2_ask0_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair2_ask1_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_fresh2_give_up": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair2_ask0_give_up": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair2_ask1_give_up": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_fresh3_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair3_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair3_ask0_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair3_ask1_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair3_ask2_submit": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_fresh3_give_up": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair3_ask0_give_up": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair3_ask1_give_up": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   },
+   "f_repair3_ask2_give_up": {
+    "all": 0.5044,
+    "first_attempt_failed": 0.0
+   }
+  },
+  "top": [
+   "f_test_once",
+   "f_fresh1_submit",
+   "f_repair1_submit"
+  ]
+ },
+ "G50": {
+  "n": 795,
+  "n_first_attempt_failed": 0,
+  "share": {
+   "f_submit_untested": {
+    "all": 1.0,
+    "first_attempt_failed": null
+   },
+   "f_test_once": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_fresh1_submit": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_repair1_submit": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_repair1_ask0_submit": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_fresh1_give_up": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_repair1_ask0_give_up": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_fresh2_submit": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_repair2_submit": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_repair2_ask0_submit": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_repair2_ask1_submit": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_fresh2_give_up": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_repair2_ask0_give_up": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_repair2_ask1_give_up": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_fresh3_submit": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_repair3_submit": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_repair3_ask0_submit": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_repair3_ask1_submit": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_repair3_ask2_submit": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_fresh3_give_up": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_repair3_ask0_give_up": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_repair3_ask1_give_up": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   },
+   "f_repair3_ask2_give_up": {
+    "all": 0.0,
+    "first_attempt_failed": null
+   }
+  },
+  "top": [
+   "f_submit_untested",
+   "f_test_once",
+   "f_fresh1_submit"
+  ]
+ }
+}
