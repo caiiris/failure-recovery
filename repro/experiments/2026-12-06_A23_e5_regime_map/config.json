@@ -1,0 +1,98 @@
+{
+  "id": "A23",
+  "title": "E5: regime map over C_ver and C_gen with R5's measured outcomes (no model calls)",
+  "date": "2026-12-06",
+  "owner": "iris",
+  "component": "analysis",
+  "status": "pilot",
+  "question": "Over submit and model-call prices, which method has the highest utility, and where does the POMDP beat the best fixed rule?",
+  "checks": "Replay at R5's costs reproduces every R5 planner episode (actions, utility): 16,182 HumanEvalComm, 4,770 lcb_user, 0 mismatched; rules match R5's summary; repro/tests/test_cost_replay.py",
+  "git": {
+    "commit": "7cca20e",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    "MODAL_PROFILE=iriscai modal volume get --force fr-results e1_full_<set>/e1/tape/ repro/data/e1/r5_tape/<set>  (read only, no compute)",
+    ".venv/bin/python -m repro.analysis.cost_replay --dataset <hec|lcb_user> --grid e5 --out repro/experiments/2026-12-06_A23_e5_regime_map/eval",
+    ".venv/bin/python -m repro.analysis.cost_tables e5 --replay repro/experiments/2026-12-06_A23_e5_regime_map/eval/replay_{hec,lcb_user}_e5.json.gz --out repro/experiments/2026-12-06_A23_e5_regime_map/eval"
+  ],
+  "model": {
+    "name": "Qwen/Qwen2.5-Coder-32B-Instruct (R5's calls; no new calls)",
+    "snapshot": "381fc969",
+    "serving": ""
+  },
+  "hyperparameters": {
+    "reward": 100,
+    "give_up": [
+      0,
+      25,
+      50
+    ],
+    "human_cost_paper_units": 6.5,
+    "syntax_check_cost": 1,
+    "bootstrap": 10000,
+    "seed": 238,
+    "label": "strict (visible and hidden tests)",
+    "budget": 7,
+    "bayes_dp_horizon": 3,
+    "c_ver": [
+      5,
+      10,
+      20,
+      35,
+      50,
+      70,
+      90
+    ],
+    "c_gen": [
+      1,
+      4.5,
+      10,
+      20
+    ],
+    "fixed": "test 2, rollback 2.75"
+  },
+  "data": {
+    "dataset": "R5: HumanEvalComm (899 tasks, 157 problems) and lcb_user (265 problems), 3 repeats",
+    "selection": "every episode R5 recorded; R5's tape copied from fr-results (iriscai) to repro/data/e1/r5_tape/",
+    "n_problems": 422,
+    "split": "R5's 5 folds (cross-fitted rates and comparator)",
+    "split_manifest_sha256": {
+      "hec": "4064adf68921eb92b4dae747f01816a3b2a155287b41e0ad211bc2fdd4a1ef77",
+      "lcb_user": "475c8ff6f3d408e21a2b0b8901edfdfae7ab35dc6dab288b3f8e956a029dd3dd"
+    }
+  },
+  "outputs": {
+    "tables": "eval/e5.txt, eval/e5.json",
+    "replay": "eval/replay_<set>_e5.json.gz",
+    "plot": "eval/e5_regime_map.png"
+  },
+  "compute": {
+    "where": "local CPU, no model calls",
+    "hardware": "",
+    "host": "MacBook-Pro-5.local"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.15.0",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "thread 6, 2026-12-06 21:18",
+  "supersedes": null,
+  "superseded_by": null,
+  "inputs": [
+    "R5",
+    "A1",
+    "A18",
+    "A10",
+    "A11",
+    "A22"
+  ]
+}

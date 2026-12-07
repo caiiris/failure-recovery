@@ -1,0 +1,83 @@
+{
+  "id": "A22",
+  "title": "E2: joint table of E1's policies, the paper's heuristics and Bayesian controllers, from R5 (no model calls)",
+  "date": "2026-12-06",
+  "owner": "iris",
+  "component": "analysis",
+  "status": "pilot",
+  "question": "On E1's task sets, at the paper's two cost columns and Tara's, how do the paper's heuristics and Bayesian controllers compare with E1's rules and her POMDP?",
+  "checks": "Replay at R5's costs reproduces every R5 planner episode (actions, utility): 16,182 HumanEvalComm, 4,770 lcb_user, 0 mismatched; rules match R5's summary; repro/tests/test_cost_replay.py",
+  "git": {
+    "commit": "7cca20e",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    "MODAL_PROFILE=iriscai modal volume get --force fr-results e1_full_<set>/e1/tape/ repro/data/e1/r5_tape/<set>  (read only, no compute)",
+    ".venv/bin/python -m repro.analysis.cost_replay --dataset <hec|lcb_user> --grid e2 --out repro/experiments/2026-12-06_A22_e2_joint_table/eval",
+    ".venv/bin/python -m repro.analysis.cost_tables e2 --replay repro/experiments/2026-12-06_A22_e2_joint_table/eval/replay_{hec,lcb_user}_e2.json.gz --out repro/experiments/2026-12-06_A22_e2_joint_table/eval"
+  ],
+  "model": {
+    "name": "Qwen/Qwen2.5-Coder-32B-Instruct (R5's calls; no new calls)",
+    "snapshot": "381fc969",
+    "serving": ""
+  },
+  "hyperparameters": {
+    "reward": 100,
+    "give_up": [
+      0,
+      25,
+      50
+    ],
+    "human_cost_paper_units": 6.5,
+    "syntax_check_cost": 1,
+    "bootstrap": 10000,
+    "seed": 238,
+    "label": "strict (visible and hidden tests)",
+    "budget": 7,
+    "bayes_dp_horizon": 3,
+    "columns": {
+      "tara": "C_ver 50, test 2, call 4.5, rollback 2.75",
+      "paper_fast": "C_ver 5, test 1, call 10, rollback 0",
+      "paper_slow": "C_ver 90, test 2, call 10, rollback 0"
+    }
+  },
+  "data": {
+    "dataset": "R5: HumanEvalComm (899 tasks, 157 problems) and lcb_user (265 problems), 3 repeats",
+    "selection": "every episode R5 recorded; R5's tape copied from fr-results (iriscai) to repro/data/e1/r5_tape/",
+    "n_problems": 422,
+    "split": "R5's 5 folds (cross-fitted rates and comparator)",
+    "split_manifest_sha256": {
+      "hec": "4064adf68921eb92b4dae747f01816a3b2a155287b41e0ad211bc2fdd4a1ef77",
+      "lcb_user": "475c8ff6f3d408e21a2b0b8901edfdfae7ab35dc6dab288b3f8e956a029dd3dd"
+    }
+  },
+  "outputs": {
+    "tables": "eval/e2.txt, eval/e2.json",
+    "replay": "eval/replay_<set>_e2.json.gz"
+  },
+  "compute": {
+    "where": "local CPU, no model calls",
+    "hardware": "",
+    "host": "MacBook-Pro-5.local"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.15.0",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "thread 6, 2026-12-06 21:18",
+  "supersedes": null,
+  "superseded_by": null,
+  "inputs": [
+    "R5",
+    "A1",
+    "A18"
+  ]
+}

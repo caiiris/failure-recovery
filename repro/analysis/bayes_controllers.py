@@ -44,8 +44,9 @@ def bayes_update(b, like, passed):
 
 class Greedy:
     # one step lookahead, no backward induction
-    def __init__(self, prior, likes, costs):
+    def __init__(self, prior, likes, costs, give_up=0.0):
         self.prior = prior
+        self.give_up = give_up  # value of giving up; the paper's is 0
         self.likes = likes
         self.costs = costs
         self.critic_cost = {"L0_syntax": costs.c_syn, "L2_public_tests": costs.c_test}
@@ -54,15 +55,15 @@ class Greedy:
         cm = self.costs
         q = {}
         q["verify"] = cm.reward * b - cm.c_ver
-        q["give_up"] = 0.0
+        q["give_up"] = self.give_up
         # greedy assumes we verify right after a new candidate, at the prior
         q["generate"] = -cm.c_gen + cm.reward * self.prior - cm.c_ver
         for name, like in self.likes.items():
             p_pass = like["p1"] * b + like["p0"] * (1 - b)
             b_pass = bayes_update(b, like, True)
             b_fail = bayes_update(b, like, False)
-            v_pass = max(cm.reward * b_pass - cm.c_ver, 0.0)
-            v_fail = max(cm.reward * b_fail - cm.c_ver, 0.0)
+            v_pass = max(cm.reward * b_pass - cm.c_ver, self.give_up)
+            v_fail = max(cm.reward * b_fail - cm.c_ver, self.give_up)
             q[name] = -self.critic_cost[name] + p_pass * v_pass + (1 - p_pass) * v_fail
         return q
 
@@ -74,8 +75,9 @@ class Greedy:
 
 class DP:
     # backward induction over (belief grid, step), horizon = number of candidates it may use
-    def __init__(self, prior, likes, costs, p_fix, p_break, horizon=3, n_belief=51):
+    def __init__(self, prior, likes, costs, p_fix, p_break, horizon=3, n_belief=51, give_up=0.0):
         self.prior = prior
+        self.give_up = give_up  # value of giving up; the paper's is 0
         self.likes = likes
         self.costs = costs
         self.p_fix = p_fix
@@ -97,9 +99,9 @@ class DP:
         cm = self.costs
         q = {}
         q["verify"] = cm.reward * b - cm.c_ver
-        q["give_up"] = 0.0
+        q["give_up"] = self.give_up
         if step + 1 >= self.horizon:
-            q["generate"] = -cm.c_gen + 0.0
+            q["generate"] = -cm.c_gen + self.give_up
         else:
             nb = self.next_belief_after_generate(b)
             q["generate"] = -cm.c_gen + v_next[self.nearest(nb)]
@@ -110,7 +112,7 @@ class DP:
             for passed, prob in [(True, p_pass), (False, 1 - p_pass)]:
                 b_new = bayes_update(b, like, passed)
                 # after the critic we pick the best of verify / give up / generate
-                options = [cm.reward * b_new - cm.c_ver, 0.0]
+                options = [cm.reward * b_new - cm.c_ver, self.give_up]
                 if step + 1 < self.horizon:
                     nb = self.next_belief_after_generate(b_new)
                     options.append(-cm.c_gen + v_next[self.nearest(nb)])
@@ -121,7 +123,7 @@ class DP:
     def build(self):
         cm = self.costs
         n = len(self.grid)
-        v = np.array([max(cm.reward * b - cm.c_ver, 0.0) for b in self.grid])
+        v = np.array([max(cm.reward * b - cm.c_ver, self.give_up) for b in self.grid])
         for step in range(self.horizon - 1, -1, -1):
             new_v = np.zeros(n)
             actions = []

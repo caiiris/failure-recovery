@@ -1,0 +1,158 @@
+diff --git a/repro/analysis/bayes_controllers.py b/repro/analysis/bayes_controllers.py
+index 3b3d052..80ef404 100644
+--- a/repro/analysis/bayes_controllers.py
++++ b/repro/analysis/bayes_controllers.py
+@@ -44,8 +44,9 @@ def bayes_update(b, like, passed):
+ 
+ class Greedy:
+     # one step lookahead, no backward induction
+-    def __init__(self, prior, likes, costs):
++    def __init__(self, prior, likes, costs, give_up=0.0):
+         self.prior = prior
++        self.give_up = give_up  # value of giving up; the paper's is 0
+         self.likes = likes
+         self.costs = costs
+         self.critic_cost = {"L0_syntax": costs.c_syn, "L2_public_tests": costs.c_test}
+@@ -54,15 +55,15 @@ class Greedy:
+         cm = self.costs
+         q = {}
+         q["verify"] = cm.reward * b - cm.c_ver
+-        q["give_up"] = 0.0
++        q["give_up"] = self.give_up
+         # greedy assumes we verify right after a new candidate, at the prior
+         q["generate"] = -cm.c_gen + cm.reward * self.prior - cm.c_ver
+         for name, like in self.likes.items():
+             p_pass = like["p1"] * b + like["p0"] * (1 - b)
+             b_pass = bayes_update(b, like, True)
+             b_fail = bayes_update(b, like, False)
+-            v_pass = max(cm.reward * b_pass - cm.c_ver, 0.0)
+-            v_fail = max(cm.reward * b_fail - cm.c_ver, 0.0)
++            v_pass = max(cm.reward * b_pass - cm.c_ver, self.give_up)
++            v_fail = max(cm.reward * b_fail - cm.c_ver, self.give_up)
+             q[name] = -self.critic_cost[name] + p_pass * v_pass + (1 - p_pass) * v_fail
+         return q
+ 
+@@ -74,8 +75,9 @@ class Greedy:
+ 
+ class DP:
+     # backward induction over (belief grid, step), horizon = number of candidates it may use
+-    def __init__(self, prior, likes, costs, p_fix, p_break, horizon=3, n_belief=51):
++    def __init__(self, prior, likes, costs, p_fix, p_break, horizon=3, n_belief=51, give_up=0.0):
+         self.prior = prior
++        self.give_up = give_up  # value of giving up; the paper's is 0
+         self.likes = likes
+         self.costs = costs
+         self.p_fix = p_fix
+@@ -97,9 +99,9 @@ class DP:
+         cm = self.costs
+         q = {}
+         q["verify"] = cm.reward * b - cm.c_ver
+-        q["give_up"] = 0.0
++        q["give_up"] = self.give_up
+         if step + 1 >= self.horizon:
+-            q["generate"] = -cm.c_gen + 0.0
++            q["generate"] = -cm.c_gen + self.give_up
+         else:
+             nb = self.next_belief_after_generate(b)
+             q["generate"] = -cm.c_gen + v_next[self.nearest(nb)]
+@@ -110,7 +112,7 @@ class DP:
+             for passed, prob in [(True, p_pass), (False, 1 - p_pass)]:
+                 b_new = bayes_update(b, like, passed)
+                 # after the critic we pick the best of verify / give up / generate
+-                options = [cm.reward * b_new - cm.c_ver, 0.0]
++                options = [cm.reward * b_new - cm.c_ver, self.give_up]
+                 if step + 1 < self.horizon:
+                     nb = self.next_belief_after_generate(b_new)
+                     options.append(-cm.c_gen + v_next[self.nearest(nb)])
+@@ -121,7 +123,7 @@ class DP:
+     def build(self):
+         cm = self.costs
+         n = len(self.grid)
+-        v = np.array([max(cm.reward * b - cm.c_ver, 0.0) for b in self.grid])
++        v = np.array([max(cm.reward * b - cm.c_ver, self.give_up) for b in self.grid])
+         for step in range(self.horizon - 1, -1, -1):
+             new_v = np.zeros(n)
+             actions = []
+diff --git a/repro/rl/train_ppo.py b/repro/rl/train_ppo.py
+index 3d1b4ea..10d6942 100644
+--- a/repro/rl/train_ppo.py
++++ b/repro/rl/train_ppo.py
+@@ -33,11 +33,13 @@ COLUMNS = ("tara", "fast", "slow")
+ COMPARED = ("pomdp", "one_step_voi", "fixed_retry")
+ 
+ 
+-def train(spec: Spec, mode: str, timesteps: int, n_envs: int = 8, seed: int = 0):
++def train(spec: Spec, mode: str, timesteps: int, n_envs: int = 8, seed: int = 0, **ppo_kwargs):
++    """ppo_kwargs go to MaskablePPO (gamma, ent_coef, n_steps, batch_size, learning_rate); absent
++    keys keep sb3-contrib's defaults."""
+     from sb3_contrib import MaskablePPO
+     from stable_baselines3.common.env_util import make_vec_env
+     env = make_vec_env(lambda: RecoveryEnv(spec, mode), n_envs=n_envs, seed=seed)
+-    model = MaskablePPO("MlpPolicy", env, seed=seed, verbose=0, device="cpu")
++    model = MaskablePPO("MlpPolicy", env, seed=seed, verbose=0, device="cpu", **ppo_kwargs)
+     start = time.perf_counter()
+     model.learn(total_timesteps=timesteps)
+     return model, time.perf_counter() - start
+@@ -138,12 +140,19 @@ def main() -> None:
+     ap.add_argument("--seed", type=int, default=0)
+     ap.add_argument("--eval-episodes", type=int, default=20_000)
+     ap.add_argument("--cold-episodes", type=int, default=500)
++    ap.add_argument("--gamma", type=float, help="discount (sb3 default 0.99; the planner's objective is undiscounted)")
++    ap.add_argument("--ent-coef", type=float, help="entropy bonus (sb3 default 0.0)")
++    ap.add_argument("--n-steps", type=int, help="rollout length per environment (sb3 default 2048)")
++    ap.add_argument("--batch-size", type=int, help="minibatch size (sb3 default 64)")
++    ap.add_argument("--learning-rate", type=float, help="sb3 default 3e-4")
+     ap.add_argument("--out", type=Path, required=True)
+     args = ap.parse_args()
+ 
+     rates, source = load_rates(args)
+     spec = Spec.from_rates(rates, args.costs, args.resample == "on", args.repair_rates == "by_round")
+-    model, seconds = train(spec, args.observation, args.timesteps, args.n_envs, args.seed)
++    ppo_kwargs = {k: getattr(args, k) for k in ("gamma", "ent_coef", "n_steps", "batch_size", "learning_rate")
++                  if getattr(args, k) is not None}
++    model, seconds = train(spec, args.observation, args.timesteps, args.n_envs, args.seed, **ppo_kwargs)
+     args.out.mkdir(parents=True, exist_ok=True)
+     model.save(args.out / "model.zip")
+     comparison = compare_in_model(spec, args.observation, model, args.eval_episodes, args.seed + 10**6)
+@@ -151,7 +160,7 @@ def main() -> None:
+     run = {"settings": {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()},
+            "rates_source": source, "rates": {k: v for k, v in rates.items() if k != "counts"},
+            "priors": asdict(spec.priors), "repair_rates": spec.repair_rates, "resample_success": spec.resample_success,
+-           "training_seconds": seconds, "in_model_comparison": comparison, "cold_planning": cold}
++           "ppo_kwargs": ppo_kwargs, "training_seconds": seconds, "in_model_comparison": comparison, "cold_planning": cold}
+     (args.out / "run.json").write_text(json.dumps(run, indent=1) + "\n")
+     print(f"trained {args.timesteps} steps in {seconds:.0f} s")
+     for name, r in cold.items():
+
+# untracked files:
+repro/analysis/cost_replay.py
+repro/analysis/cost_tables.py
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/code.diff
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/config.json
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/grid/g099_e001/model.zip
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/grid/g099_e001/run.json
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/grid/g1_e0/model.zip
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/grid/g1_e0/run.json
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/grid/g1_e001/model.zip
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/grid/g1_e001/run.json
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/grid/g1_e001_big/model.zip
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/grid/g1_e001_big/run.json
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/grid/g1_e005/model.zip
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/grid/g1_e005/run.json
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/grid/g1_e005_1m/model.zip
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/grid/g1_e005_1m/run.json
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/grid/g1_e005_1m_pre_seed1/model.zip
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/grid/g1_e005_1m_pre_seed1/run.json
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/grid/g1_e005_1m_pre_seed2/model.zip
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/grid/g1_e005_1m_pre_seed2/run.json
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/logs/g099_e001.log
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/logs/g1_e0.log
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/logs/g1_e001.log
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/logs/g1_e001_big.log
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/logs/g1_e005.log
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/logs/g1_e005_1m.log
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/logs/g1_e005_1m_post_seed1.log
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/logs/g1_e005_1m_pre_seed1.log
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/logs/g1_e005_1m_pre_seed2.log
+repro/experiments/2026-12-06_A21_e7_ppo_tuning/results.md
+repro/tests/test_cost_replay.py
