@@ -1,0 +1,24 @@
+{
+  "pool": {
+    "problems": 39,
+    "failed_tries": 104
+  },
+  "rates": {
+    "best_of_2_repair": 0.07692307692307693,
+    "best_of_2_fresh": 0.038461538461538464,
+    "one_repair": 0.04807692307692308,
+    "one_fresh": 0.028846153846153848
+  },
+  "differences": {
+    "best_of_2_repair minus best_of_2_fresh": {
+      "est": 0.038461538461538464,
+      "lo": -0.0297029702970297,
+      "hi": 0.10679611650485436
+    },
+    "one_repair minus one_fresh": {
+      "est": 0.019230769230769232,
+      "lo": -0.02061855670103093,
+      "hi": 0.0625
+    }
+  }
+}
