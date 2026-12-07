@@ -1,0 +1,10 @@
+== HumanEvalComm, R5, G = 0: wrong first attempts that fail their visible tests; next attempt correct
+  description                   n  repair (sees the failing test)   fresh attempt            wrong repairs passing visible tests
+  ambiguous                   147  0.24 [0.15, 0.34]                0.09 [0.04, 0.14]        0.11 [0.04, 0.19] of 112
+  inconsistent                 47  0.21 [0.06, 0.40]                0.13 [0.04, 0.25]        0.05 [0.00, 0.14] of 37
+  incomplete                  166  0.05 [0.01, 0.11]                0.02 [0.01, 0.05]        0.09 [0.04, 0.15] of 158
+  ambiguous + inconsistent    203  0.29 [0.20, 0.38]                0.04 [0.02, 0.07]        0.15 [0.08, 0.23] of 145
+  ambiguous + incomplete       70  0.10 [0.03, 0.21]                0.04 [0.00, 0.09]        0.08 [0.00, 0.17] of 63
+  inconsistent + incomplete    53  0.07 [0.00, 0.21]                0.02 [0.00, 0.06]        0.00 [0.00, 0.00] of 49
+  all three                    17  0.23 [0.00, 0.59]                0.12 [0.00, 0.36]        0.08 [0.00, 0.27] of 13
+  original                     30  0.20 [0.03, 0.39]                0.10 [0.00, 0.27]        0.00 [0.00, 0.00] of 24

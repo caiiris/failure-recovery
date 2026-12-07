@@ -62,6 +62,7 @@ class Rule:
     unverified: str = "submit"      # code the budget leaves untested: "submit" or "give_up"
     untested: bool = False          # submit the first attempt without a test
     blind: bool = False             # submit after the last call without testing it
+    on_unchanged: str | None = None # after a repair came back unchanged: "give_up", "resample", or repair again
 
     @property
     def name(self) -> str:
@@ -71,7 +72,8 @@ class Rule:
             return "f_test_once"
         ask = "" if self.ask_after is None else f"_ask{self.ask_after}"
         end = "blind" if self.blind else self.unverified
-        return f"f_{'fresh' if self.fresh else 'repair'}{self.calls}{ask}_{end}"
+        unchanged = f"_u{self.on_unchanged.replace('_', '')}" if self.on_unchanged else ""
+        return f"f_{'fresh' if self.fresh else 'repair'}{self.calls}{ask}_{end}{unchanged}"
 
 
 def family() -> list[Rule]:
@@ -97,6 +99,14 @@ def extended_family() -> list[Rule]:
     twins = {Rule(r.calls, r.ask_after, r.fresh, "submit", blind=True).name:
              Rule(r.calls, r.ask_after, r.fresh, "submit", blind=True) for r in base if r.calls}
     return base + list(twins.values())
+
+
+def unchanged_family() -> list[Rule]:
+    """The extended family plus, for every repair rule, twins that do not repair code whose repair
+    came back unchanged (the signal the planners use): they give up, or make a fresh attempt."""
+    base = extended_family()
+    return base + [replace(r, on_unchanged=u) for u in ("give_up", "resample")
+                   for r in base if r.calls and not r.fresh]
 
 
 # R5's rules in the family's terms (checked against R5's episodes by `replay`).
@@ -126,6 +136,8 @@ class FamilyController(AllActionsController):
         repairs = sum(e["action"] == "debug" for e in history)
         if r.ask_after is not None and self.has_hints and not asked and repairs >= r.ask_after:
             return "ask"
+        if not r.fresh and r.on_unchanged and self.repair_blocked:
+            return r.on_unchanged
         return "resample" if r.fresh else "debug"
 
     def choose(self, *args, **kwargs):
@@ -357,7 +369,7 @@ def replay(short: str, out_dir: Path, limit: int = 0, workers=None) -> dict:
 def family_grid(short: str, e5_dir: Path, workers=None, extended=False, grid="e5") -> tuple[dict, str]:
     """E5's regime map with the family: POMDP (A23's replay) minus the cross-fitted best family
     member (or give up at once), per cell and G, with per-cell and simultaneous 95% intervals."""
-    rules = extended_family() if extended else family()
+    rules = {"base": family, "extended": extended_family, "unchanged": unchanged_family}[extended or "base"]()
     rows = cr.load_rows(short)
     meta = cr.episode_meta(rows)
     tasks = sorted({t for t, _ in meta})
@@ -397,7 +409,7 @@ def family_grid(short: str, e5_dir: Path, workers=None, extended=False, grid="e5
                 diffs[key] = {q: main[q][0] - best[q][0] for q in main}
     simul = {f"G{g:g}": simultaneous({k: v for k, v in diffs.items() if k.startswith(f"G{g:g}|")},
                                      np.random.default_rng(SEED)) for g in cr.GIVE_UP}
-    lines = [f"== {ct.LABEL[short]}: {'E5 grid' if grid == 'e5' else 'paper cost columns'}, POMDP minus the cross-fitted best {'extended ' if extended else ''}family member "
+    lines = [f"== {ct.LABEL[short]}: {'E5 grid' if grid == 'e5' else 'paper cost columns'}, POMDP minus the cross-fitted best {extended + ' ' if extended else ''}family member "
              "(per-cell 95%; * = simultaneous 95% per G excludes 0); [A23: minus R5's best fixed rule]"]
     for g in cr.GIVE_UP:
         s = simul[f"G{g:g}"]
@@ -429,6 +441,60 @@ def family_grid(short: str, e5_dir: Path, workers=None, extended=False, grid="e5
             lines.append(f"  {v:>12g} " + "  ".join(cellstr))
         lines.append("")
     return {"family": members, "cells": result, "simultaneous": simul}, "\n".join(lines) + "\n"
+
+
+DESCRIPTIONS = {"1a": "ambiguous", "1c": "inconsistent", "1p": "incomplete", "2ac": "ambiguous + inconsistent",
+                "2ap": "ambiguous + incomplete", "2cp": "inconsistent + incomplete", "3acp": "all three",
+                "original": "original"}
+
+
+def repair_by_description() -> tuple[dict, str]:
+    """HumanEvalComm, from R5's episodes: after a first attempt that is wrong and fails its visible
+    tests, how often the first repair (fixed_retry; it sees the failing test) and the first fresh
+    attempt (fixed_resample; it does not) are correct, per description type, G = 0. 95% intervals
+    by bootstrap over problems."""
+    rows = cr.load_rows("hec")
+    groups = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
+    for r in rows:
+        v = r["versions"]
+        if r["give_up_penalty"] != 0.0 or r["policy"] not in ("fixed_retry", "fixed_resample") or len(v) < 2:
+            continue
+        if v[0]["visible_passed"] or v[0]["correct"]:
+            continue
+        kind = "repair" if r["policy"] == "fixed_retry" else "fresh"
+        groups[DESCRIPTIONS[r["task_id"].split("#")[-1]]][kind][r["problem_id"]].append(
+            (bool(v[1]["correct"]), bool(v[1]["visible_passed"])))
+
+    def rate(by_problem, field=0, only_wrong=False):
+        problems = sorted(by_problem)
+        k, n = [], []
+        for p in problems:
+            xs = [x for x in by_problem[p] if not (only_wrong and x[0])]
+            k.append(sum(x[field] for x in xs))
+            n.append(len(xs))
+        k, n = np.array(k), np.array(n)
+        if n.sum() == 0:
+            return {"n": 0}
+        idx = np.random.default_rng(SEED).integers(0, len(problems), (10_000, len(problems)))
+        boot = k[idx].sum(1) / np.maximum(n[idx].sum(1), 1)
+        return {"n": int(n.sum()), "problems": len(problems), "mean": round(float(k.sum() / n.sum()), 3),
+                "lo": round(float(np.percentile(boot, 2.5)), 3), "hi": round(float(np.percentile(boot, 97.5)), 3)}
+
+    result = {}
+    lines = ["== HumanEvalComm, R5, G = 0: wrong first attempts that fail their visible tests; next attempt correct",
+             f"  {'description':26s} {'n':>4s}  {'repair (sees the failing test)':32s} {'fresh attempt':24s} "
+             "wrong repairs passing visible tests"]
+    for d in DESCRIPTIONS.values():
+        if d not in groups:
+            continue
+        g = groups[d]
+        x = {"repair": rate(g["repair"]), "fresh": rate(g["fresh"]),
+             "wrong_repair_passes_visible": rate(g["repair"], field=1, only_wrong=True)}
+        result[d] = x
+        f = lambda e: f"{e['mean']:.2f} [{e['lo']:.2f}, {e['hi']:.2f}]" if e.get("n") else "-"
+        lines.append(f"  {d:26s} {x['repair']['n']:4d}  {f(x['repair']):32s} {f(x['fresh']):24s} "
+                     f"{f(x['wrong_repair_passes_visible'])} of {x['wrong_repair_passes_visible']['n']}")
+    return result, "\n".join(lines) + "\n"
 
 
 def _paths_job(job):
@@ -780,10 +846,12 @@ def _simultaneous_unbalanced(diffs: dict, rng) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("check", choices=("policy", "agreement", "replay", "tables", "multiplicity", "grid", "paths"))
+    parser.add_argument("check", choices=("policy", "agreement", "replay", "tables", "multiplicity", "grid", "paths",
+                                          "repair_by_description"))
     parser.add_argument("--point", default="5,4.5", help="paths: C_ver,C_gen")
     parser.add_argument("--give-up", type=float, default=50.0, help="paths: G")
-    parser.add_argument("--extended", action="store_true", help="grid: add the blind-submit twins")
+    parser.add_argument("--family", choices=("base", "extended", "unchanged"), default="base",
+                        help="grid: 23 rules; plus blind-submit twins (35); plus twins that use unchanged repairs")
     parser.add_argument("--grid", choices=("e5", "e2"), default="e5", help="grid: E5's map or the three paper columns")
     parser.add_argument("--dataset", choices=sorted(cr.SETS))
     parser.add_argument("--out", type=Path, required=True)
@@ -805,13 +873,14 @@ def main() -> None:
         return
     if args.check in ("agreement", "grid"):
         result, text = agreement(args.dataset, args.workers) if args.check == "agreement" else \
-            family_grid(args.dataset, args.e5, args.workers, args.extended, args.grid)
-        name = f"{args.check}{'_' + args.grid if args.grid != 'e5' else ''}{'_extended' if args.extended else ''}_{args.dataset}"
+            family_grid(args.dataset, args.e5, args.workers, None if args.family == "base" else args.family, args.grid)
+        name = f"{args.check}{'_' + args.grid if args.grid != 'e5' else ''}{'_' + args.family if args.family != 'base' else ''}_{args.dataset}"
         (args.out / f"{name}.json").write_text(json.dumps(result, indent=1))
         (args.out / f"{name}.txt").write_text(text)
         print(text)
         return
     result, text = {"policy": lambda: policy(args.out), "tables": lambda: tables(args.out),
+                    "repair_by_description": repair_by_description,
                     "multiplicity": lambda: multiplicity(args.e5)}[args.check]()
     (args.out / f"{args.check}.json").write_text(json.dumps(result, indent=1))
     (args.out / f"{args.check}.txt").write_text(text)

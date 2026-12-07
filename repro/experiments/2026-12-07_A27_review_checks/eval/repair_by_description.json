@@ -1,0 +1,186 @@
+{
+ "ambiguous": {
+  "repair": {
+   "n": 147,
+   "problems": 54,
+   "mean": 0.238,
+   "lo": 0.146,
+   "hi": 0.342
+  },
+  "fresh": {
+   "n": 147,
+   "problems": 54,
+   "mean": 0.088,
+   "lo": 0.04,
+   "hi": 0.145
+  },
+  "wrong_repair_passes_visible": {
+   "n": 112,
+   "problems": 54,
+   "mean": 0.107,
+   "lo": 0.039,
+   "hi": 0.191
+  }
+ },
+ "inconsistent": {
+  "repair": {
+   "n": 47,
+   "problems": 20,
+   "mean": 0.213,
+   "lo": 0.061,
+   "hi": 0.404
+  },
+  "fresh": {
+   "n": 47,
+   "problems": 20,
+   "mean": 0.128,
+   "lo": 0.039,
+   "hi": 0.25
+  },
+  "wrong_repair_passes_visible": {
+   "n": 37,
+   "problems": 20,
+   "mean": 0.054,
+   "lo": 0.0,
+   "hi": 0.136
+  }
+ },
+ "incomplete": {
+  "repair": {
+   "n": 166,
+   "problems": 61,
+   "mean": 0.048,
+   "lo": 0.006,
+   "hi": 0.107
+  },
+  "fresh": {
+   "n": 166,
+   "problems": 61,
+   "mean": 0.024,
+   "lo": 0.006,
+   "hi": 0.05
+  },
+  "wrong_repair_passes_visible": {
+   "n": 158,
+   "problems": 61,
+   "mean": 0.089,
+   "lo": 0.036,
+   "hi": 0.151
+  }
+ },
+ "ambiguous + inconsistent": {
+  "repair": {
+   "n": 203,
+   "problems": 75,
+   "mean": 0.286,
+   "lo": 0.198,
+   "hi": 0.381
+  },
+  "fresh": {
+   "n": 203,
+   "problems": 75,
+   "mean": 0.044,
+   "lo": 0.019,
+   "hi": 0.075
+  },
+  "wrong_repair_passes_visible": {
+   "n": 145,
+   "problems": 75,
+   "mean": 0.152,
+   "lo": 0.081,
+   "hi": 0.233
+  }
+ },
+ "ambiguous + incomplete": {
+  "repair": {
+   "n": 70,
+   "problems": 27,
+   "mean": 0.1,
+   "lo": 0.026,
+   "hi": 0.206
+  },
+  "fresh": {
+   "n": 70,
+   "problems": 27,
+   "mean": 0.043,
+   "lo": 0.0,
+   "hi": 0.094
+  },
+  "wrong_repair_passes_visible": {
+   "n": 63,
+   "problems": 27,
+   "mean": 0.079,
+   "lo": 0.0,
+   "hi": 0.175
+  }
+ },
+ "inconsistent + incomplete": {
+  "repair": {
+   "n": 53,
+   "problems": 19,
+   "mean": 0.075,
+   "lo": 0.0,
+   "hi": 0.208
+  },
+  "fresh": {
+   "n": 53,
+   "problems": 19,
+   "mean": 0.019,
+   "lo": 0.0,
+   "hi": 0.06
+  },
+  "wrong_repair_passes_visible": {
+   "n": 49,
+   "problems": 19,
+   "mean": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  }
+ },
+ "all three": {
+  "repair": {
+   "n": 17,
+   "problems": 8,
+   "mean": 0.235,
+   "lo": 0.0,
+   "hi": 0.588
+  },
+  "fresh": {
+   "n": 17,
+   "problems": 8,
+   "mean": 0.118,
+   "lo": 0.0,
+   "hi": 0.364
+  },
+  "wrong_repair_passes_visible": {
+   "n": 13,
+   "problems": 8,
+   "mean": 0.077,
+   "lo": 0.0,
+   "hi": 0.273
+  }
+ },
+ "original": {
+  "repair": {
+   "n": 30,
+   "problems": 11,
+   "mean": 0.2,
+   "lo": 0.033,
+   "hi": 0.387
+  },
+  "fresh": {
+   "n": 30,
+   "problems": 11,
+   "mean": 0.1,
+   "lo": 0.0,
+   "hi": 0.269
+  },
+  "wrong_repair_passes_visible": {
+   "n": 24,
+   "problems": 11,
+   "mean": 0.0,
+   "lo": 0.0,
+   "hi": 0.0
+  }
+ }
+}

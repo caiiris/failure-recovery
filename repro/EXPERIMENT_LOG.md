@@ -967,6 +967,31 @@ held-out problems). Run IDs `A<n>`; each `config.json` lists its input run IDs.
 - Reading: the POMDP's clear wins over simple rules at the paper's cost points came from one thing a rule can also do, submitting without a last test when giving up is dear. With that rule allowed, the planner ties at every paper cost point and on LCB. Its remaining measured edge is 1 to 2 points on HumanEvalComm when model calls are nearly free. In the synthetic sweep it is 1 to 2 points where recovery is borderline and quitting is costly. Both edges come from longer, history-dependent policies.
 - Limits: post hoc; the extended family was designed from the POMDP's paths; same problems as R5; the sweep is synthetic.
 
+**2026-12-07 12:17: A27 follow-up: the "repair came back unchanged" signal does not explain the planner's remaining edge; on HumanEvalComm the failing public test helps repair most where the description is ambiguous (CPU only, post hoc; `pilot`)**
+- Why: a review suggested that richer feedback would give the planner observations a fixed rule cannot use. One such observation is already in E1: whether a repair returned its input unchanged. The planners never repair unchanged code again (`repair_blocked`); the rules ignore it.
+- **The signal:** across R5's training folds, a retry of unchanged code fixes it 2.5% of the time on HumanEvalComm (13 of about 530 per fold) and 1.2% on LCB (about 3 of 280). A normal second repair fixes it 5.7% and 2.1% of the time. So the signal is real but small.
+- **83-rule family:** the 35 rules plus, for each repair rule, twins that give up or make a fresh attempt instead of repairing unchanged code. HumanEvalComm, POMDP minus the cross-fitted best member:
+  - E5 at C_gen = 1: +1.3 to +2.1 at G = 50 (4 cells, simultaneous) and +1.3 to +1.4 at G = 25 (2 cells). With 35 rules these were +1.1 to +2.1 and +1.1 to +1.3.
+  - Paper columns: tie everywhere. R5's costs: 0.1 [−0.8, 1.1] at G = 50.
+  - The twins are chosen on one fold of one setting.
+  - LCB: ties everywhere it is scored. (The C_gen = 1 cells are bounds, because the POMDP itself goes off the tape there, as in the first grid.)
+- **Feedback and HumanEvalComm's tests** (`review_checks repair_by_description`). HumanEvalComm's visible tests are the intact problem's examples, so a failing one shows what the original description asked for. Wrong first attempts that fail their visible tests, G = 0:
+
+  | Description | n | First repair correct | First fresh attempt correct |
+  |---|---|---|---|
+  | ambiguous | 147 | 0.24 [0.15, 0.34] | 0.09 [0.04, 0.14] |
+  | ambiguous + inconsistent | 203 | 0.29 [0.20, 0.38] | 0.04 [0.02, 0.07] |
+  | inconsistent | 47 | 0.21 [0.06, 0.40] | 0.13 [0.04, 0.25] |
+  | incomplete | 166 | 0.05 [0.01, 0.11] | 0.02 [0.01, 0.05] |
+  | original | 30 | 0.20 [0.03, 0.39] | 0.10 [0.00, 0.27] |
+
+  - Repair gains most over a fresh attempt where the description is ambiguous. That fits the shown test telling the model what was meant, though a repair also sees its old code, so the comparison is not clean.
+  - Inconsistent descriptions alone do not stand out, but n is 47.
+  - The failing test also covers part of what asking would give, which lowers ask's value on these variants.
+  - Wrong repairs that pass the visible tests: 0.00 to 0.15 by type. That is below the 0.30 of wrong first attempts, though these are harder cases. So repairs do not visibly overfit to the shown examples.
+- Reading: the one feedback-derived observation we have is worth little to either side and does not explain the planner's edge at C_gen = 1. Other candidates from a richer feedback format carry little here. On LCB error type barely varies: syntax errors are 2 of 424 failures (A9), and in Q2's pilot 198 of 208 shown tests failed on a wrong answer rather than an exception. "None vs some public tests passed" did not predict repair success on LCB (A9).
+- Limits: post hoc; same problems as R5; the description-type table is per type with small n for some types and no multiplicity correction; error types on HumanEvalComm were not counted.
+
 ---
 
 ## Thread 7: ASK (human help, E6)

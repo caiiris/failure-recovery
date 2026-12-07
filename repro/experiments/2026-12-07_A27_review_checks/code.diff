@@ -1,398 +1,199 @@
 diff --git a/repro/analysis/review_checks.py b/repro/analysis/review_checks.py
-index db112d0..9979a7d 100644
+index 9979a7d..d03f5a6 100644
 --- a/repro/analysis/review_checks.py
 +++ b/repro/analysis/review_checks.py
-@@ -9,6 +9,7 @@ policy        R5's POMDP as a tree over what it observed (actions and test resul
-               and G, and how often its whole episode equals each rule's (the ask rules also gated:
-               giving up instead of submitting code the budget left untested).
- agreement     the same against every member of the rule family below, walked through the tape.
-+grid          E5's regime map (A23) with the family's cross-fitted best member as the comparator.
- replay        rescores and replans from the tape (repro.analysis.cost_replay):
-   family      a parametric rule family: up to n model calls on failing code (repairs, or fresh
-               attempts), the ask after j failed repairs or never, and code the budget leaves
-@@ -60,6 +61,7 @@ class Rule:
-     fresh: bool = False             # fresh attempts instead of repairs
+@@ -62,6 +62,7 @@ class Rule:
      unverified: str = "submit"      # code the budget leaves untested: "submit" or "give_up"
      untested: bool = False          # submit the first attempt without a test
-+    blind: bool = False             # submit after the last call without testing it
+     blind: bool = False             # submit after the last call without testing it
++    on_unchanged: str | None = None # after a repair came back unchanged: "give_up", "resample", or repair again
  
      @property
      def name(self) -> str:
-@@ -68,7 +70,8 @@ class Rule:
-         if not self.calls:
+@@ -71,7 +72,8 @@ class Rule:
              return "f_test_once"
          ask = "" if self.ask_after is None else f"_ask{self.ask_after}"
--        return f"f_{'fresh' if self.fresh else 'repair'}{self.calls}{ask}_{self.unverified}"
-+        end = "blind" if self.blind else self.unverified
-+        return f"f_{'fresh' if self.fresh else 'repair'}{self.calls}{ask}_{end}"
+         end = "blind" if self.blind else self.unverified
+-        return f"f_{'fresh' if self.fresh else 'repair'}{self.calls}{ask}_{end}"
++        unchanged = f"_u{self.on_unchanged.replace('_', '')}" if self.on_unchanged else ""
++        return f"f_{'fresh' if self.fresh else 'repair'}{self.calls}{ask}_{end}{unchanged}"
  
  
  def family() -> list[Rule]:
-@@ -87,6 +90,15 @@ def family() -> list[Rule]:
-     return unique
+@@ -99,6 +101,14 @@ def extended_family() -> list[Rule]:
+     return base + list(twins.values())
  
  
-+def extended_family() -> list[Rule]:
-+    """The family plus, for every rule that makes model calls, a twin that submits its last
-+    attempt untested (added after A27's grid, so not pre-specified)."""
-+    base = family()
-+    twins = {Rule(r.calls, r.ask_after, r.fresh, "submit", blind=True).name:
-+             Rule(r.calls, r.ask_after, r.fresh, "submit", blind=True) for r in base if r.calls}
-+    return base + list(twins.values())
++def unchanged_family() -> list[Rule]:
++    """The extended family plus, for every repair rule, twins that do not repair code whose repair
++    came back unchanged (the signal the planners use): they give up, or make a fresh attempt."""
++    base = extended_family()
++    return base + [replace(r, on_unchanged=u) for u in ("give_up", "resample")
++                   for r in base if r.calls and not r.fresh]
 +
 +
  # R5's rules in the family's terms (checked against R5's episodes by `replay`).
  AS_R5 = {"submit_untested": Rule(untested=True), "test_only": Rule(), "fixed_retry": Rule(3),
           "always_ask": Rule(3, 0), "fixed_escalation": Rule(3, 1), "fixed_resample": Rule(3, None, True)}
-@@ -102,6 +114,9 @@ class FamilyController(AllActionsController):
-         if r.untested:
-             return "submit"
-         if not tested:
-+            used = sum(e["action"] in MODEL_CALLS for e in history)
-+            if r.blind and used >= r.calls:
-+                return "submit"
-             return "test" if remaining else r.unverified
-         if feedback["passed"]:
-             return "submit"
-@@ -339,6 +354,118 @@ def replay(short: str, out_dir: Path, limit: int = 0, workers=None) -> dict:
-     return data["r5_check"]
+@@ -126,6 +136,8 @@ class FamilyController(AllActionsController):
+         repairs = sum(e["action"] == "debug" for e in history)
+         if r.ask_after is not None and self.has_hints and not asked and repairs >= r.ask_after:
+             return "ask"
++        if not r.fresh and r.on_unchanged and self.repair_blocked:
++            return r.on_unchanged
+         return "resample" if r.fresh else "debug"
+ 
+     def choose(self, *args, **kwargs):
+@@ -357,7 +369,7 @@ def replay(short: str, out_dir: Path, limit: int = 0, workers=None) -> dict:
+ def family_grid(short: str, e5_dir: Path, workers=None, extended=False, grid="e5") -> tuple[dict, str]:
+     """E5's regime map with the family: POMDP (A23's replay) minus the cross-fitted best family
+     member (or give up at once), per cell and G, with per-cell and simultaneous 95% intervals."""
+-    rules = extended_family() if extended else family()
++    rules = {"base": family, "extended": extended_family, "unchanged": unchanged_family}[extended or "base"]()
+     rows = cr.load_rows(short)
+     meta = cr.episode_meta(rows)
+     tasks = sorted({t for t, _ in meta})
+@@ -397,7 +409,7 @@ def family_grid(short: str, e5_dir: Path, workers=None, extended=False, grid="e5
+                 diffs[key] = {q: main[q][0] - best[q][0] for q in main}
+     simul = {f"G{g:g}": simultaneous({k: v for k, v in diffs.items() if k.startswith(f"G{g:g}|")},
+                                      np.random.default_rng(SEED)) for g in cr.GIVE_UP}
+-    lines = [f"== {ct.LABEL[short]}: {'E5 grid' if grid == 'e5' else 'paper cost columns'}, POMDP minus the cross-fitted best {'extended ' if extended else ''}family member "
++    lines = [f"== {ct.LABEL[short]}: {'E5 grid' if grid == 'e5' else 'paper cost columns'}, POMDP minus the cross-fitted best {extended + ' ' if extended else ''}family member "
+              "(per-cell 95%; * = simultaneous 95% per G excludes 0); [A23: minus R5's best fixed rule]"]
+     for g in cr.GIVE_UP:
+         s = simul[f"G{g:g}"]
+@@ -431,6 +443,60 @@ def family_grid(short: str, e5_dir: Path, workers=None, extended=False, grid="e5
+     return {"family": members, "cells": result, "simultaneous": simul}, "\n".join(lines) + "\n"
  
  
-+def family_grid(short: str, e5_dir: Path, workers=None, extended=False, grid="e5") -> tuple[dict, str]:
-+    """E5's regime map with the family: POMDP (A23's replay) minus the cross-fitted best family
-+    member (or give up at once), per cell and G, with per-cell and simultaneous 95% intervals."""
-+    rules = extended_family() if extended else family()
-+    rows = cr.load_rows(short)
-+    meta = cr.episode_meta(rows)
-+    tasks = sorted({t for t, _ in meta})
-+    specs = {"rates_by_fold": {"own": {f: r for f, r in cr.load_fits(short).items()}}, "runs": []}
-+    jobs = [(t, [meta[(t, r)]["fold"] for r in range(cr.REPEATS)], rules, specs) for t in tasks]
-+    points = cr.GRIDS[grid]
-+    cells = defaultdict(lambda: defaultdict(lambda: [0, 0, 0.0, 0.0, 0, 0]))
-+    with ProcessPoolExecutor(max_workers=workers or os.cpu_count(), initializer=_init, initargs=(short,)) as pool:
-+        for task_id, walks in pool.map(_job, jobs, chunksize=2):
-+            for w in walks:
-+                problem = meta[(task_id, w["repeat"])]["problem_id"]
-+                for p in points:
-+                    for g in cr.GIVE_UP:
-+                        e = score_walk(w, p, g)
-+                        s = cells[f"{w['label']}|{p.name}|{g:g}"][problem]
-+                        s[0] += 1
-+                        s[1] += e["off"]
-+                        s[2] += e["u_lo"]
-+                        s[3] += e["u_hi"]
-+                        if not e["off"]:
-+                            s[4] += bool(e["correct_submitted"])
-+                            s[5] += bool(e["submitted"])
-+    e5 = ct.load(e5_dir / f"replay_{short}_e5.json.gz" if grid == "e5" else _e2_path(short))
-+    data = {**e5, "cells": {**e5["cells"], **{k: dict(v) for k, v in cells.items()}}}
-+    members = [r.name for r in rules] + [cr.GIVE_UP_NOW]
-+    result, diffs = {}, {}
-+    for g in cr.GIVE_UP:
-+        for p in points:
-+            key = f"G{g:g}|{p.c_ver:g}|{p.c_gen:g}" if grid == "e5" else f"G{g:g}|{p.name}"
-+            main = ct.means(data, "pomdp", p.name, g)
-+            best, chosen = best_of(data, members, p.name, g)
-+            d = ct.difference(main, best, np.random.default_rng(SEED))
-+            result[key] = {"pomdp_minus_best_member": d, "chosen_by_fold": chosen,
-+                           "pomdp_minus_best_fixed_A23": ct.difference(main, ct.best_fixed(e5, p.name, g)[0],
-+                                                                      np.random.default_rng(SEED))}
-+            if "mean" in d:
-+                diffs[key] = {q: main[q][0] - best[q][0] for q in main}
-+    simul = {f"G{g:g}": simultaneous({k: v for k, v in diffs.items() if k.startswith(f"G{g:g}|")},
-+                                     np.random.default_rng(SEED)) for g in cr.GIVE_UP}
-+    lines = [f"== {ct.LABEL[short]}: {'E5 grid' if grid == 'e5' else 'paper cost columns'}, POMDP minus the cross-fitted best {'extended ' if extended else ''}family member "
-+             "(per-cell 95%; * = simultaneous 95% per G excludes 0); [A23: minus R5's best fixed rule]"]
-+    for g in cr.GIVE_UP:
-+        s = simul[f"G{g:g}"]
-+        above = sum(1 for k, x in result.items() if k.startswith(f"G{g:g}|") and "lo" in x["pomdp_minus_best_member"]
-+                    and x["pomdp_minus_best_member"]["lo"] > 0)
-+        below = sum(1 for k, x in result.items() if k.startswith(f"G{g:g}|") and "hi" in x["pomdp_minus_best_member"]
-+                    and x["pomdp_minus_best_member"]["hi"] < 0)
-+        sa = sum(1 for x in s["cells"].values() if x["lo"] > 0)
-+        sb = sum(1 for x in s["cells"].values() if x["hi"] < 0)
-+        lines.append(f"  G={g:g}: per-cell {above} above, {below} below; simultaneous {sa} above, {sb} below")
-+        if grid != "e5":
-+            for p in points:
-+                x = result[f"G{g:g}|{p.name}"]
-+                lines.append(f"    {p.name:32s} {ct.fmt(x['pomdp_minus_best_member']):24s} "
-+                             f"[A23/A22 best fixed rule: {ct.fmt(x['pomdp_minus_best_fixed_A23'])}] "
-+                             f"chosen {sorted(set(x['chosen_by_fold'].values()))}")
++DESCRIPTIONS = {"1a": "ambiguous", "1c": "inconsistent", "1p": "incomplete", "2ac": "ambiguous + inconsistent",
++                "2ap": "ambiguous + incomplete", "2cp": "inconsistent + incomplete", "3acp": "all three",
++                "original": "original"}
++
++
++def repair_by_description() -> tuple[dict, str]:
++    """HumanEvalComm, from R5's episodes: after a first attempt that is wrong and fails its visible
++    tests, how often the first repair (fixed_retry; it sees the failing test) and the first fresh
++    attempt (fixed_resample; it does not) are correct, per description type, G = 0. 95% intervals
++    by bootstrap over problems."""
++    rows = cr.load_rows("hec")
++    groups = defaultdict(lambda: defaultdict(lambda: defaultdict(list)))
++    for r in rows:
++        v = r["versions"]
++        if r["give_up_penalty"] != 0.0 or r["policy"] not in ("fixed_retry", "fixed_resample") or len(v) < 2:
 +            continue
-+        lines.append("  C_ver \\ C_gen " + "".join(f"{c:>34g}" for c in cr.E5_GEN))
-+        for v in cr.E5_VER:
-+            cellstr = []
-+            for c in cr.E5_GEN:
-+                key = f"G{g:g}|{v:g}|{c:g}"
-+                x = result[key]
-+                mark = ""
-+                if key in s["cells"]:
-+                    sc = s["cells"][key]
-+                    mark = "*" if sc["lo"] > 0 or sc["hi"] < 0 else ""
-+                cellstr.append(f"{ct.fmt(x['pomdp_minus_best_member']):>22s}{mark:1s} [{ct.fmt(x['pomdp_minus_best_fixed_A23']).split(' ')[0]:>6s}]")
-+            lines.append(f"  {v:>12g} " + "  ".join(cellstr))
-+        lines.append("")
-+    return {"family": members, "cells": result, "simultaneous": simul}, "\n".join(lines) + "\n"
++        if v[0]["visible_passed"] or v[0]["correct"]:
++            continue
++        kind = "repair" if r["policy"] == "fixed_retry" else "fresh"
++        groups[DESCRIPTIONS[r["task_id"].split("#")[-1]]][kind][r["problem_id"]].append(
++            (bool(v[1]["correct"]), bool(v[1]["visible_passed"])))
++
++    def rate(by_problem, field=0, only_wrong=False):
++        problems = sorted(by_problem)
++        k, n = [], []
++        for p in problems:
++            xs = [x for x in by_problem[p] if not (only_wrong and x[0])]
++            k.append(sum(x[field] for x in xs))
++            n.append(len(xs))
++        k, n = np.array(k), np.array(n)
++        if n.sum() == 0:
++            return {"n": 0}
++        idx = np.random.default_rng(SEED).integers(0, len(problems), (10_000, len(problems)))
++        boot = k[idx].sum(1) / np.maximum(n[idx].sum(1), 1)
++        return {"n": int(n.sum()), "problems": len(problems), "mean": round(float(k.sum() / n.sum()), 3),
++                "lo": round(float(np.percentile(boot, 2.5)), 3), "hi": round(float(np.percentile(boot, 97.5)), 3)}
++
++    result = {}
++    lines = ["== HumanEvalComm, R5, G = 0: wrong first attempts that fail their visible tests; next attempt correct",
++             f"  {'description':26s} {'n':>4s}  {'repair (sees the failing test)':32s} {'fresh attempt':24s} "
++             "wrong repairs passing visible tests"]
++    for d in DESCRIPTIONS.values():
++        if d not in groups:
++            continue
++        g = groups[d]
++        x = {"repair": rate(g["repair"]), "fresh": rate(g["fresh"]),
++             "wrong_repair_passes_visible": rate(g["repair"], field=1, only_wrong=True)}
++        result[d] = x
++        f = lambda e: f"{e['mean']:.2f} [{e['lo']:.2f}, {e['hi']:.2f}]" if e.get("n") else "-"
++        lines.append(f"  {d:26s} {x['repair']['n']:4d}  {f(x['repair']):32s} {f(x['fresh']):24s} "
++                     f"{f(x['wrong_repair_passes_visible'])} of {x['wrong_repair_passes_visible']['n']}")
++    return result, "\n".join(lines) + "\n"
 +
 +
-+def _paths_job(job):
-+    task_id, folds, point, g = job
-+    task, tape, fits = _W["tasks"][task_id], _W["tape"], _W["fits"]
-+    hints = bool(task.get("human_hint"))
-+    out = []
-+    for rep in range(cr.REPEATS):
-+        rates = fits[folds[rep]]
-+        c = cr.Recording("pomdp", cr.priors_at(rates, g, hints, point), hints, rates)
-+        c.taken = []
-+        ep = _walk(task, rep, c, tape)
-+        out.append(None if ep is None else [token(e["action"], e.get("passed")) for e in ep["events"]])
-+    return out
-+
-+
-+def planner_paths(short: str, c_ver: float, c_gen: float, g: float, workers=None) -> tuple[dict, str]:
-+    """The POMDP's decision tree at another cost point, replanned through the tape."""
-+    rows = cr.load_rows(short)
-+    meta = cr.episode_meta(rows)
-+    tasks = sorted({t for t, _ in meta})
-+    point = cr.Point(c_ver, c_gen)
-+    jobs = [(t, [meta[(t, r)]["fold"] for r in range(cr.REPEATS)], point, g) for t in tasks]
-+    paths = []
-+    with ProcessPoolExecutor(max_workers=workers or os.cpu_count(), initializer=_init_agree,
-+                             initargs=(short,)) as pool:
-+        for result in pool.map(_paths_job, jobs, chunksize=2):
-+            paths += result
-+    scored = [p for p in paths if p is not None]
-+    common = Counter(" > ".join(p) for p in scored).most_common(12)
-+    lines = [f"== {ct.LABEL[short]}, {point.name}, G = {g:g}: POMDP ({len(scored)} episodes scored, "
-+             f"{len(paths) - len(scored)} off the tape)"] + ["  " + s for s in tree_lines(scored)]
-+    lines += ["  most common paths:"] + [f"    {k / len(scored):6.1%}  {s}" for s, k in common]
-+    return {"point": point.name, "give_up": g, "n": len(paths), "off": len(paths) - len(scored),
-+            "tree": tree_lines(scored), "common_paths": common}, "\n".join(lines) + "\n"
-+
-+
- # ---------------------------------------------------------------- tables
- 
- def best_of(data: dict, members, point: str, g: float, problems=None) -> tuple[dict, dict]:
-@@ -653,7 +780,11 @@ def _simultaneous_unbalanced(diffs: dict, rng) -> dict:
+ def _paths_job(job):
+     task_id, folds, point, g = job
+     task, tape, fits = _W["tasks"][task_id], _W["tape"], _W["fits"]
+@@ -780,10 +846,12 @@ def _simultaneous_unbalanced(diffs: dict, rng) -> dict:
  
  def main() -> None:
      parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
--    parser.add_argument("check", choices=("policy", "agreement", "replay", "tables", "multiplicity"))
-+    parser.add_argument("check", choices=("policy", "agreement", "replay", "tables", "multiplicity", "grid", "paths"))
-+    parser.add_argument("--point", default="5,4.5", help="paths: C_ver,C_gen")
-+    parser.add_argument("--give-up", type=float, default=50.0, help="paths: G")
-+    parser.add_argument("--extended", action="store_true", help="grid: add the blind-submit twins")
-+    parser.add_argument("--grid", choices=("e5", "e2"), default="e5", help="grid: E5's map or the three paper columns")
+-    parser.add_argument("check", choices=("policy", "agreement", "replay", "tables", "multiplicity", "grid", "paths"))
++    parser.add_argument("check", choices=("policy", "agreement", "replay", "tables", "multiplicity", "grid", "paths",
++                                          "repair_by_description"))
+     parser.add_argument("--point", default="5,4.5", help="paths: C_ver,C_gen")
+     parser.add_argument("--give-up", type=float, default=50.0, help="paths: G")
+-    parser.add_argument("--extended", action="store_true", help="grid: add the blind-submit twins")
++    parser.add_argument("--family", choices=("base", "extended", "unchanged"), default="base",
++                        help="grid: 23 rules; plus blind-submit twins (35); plus twins that use unchanged repairs")
+     parser.add_argument("--grid", choices=("e5", "e2"), default="e5", help="grid: E5's map or the three paper columns")
      parser.add_argument("--dataset", choices=sorted(cr.SETS))
      parser.add_argument("--out", type=Path, required=True)
-     parser.add_argument("--e5", type=Path, default=cr.ROOT / "repro/experiments/2026-12-06_A23_e5_regime_map/eval")
-@@ -664,10 +795,20 @@ def main() -> None:
-     if args.check == "replay":
-         print(json.dumps(replay(args.dataset, args.out, args.limit, args.workers)))
+@@ -805,13 +873,14 @@ def main() -> None:
          return
--    if args.check == "agreement":
--        result, text = agreement(args.dataset, args.workers)
--        (args.out / f"agreement_{args.dataset}.json").write_text(json.dumps(result, indent=1))
--        (args.out / f"agreement_{args.dataset}.txt").write_text(text)
-+    if args.check == "paths":
-+        v, c = (float(x) for x in args.point.split(","))
-+        result, text = planner_paths(args.dataset, v, c, args.give_up, args.workers)
-+        name = f"paths_{args.dataset}_ver{v:g}_gen{c:g}_G{args.give_up:g}"
-+        (args.out / f"{name}.json").write_text(json.dumps(result, indent=1))
-+        (args.out / f"{name}.txt").write_text(text)
-+        print(text)
-+        return
-+    if args.check in ("agreement", "grid"):
-+        result, text = agreement(args.dataset, args.workers) if args.check == "agreement" else \
-+            family_grid(args.dataset, args.e5, args.workers, args.extended, args.grid)
-+        name = f"{args.check}{'_' + args.grid if args.grid != 'e5' else ''}{'_extended' if args.extended else ''}_{args.dataset}"
-+        (args.out / f"{name}.json").write_text(json.dumps(result, indent=1))
-+        (args.out / f"{name}.txt").write_text(text)
+     if args.check in ("agreement", "grid"):
+         result, text = agreement(args.dataset, args.workers) if args.check == "agreement" else \
+-            family_grid(args.dataset, args.e5, args.workers, args.extended, args.grid)
+-        name = f"{args.check}{'_' + args.grid if args.grid != 'e5' else ''}{'_extended' if args.extended else ''}_{args.dataset}"
++            family_grid(args.dataset, args.e5, args.workers, None if args.family == "base" else args.family, args.grid)
++        name = f"{args.check}{'_' + args.grid if args.grid != 'e5' else ''}{'_' + args.family if args.family != 'base' else ''}_{args.dataset}"
+         (args.out / f"{name}.json").write_text(json.dumps(result, indent=1))
+         (args.out / f"{name}.txt").write_text(text)
          print(text)
          return
      result, text = {"policy": lambda: policy(args.out), "tables": lambda: tables(args.out),
++                    "repair_by_description": repair_by_description,
+                     "multiplicity": lambda: multiplicity(args.e5)}[args.check]()
+     (args.out / f"{args.check}.json").write_text(json.dumps(result, indent=1))
+     (args.out / f"{args.check}.txt").write_text(text)
 diff --git a/repro/tests/test_review_checks.py b/repro/tests/test_review_checks.py
-index fc86dab..aaaef65 100644
+index aaaef65..2527506 100644
 --- a/repro/tests/test_review_checks.py
 +++ b/repro/tests/test_review_checks.py
-@@ -6,6 +6,8 @@ from repro.analysis import review_checks as rc
- def test_family_holds_r5_rules_once_each():
-     names = [r.name for r in rc.family()]
+@@ -8,16 +8,32 @@ def test_family_holds_r5_rules_once_each():
      assert len(names) == len(set(names)) == 23
-+    extended = [r.name for r in rc.extended_family()]
-+    assert extended[:23] == names and len(set(extended)) == 35
+     extended = [r.name for r in rc.extended_family()]
+     assert extended[:23] == names and len(set(extended)) == 35
++    unchanged = rc.unchanged_family()
++    assert [r.name for r in unchanged[:35]] == extended and len({r.name for r in unchanged}) == len(unchanged)
++    assert all(r.on_unchanged and not r.fresh for r in unchanged[35:])
      for spec in rc.AS_R5.values():
          assert spec.name in names
  
-diff --git a/repro/analysis/efficacy_sweep.py b/repro/analysis/efficacy_sweep.py
-new file mode 100644
-index 0000000..69aed8c
---- /dev/null
-+++ b/repro/analysis/efficacy_sweep.py
-@@ -0,0 +1,144 @@
-+"""Does planning pay more when recovery works better? A synthetic sweep in E1's fitted model.
-+
-+  .venv/bin/python -m repro.analysis.efficacy_sweep --out <folder>/eval [--episodes 20000]
-+
-+The world is E1's model with one fold's fitted rates (`repro.rl.e1_env`, as for PPO), with every
-+repair and ask success rate multiplied by a factor (1, 1.5, 2, 3, 4; capped at 0.95): plain[k],
-+ask_first, ask_later, repair_after_pass and the constant rates. Fresh attempts, the prior and the
-+false-pass rates are unchanged. The POMDP plans with the true (scaled) rates.
-+
-+Comparator: the best member of the rule family of `review_checks` (23 rules, plus giving up at
-+once), chosen on `--episodes` simulated episodes and scored on as many others, so the choice does
-+not profit from the evaluation draws. Every policy is scored on the same evaluation draws (episode
-+i uses seed + i), and the POMDP minus the rule is a paired difference with a normal 95% interval.
-+
-+This is the model's prediction of what better repair and asking would do, not a measurement.
-+"""
-+from __future__ import annotations
-+
-+import argparse
-+import json
-+import os
-+from concurrent.futures import ProcessPoolExecutor
-+from dataclasses import replace
-+from pathlib import Path
-+
-+import numpy as np
-+
-+from repro.analysis.review_checks import SUCCESS, FamilyController, capped, extended_family, family
-+from repro.rl.e1_env import E1Spec, controller_chooser, simulate
-+
-+ROOT = Path(__file__).resolve().parents[2]
-+R5 = ROOT / "repro/experiments/2026-12-05_R5_e1_full_32b"
-+FACTORS = (1.0, 1.5, 2.0, 3.0, 4.0)
-+GIVE_UP = (0.0, 25.0, 50.0)
-+SETS = ("hec", "lcb_user")
-+SELECT_SEED, EVAL_SEED = 10_000_000, 20_000_000
+ 
++COUNTS = {"initial_correct": [1, 2], "false_pass": [0, 0], "preserve_correct": [3, 4],
++          "false_pass_repaired": [0, 2], "resample_success": [1, 8], "repair_after_pass": [0, 1],
++          "false_pass_after_pass": [2, 2], "plain_1": [2, 8], "plain_2": [1, 4], "plain_3": [0, 2],
++          "ask_first": [3, 6], "ask_later": [1, 4]}
 +
 +
-+def scaled_spec(short: str, fold: int, factor: float, g: float) -> E1Spec:
-+    spec = E1Spec.from_fit(R5 / f"fit_{short}" / f"fold_{fold}.json", g, user_share=1.0)
-+    rates = dict(spec.rates)
-+    for f in SUCCESS:
-+        if f == "resample_success":
-+            continue
-+        rates[f] = tuple(capped(v * factor) for v in rates[f]) if f == "plain" else capped(rates[f] * factor)
-+    return replace(spec, rates=rates)
++def test_unchanged_twin_leaves_code_whose_repair_came_back_unchanged():
++    spec = rc.Rule(3, None, False, "submit", on_unchanged="resample")
++    rates = rc.rates_from_counts(COUNTS)
++    c = rc.FamilyController(spec, rc.cr.priors_at(rates, 0.0, False, rc.TARA), False, rates)
++    history = [{"action": "test"}, {"action": "debug"}]
++    c.repair_blocked = True
++    assert c.rule(3, True, {"passed": False}, False, history, 2) == "resample"
++    c.repair_blocked = False
++    assert c.rule(3, True, {"passed": False}, False, history, 2) == "debug"
 +
 +
-+def rule_chooser(spec: E1Spec, rule):
-+    controllers = {u: FamilyController(rule, spec.priors(u), u, spec.rates) for u in (False, True)}
-+
-+    def choose(env):
-+        c = controllers[env.has_user]
-+        c.taken = []
-+        env.prepare(c)
-+        return c.choose(**env.state())
-+    return choose
-+
-+
-+def give_up_now(env):
-+    return "give_up"
-+
-+
-+def run(job) -> dict:
-+    short, fold, factor, g, episodes, extended = job
-+    spec = scaled_spec(short, fold, factor, g)
-+    rules = {r.name: rule_chooser(spec, r) for r in (extended_family() if extended else family())}
-+    rules["give_up_now"] = give_up_now
-+    selection = {name: simulate(spec, choose, episodes, SELECT_SEED)["utility"] for name, choose in rules.items()}
-+    best = max(sorted(selection), key=selection.get)
-+    pomdp = simulate(spec, controller_chooser(spec, "pomdp"), episodes, EVAL_SEED, keep_returns=True)
-+    rule = simulate(spec, rules[best], episodes, EVAL_SEED, keep_returns=True)
-+    diff = np.asarray(pomdp.pop("returns")) - np.asarray(rule.pop("returns"))
-+    half = 1.96 * diff.std(ddof=1) / np.sqrt(len(diff))
-+    top = sorted(selection, key=lambda k: -selection[k])[:3]
-+    return {"set": short, "fold": fold, "factor": factor, "give_up": g, "episodes": episodes, "extended": extended,
-+            "rates": {k: spec.rates[k] for k in ("plain", "ask_first", "ask_later")},
-+            "pomdp": pomdp, "best_rule": best, "best_rule_eval": rule,
-+            "pomdp_minus_best_rule": {"mean": round(float(diff.mean()), 3), "lo": round(float(diff.mean() - half), 3),
-+                                      "hi": round(float(diff.mean() + half), 3)},
-+            "selection_top3": {k: round(selection[k], 3) for k in top}}
-+
-+
-+def render(results: list[dict]) -> str:
-+    r0 = results[0]
-+    lines = [f"POMDP minus the best rule of the {'extended ' if r0['extended'] else ''}family (chosen on separate draws), "
-+             f"E1's fitted model, fold {r0['fold']},",
-+             "repair and ask success rates x factor. Paper units; paired, normal 95% interval.", ""]
-+    for short in SETS:
-+        lines.append(f"== {short}")
-+        for g in GIVE_UP:
-+            for r in [x for x in results if x["set"] == short and x["give_up"] == g]:
-+                d = r["pomdp_minus_best_rule"]
-+                lines.append(f"  G={g:<3g} x{r['factor']:<4g} p1 {r['rates']['plain'][0]:.2f} a1 {r['rates']['ask_first']:.2f}  "
-+                             f"POMDP {r['pomdp']['utility']:6.2f}  best rule {r['best_rule_eval']['utility']:6.2f} "
-+                             f"({r['best_rule']})  diff {d['mean']:+.2f} [{d['lo']:+.2f}, {d['hi']:+.2f}]  "
-+                             f"POMDP calls {r['pomdp']['model_calls']:.2f} asks {r['pomdp']['asks']:.2f}")
-+            lines.append("")
-+    return "\n".join(lines) + "\n"
-+
-+
-+def plot(results: list[dict], path: Path) -> None:
-+    import matplotlib
-+    matplotlib.use("Agg")
-+    import matplotlib.pyplot as plt
-+    fig, axes = plt.subplots(1, len(SETS), figsize=(9, 3.4), sharey=True)
-+    for ax, short in zip(axes, SETS):
-+        for g, marker in zip(GIVE_UP, "osd"):
-+            rs = sorted([x for x in results if x["set"] == short and x["give_up"] == g], key=lambda x: x["factor"])
-+            f = [x["factor"] for x in rs]
-+            m = np.array([x["pomdp_minus_best_rule"]["mean"] for x in rs])
-+            lo = np.array([x["pomdp_minus_best_rule"]["lo"] for x in rs])
-+            hi = np.array([x["pomdp_minus_best_rule"]["hi"] for x in rs])
-+            ax.errorbar(f, m, yerr=[m - lo, hi - m], marker=marker, capsize=3, label=f"G = {g:g}")
-+        ax.axhline(0, color="grey", lw=0.8)
-+        ax.set_xlabel("repair and ask success rates x factor")
-+        ax.set_title({"hec": "HumanEvalComm rates", "lcb_user": "LiveCodeBench rates"}[short], fontsize=9)
-+    axes[0].set_ylabel("POMDP minus best rule (utility)")
-+    axes[0].legend(fontsize=8)
-+    fig.savefig(path, dpi=160, bbox_inches="tight")
-+
-+
-+def main() -> None:
-+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-+    parser.add_argument("--out", type=Path, required=True)
-+    parser.add_argument("--episodes", type=int, default=20000)
-+    parser.add_argument("--fold", type=int, default=0)
-+    parser.add_argument("--workers", type=int, default=None)
-+    parser.add_argument("--extended", action="store_true", help="add the blind-submit twins to the family")
-+    args = parser.parse_args()
-+    jobs = [(s, args.fold, f, g, args.episodes, args.extended) for s in SETS for f in FACTORS for g in GIVE_UP]
-+    with ProcessPoolExecutor(max_workers=args.workers or os.cpu_count()) as pool:
-+        results = list(pool.map(run, jobs))
-+    args.out.mkdir(parents=True, exist_ok=True)
-+    name = "efficacy_sweep" + (f"_fold{args.fold}" if args.fold else "") + ("_extended" if args.extended else "")
-+    (args.out / f"{name}.json").write_text(json.dumps(results, indent=1))
-+    text = render(results)
-+    (args.out / f"{name}.txt").write_text(text)
-+    plot(results, args.out / f"{name}.png")
-+    print(text)
-+
-+
-+if __name__ == "__main__":
-+    main()
-diff --git a/repro/tests/test_efficacy_sweep.py b/repro/tests/test_efficacy_sweep.py
-new file mode 100644
-index 0000000..3052878
---- /dev/null
-+++ b/repro/tests/test_efficacy_sweep.py
-@@ -0,0 +1,16 @@
-+from repro.analysis import efficacy_sweep as es
-+
-+
-+def test_scaling_touches_repair_and_ask_only_and_caps():
-+    base = es.scaled_spec("hec", 0, 1.0, 25.0).rates
-+    big = es.scaled_spec("hec", 0, 4.0, 25.0).rates
-+    assert big["plain"][0] == min(0.95, 4 * base["plain"][0])
-+    assert big["ask_first"] == 0.95
-+    for unchanged in ("resample_success", "initial_correct", "false_pass", "preserve_correct"):
-+        assert big[unchanged] == base[unchanged]
-+
-+
-+def test_one_job_runs():
-+    r = es.run(("lcb_user", 0, 1.0, 0.0, 50, False))
-+    assert r["best_rule"] in {"f_test_once", "give_up_now", "f_submit_untested"} or r["best_rule"].startswith("f_")
-+    assert r["pomdp_minus_best_rule"]["lo"] <= r["pomdp_minus_best_rule"]["mean"] <= r["pomdp_minus_best_rule"]["hi"]
+ def test_rates_from_counts_reproduce_the_fitted_rates():
+-    counts = {"initial_correct": [1, 2], "false_pass": [0, 0], "preserve_correct": [3, 4],
+-              "false_pass_repaired": [0, 2], "resample_success": [1, 8], "repair_after_pass": [0, 1],
+-              "false_pass_after_pass": [2, 2], "plain_1": [2, 8], "plain_2": [1, 4], "plain_3": [0, 2],
+-              "ask_first": [3, 6], "ask_later": [1, 4]}
+-    r = rc.rates_from_counts(counts)
++    r = rc.rates_from_counts(COUNTS)
+     assert r["initial_correct"] == 2 / 4 and r["false_pass"] == 1 / 2
+     assert r["plain"] == (3 / 10, 2 / 6, 1 / 4)
+     assert r["constant_repair"] == 4 / 16 and r["constant_ask"] == 5 / 12
