@@ -151,6 +151,11 @@ class StubServerAgent(FakeAgent):
 def test_evaluate_runs_every_policy_on_each_runner(tmp_path, monkeypatch, dataset):
     import json, sys
     from repro.adapters import run as adapter
+    if dataset == "lcb_post":
+        from repro.paper_code.lcb_harness import CACHED_LCB
+        files = ["test.jsonl"] + [f"test{i}.jsonl" for i in range(2, 7)]
+        if not all((CACHED_LCB.parent / name).exists() for name in files):
+            pytest.skip("needs the pinned LiveCodeBench snapshot; tests do not download it")
     tasks = tmp_path / "tasks"
     monkeypatch.setattr(sys, "argv", ["run", "prepare", "--dataset", dataset, "--out", str(tasks)])
     adapter.main()

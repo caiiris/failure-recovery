@@ -1,0 +1,6 @@
+# Saved-data analysis and offline tests. No model-serving packages are needed.
+numpy==2.5.5
+matplotlib==3.11.2
+pytest==9.2.0
+requests==2.34.2
+scipy==1.18.1
