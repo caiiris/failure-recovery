@@ -6,6 +6,8 @@ from repro.analysis import review_checks as rc
 def test_family_holds_r5_rules_once_each():
     names = [r.name for r in rc.family()]
     assert len(names) == len(set(names)) == 23
+    extended = [r.name for r in rc.extended_family()]
+    assert extended[:23] == names and len(set(extended)) == 35
     for spec in rc.AS_R5.values():
         assert spec.name in names
 

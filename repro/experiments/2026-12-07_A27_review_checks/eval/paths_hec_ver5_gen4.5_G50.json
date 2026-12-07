@@ -1,0 +1,48 @@
+{
+ "point": "ver5_gen4.5_test2_rb2.75",
+ "give_up": 50.0,
+ "n": 2697,
+ "off": 0,
+ "tree": [
+  "start [2697, 100.0%]: test 100%",
+  "  test+ [1964, 72.8%]: submit 100%",
+  "  test- [733, 27.2%]: debug 100%",
+  "    test- > debug [733, 27.2%]: test 81%, ask 19%",
+  "      test- > debug > test- [403, 14.9%]: ask 100%",
+  "        test- > debug > test- > ask [403, 14.9%]: debug 100%",
+  "          test- > debug > test- > ask > debug [403, 14.9%]: submit 92%, debug 4%, resample 3%",
+  "      test- > debug > test+ [188, 7.0%]: submit 100%",
+  "      test- > debug > ask [142, 5.3%]: debug 100%",
+  "        test- > debug > ask > debug [142, 5.3%]: submit 94%, resample 6%"
+ ],
+ "common_paths": [
+  [
+   "test+ > submit",
+   1964
+  ],
+  [
+   "test- > debug > test- > ask > debug > submit",
+   372
+  ],
+  [
+   "test- > debug > test+ > submit",
+   188
+  ],
+  [
+   "test- > debug > ask > debug > submit",
+   134
+  ],
+  [
+   "test- > debug > test- > ask > debug > debug > submit",
+   18
+  ],
+  [
+   "test- > debug > test- > ask > debug > resample > submit",
+   13
+  ],
+  [
+   "test- > debug > ask > debug > resample > submit",
+   8
+  ]
+ ]
+}

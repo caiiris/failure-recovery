@@ -1,0 +1,41 @@
+POMDP minus the best rule of the family (chosen on separate draws), E1's fitted model, fold 0,
+repair and ask success rates x factor. Paper units; paired, normal 95% interval.
+
+== hec
+  G=0   x1    p1 0.18 a1 0.35  POMDP  22.20  best rule  22.20 (f_test_once)  diff +0.00 [+0.00, +0.00]  POMDP calls 0.00 asks 0.00
+  G=0   x1.5  p1 0.28 a1 0.53  POMDP  24.46  best rule  24.46 (f_repair2_ask1_give_up)  diff +0.00 [+0.00, +0.00]  POMDP calls 0.43 asks 0.17
+  G=0   x2    p1 0.37 a1 0.71  POMDP  27.02  best rule  27.02 (f_repair2_ask1_give_up)  diff +0.00 [+0.00, +0.00]  POMDP calls 0.40 asks 0.15
+  G=0   x3    p1 0.55 a1 0.95  POMDP  30.27  best rule  30.27 (f_repair2_ask1_give_up)  diff +0.00 [+0.00, +0.00]  POMDP calls 0.36 asks 0.10
+  G=0   x4    p1 0.74 a1 0.95  POMDP  31.52  best rule  31.52 (f_repair2_ask1_give_up)  diff +0.00 [+0.00, +0.00]  POMDP calls 0.32 asks 0.06
+
+  G=25  x1    p1 0.18 a1 0.35  POMDP  18.79  best rule  18.79 (f_repair2_ask1_give_up)  diff +0.00 [+0.00, +0.00]  POMDP calls 0.45 asks 0.19
+  G=25  x1.5  p1 0.28 a1 0.53  POMDP  22.66  best rule  22.66 (f_repair2_ask1_give_up)  diff +0.00 [+0.00, +0.00]  POMDP calls 0.43 asks 0.17
+  G=25  x2    p1 0.37 a1 0.71  POMDP  26.06  best rule  26.06 (f_repair2_ask1_give_up)  diff +0.00 [+0.00, +0.00]  POMDP calls 0.40 asks 0.15
+  G=25  x3    p1 0.55 a1 0.95  POMDP  30.26  best rule  30.16 (f_repair2_ask1_give_up)  diff +0.10 [+0.07, +0.12]  POMDP calls 0.36 asks 0.10
+  G=25  x4    p1 0.74 a1 0.95  POMDP  31.50  best rule  31.45 (f_repair2_ask1_give_up)  diff +0.05 [+0.03, +0.07]  POMDP calls 0.32 asks 0.06
+
+  G=50  x1    p1 0.18 a1 0.35  POMDP  16.36  best rule  16.12 (f_repair3_ask1_submit)  diff +0.24 [+0.13, +0.34]  POMDP calls 0.45 asks 0.19
+  G=50  x1.5  p1 0.28 a1 0.53  POMDP  21.19  best rule  21.16 (f_repair3_ask1_submit)  diff +0.03 [-0.07, +0.14]  POMDP calls 0.43 asks 0.17
+  G=50  x2    p1 0.37 a1 0.71  POMDP  25.39  best rule  25.37 (f_repair3_ask1_submit)  diff +0.02 [-0.07, +0.11]  POMDP calls 0.40 asks 0.15
+  G=50  x3    p1 0.55 a1 0.95  POMDP  30.26  best rule  30.07 (f_repair3_ask1_submit)  diff +0.18 [+0.15, +0.21]  POMDP calls 0.36 asks 0.10
+  G=50  x4    p1 0.74 a1 0.95  POMDP  31.50  best rule  31.40 (f_repair3_ask1_submit)  diff +0.10 [+0.07, +0.12]  POMDP calls 0.32 asks 0.06
+
+== lcb_user
+  G=0   x1    p1 0.05 a1 0.06  POMDP   7.55  best rule   7.55 (f_test_once)  diff +0.00 [+0.00, +0.00]  POMDP calls 0.00 asks 0.00
+  G=0   x1.5  p1 0.08 a1 0.08  POMDP   7.55  best rule   7.55 (f_test_once)  diff +0.00 [+0.00, +0.00]  POMDP calls 0.00 asks 0.00
+  G=0   x2    p1 0.11 a1 0.11  POMDP   7.55  best rule   7.55 (f_test_once)  diff +0.00 [+0.00, +0.00]  POMDP calls 0.00 asks 0.00
+  G=0   x3    p1 0.16 a1 0.17  POMDP   7.55  best rule   7.55 (f_test_once)  diff +0.00 [+0.00, +0.00]  POMDP calls 0.00 asks 0.00
+  G=0   x4    p1 0.22 a1 0.22  POMDP   8.22  best rule   8.22 (f_repair1_submit)  diff +0.00 [+0.00, +0.00]  POMDP calls 0.49 asks 0.00
+
+  G=25  x1    p1 0.05 a1 0.06  POMDP  -4.81  best rule  -4.81 (f_test_once)  diff +0.00 [+0.00, +0.00]  POMDP calls 0.00 asks 0.00
+  G=25  x1.5  p1 0.08 a1 0.08  POMDP  -4.81  best rule  -4.81 (f_test_once)  diff +0.00 [+0.00, +0.00]  POMDP calls 0.00 asks 0.00
+  G=25  x2    p1 0.11 a1 0.11  POMDP  -4.88  best rule  -4.88 (f_repair1_submit)  diff +0.00 [+0.00, +0.00]  POMDP calls 0.49 asks 0.00
+  G=25  x3    p1 0.16 a1 0.17  POMDP  -2.76  best rule  -2.76 (f_repair1_submit)  diff +0.00 [+0.00, +0.00]  POMDP calls 0.49 asks 0.00
+  G=25  x4    p1 0.22 a1 0.22  POMDP  -0.45  best rule  -0.78 (f_repair1_submit)  diff +0.33 [+0.04, +0.61]  POMDP calls 1.21 asks 0.00
+
+  G=50  x1    p1 0.05 a1 0.06  POMDP -15.18  best rule -15.18 (f_submit_untested)  diff +0.00 [+0.00, +0.00]  POMDP calls 0.00 asks 0.00
+  G=50  x1.5  p1 0.08 a1 0.08  POMDP -15.18  best rule -15.18 (f_submit_untested)  diff +0.00 [+0.00, +0.00]  POMDP calls 0.00 asks 0.00
+  G=50  x2    p1 0.11 a1 0.11  POMDP -14.17  best rule -15.12 (f_repair1_submit)  diff +0.95 [+0.65, +1.26]  POMDP calls 1.31 asks 0.00
+  G=50  x3    p1 0.16 a1 0.17  POMDP  -9.65  best rule -11.47 (f_repair3_ask2_submit)  diff +1.82 [+1.59, +2.04]  POMDP calls 1.26 asks 0.00
+  G=50  x4    p1 0.22 a1 0.22  POMDP  -5.45  best rule  -6.42 (f_repair3_ask2_submit)  diff +0.97 [+0.72, +1.22]  POMDP calls 1.21 asks 0.00
+

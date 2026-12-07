@@ -1,0 +1,29 @@
+== HumanEvalComm, ver5_gen1_test2_rb2.75, G = 50: POMDP (2697 episodes scored, 0 off the tape)
+  start [2697, 100.0%]: test 100%
+    test+ [1964, 72.8%]: submit 100%
+    test- [733, 27.2%]: debug 100%
+      test- > debug [733, 27.2%]: test 81%, ask 19%
+        test- > debug > test- [403, 14.9%]: ask 100%
+          test- > debug > test- > ask [403, 14.9%]: debug 100%
+            test- > debug > test- > ask > debug [403, 14.9%]: test 87%, resample 8%, debug 4%
+              test- > debug > test- > ask > debug > test- [218, 8.1%]: debug 100%
+                test- > debug > test- > ask > debug > test- > debug [218, 8.1%]: submit 100%
+              test- > debug > test- > ask > debug > test+ [134, 5.0%]: submit 100%
+              test- > debug > test- > ask > debug > resample [33, 1.2%]: submit 100%
+        test- > debug > test+ [188, 7.0%]: submit 100%
+        test- > debug > ask [142, 5.3%]: debug 100%
+          test- > debug > ask > debug [142, 5.3%]: test 71%, resample 29%
+            test- > debug > ask > debug > test+ [52, 1.9%]: submit 100%
+            test- > debug > ask > debug > test- [49, 1.8%]: debug 100%
+              test- > debug > ask > debug > test- > debug [49, 1.8%]: submit 100%
+            test- > debug > ask > debug > resample [41, 1.5%]: submit 100%
+  most common paths:
+     72.8%  test+ > submit
+      8.1%  test- > debug > test- > ask > debug > test- > debug > submit
+      7.0%  test- > debug > test+ > submit
+      5.0%  test- > debug > test- > ask > debug > test+ > submit
+      1.9%  test- > debug > ask > debug > test+ > submit
+      1.8%  test- > debug > ask > debug > test- > debug > submit
+      1.5%  test- > debug > ask > debug > resample > submit
+      1.2%  test- > debug > test- > ask > debug > resample > submit
+      0.7%  test- > debug > test- > ask > debug > debug > submit

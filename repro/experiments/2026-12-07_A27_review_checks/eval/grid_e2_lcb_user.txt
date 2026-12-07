@@ -1,0 +1,13 @@
+== LiveCodeBench (user set): E5 grid, POMDP minus the cross-fitted best family member (per-cell 95%; * = simultaneous 95% per G excludes 0); [A23: minus R5's best fixed rule]
+  G=0: per-cell 0 above, 0 below; simultaneous 0 above, 0 below
+    ver50_gen4.5_test2_rb2.75        0.0 [0.0, 0.0]           [A23/A22 best fixed rule: 0.0 [0.0, 0.0]] chosen ['f_test_once']
+    ver5_gen10_test1_rb0             0.0 [0.0, 0.0]           [A23/A22 best fixed rule: 0.0 [0.0, 0.0]] chosen ['f_test_once']
+    ver90_gen10_test2_rb0            0.0 [0.0, 0.0]           [A23/A22 best fixed rule: 0.0 [0.0, 0.0]] chosen ['give_up_now']
+  G=25: per-cell 0 above, 0 below; simultaneous 0 above, 0 below
+    ver50_gen4.5_test2_rb2.75        0.0 [0.0, 0.0]           [A23/A22 best fixed rule: 0.0 [0.0, 0.0]] chosen ['f_test_once']
+    ver5_gen10_test1_rb0             0.0 [0.0, 0.0]           [A23/A22 best fixed rule: 0.0 [0.0, 0.0]] chosen ['f_submit_untested']
+    ver90_gen10_test2_rb0            0.0 [0.0, 0.0]           [A23/A22 best fixed rule: 0.0 [0.0, 0.0]] chosen ['f_test_once']
+  G=50: per-cell 0 above, 0 below; simultaneous 0 above, 0 below
+    ver50_gen4.5_test2_rb2.75        0.0 [0.0, 0.0]           [A23/A22 best fixed rule: 0.0 [0.0, 0.0]] chosen ['f_submit_untested']
+    ver5_gen10_test1_rb0             0.0 [0.0, 0.0]           [A23/A22 best fixed rule: 0.0 [0.0, 0.0]] chosen ['f_submit_untested']
+    ver90_gen10_test2_rb0            0.0 [0.0, 0.0]           [A23/A22 best fixed rule: 0.0 [0.0, 0.0]] chosen ['f_test_once']

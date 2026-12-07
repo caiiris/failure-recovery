@@ -6,7 +6,7 @@
 | Owner | iris |
 | Component | analysis |
 | Status | pilot (input R5 is `pilot`; uncommitted code) |
-| Log entry | `repro/EXPERIMENT_LOG.md`, thread 6, entry "2026-12-07 04:27" |
+| Log entry | `repro/EXPERIMENT_LOG.md`, thread 6, entries "2026-12-07 04:27" and "2026-12-07 05:16" |
 | Code | `repro/analysis/review_checks.py`, `repro/tests/test_review_checks.py`; `code.diff` |
 
 ## What and why
@@ -52,7 +52,18 @@ for d in hec lcb_user; do
 done
 .venv/bin/python -m repro.analysis.review_checks tables --out $E
 .venv/bin/python -m repro.analysis.review_checks multiplicity --out $E
+# follow-up
+for d in hec lcb_user; do
+  for g in e5 e2; do
+    .venv/bin/python -m repro.analysis.review_checks grid --grid $g --dataset $d --out $E
+    .venv/bin/python -m repro.analysis.review_checks grid --grid $g --extended --dataset $d --out $E
+  done
+done
+.venv/bin/python -m repro.analysis.review_checks paths --dataset hec --point 5,4.5 --give-up 50 --out $E
+.venv/bin/python -m repro.analysis.review_checks paths --dataset hec --point 5,1 --give-up 50 --out $E
 ```
+
+A grid run takes 15 to 85 s; a paths run takes about 4 s.
 
 Run time: about 80 s per replay, and about 80 s per agreement run per task set (18 cores).
 
@@ -79,7 +90,7 @@ On LCB it is test once (G = 0, 25) or submit untested (G = 50), in 100% of episo
 
 - At R5's costs, G = 25, the best member beats R5's best rule by 2.0 [1.2, 2.9]. It is chosen on every fold: test; on a failure ask, repair once, submit on a pass, give up otherwise (`f_repair1_ask0_give_up`).
 - So R5's +1.7 is a margin over a weak rule set. Against the family the POMDP ties.
-- The one setting where it stays clearly above is paper fast, G = 25.
+- The one setting where it stays clearly above is paper fast, G = 25. It ties there too once blind-submit rules are added (see the follow-up).
 
 **Rates (POMDP minus the POMDP with its own rates, R5's costs):**
 
@@ -113,11 +124,53 @@ On LCB it is test once (G = 0, 25) or submit untested (G = 50), in 100% of episo
   None is clearly below, and R5's cell at G = 25 stays above (+1.7, simultaneous [0.6, 2.8]). LCB: none above or below.
 - Description types, G = 25: no type is resolved with simultaneous intervals (critical value 2.81). The largest are "ambiguous + inconsistent" +3.1 [−0.0, 6.2] and "ambiguous" +2.2 [−0.6, 5.0].
 
+## Follow-up (log entry 2026-12-07 05:16): E5's map against the family, and blind-submit rules
+
+**E5's map against the 23-rule family** (`eval/grid_<set>.txt`). The POMDP comes from A23's replay; the best member is cross-fitted per cell; simultaneous intervals are per G.
+- On LCB it is 0 in every scored cell.
+- On HumanEvalComm the cells A23 found above the best fixed rule stay above by about the same amount:
+
+  | G | Cells above, per-cell | Cells above, simultaneous | Largest |
+  |---|---|---|---|
+  | 0 | 0 | 0 | |
+  | 25 | 6 | 4 | +2.5 [1.5, 3.5] at C_ver 5, C_gen 4.5 |
+  | 50 | 8 | 8 | +5.6 [3.8, 7.4] at C_ver 5, C_gen 4.5 |
+
+  None is below.
+- Raising C_ver and G by the same amount shifts every policy's utility equally. So the cell (C_ver, G) gives the same difference as (C_ver + 25, G + 25), and the map has fewer independent cells than it shows.
+
+**Why the POMDP wins there** (`eval/paths_hec_ver5_gen4.5_G50.txt`).
+- At C_ver 5, C_gen 4.5, G = 50 it plays: test; repair; test; ask; repair; then it submits the last repair untested.
+- No family member does this. Every member tests its last attempt and gives up if that test fails. When a wrong submission costs less than giving up, it is better to skip the last test.
+
+**Extended family: 35 rules** (`eval/grid_extended_<set>.txt`, `eval/grid_e2_extended_<set>.txt`).
+- The extension adds a "blind" twin of each rule that makes model calls; the twin submits its last attempt without testing it.
+- This twin was added after we saw the POMDP's paths, so it favours the rules.
+
+| HumanEvalComm | 23 rules | 35 rules |
+|---|---|---|
+| E5, G = 25: cells above (per-cell / simultaneous) | 6 / 4 | 3 / 2 |
+| E5, G = 50: cells above (per-cell / simultaneous) | 8 / 8 | 4 / 4 |
+| E5, G = 50, C_ver 5, C_gen 4.5 | +5.6 [3.8, 7.4] | +0.9 [−0.2, 2.1] |
+| E5, G = 50, C_ver 5, C_gen 1 | +4.4 [3.2, 5.6] | +2.1 [1.2, 3.0] |
+| paper fast, G = 25 | +2.6 [0.8, 4.4] | −0.2 [−1.3, 1.0] |
+| paper fast, G = 50 | +1.5 [−0.6, 3.6] | +0.5 [−0.7, 1.8] |
+| R5's costs, G = 25 / 50 | −0.4 / +0.4 | −0.4 / 0.0 |
+
+- The cells still above with 35 rules are all at the cheapest call cost, C_gen = 1, with C_ver ≤ 20 (G = 25) or ≤ 35 (G = 50). The margin there is +1.1 to +2.1.
+- There, the POMDP's paths (`eval/paths_hec_ver5_gen1_G50.txt`) are longer than any rule's:
+  - up to three repairs and an ask;
+  - after some failures, a fresh attempt instead of a repair;
+  - whether it tests the next attempt depends on what came before.
+- On LCB the extended family also ties everywhere, and nothing is below.
+- With 35 rules, the paper-fast G = 25 win, the one clear win at a paper cost point, is gone.
+
 ## Checks
 
 - **Exact reproduction of R5.** The family's copies of R5's six rules, and the POMDP with its own fold rates, reproduce R5's episodes (actions and grade): 24,273 of 24,273 checked on HumanEvalComm and 7,155 of 7,155 on LCB.
 - **Rates from counts.** The rates recomputed from the fits' counts equal R5's fitted rates (checked in `replay`).
-- **Tests.** 5 unit tests in `repro/tests/test_review_checks.py`.
+- **Tests.** 5 unit tests in `repro/tests/test_review_checks.py`. One of them now also checks that the extended family keeps the 23 rules first and adds 12 distinct twins.
+- **`grid` against `tables`.** With 23 rules, `grid --grid e2` gives back `tables`' family numbers (for example paper fast, G = 25: 2.6 [0.8, 4.4]; R5's costs, G = 25: −0.4 [−1.3, 0.5]).
 
 ## Caveats
 
@@ -136,6 +189,9 @@ On LCB it is test once (G = 0, 25) or submit untested (G = 50), in 100% of episo
 | `eval/review_<set>.json.gz` | per-problem sums for the family, rate variants and human prices |
 | `eval/tables.txt`, `eval/tables.json` | the comparisons above |
 | `eval/multiplicity.txt`, `eval/multiplicity.json` | simultaneous intervals for E5 and the description types |
+| `eval/grid_<set>.*`, `eval/grid_extended_<set>.*` | E5's map: POMDP minus the best member of the 23- or 35-rule family |
+| `eval/grid_e2_<set>.*`, `eval/grid_e2_extended_<set>.*` | the same at the three paper cost columns |
+| `eval/paths_hec_*.txt/.json` | the POMDP's decision tree at another cost point |
 
 ## Audit
 

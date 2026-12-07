@@ -1,0 +1,76 @@
+{
+  "id": "A28",
+  "title": "Does planning pay more when repair and asking work better? Sweep in E1's fitted model",
+  "date": "2026-12-07",
+  "owner": "iris",
+  "component": "analysis",
+  "status": "pilot",
+  "question": "In E1's fitted model, does the POMDP's margin over the best rule of a 23-rule family grow as repair and ask success rates are scaled up?",
+  "checks": "x1 HumanEvalComm G=25 best rule = the policy the POMDP plays live (A27); repro/tests/test_efficacy_sweep.py",
+  "git": {
+    "commit": "e736d89",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    ".venv/bin/python -m repro.analysis.efficacy_sweep --out repro/experiments/2026-12-07_A28_efficacy_sweep/eval --episodes 20000"
+  ],
+  "model": {
+    "name": "none (E1's fitted model, fold 0 rates of R5)",
+    "snapshot": "",
+    "serving": ""
+  },
+  "hyperparameters": {
+    "factors": [
+      1,
+      1.5,
+      2,
+      3,
+      4
+    ],
+    "scaled": "plain, ask_first, ask_later, repair_after_pass, constant_repair, constant_ask; cap 0.95",
+    "give_up": [
+      0,
+      25,
+      50
+    ],
+    "episodes_select": 20000,
+    "episodes_eval": 20000,
+    "user_share": 1.0,
+    "fold": 0
+  },
+  "data": {
+    "dataset": "synthetic, from R5 fit_hec/fold_0.json and fit_lcb_user/fold_0.json",
+    "selection": "",
+    "n_problems": 0,
+    "split": "selection and evaluation draws disjoint"
+  },
+  "outputs": {
+    "table": "eval/efficacy_sweep.txt",
+    "plot": "eval/efficacy_sweep.png"
+  },
+  "compute": {
+    "where": "local CPU (18 cores), 70 s, no model calls",
+    "hardware": "",
+    "host": "MacBook-Pro-5.local"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.15.0",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "thread 6, 2026-12-07 04:40",
+  "supersedes": null,
+  "superseded_by": null,
+  "inputs": [
+    "R5",
+    "A24",
+    "A27"
+  ]
+}
