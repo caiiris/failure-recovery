@@ -1,0 +1,40 @@
+{
+ "settings": {
+  "dataset": "hec",
+  "fold": 0,
+  "give_up": 50.0,
+  "ent_coefs": [
+   0.05
+  ],
+  "steps": [
+   200000,
+   1000000
+  ],
+  "seeds": [
+   0
+  ],
+  "n_envs": 8,
+  "torch_threads": 1,
+  "train_only": true,
+  "rows_from": null,
+  "out": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g50_fold0/parts/ent0.05_seed0"
+ },
+ "rows": [
+  {
+   "ent_coef": 0.05,
+   "seed": 0,
+   "steps": 200000,
+   "training_seconds": 139.53802629187703,
+   "train_utility": 15.897400185701022,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g50_fold0/parts/ent0.05_seed0/ent0.05_seed0_200000.zip"
+  },
+  {
+   "ent_coef": 0.05,
+   "seed": 0,
+   "steps": 1000000,
+   "training_seconds": 552.1210587080568,
+   "train_utility": 15.897400185701022,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/hec_g50_fold0/parts/ent0.05_seed0/ent0.05_seed0_1000000.zip"
+  }
+ ]
+}

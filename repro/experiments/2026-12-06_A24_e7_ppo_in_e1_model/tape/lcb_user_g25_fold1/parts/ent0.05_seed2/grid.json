@@ -1,0 +1,40 @@
+{
+ "settings": {
+  "dataset": "lcb_user",
+  "fold": 1,
+  "give_up": 25.0,
+  "ent_coefs": [
+   0.05
+  ],
+  "steps": [
+   200000,
+   1000000
+  ],
+  "seeds": [
+   2
+  ],
+  "n_envs": 8,
+  "torch_threads": 1,
+  "train_only": true,
+  "rows_from": null,
+  "out": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/lcb_user_g25_fold1/parts/ent0.05_seed2"
+ },
+ "rows": [
+  {
+   "ent_coef": 0.05,
+   "seed": 2,
+   "steps": 200000,
+   "training_seconds": 94.663947542198,
+   "train_utility": -1.2138364779874213,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/lcb_user_g25_fold1/parts/ent0.05_seed2/ent0.05_seed2_200000.zip"
+  },
+  {
+   "ent_coef": 0.05,
+   "seed": 2,
+   "steps": 1000000,
+   "training_seconds": 450.6815812923014,
+   "train_utility": -1.2138364779874213,
+   "model": "repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/tape/lcb_user_g25_fold1/parts/ent0.05_seed2/ent0.05_seed2_1000000.zip"
+  }
+ ]
+}

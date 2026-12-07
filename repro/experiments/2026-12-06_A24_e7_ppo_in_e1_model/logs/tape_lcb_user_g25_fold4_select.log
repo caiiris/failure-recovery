@@ -1,0 +1,13 @@
+selected: ent 0.0, 200000 steps, mean training-fold utility -3.10 ([-3.1, -3.1, -3.1])
+held-out fold 4: 159 (task, repeat); rule chosen on training folds: test_only
+  ppo_seed0        utility   -2.00  minus POMDP +0.00 [+0.00, +0.00]  minus test_only +0.00 [+0.00, +0.00]  would leave the tape 56.0%
+  ppo_seed1        utility   -2.00  minus POMDP +0.00 [+0.00, +0.00]  minus test_only +0.00 [+0.00, +0.00]  would leave the tape 56.0%
+  ppo_seed2        utility   -2.00  minus POMDP +0.00 [+0.00, +0.00]  minus test_only +0.00 [+0.00, +0.00]  would leave the tape 56.0%
+  submit_untested  utility  -11.01  minus POMDP -9.01 [-12.02, -6.00]
+  test_only        utility   -2.00  minus POMDP +0.00 [+0.00, +0.00]
+  fixed_retry      utility   -8.56  minus POMDP -6.56 [-10.46, -2.65]
+  fixed_escalation utility  -18.59  minus POMDP -16.59 [-22.09, -11.09]
+  always_ask       utility  -16.34  minus POMDP -14.34 [-19.52, -9.16]
+  fixed_resample   utility   -7.33  minus POMDP -5.33 [-8.67, -1.99]
+  one_step_voi     utility   -2.00  minus POMDP +0.00 [+0.00, +0.00]
+  pomdp            utility   -2.00

@@ -179,6 +179,92 @@ def play(trees: list[Tree], spec: E1Spec, g: float, model, controller_legal=None
     return out
 
 
+def node_table(trees: list[Tree], spec: E1Spec, g: float) -> list[dict]:
+    """Every node of every tree: its observation (as a key), and per recorded action the immediate
+    utility and the child node (None when the action ends the episode)."""
+    env, nodes = TapeEnv(trees, spec, g), []
+    for ti, tree in enumerate(trees):
+        index = {}
+        for prefix in sorted(tree.children, key=len):
+            env.reset(options={"tree": tree})
+            for a in prefix:
+                env.step(ACTIONS.index(a))
+            index[prefix] = len(nodes)
+            nodes.append({"tree": ti, "prefix": prefix, "obs": tuple(np.round(env.observation(), 6)), "actions": {}})
+        for prefix, i in index.items():
+            for a in tree.children[prefix]:
+                env.reset(options={"tree": tree})
+                for b in prefix:
+                    env.step(ACTIONS.index(b))
+                _, _, done, _, info = env.step(ACTIONS.index(a))
+                nodes[i]["actions"][a] = (info["utility"], None if done else index[prefix + (a,)])
+    return nodes
+
+
+class TablePolicy:
+    """Scores per observation; plays the best-scoring recorded action (unscored: ACTIONS order)."""
+
+    def __init__(self, scores=None):
+        self.scores = scores or {}
+
+    def choose(self, obs_key, legal) -> str:
+        s = self.scores.get(obs_key, {})
+        return max(legal, key=lambda a: (s.get(a, -1e9), -ACTIONS.index(a)))
+
+
+def table_policy_iteration(nodes: list[dict], roots: list[int], iterations: int = 30) -> tuple[TablePolicy, list[float]]:
+    """Policy iteration over observations on the training trees: evaluate the current table on every
+    node, then score each (observation, action) by the mean action value over the nodes the current
+    table reaches. Returns the iterate with the best mean training utility and the history."""
+    policy, best, history = TablePolicy(), None, []
+    for _ in range(iterations):
+        value = {}
+
+        def v(i):
+            if i not in value:
+                n = nodes[i]
+                a = policy.choose(n["obs"], list(n["actions"]))
+                r, child = n["actions"][a]
+                value[i] = r + (0.0 if child is None else v(child))
+            return value[i]
+
+        def q(i, a):
+            r, child = nodes[i]["actions"][a]
+            return r + (0.0 if child is None else v(child))
+
+        mean = float(np.mean([v(r) for r in roots]))
+        history.append(mean)
+        if best is None or mean > best[0] + 1e-9:
+            best = (mean, TablePolicy(dict(policy.scores)))
+        sums = defaultdict(lambda: defaultdict(list))
+        for root in roots:
+            i = root
+            while i is not None:
+                n = nodes[i]
+                for a in n["actions"]:
+                    sums[n["obs"]][a].append(q(i, a))
+                a = policy.choose(n["obs"], list(n["actions"]))
+                i = n["actions"][a][1]
+        new = {o: {a: float(np.mean(x)) for a, x in d.items()} for o, d in sums.items()}
+        if new == policy.scores:
+            break
+        policy = TablePolicy({**policy.scores, **new})
+    return best[1], history
+
+
+def play_table(policy: TablePolicy, trees: list[Tree], spec: E1Spec, g: float) -> list[dict]:
+    env, out = TapeEnv(trees, spec, g), []
+    for tree in trees:
+        obs, _ = env.reset(options={"tree": tree})
+        total, done = 0.0, False
+        while not done:
+            a = policy.choose(tuple(np.round(obs, 6)), env.legal())
+            obs, _, done, _, info = env.step(ACTIONS.index(a))
+            total += info["utility"]
+        out.append({"key": tree.key, "utility": total, "actions": list(env.prefix)})
+    return out
+
+
 def rule_on_training(trees: list[Tree], g: float) -> str:
     """E1's primary baseline: the fixed rule with the best mean utility on these (training) trees."""
     means = {r: np.mean([t.recorded[(r, g)] for t in trees]) for r in RULES if (r, g) in trees[0].recorded}

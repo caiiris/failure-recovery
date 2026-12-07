@@ -22,3 +22,4 @@ repro/scratch/
 # Task files built locally (HumanEvalComm has no license; rebuild with `repro.adapters.run prepare`)
 repro/data/
 wandb/
+repro/experiments/2026-12-06_A24_e7_ppo_in_e1_model/**/*.zip

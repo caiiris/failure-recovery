@@ -1,0 +1,7 @@
+hec_g50: 2697 held-out (task, repeat)  POMDP 14.92  PPO 14.98  table 11.18  rule 14.05  (table fit 3.0 s)
+  ppo_minus_pomdp    +0.05 [-0.96, +1.07]
+  table_minus_pomdp  -3.75 [-5.74, -1.76]
+  rule_minus_pomdp   -0.88 [-1.77, +0.02]
+  ppo_minus_rule     +0.93 [+0.24, +1.62]
+  ppo_minus_table    +3.80 [+2.10, +5.50]
+  PPO (mean of seeds) has the POMDP's utility on 73% of episodes

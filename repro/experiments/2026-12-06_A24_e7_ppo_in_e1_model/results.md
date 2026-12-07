@@ -108,6 +108,47 @@ the 2,697 held-out (task, repeat), intervals clustered by problem (`logs/tape_he
   fixed, with `repro/tests/test_tape_env.py` replaying all 99,789 recorded episodes to their
   exported utility.
 
+## When planning wins and when learning wins (12-07)
+
+Three more settings of model-free PPO (`tape/pooled_*.json`, `logs/tape_*_pooled.log`, script
+`repro/analysis/e7_tape_pooled.py`), a lookup-table baseline (policy iteration over the 81 to 85
+distinct observations of the training trees, selected by training return; `tape_env.py`), and two
+probes of the regime boundary.
+
+**Held-out, pooled over 5 folds, − POMDP with 95% intervals clustered by problem:**
+
+| Setting | POMDP | PPO (mean of 3 seeds) | Lookup table | Rule chosen on training folds |
+|---|---|---|---|---|
+| HumanEvalComm G = 25 | 17.98 | −0.78 [−1.55, −0.00] | −0.52 [−1.56, +0.52] | −1.77 [−2.63, −0.90] |
+| HumanEvalComm G = 50 | 14.92 | +0.05 [−0.96, +1.07] | −3.75 [−5.74, −1.76] | −0.88 [−1.77, +0.02] |
+| `lcb_user` G = 25 | −2.88 | −1.03 [−1.79, −0.26] | 0.00 | 0.00 |
+
+- On HumanEvalComm, PPO trained on real outcomes ties or trails the POMDP and beats the rule
+  (G = 50: +0.93 [+0.24, +1.62]). The lookup table matches PPO at G = 25 but its greedy policy
+  iteration stalls at G = 50 (PPO +3.80 over it), so it is not a reliable stand-in.
+- On `lcb_user` (636 training (task, repeat) per fold) the POMDP, the rule and the table all play
+  `test_only`; PPO picks up something on the training folds that loses 1.0 on held-out problems.
+
+**Probes (in-model, HumanEvalComm fold 0, G = 25, 20,000 episodes):**
+
+- *Misspecified model, faithful simulator:* a POMDP planning with Tara's constant-rate model
+  (`pomdp_constant`) scores 17.01 in the by-round model; every PPO seed trained in that model beats
+  it (18.44, 17.76, 19.27). The correctly specified POMDP is 19.27.
+- *Horizon:* exact (full-depth) planning per episode with a cold cache: 12 ms at E1's budget (7
+  actions, 3 model calls), 52 ms at 9 / 4, 185 ms at 11 / 5, 820 ms at 13 / 6, 4.6 s at 15 / 7
+  (×4 to ×5 per 2 actions). A trained PPO decides in 0.1 ms at any horizon.
+
+**Reading.** Planning wins here because E1's problem sits in its regime: a known structure with a
+4-state belief, a 7-action horizon, a few hundred to a few thousand episodes of data, and prices
+(G, C_ver, C_gen) that change across the study (E5's map replans each cell in milliseconds; PPO
+would retrain each, about 25 CPU-minutes per setting here). Learning wins where the planner's
+model is wrong and a faithful simulator or plenty of real data exists (the misspecification
+probe), or where exact search is too slow (long horizons). Learning from the real episodes did not
+help in E1 because its observation is the planner's (counters and visible results): there was
+nothing for it to exploit that the fitted model misses, and with less data (`lcb_user`) it overfits.
+Richer observations (error messages, code, task text), which a 4-state belief cannot use, are where
+a learned policy could add something; not tested.
+
 ## Checks
 
 - `repro/tests/test_e1_env.py` (8 pass): legal actions equal the controller's along random paths;

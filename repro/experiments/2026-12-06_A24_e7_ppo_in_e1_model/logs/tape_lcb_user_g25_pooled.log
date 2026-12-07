@@ -1,0 +1,7 @@
+lcb_user_g25: 795 held-out (task, repeat)  POMDP -2.88  PPO -3.91  table -2.88  rule -2.88  (table fit 1.5 s)
+  ppo_minus_pomdp    -1.03 [-1.79, -0.26]
+  table_minus_pomdp  +0.00 [+0.00, +0.00]
+  rule_minus_pomdp   +0.00 [+0.00, +0.00]
+  ppo_minus_rule     -1.03 [-1.79, -0.26]
+  ppo_minus_table    -1.03 [-1.79, -0.26]
+  PPO (mean of seeds) has the POMDP's utility on 89% of episodes
