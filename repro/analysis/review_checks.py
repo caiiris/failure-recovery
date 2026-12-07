@@ -43,6 +43,7 @@ import numpy as np
 
 from repro.adapters.all_actions import MODEL_CALLS, RULES, AllActionsController
 from repro.analysis import cost_replay as cr
+from repro.analysis.plan_family import Plan, plans
 from repro.analysis import cost_tables as ct
 from repro.analysis.e1_baseline_checks import gate
 
@@ -121,6 +122,9 @@ class FamilyController(AllActionsController):
 
     def rule(self, remaining, tested, feedback, asked, history, calls_left):
         r = self.spec
+        if isinstance(r, Plan):
+            return r.next_action(history, remaining, tested, feedback, asked, self._changed, self._rolled_back,
+                                 calls_left)
         if r.untested:
             return "submit"
         if not tested:
@@ -140,8 +144,9 @@ class FamilyController(AllActionsController):
             return r.on_unchanged
         return "resample" if r.fresh else "debug"
 
-    def choose(self, *args, **kwargs):
-        action = super().choose(*args, **kwargs)
+    def choose(self, belief, remaining, tested, changed, rolled_back, *args, **kwargs):
+        self._changed, self._rolled_back = changed, rolled_back
+        action = super().choose(belief, remaining, tested, changed, rolled_back, *args, **kwargs)
         self.taken.append(action)
         return action
 
@@ -369,7 +374,8 @@ def replay(short: str, out_dir: Path, limit: int = 0, workers=None) -> dict:
 def family_grid(short: str, e5_dir: Path, workers=None, extended=False, grid="e5") -> tuple[dict, str]:
     """E5's regime map with the family: POMDP (A23's replay) minus the cross-fitted best family
     member (or give up at once), per cell and G, with per-cell and simultaneous 95% intervals."""
-    rules = {"base": family, "extended": extended_family, "unchanged": unchanged_family}[extended or "base"]()
+    rules = {"base": family, "extended": extended_family, "unchanged": unchanged_family,
+             "plans": lambda: plans(rollback=False)}[extended or "base"]()
     rows = cr.load_rows(short)
     meta = cr.episode_meta(rows)
     tasks = sorted({t for t, _ in meta})
@@ -850,8 +856,9 @@ def main() -> None:
                                           "repair_by_description"))
     parser.add_argument("--point", default="5,4.5", help="paths: C_ver,C_gen")
     parser.add_argument("--give-up", type=float, default=50.0, help="paths: G")
-    parser.add_argument("--family", choices=("base", "extended", "unchanged"), default="base",
-                        help="grid: 23 rules; plus blind-submit twins (35); plus twins that use unchanged repairs")
+    parser.add_argument("--family", choices=("base", "extended", "unchanged", "plans"), default="base",
+                        help="grid: 23 rules; plus blind-submit twins (35); plus twins that use unchanged repairs (83); "
+                             "every fixed plan without rollback (405, repro/analysis/plan_family.py)")
     parser.add_argument("--grid", choices=("e5", "e2"), default="e5", help="grid: E5's map or the three paper columns")
     parser.add_argument("--dataset", choices=sorted(cr.SETS))
     parser.add_argument("--out", type=Path, required=True)

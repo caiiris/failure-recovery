@@ -992,6 +992,24 @@ held-out problems). Run IDs `A<n>`; each `config.json` lists its input run IDs.
 - Reading: the one feedback-derived observation we have is worth little to either side and does not explain the planner's edge at C_gen = 1. Other candidates from a richer feedback format carry little here. On LCB error type barely varies: syntax errors are 2 of 424 failures (A9), and in Q2's pilot 198 of 208 shown tests failed on a wrong answer rather than an exception. "None vs some public tests passed" did not predict repair success on LCB (A9).
 - Limits: post hoc; same problems as R5; the description-type table is per type with small n for some types and no multiplicity correction; error types on HumanEvalComm were not counted.
 
+**2026-12-07 14:47: A29, in E1's model a policy that submits at the first pass is a fixed plan, so the POMDP is choosing one; the cross-fitted best of 405 plans ties it in every cell of R5's tape (CPU only, post hoc; `pilot`)**
+- Why: explain A27's tie instead of adding rules one at a time. Code `repro/analysis/plan_family.py`; proofs `proposition.md`; run folder `2026-12-07_A29_plan_family`.
+- **Claim.** The agent observes only visible test results. So a policy that submits at the first pass follows one fixed word of actions until that pass (a *plan*): before it, the history is a run of failures and nothing else. E1's budget leaves 1,587 non-dominated plans (405 without rollback). Two refinements:
+  - Without fresh attempts and rollback, the plans are exactly A27's non-fresh rules, for any rates.
+  - With falling repair rates, the number of repairs is a threshold, \(p_{k+1} > p^*\) in closed form. This gives test once at G = 0 and one repair at G = 25 for R5's HumanEvalComm rates, as the POMDP plays.
+- **Random instances** (600, exact values by branching on every outcome):
+  - The POMDP made to submit at every pass is never above the best plan.
+  - Unrestricted, it is above in 12 to 26% of instances (by up to 29 points), always by acting after a pass, where false passes are frequent and submitting is dear.
+  - It is up to 3.4 below where its depth-5 search misses a 7-step plan.
+  - Without fresh attempts and rollback, the best of the 35 rules equals the best plan in all 300 instances.
+- **R5's fitted rates** (5 folds × 31 cost points × 3 G): the POMDP equals the best plan within 0.01 in 99% of HumanEvalComm settings (max +0.06) and 91% of LCB ones. The LCB exceptions are at C_ver 70 to 90 with C_gen = 1: up to +1.5, from acting after a pass, in cells the tape cannot score.
+- **R5's tape:** POMDP minus the cross-fitted best of the 405 plans.
+  - In all 169 scored cells (E5 and paper columns, both sets), no per-cell or simultaneous interval excludes 0.
+  - HumanEvalComm at C_gen = 1 goes from +1.1 to +2.1 (35 rules) to +0.3 [−0.4, 1.1].
+  - The plans chosen there mix repairs with a fresh attempt, or ask after one repair, and submit the last attempt untested. The 35 rules cannot express either.
+- Reading: the tie is a property of the model. Before its first pass, the agent sees only failures, so a planner has nothing to condition on that a fixed plan lacks. Within this action set, a planner can win only by acting after a pass (worth up to 1.5 points in our fitted model) or with observations that differ between failures (richer feedback). That turns the review's richer-feedback suggestion into the experiment that could separate a planner from rules.
+- Limits: post hoc; about E1's model, not about real repair; 405 plans to choose from on 157 and 265 problems; references in `proposition.md` from memory, to be checked.
+
 ---
 
 ## Thread 7: ASK (human help, E6)

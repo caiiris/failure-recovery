@@ -1,0 +1,26 @@
+Random instances of E1's model. Exact values, paper units. Plans: 1587 (30 without fresh attempts or rollback); rules: A27's 35 and give up at once.
+
+== all actions, falling repair and ask rates (n = 150)
+  POMDP minus best plan: max +23.730, min -1.212; within 0.01 in 85%, above in 12%
+  POMDP made to submit at every pass, minus best plan: max +0.00e+00, min -4.383; above 0 in 0%
+  best plan minus best of the 35 rules: max +23.336, mean +0.826; within 0.01 in 69%, above 1 in 19%
+  best plan without fresh attempts or rollback, minus best of the 35 rules: max +3.55e-15, min -3.21e+01; equal in 71%
+
+== all actions, any rates (n = 150)
+  POMDP minus best plan: max +20.355, min -0.775; within 0.01 in 85%, above in 13%
+  POMDP made to submit at every pass, minus best plan: max +0.00e+00, min -3.375; above 0 in 0%
+  best plan minus best of the 35 rules: max +13.759, mean +0.740; within 0.01 in 69%, above 1 in 15%
+  best plan without fresh attempts or rollback, minus best of the 35 rules: max +0.00e+00, min -2.00e+01; equal in 80%
+
+== no useful fresh attempt or rollback, falling rates (n = 150)
+  POMDP minus best plan: max +14.596, min -0.039; within 0.01 in 78%, above in 21%
+  POMDP made to submit at every pass, minus best plan: max +0.00e+00, min -2.391; above 0 in 0%
+  best plan minus best of the 35 rules: max +5.644, mean +0.098; within 0.01 in 91%, above 1 in 4%
+  best plan without fresh attempts or rollback, minus best of the 35 rules: max +3.55e-15, min +0.00e+00; equal in 100%
+
+== no useful fresh attempt or rollback, any rates (n = 150)
+  POMDP minus best plan: max +28.802, min -3.392; within 0.01 in 72%, above in 26%
+  POMDP made to submit at every pass, minus best plan: max +0.00e+00, min -6.620; above 0 in 0%
+  best plan minus best of the 35 rules: max +0.368, mean +0.002; within 0.01 in 99%, above 1 in 0%
+  best plan without fresh attempts or rollback, minus best of the 35 rules: max +0.00e+00, min +0.00e+00; equal in 100%
+

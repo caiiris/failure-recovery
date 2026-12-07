@@ -1,0 +1,13 @@
+== LiveCodeBench (user set): paper cost columns, POMDP minus the cross-fitted best plans family member (per-cell 95%; * = simultaneous 95% per G excludes 0); [A23: minus R5's best fixed rule]
+  G=0: per-cell 0 above, 0 below; simultaneous 0 above, 0 below
+    ver50_gen4.5_test2_rb2.75        0.0 [0.0, 0.0]           [A23/A22 best fixed rule: 0.0 [0.0, 0.0]] chosen ['p_T_G']
+    ver5_gen10_test1_rb0             0.0 [0.0, 0.0]           [A23/A22 best fixed rule: 0.0 [0.0, 0.0]] chosen ['p_T_G']
+    ver90_gen10_test2_rb0            0.0 [0.0, 0.0]           [A23/A22 best fixed rule: 0.0 [0.0, 0.0]] chosen ['give_up_now']
+  G=25: per-cell 0 above, 0 below; simultaneous 0 above, 0 below
+    ver50_gen4.5_test2_rb2.75        0.0 [0.0, 0.0]           [A23/A22 best fixed rule: 0.0 [0.0, 0.0]] chosen ['p_T_G']
+    ver5_gen10_test1_rb0             0.0 [0.0, 0.0]           [A23/A22 best fixed rule: 0.0 [0.0, 0.0]] chosen ['p__S']
+    ver90_gen10_test2_rb0            0.0 [0.0, 0.0]           [A23/A22 best fixed rule: 0.0 [0.0, 0.0]] chosen ['p_T_G']
+  G=50: per-cell 0 above, 0 below; simultaneous 0 above, 0 below
+    ver50_gen4.5_test2_rb2.75        0.0 [0.0, 0.0]           [A23/A22 best fixed rule: 0.0 [0.0, 0.0]] chosen ['p__S']
+    ver5_gen10_test1_rb0             0.0 [0.0, 0.0]           [A23/A22 best fixed rule: 0.0 [0.0, 0.0]] chosen ['p__S']
+    ver90_gen10_test2_rb0            0.0 [0.0, 0.0]           [A23/A22 best fixed rule: 0.0 [0.0, 0.0]] chosen ['p_T_G']

@@ -1,0 +1,9 @@
+POMDP minus the best plan, exact, in E1's model with each fold's fitted rates (31 cost points x 3 G x 5 folds per set).
+  hec: n = 465; POMDP minus best plan max +0.062, min +0.000; within 0.01 in 99%; the POMDP does something other than submit after a pass in 1%
+    fold 2 ver90_gen1_test2_rb2.75 G=50: POMDP -17.455, best plan -17.468 (p_TDTADT_G)
+    fold 2 ver70_gen1_test2_rb2.75 G=25: POMDP 3.229, best plan 3.191 (p_TDTADT_G)
+    fold 2 ver50_gen1_test2_rb2.75 G=0: POMDP 23.912, best plan 23.850 (p_TDTADT_G)
+  lcb_user: n = 465; POMDP minus best plan max +1.472, min +0.000; within 0.01 in 91%; the POMDP does something other than submit after a pass in 10%
+    fold 3 ver90_gen1_test2_rb2.75 G=25: POMDP -22.554, best plan -23.694 (p_T_G)
+    fold 2 ver70_gen1_test2_rb2.75 G=0: POMDP 1.341, best plan 0.139 (p_T_G)
+    fold 1 ver70_gen1_test2_rb2.75 G=0: POMDP 1.722, best plan 0.250 (p_T_G)
