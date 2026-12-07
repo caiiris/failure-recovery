@@ -10,7 +10,7 @@ launch a server, execute generated code, or make inference requests.
 
 ## Repeat the analysis
 
-Run from the repository root in a Python environment with
+Run from the repository root in a Python 3.11 or newer environment with
 `pip install -r repro/requirements-eval.txt`. Use a new output folder so the
 completed analysis remains unchanged:
 
@@ -47,6 +47,8 @@ python -m unittest discover -s tests -v
 
 External benchmark, paper-copy and optional RL checks skip when their local
 dependencies are absent. The original Docker tests are opt-in.
+The analysis environment's exact versions are saved in the run's
+`logs/environment.txt`; NumPy/SciPy ranges also allow the shared Python 3.11 setup.
 
 ## What this evaluation can establish
 
