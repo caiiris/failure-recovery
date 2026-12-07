@@ -1,0 +1,78 @@
+{
+  "id": "A25",
+  "title": "Can agreement between first attempts detect wrong code that passes the visible tests?",
+  "date": "2026-12-07",
+  "owner": "iris",
+  "component": "analysis",
+  "status": "pilot",
+  "question": "What is a detector of wrong-but-passing code worth in E1, and does comparing the three first attempts on shared inputs give one?",
+  "checks": "Runner reproduces the tape's hidden grade for 2,648 of 2,654 (HumanEvalComm) and 760 of 764 (lcb_user) attempts; correct siblings differ on a hidden input in 4 of 1,581 and 0 of 270 pairs; wrong passing counts 314 and 109 match R5. 11 hand-checked tests in repro/tests/test_sibling_agreement.py.",
+  "git": {
+    "commit": "f09b0cf",
+    "branch": "main",
+    "dirty": true,
+    "diff_file": "code.diff"
+  },
+  "command": [
+    ".venv/bin/python -m repro.analysis.sibling_agreement run --tape repro/data/e1/r5_tape/hec/tape --tasks-dir repro/data/e1/hec --out repro/experiments/2026-12-07_A25_false_pass_sibling_agreement/outputs/outputs_hec.json.gz",
+    ".venv/bin/python -m repro.analysis.sibling_agreement run --tape repro/data/e1/r5_tape/lcb_user/tape --tasks-dir repro/data/e1/lcb_user --out repro/experiments/2026-12-07_A25_false_pass_sibling_agreement/outputs/outputs_lcb_user.json.gz",
+    ".venv/bin/python -m repro.analysis.sibling_agreement analyze --outputs repro/experiments/2026-12-07_A25_false_pass_sibling_agreement/outputs/outputs_hec.json.gz --episodes repro/experiments/2026-12-05_R5_e1_full_32b/eval/episodes_hec.jsonl.gz --out repro/experiments/2026-12-07_A25_false_pass_sibling_agreement/eval/agreement_hec.json",
+    ".venv/bin/python -m repro.analysis.sibling_agreement analyze --outputs repro/experiments/2026-12-07_A25_false_pass_sibling_agreement/outputs/outputs_lcb_user.json.gz --episodes repro/experiments/2026-12-05_R5_e1_full_32b/eval/episodes_lcb_user.jsonl.gz --out repro/experiments/2026-12-07_A25_false_pass_sibling_agreement/eval/agreement_lcb_user.json",
+    ".venv/bin/python -m pytest repro/tests/test_sibling_agreement.py -q"
+  ],
+  "model": {
+    "name": "none (R5's saved first attempts, Qwen2.5-Coder-32B)",
+    "snapshot": "see R5 config.json",
+    "serving": "none, no model calls"
+  },
+  "hyperparameters": {
+    "mutants_per_visible_test": 10,
+    "mutation_seed": "task id",
+    "call_limit_s": {
+      "hidden": 5.0,
+      "mutated": 2.0
+    },
+    "budget_s_per_attempt_and_input_set": 30,
+    "value_comparison": "floats to 6 significant digits; any exception is one value; lcb_user values after a JSON round trip, as in the grader",
+    "sibling_cost": "fresh attempt 4.5 + test 2 = 6.5 per sibling",
+    "give_up_penalty": [
+      0,
+      25,
+      50
+    ],
+    "bootstrap": "2000 resamples over problems, seed 0, 95% percentile",
+    "inputs": [
+      "R5"
+    ]
+  },
+  "data": {
+    "dataset": "R5's task sets: HumanEvalComm on HumanEval+ (899 tasks, 157 problems) and lcb_user (265 problems); 3 first attempts per task from R5's tape",
+    "selection": "as R5",
+    "n_problems": 422,
+    "split": "none (no fitting)",
+    "split_manifest_sha256": ""
+  },
+  "outputs": {
+    "outputs/outputs_{hec,lcb_user}.json.gz": "grades and return-value hashes per first attempt",
+    "eval/agreement_{hec,lcb_user}.json": "rates, values, intervals",
+    "eval/agreement_{hec,lcb_user}.txt": "tables"
+  },
+  "compute": {
+    "where": "laptop",
+    "hardware": "CPU, 16 worker processes, about 5 minutes",
+    "host": "MacBook-Pro-5.local"
+  },
+  "environment": {
+    "python": "3.11.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "openai": "3.51.0",
+    "datasets": "5.2.0",
+    "matplotlib": "3.11.2",
+    "torch": "2.15.0",
+    "wandb": "0.31.3"
+  },
+  "log_entry": "thread 6, 2026-12-07 02:50",
+  "supersedes": null,
+  "superseded_by": null
+}

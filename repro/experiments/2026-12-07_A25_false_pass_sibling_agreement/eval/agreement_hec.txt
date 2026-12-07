@@ -1,0 +1,44 @@
+humanevalcomm_on_humanevalplus: 157 problems, 899 tasks, 2697 episodes
+first attempts that pass the visible tests: 1964, wrong: 314
+sanity: {'attempts': 2697, 'compared': 2654, 'same_grade': 2648, 'correct_pairs': 1581, 'correct_pairs_differ_hidden': 4, 'no_hidden_outputs': 43}
+structure: sibling_also_wrong_pass=0.860, sibling_same_code=0.382, wrong_pass_pair_same_hidden_outputs=0.841, wrong_pass_pair_same_mutated_outputs=0.889
+
+detector   TPR                    FPR                    P(wrong|flag)          P(wrong|clear)
+vis_1      0.061 [0.034, 0.092]   0.028 [0.020, 0.038]   0.288 [0.169, 0.418]   0.155 [0.113, 0.201] 
+vis_2      0.086 [0.046, 0.131]   0.039 [0.028, 0.053]   0.293 [0.170, 0.422]   0.153 [0.111, 0.198] 
+mut_1      0.204 [0.132, 0.282]   0.057 [0.040, 0.078]   0.405 [0.272, 0.544]   0.138 [0.099, 0.180] 
+mut_2      0.290 [0.192, 0.397]   0.081 [0.057, 0.110]   0.406 [0.274, 0.538]   0.128 [0.090, 0.171] 
+hid_1      0.277 [0.196, 0.359]   0.046 [0.035, 0.059]   0.534 [0.417, 0.631]   0.126 [0.088, 0.167] 
+hid_2      0.389 [0.276, 0.500]   0.065 [0.049, 0.084]   0.530 [0.417, 0.628]   0.111 [0.074, 0.151] 
+
+G = 0.0: change in utility per episode if a flag means give up
+detector   gross (signal free)      net of sibling cost      break-even cost per use
+oracle       5.82 [  4.28,   7.51]    5.82 [  4.28,   7.51]    7.99
+vis_1       -0.52 [ -0.86,  -0.18]   -5.25 [ -5.68,  -4.84]   -0.71
+vis_2       -0.70 [ -1.18,  -0.24]  -10.17 [-10.87,  -9.48]   -0.97
+mut_1       -0.56 [ -1.38,   0.26]   -5.29 [ -6.19,  -4.44]   -0.76
+mut_2       -0.78 [ -1.89,   0.32]  -10.25 [-11.55,  -9.00]   -1.07
+hid_1        0.20 [ -0.43,   0.91]   -4.53 [ -5.21,  -3.81]    0.28
+hid_2        0.26 [ -0.61,   1.20]   -9.21 [-10.24,  -8.16]    0.36
+
+G = 25.0: change in utility per episode if a flag means give up
+detector   gross (signal free)      net of sibling cost      break-even cost per use
+oracle       2.91 [  2.14,   3.75]    2.91 [  2.14,   3.75]    4.00
+vis_1       -1.13 [ -1.56,  -0.72]   -5.86 [ -6.34,  -5.41]   -1.55
+vis_2       -1.56 [ -2.16,  -1.00]  -11.02 [-11.76, -10.30]   -2.14
+mut_1       -2.02 [ -3.05,  -1.18]   -6.75 [ -7.82,  -5.85]   -2.77
+mut_2       -2.86 [ -4.25,  -1.70]  -12.32 [-13.87, -11.04]   -3.92
+hid_1       -1.31 [ -1.87,  -0.75]   -6.04 [ -6.64,  -5.45]   -1.79
+hid_2       -1.87 [ -2.66,  -1.07]  -11.34 [-12.29, -10.45]   -2.57
+
+G = 50.0: change in utility per episode if a flag means give up
+detector   gross (signal free)      net of sibling cost      break-even cost per use
+oracle       0.00 [  0.00,   0.00]    0.00 [  0.00,   0.00]    0.00
+vis_1       -1.74 [ -2.29,  -1.23]   -6.48 [ -7.04,  -5.96]   -2.39
+vis_2       -2.41 [ -3.18,  -1.70]  -11.88 [-12.73, -11.07]   -3.31
+mut_1       -3.49 [ -4.80,  -2.48]   -8.22 [ -9.61,  -7.11]   -4.79
+mut_2       -4.93 [ -6.73,  -3.54]  -14.40 [-16.38, -12.79]   -6.77
+hid_1       -2.82 [ -3.49,  -2.17]   -7.55 [ -8.25,  -6.89]   -3.87
+hid_2       -4.00 [ -5.01,  -3.08]  -13.47 [-14.59, -12.46]   -5.50
+
+pick among passing attempts (690 tasks): random 0.834, largest agreeing group 0.834, difference CI [-0.003, 0.004]; tasks where passing attempts disagree: 0.067
