@@ -1,0 +1,45 @@
+{
+  "status": "offline_export_evaluation_completed",
+  "input_audit": "pass_with_provenance_gaps",
+  "invariant_failures": 0,
+  "policy_table_rows": 72,
+  "release_stratum_rows": 72,
+  "primary_comparisons": 6,
+  "cost_grid_cells": 120,
+  "reproduction_tests": {
+    "passed": 348,
+    "skipped": 16
+  },
+  "original_tests": {
+    "passed": 126,
+    "skipped": 10
+  },
+  "run_folder_check": "45 folders passed",
+  "input_hashes_verified": 20,
+  "source_runs_unchanged": true,
+  "model_inference_calls": 0,
+  "generated_candidate_executions": 0,
+  "unavailable": [
+    "raw-code regrading",
+    "raw-call usage and prompt verification",
+    "17 bounded E5 cells",
+    "new unrecorded paths",
+    "main held-out E1-based PPO comparison",
+    "newer log-only A21/A24 PPO artifacts"
+  ],
+  "run_id": "A25",
+  "latest_summary_checks": {
+    "e2": "exact JSON reproduction",
+    "e5": "exact JSON reproduction"
+  },
+  "planner_grid": {
+    "scored": 151,
+    "bounded": 17,
+    "total": 168
+  },
+  "upstream_compatibility": {
+    "passed": 15,
+    "skipped": 2,
+    "note": "Includes rechecks; not additional unique test count."
+  }
+}

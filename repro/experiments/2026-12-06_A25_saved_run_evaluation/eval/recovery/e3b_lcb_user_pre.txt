@@ -1,0 +1,33 @@
+E3b lcb_user_pre: rates in percent, pooled over events, 95% bootstrap over problems (B = 10000).
+
+== success of the k-th call on wrong code
+  plain   k=1:   6.6 [  3.1,  10.7]  n=198  k=2:   2.9 [  0.6,   5.7]  n=173  k=3:   1.2 [  0.0,   3.1]  n=161
+  ask     k=1:   7.1 [  3.9,  10.7]  n=198  k=2:   4.4 [  1.2,   8.3]  n=160  k=3:   0.7 [  0.0,   2.1]  n=148
+  fresh   k=1:   5.6 [  2.6,   9.0]  n=198  k=2:   4.5 [  1.7,   8.1]  n=176  k=3:   3.8 [  1.2,   7.0]  n=159
+
+== the k-th call returned no new code
+  plain   k=1:  17.7 [ 10.5,  25.5]  n=198  k=2:  34.7 [ 25.1,  44.8]  n=173  k=3:  42.9 [ 33.5,  52.4]  n=161
+  ask     k=1:  10.6 [  5.8,  16.1]  n=198  k=2:  34.4 [ 25.1,  44.3]  n=160  k=3:  45.3 [ 35.7,  55.0]  n=148
+  fresh   k=1:  11.1 [  5.7,  17.3]  n=198  k=2:  14.8 [  8.0,  22.4]  n=176  k=3:  20.8 [ 12.2,  29.6]  n=159
+
+== a wrong output passes the visible tests
+  plain   k=1:   6.5 [  2.6,  11.3]  n=185  k=2:   4.2 [  1.2,   8.0]  n=168  k=3:   1.9 [  0.0,   4.4]  n=159
+  ask     k=1:  13.0 [  7.6,  19.1]  n=184  k=2:   3.3 [  0.7,   6.3]  n=153  k=3:   1.4 [  0.0,   3.5]  n=147
+  fresh   k=1:   5.9 [  2.6,  10.0]  n=187  k=2:   5.4 [  2.3,   9.2]  n=168  k=3:   0.7 [  0.0,   2.1]  n=153
+
+== repairs in round k by input: new code, or the same prompt again after no new code
+  plain   2_new:   2.9 [  0.7,   6.0]  n=138  2_repeat:   2.9 [  0.0,   9.4]  n=35  3_new:   1.0 [  0.0,   3.1]  n=101  3_repeat:   1.7 [  0.0,   5.2]  n=60
+  ask     2_new:   5.0 [  1.4,   9.6]  n=139  2_repeat:   0.0 [  0.0,   0.0]  n=21  3_new:   1.1 [  0.0,   3.6]  n=93  3_repeat:   0.0 [  0.0,   0.0]  n=55
+
+== round k against the same task's round 1 in the other repeats (fresh: its first attempt)
+  plain  k=2: round k   3.1 [  0.6,   5.9]  n=161 | baseline   3.1 [  0.6,   6.2]  n=161 | difference   0.0 [ -3.7,   3.6]  n=161 | dropped 12
+  plain  k=3: round k   1.3 [  0.0,   3.4]  n=151 | baseline   3.0 [  0.7,   5.9]  n=151 | difference  -1.7 [ -5.1,   1.6]  n=151 | dropped 10
+  ask    k=2: round k   4.7 [  1.3,   9.1]  n=149 | baseline   6.0 [  2.6,  10.4]  n=149 | difference  -1.3 [ -6.2,   3.5]  n=149 | dropped 11
+  ask    k=3: round k   0.7 [  0.0,   2.3]  n=138 | baseline   4.7 [  1.7,   8.5]  n=138 | difference  -4.0 [ -8.0,  -0.7]  n=138 | dropped 10
+  fresh  k=1: round k   5.6 [  2.5,   9.0]  n=198 | baseline   9.3 [  5.5,  13.8]  n=198 | difference  -3.8 [ -7.9,   0.0]  n=198 | dropped 0
+  fresh  k=2: round k   4.5 [  1.7,   8.1]  n=176 | baseline   6.2 [  3.0,  10.2]  n=176 | difference  -1.7 [ -5.0,   1.3]  n=176 | dropped 0
+  fresh  k=3: round k   3.8 [  1.2,   7.1]  n=159 | baseline   4.1 [  1.5,   7.5]  n=159 | difference  -0.3 [ -2.4,   1.7]  n=159 | dropped 0
+
+== repairs of correct code that stay correct
+  probe (passed visible, repaired once):  86.0 [ 78.8,  92.1]  n=214
+  plain chain, correct input that failed visible: none
